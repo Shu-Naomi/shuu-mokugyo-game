@@ -1,0 +1,20 @@
+#mandyTalk .mandy-face {
+  display: grid;
+  align-items: end;
+}
+#mandyTalk .mandy-face::before {
+  content: "";
+  display: block;
+  width: 90%;
+  height: 90%;
+  margin: auto;
+  background: url("assets/mandy-cat.png") left center / 200% auto no-repeat;
+  image-rendering: pixelated;
+}
+#mandyLine {
+  margin: 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+#mandyTalk button { min-height: 44px; }
+#mandyTalk button[hidden] { display: none; }

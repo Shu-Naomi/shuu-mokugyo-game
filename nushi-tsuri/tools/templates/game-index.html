@@ -1775,8 +1775,25 @@
         background-repeat: no-repeat;
         image-rendering: pixelated;
       }
-      .map.v54-map > :not(#player):not(#dog):not(#petScene):not(#forageLayer):not(#tournamentNpcLayer):not(#rivalLayer):not(#worldPixels):not(#coastPixels):not(#mountainPixels):not(#offshorePixels):not(#offshoreShip):not(#boatVisual):not(#worldLifeLayer):not(#ruralSign):not(#shiokakureContour) {
+      .map.v54-map > :not(#player):not(#dog):not(#petScene):not(#forageLayer):not(#tournamentNpcLayer):not(#rivalLayer):not(#worldPixels):not(#coastPixels):not(#mountainPixels):not(#offshorePixels):not(#offshoreShip):not(#boatVisual):not(#worldLifeLayer):not(#ruralSign):not(#shiokakureContour):not(#mandyCatSprite) {
         display: none !important;
+      }
+      #mandyCatSprite {
+        position: absolute;
+        width: clamp(22px, 1.95%, 36px);
+        aspect-ratio: 1;
+        transform: translate(-50%, -97%);
+        z-index: 3;
+        pointer-events: none;
+        image-rendering: pixelated;
+        background: url("assets/mandy-cat.png") 0 0 / 200% 100% no-repeat;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        #mandyCatSprite { animation: mandy-blink 5s step-end infinite; }
+        @keyframes mandy-blink {
+          0%, 98% { background-position: 0 0; }
+          95% { background-position: 100% 0; }
+        }
       }
       .map.v54-map #ruralSign { position:absolute; left:90.8%; top:20.8%; z-index:4; width:5.3%; height:4.2%; pointer-events:none; transform:translate(-50%,-100%); display:block; }
       .map.v54-map #ruralSign[hidden] { display:none !important; }
@@ -6476,6 +6493,7 @@
     <link rel="stylesheet" href="pixel-scenes.css?v=240-1" />
     <link rel="stylesheet" href="field-guide.css?v=248-2" />
     <link rel="stylesheet" href="village-guide.css?v=252-5" />
+    <link rel="stylesheet" href="mandy-cat.css?v=252-97" />
     <link rel="stylesheet" href="village-fish-games.css?v=252-84" />
     <link rel="stylesheet" href="pet-life.css?v=252-84" />
     <link rel="stylesheet" href="lake-story.css?v=206-1" />
@@ -6551,7 +6569,7 @@
     </section>
     <section id="game" class="screen game">
       <header class="hud">
-        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-96</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
+        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-97</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
         ><span id="weather" class="hud-weather" role="status" aria-label="今日の天気：晴れ">晴れ</span><span><span class="ui-inline-art" data-ui-art="ui:coin" aria-hidden="true"></span> <b id="money">300</b>円</span
         ><span><i id="hudBaitArt" aria-hidden="true"></i><b id="bait">5</b></span
         ><span id="boatHud" hidden></span><span class="grow"><span class="ui-inline-art" data-ui-art="extra:fishingRod" aria-hidden="true"></span> <b id="rod">竹の竿</b></span
@@ -6656,6 +6674,7 @@
           <div id="forageLayer" class="forage-layer" aria-hidden="true"></div>
           <div id="tournamentNpcLayer" class="tournament-npc-layer" aria-label="湖畔の大会参加者" hidden></div>
           <div id="rivalLayer" class="tournament-npc-layer" aria-label="名手と相棒犬" hidden></div>
+          <div id="mandyCatSprite" role="img" aria-label="縁側の黒猫マンディ" hidden></div>
           <div id="player" class="player"><canvas class="player-sprite" id="playerSprite" width="92" height="116" aria-hidden="true"></canvas></div>
           <div id="dog" class="companion canvas-dog"><canvas id="dogSprite" width="320" height="320"></canvas></div>
           <div id="petScene" class="pet-scene" aria-hidden="true"><canvas id="petSceneCanvas" width="200" height="160"></canvas></div>
@@ -7500,6 +7519,7 @@
     <script src="shiokakure.js?v=252-78"></script>
     <script src="offshore-island.js?v=252-85"></script>
     <script src="world-life.js?v=252-74"></script>
+    <script src="mandy-cat.js?v=252-97"></script>
     <script src="field-guide.js?v=252-55"></script>
     <script src="rural-canals-252-95.js?v=252-95"></script>
     <script src="mountain-region.js?v=252-72"></script>
@@ -15091,6 +15111,18 @@
         document.body.append(banner);
         }
       }
+      // The porch sits east of the inn door in both village paintings.
+      // Keep the speaking area on the dry ground in front of the cat.
+      const mandyPorch = ShuVillageReference.enabled
+        ? { ...ShuVillageReference.anchor(285, 184), interaction: ShuVillageReference.rect(268, 312, 188, 219) }
+        : { x: 53.4, y: 28.9, interaction: { left: 51.4, right: 56.9, top: 31.1, bottom: 36 } };
+      worldLandmarks.push({
+        id: "mandy", ...mandyPorch, radius: 7, facing: "up",
+        hint: "縁側の黒猫マンディだ。Aで話しかける。",
+      });
+      const mandySprite = $("#mandyCatSprite");
+      mandySprite.style.left = `${worldToMapX(mandyPorch.x)}%`;
+      mandySprite.style.top = `${worldToMapY(mandyPorch.y)}%`;
       const PLAYER_HOME_MAP_ENTRY = ShuVillageReference.enabled ? ShuVillageReference.exits.home.bounds : {
           left: 2,
           right: 6,
@@ -18343,6 +18375,7 @@
         mapElement.classList.toggle("mountain",mountain);
         mapElement.classList.toggle("offshore",offshore);
         $("#ruralSign").hidden=ShuVillageReference.enabled||s.mapRegion!=="village";
+        mandySprite.hidden = s.mapRegion !== "village";
         $("#mountainPixels").dataset.region=mountain?s.mapRegion:"inactive";
         const ferry=$("#offshoreShip");ferry.hidden=!(offshore||(!ShuVillageReference.enabled&&s.mapRegion==="village"));
         if(!ferry.hidden){const point=offshore?{x:118,y:104}:{x:214,y:119};ferry.style.left=`${worldToMapX(point.x)}%`;ferry.style.top=`${worldToMapY(point.y)}%`;ShuOffshore.paintShip(ferry,offshore);}
@@ -18478,7 +18511,7 @@
           ? `${ShuRivals.character(rival.id).name}がいる。Aで挨拶する。`
           : tournamentNpc
           ? `${ShuTournamentNpcs.byId(tournamentNpc.id).name}がいる。Aで話しかける。`
-          : landmark?.fishGame
+          : landmark?.fishGame || landmark?.id === "mandy"
           ? landmark.hint
           : foragePoint
           ? "小さなキラキラがある。Aで拾う。"
@@ -19208,6 +19241,7 @@
         if (rival && (!tournamentNpc || rival.distance < tournamentNpc.distance)) return openRivalTalk(rival.id);
         if (tournamentNpc) return openTournamentTalk(tournamentNpc.id);
         const landmark = nearbyWorldLandmark();
+        if (landmark?.id === "mandy") return window.MandyCat.open();
         if (landmark?.fishGame) return openVillageFishGame(landmark.fishGame);
         // Reference facility fronts take priority over nearby random forage.
         const foragePoint = ShuVillageReference.enabled && (landmark || isAtSamShopEntrance())
@@ -24003,14 +24037,14 @@
         // Counter both axes of the world scroller, including vertical focus
         // scrolling, so the title and close button stay below the HUD.
         const world = $("#world");
-        modal.style.transform = id === "tournamentTalk" || id === "villageFishGames" ? "none"
+        modal.style.transform = id === "tournamentTalk" || id === "villageFishGames" || id === "mandyTalk" ? "none"
           : `translate(${world.scrollLeft}px, ${world.scrollTop}px)`;
         modal.classList.add("open");
         if(id==="store")recordVillageGuide("sam");
         if(id==="lakeStory"&&playerHomeState.area==="interior")recordVillageGuide("notebook");
         renderVillageGuideReminder();
         revealModalDialogue(modal);
-        if (id === "tournamentTalk") {
+        if (id === "tournamentTalk" || id === "mandyTalk") {
           releaseHeldInputs();
           world.classList.add("talking");
           $(".controls").setAttribute("aria-hidden", "true");
@@ -24041,6 +24075,7 @@
           return;
         }
         const closingFishGame = $("#villageFishGames").classList.contains("open");
+        const closingMandy = $("#mandyTalk")?.classList.contains("open");
         if (closingFishGame) stopVillageFishGame();
         const openModals = [...document.querySelectorAll(".modal.open")];
         openModals.forEach(modal=>ShuCompactUI.release(modal,false));
@@ -24083,7 +24118,7 @@
         }
         renderVillageGuideReminder();
         if(closingStory)$("#menu").focus({preventScroll:true});
-        if(closingFishGame)$("#action").focus({preventScroll:true});
+        if(closingFishGame || closingMandy)$("#action").focus({preventScroll:true});
         if (returnToShop) { renderSamShop(); open("store"); return; }
         if (playerHomeIsActive()) {
           hideIdleStatus();
@@ -24504,6 +24539,10 @@
         }
         ctx.restore();
       }
+      window.MandyCat = ShuMandyCat.create({
+        state: s, fish, parent: $("#world"), open, close, save,
+        consume: consumeCookingIngredient, releaseHeldInputs,
+      });
       petUi = ShuPetUI.create({state:s,initialFish:[loadedSaveSlot.data?.petLife?.fish,loadedSaveSlot.data?.petLife?.boarded].flatMap(rows=>Array.isArray(rows)?rows:[]),identityStorageKey:saveSlots.keyFor(activeSaveSlot),catalog:petCatalog,get dogs(){return dogIds.map(id=>({id,name:dogName(id)}));},playerName:()=>s.playerName,
         parent:$("#world"),day:()=>gameClockAt(s.gameMinutes).dayIndex,open,close,
         canOpen:()=>!battle&&!playerHomeState.transitioning&&!$("#catchCard").classList.contains("show")&&!s.tournament?.pending&&s.tournament?.phase!=="result",
@@ -25139,7 +25178,7 @@
       setInterval(advancePetSceneFrame, 60);
       setInterval(advanceDogCareScene, 60);
       if (new URLSearchParams(location.search).get("villageReference") !== "1" && "serviceWorker" in navigator)
-        navigator.serviceWorker.register("./sw.js?v=252-96").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=252-97").catch(() => {});
 
       worldLife=ShuWorldLife.create({map:$('#map'),state:()=>s,environment:gameSceneryEnvironment,
         visible:()=>!villageSaveSuspended&&!document.hidden&&!playerHomeIsActive()&&!battle&&!document.querySelector('.modal.open')&&$('#game').classList.contains('active'),walkable:isWalkableWorld});
