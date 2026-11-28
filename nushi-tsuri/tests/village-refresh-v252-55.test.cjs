@@ -59,7 +59,9 @@ test('all functioning building walls and entrance identities stay in their estab
    {id:'main-shrine',left:178,right:211,top:36,bottom:64},{id:'sam-shop',left:182,right:211,top:70,bottom:92},
    {id:'fish-market',left:146,right:174,top:86,bottom:103},{id:'harbor-shop',left:126,right:145,top:104,bottom:121}
   ]);
-  assert.deepEqual(read(w,'worldLandmarks.map(p=>p.id)'),['farmhouse','west-shrine','riao-tcg-shop','yaoya','quest-board','diner','main-shrine','watermill','fish-market','harbor-shop']);
+  assert.deepEqual(read(w,'worldLandmarks.map(p=>p.id)'),['farmhouse','west-shrine','riao-tcg-shop','yaoya','quest-board','diner','main-shrine','watermill','fish-market','harbor-shop','mandy']);
+  assert.equal(read(w,"nearbyWorldLandmark(43,34,'up')?.id"),'farmhouse');
+  assert.equal(read(w,"nearbyWorldLandmark(53.4,32,'up')?.id"),'mandy');
   assert.match(read(w,'worldLandmarks.find(p=>p.id==="west-shrine").hint'),/ダンの魚レース場/);
   assert.equal(read(w,'worldLandmarks.find(p=>p.id==="watermill").petShop'),true);
   assert.equal(saveKey,'nushi-inugoya-v2');assert.deepEqual(app.errors,[]);
