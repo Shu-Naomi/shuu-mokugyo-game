@@ -53,6 +53,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Install pinned Japanese UI fonts
         run: bash install-ci-fonts.sh
+      - run: node browser-mandy-cat.cjs
       - run: node browser-evidence.cjs
         env:
           NUSHI_PUBLIC_SMOKE: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && '1' || '' }}

@@ -43,9 +43,10 @@ const media = [
   {file:'assets/fish-gonzui.png', width:1064, height:222},
   {file:'assets/fish-itou.png', width:1064, height:214},
   {file:'assets/fish-tenagaebi.png', width:400, height:112},
-  {file:'assets/fish-zarigani.png', width:400, height:112}
+  {file:'assets/fish-zarigani.png', width:400, height:112},
+  {file:'assets/mandy-cat.png', width:128, height:64}
 ];
-const priorMediaCount = {'v252-85':3, 'v252-92':3, 'v252-93':5, 'v252-94':10, 'v252-95':12};
+const priorMediaCount = {'v252-85':3, 'v252-92':3, 'v252-93':5, 'v252-94':10, 'v252-95':12, 'v252-96':12};
 assert.ok(priorMediaCount[oldRelease], 'Unrecognized baseline ' + oldRelease);
 const priorMedia = media.slice(0, priorMediaCount[oldRelease]);
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
