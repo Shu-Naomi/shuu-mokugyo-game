@@ -42,16 +42,18 @@ const media = [
   {file:'assets/fish-maanago.png', width:1064, height:164},
   {file:'assets/fish-gonzui.png', width:1064, height:222},
   {file:'assets/fish-itou.png', width:1064, height:214},
-  {file:'assets/fish-tenagaebi.png', width:400, height:112},
-  {file:'assets/fish-zarigani.png', width:400, height:112},
+  {species:'tenagaebi', file:'assets/fish-tenagaebi-v252-99.png', width:1930, height:816,
+    previous:{species:'tenagaebi', file:'assets/fish-tenagaebi.png', width:400, height:112}},
+  {species:'zarigani', file:'assets/fish-zarigani-v252-99.png', width:1506, height:919,
+    previous:{species:'zarigani', file:'assets/fish-zarigani.png', width:400, height:112}},
   {file:'assets/mandy-cat.png', width:128, height:64},
   {file:'assets/fish-nishikigoi.png', width:1372, height:330},
   {file:'assets/fish-mejina.png', width:1472, height:684},
   {file:'assets/fish-hoshikagami.png', width:1372, height:330}
 ];
-const priorMediaCount = {'v252-85':3, 'v252-92':3, 'v252-93':5, 'v252-94':10, 'v252-95':12, 'v252-96':12, 'v252-97':13};
+const priorMediaCount = {'v252-85':3, 'v252-92':3, 'v252-93':5, 'v252-94':10, 'v252-95':12, 'v252-96':12, 'v252-97':13, 'v252-98':16};
 assert.ok(priorMediaCount[oldRelease], 'Unrecognized baseline ' + oldRelease);
-const priorMedia = media.slice(0, priorMediaCount[oldRelease]);
+const priorMedia = media.slice(0, priorMediaCount[oldRelease]).map(item => item.previous ?? item);
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const fileHash = (directory, file) => sha256(fs.readFileSync(path.join(directory, file)));
 const mime = {html:'text/html; charset=utf-8', js:'text/javascript', css:'text/css', json:'application/json', png:'image/png', jpg:'image/jpeg', webp:'image/webp', svg:'image/svg+xml', mp3:'audio/mpeg', wav:'audio/wav'};
@@ -127,7 +129,10 @@ async function cachedEntry(page, name, file) {
 
 async function checkMedia(page, files, root) {
   const results = [];
-  for (const {file, width, height} of files) {
+  for (const {file, width, height, species} of files) {
+    if (species) {
+      assert.equal(await page.evaluate(id => ShuFishArt.species[id].asset, species), file, 'active atlas for ' + species);
+    }
     const measured = await page.evaluate(async file => {
       const response = await fetch(file, {cache:'no-store'});
       if (!response.ok) throw Error('Could not read ' + file + ' (' + response.status + ')');

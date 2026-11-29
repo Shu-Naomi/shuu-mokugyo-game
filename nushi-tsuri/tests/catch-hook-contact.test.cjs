@@ -1,0 +1,87 @@
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const {createCanvas, loadImage} = require('@napi-rs/canvas');
+const {boot} = require('./game-harness.cjs');
+const Art = require('./fixtures/current-fish-art.cjs');
+
+test('the hanging hook is seated in the painted jaw for every catch sprite and jaw state', async () => {
+  const app = boot(), w = app.window;
+  const sprite = w.document.querySelector('#catchFish');
+  let previousAsset, image;
+  const ctx = createCanvas(448, 224).getContext('2d');
+  try {
+    const entries = Object.entries(Art.species).sort((a,b) => a[1].asset.localeCompare(b[1].asset));
+    for (const [id, definition] of entries) {
+      const dedicated = id === 'shiokakure';
+      const asset = dedicated ? 'assets/shiokakure-catch.png' : definition.asset;
+      if (asset !== previousAsset) image = await loadImage(path.join(__dirname, '..', asset));
+      previousAsset = asset;
+      // Steps 0, 4 and 5 exercise the closed, half-open and open jaws.
+      for (const [step, cells, frame] of [[0,8,0], [4,3,1], [5,3,2]]) {
+        if (dedicated) {
+          ctx.canvas.width = 224; ctx.canvas.height = 124;
+          ctx.drawImage(image, frame * 224, 0, 224, 124, 0, 0, 224, 124);
+        } else {
+          ctx.canvas.width = 448; ctx.canvas.height = 224;
+          Art.draw(ctx, image, id, cells, frame, () => image);
+          w.paintedCatchLip(ctx, id, cells, frame);
+        }
+        w.renderCatchFishLife({id}, step);
+        const x = parseFloat(sprite.style.getPropertyValue('--lip-x')) * ctx.canvas.width / 100;
+        const y = parseFloat(sprite.style.getPropertyValue('--lip-y')) * ctx.canvas.height / 100;
+        assert.ok(Number.isFinite(x) && Number.isFinite(y), id+' hanging pivot');
+        const alpha = ctx.getImageData(Math.floor(x),Math.floor(y),1,1).data[3];
+        assert.ok(alpha >= 150, id + ' paints its lip at the hook on step ' + step);
+      }
+    }
+    assert.deepEqual(app.errors, []);
+  } finally { app.dispose(); }
+});
+
+test('the line and tackle follow the displayed fish throughout its landing transition', () => {
+  const app = boot(), w = app.window;
+  const scene = w.document.querySelector('#fishScene'), sprite = w.document.querySelector('#battleFish');
+  try {
+    for (const [el, width, height] of [[scene,800,320],[sprite,160,80]]) {
+      for (const [prop, value] of Object.entries({offsetWidth:width,offsetHeight:height,clientWidth:width,clientHeight:height})) {
+        Object.defineProperty(el,prop,{value,configurable:true});
+      }
+    }
+    w.eval("cast(fishingSpots[0]);beginFishing();clearInterval(timer);battle.cast=50;launchSurfaceCast();settleSurfaceCast();startFight();clearInterval(timer);finishHookReveal();surfaceCatch();");
+    const movement = w.getComputedStyle(sprite).transition;
+    assert.match(movement, /left/);
+    assert.match(movement, /top/);
+    assert.doesNotMatch(movement, /transform|\ball\b/, 'mirror the new landing drawing immediately at the end of a left turn');
+    const style = w.getComputedStyle.bind(w);
+    w.getComputedStyle = el => el === sprite ? {transform:'matrix(1,0,0,1,0,0)'} : style(el);
+    w.DOMMatrix = class { constructor() {Object.assign(this,{a:1,b:0,c:0,d:1});} };
+    scene.getBoundingClientRect = () => ({left:0,top:0,width:800,height:320});
+    let lastX;
+    for (const [left,top] of [[320,90],[200,50],[70,-24]]) {
+      sprite.getBoundingClientRect = () => ({left,top,width:160,height:80});
+      w.syncBattleFishLine();
+      const anchor = w.battleMouthAndHook();
+      assert.ok(w.document.querySelector('#linePath').getAttribute('d').endsWith(anchor.lineX+' '+anchor.lineY));
+      assert.equal(parseFloat(w.document.querySelector('#fishTackleBack').style.left), anchor.rootX/10);
+      if (lastX !== undefined) assert.ok(lastX - anchor.lineX > 100);
+      lastX = anchor.lineX;
+    }
+    assert.deepEqual(app.errors, []);
+  } finally { app.dispose(); }
+});
+
+test('painted turn headings keep their width when control passes to the reflected swimming sprite', () => {
+  const app = boot(), w = app.window;
+  try {
+    const sprite = w.document.querySelector('#battleFish');
+    // Shio-kakure previously had a separate transition rule. Check both
+    // its cascade and a fish that uses the shared battle styles.
+    for (const id of ['kasago','shiokakure']) for (const state of ['', 'turning', 'gill-wash']) {
+      sprite.className = 'battle-fish fish-' + id + ' ' + state;
+      const style = w.getComputedStyle(sprite);
+      assert.doesNotMatch(style.transition, /transform|\ball\b/, id + ' ' + state);
+      assert.doesNotMatch(style.transitionProperty, /transform|\ball\b/, id + ' ' + state);
+    }
+  } finally { app.dispose(); }
+});

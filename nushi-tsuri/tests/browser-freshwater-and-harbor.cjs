@@ -98,7 +98,7 @@ async function capture(browser,url,trip,mode) {
         return ctx.getImageData(Math.floor(x+w*u),Math.floor(y+h*v),1,1).data[3];
       });
     },trip.id);
-    assert.equal(mouthPixels.length,8);
+    assert.equal(mouthPixels.length, crustaceans ? 26 : 8, trip.id+' checks every authored view');
     assert.ok(mouthPixels.every(alpha=>alpha>=128),trip.id+' every authored hook point meets the painted fish');
     assert.equal(await page.evaluate(()=>nearbyFishingSpot()?.id),trip.spot.replace(/-(mid|deep)$/,'-shallow'));
     await tap('#action'); await tap('#wait'); await tap('#beginCast');

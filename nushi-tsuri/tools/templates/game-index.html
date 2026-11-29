@@ -4569,7 +4569,8 @@
         z-index: 4;
         filter: drop-shadow(1px 1px 0 #032135aa);
       }
-      .fish-scene.fighting .fish-tackle {
+      .fish-scene.fighting .fish-tackle,
+      .fish-scene.landing .fish-tackle {
         display: block;
       }
       .fish-scene.lure-search .battle-actions button {
@@ -4775,10 +4776,11 @@
         image-rendering: pixelated;
         transform: translate(-50%, -50%);
         transform-origin: center;
+        /* The renderer owns the facing of each complete drawing. Easing a
+           CSS reflection through zero flattens the fish at either turn seam. */
         transition:
           left 0.12s linear,
           top 0.12s linear,
-          transform 0.12s linear,
           filter 0.18s;
         filter:
           hue-rotate(var(--fish-hue, 0deg))
@@ -4879,21 +4881,10 @@
         display: block;
       }
       .battle-fish.turning {
-        transition:
-          left 0.12s linear,
-          top 0.12s linear,
-          transform 0.09s linear,
-          filter 0.18s;
         /* v82.1: renderBattleFish owns the visible turn cell.  A second CSS
            clock used to advance the same sheet independently, so the hook
            could follow the JS cell while a neighbouring mouth was painted. */
         animation: none;
-      }
-      /* The fight atlas already animates its turn. Interpolating the outer
-         reflection as well briefly displays a second, opposite-facing pose. */
-      #battleFish.fish-shiokakure {
-        transition-property: left, top, filter;
-        transition-duration: .12s, .12s, .18s;
       }
       .battle-fish.fish-moroko,
       .battle-fish.fish-aji {
@@ -5005,7 +4996,6 @@
         transition:
           left 0.1s linear,
           top 0.1s linear,
-          transform 0.1s linear,
           filter 0.1s;
         filter:
           brightness(1.24)
@@ -5020,10 +5010,11 @@
         animation-duration: 0.48s;
       }
       .battle-fish.landing {
+        /* The side drawing and its facing switch together. Interpolating
+           scaleX from a painted left turn to -1 collapses the fish to a line. */
         transition:
           left 0.72s cubic-bezier(.2,.9,.25,1),
           top 0.72s cubic-bezier(.2,.9,.25,1),
-          transform 0.72s cubic-bezier(.2,1.25,.3,1),
           opacity 0.72s;
         animation: landing-fish-kick .42s steps(7, end) infinite alternate;
         filter:
@@ -5764,23 +5755,23 @@
         left: 0;
         top: 0;
         width: 1px;
-        height: 25%;
+        height: calc(25% - 7px);
         background: linear-gradient(#d9f6ffcc, #c7e7ee88);
         box-shadow: 0 0 3px #d9fbff99;
       }
       .catch-hook {
         position: absolute;
-        z-index: 4;
-        left: -2px;
-        top: calc(25% - 4px);
-        width: 9px;
-        height: 11px;
-        border: 2px solid #d9e4e6;
-        border-top: 0;
-        border-left: 0;
-        border-radius: 0 0 8px 7px;
-        transform-origin: 2px 2px;
-        animation: catch-hook-twitch .72s ease-in-out infinite alternate;
+        z-index: 2;
+        left: -5.5px;
+        top: calc(25% - 8px);
+        width: 10px;
+        height: 13px;
+        overflow: visible;
+        fill: none;
+        stroke: #d9e4e6;
+        stroke-width: 1.35;
+        stroke-linecap: round;
+        stroke-linejoin: round;
       }
       .catch-fish-turn {
         position: absolute;
@@ -5799,8 +5790,8 @@
         top: 0;
         width: clamp(105px, min(19vw, 36vh), 190px);
         aspect-ratio: 1.8;
-        transform: translate(-90%, -56%) scale(var(--specimen-scale, 1));
-        transform-origin: 90% 56%;
+        transform: translate(calc(0% - var(--lip-x)), calc(0% - var(--lip-y))) scale(var(--specimen-scale, 1));
+        transform-origin: var(--lip-x) var(--lip-y);
         background-position: 0 0;
         background-size: 800% 100%;
         background-repeat: no-repeat;
@@ -5817,101 +5808,69 @@
       .catch-fish.fish-aji {
         width: clamp(90px, min(17vw, 34vh), 160px);
         aspect-ratio: 128 / 55;
-        transform: translate(-95.8%, -60%) scale(var(--specimen-scale, 1));
-        transform-origin: 95.8% 60%;
       }
       .catch-fish.fish-aji { --fish-hue: 0deg; }
       .catch-fish.fish-funa {
         width: clamp(100px, min(19vw, 38vh), 185px);
         aspect-ratio: 144 / 95;
-        transform: translate(-86.8%, -57.5%) scale(var(--specimen-scale, 1));
-        transform-origin: 86.8% 57.5%;
       }
       .catch-fish.fish-koi {
         width: clamp(120px, min(23vw, 42vh), 220px);
         aspect-ratio: 28 / 15;
-        transform: translate(-89.7%, -58%) scale(var(--specimen-scale, 1));
-        transform-origin: 89.7% 58%;
       }
       .catch-fish.fish-suzuki {
         width: clamp(130px, min(25vw, 44vh), 235px);
         aspect-ratio: 2 / 1;
-        transform: translate(-95%, -56%) scale(var(--specimen-scale, 1));
-        transform-origin: 95% 56%;
       }
       .catch-fish.fish-bora {
         width: clamp(130px, min(25vw, 44vh), 240px);
         aspect-ratio: 2 / 1;
-        transform: translate(-95.8%, -55%) scale(var(--specimen-scale, 1));
-        transform-origin: 95.8% 55%;
       }
       .catch-fish.fish-mebaru {
         width: clamp(108px, min(20vw, 39vh), 198px);
         height: 54px;
         height: clamp(54px, min(10vw, 19.5vh), 99px);
         aspect-ratio: 2 / 1;
-        transform: translate(-87%, -56%) scale(var(--specimen-scale, 1));
-        transform-origin: 87% 56%;
       }
       .catch-fish.fish-bass {
         width: clamp(120px, min(23vw, 42vh), 220px);
         aspect-ratio: 2 / 1;
-        transform: translate(-94%, -56%) scale(var(--specimen-scale, 1));
-        transform-origin: 94% 56%;
       }
       .catch-fish.fish-kurodai {
         width: clamp(125px, min(24vw, 43vh), 230px);
         aspect-ratio: 2 / 1;
-        transform: translate(-86.5%, -56%) scale(var(--specimen-scale, 1));
-        transform-origin: 86.5% 56%;
       }
       .catch-fish.fish-ayu {
         width: clamp(95px, min(18vw, 35vh), 170px);
         aspect-ratio: 2 / 1;
-        transform: translate(-94.4%, -58%) scale(var(--specimen-scale, 1));
-        transform-origin: 94.4% 58%;
       }
       .catch-fish.fish-yamame {
         width: clamp(105px, min(20vw, 38vh), 185px);
         aspect-ratio: 2 / 1;
-        transform: translate(-93%, -57%) scale(var(--specimen-scale, 1));
-        transform-origin: 93% 57%;
       }
       .catch-fish.fish-nijimasu {
         width: clamp(115px, min(21vw, 40vh), 205px);
         aspect-ratio: 2 / 1;
-        transform: translate(-93%, -57%) scale(var(--specimen-scale, 1));
-        transform-origin: 93% 57%;
       }
       .catch-fish.fish-namazu {
         width: clamp(135px, min(26vw, 44vh), 245px);
         aspect-ratio: 2 / 1;
-        transform: translate(-81.3%, -57%) scale(var(--specimen-scale, 1));
-        transform-origin: 81.3% 57%;
       }
       .catch-fish.fish-unagi {
         width: clamp(140px, min(27vw, 44vh), 265px);
         aspect-ratio: 2 / 1;
-        transform: translate(-93%, -56%) scale(var(--specimen-scale, 1));
-        transform-origin: 93% 56%;
       }
       .catch-fish.fish-hirame {
         width: clamp(135px, min(27vw, 45vh), 250px);
         aspect-ratio: 2 / 1;
-        transform: translate(-94.4%, -57%) scale(var(--specimen-scale, 1));
-        transform-origin: 94.4% 57%;
       }
       .catch-fish.fish-kasago {
         width: clamp(115px, min(22vw, 40vh), 210px);
         aspect-ratio: 8 / 5;
-        transform: translate(-97.2%, -56%) scale(var(--specimen-scale, 1));
-        transform-origin: 97.2% 56%;
       }
       .catch-fish.fish-nushi {
         width: clamp(145px, min(28vw, 46vh), 260px);
         aspect-ratio: 48 / 35;
-        transform: translate(-87%, -57.5%) scale(var(--specimen-scale, 1));
-        transform-origin: 87% 57.5%;
         filter:
           brightness(1.18)
           saturate(1.2)
@@ -6144,9 +6103,6 @@
       @keyframes landing-fish-kick {
         from { background-position-x: 0%; }
         to { background-position-x: 100%; }
-      }
-      @keyframes catch-hook-twitch {
-        100% { transform: rotate(7deg) translateY(1px); }
       }
       @media (orientation: portrait) {
         .landscape-warning {
@@ -6569,7 +6525,7 @@
     </section>
     <section id="game" class="screen game">
       <header class="hud">
-        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-98</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
+        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-99</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
         ><span id="weather" class="hud-weather" role="status" aria-label="今日の天気：晴れ">晴れ</span><span><span class="ui-inline-art" data-ui-art="ui:coin" aria-hidden="true"></span> <b id="money">300</b>円</span
         ><span><i id="hudBaitArt" aria-hidden="true"></i><b id="bait">5</b></span
         ><span id="boatHud" hidden></span><span class="grow"><span class="ui-inline-art" data-ui-art="extra:fishingRod" aria-hidden="true"></span> <b id="rod">竹の竿</b></span
@@ -6932,7 +6888,10 @@
                   <canvas class="fish-frame-canvas" aria-hidden="true"></canvas>
                 </div>
               </div>
-              <i class="catch-hook"></i>
+              <svg class="catch-hook" viewBox="0 0 10 13" aria-hidden="true">
+                <circle cx="6" cy="1" r=".8"/>
+                <path d="M6 2 C4.8 4 2.2 6.5 2.2 9 Q2.3 12 5.4 11.3 Q7.4 10.8 6 8"/>
+              </svg>
             </div>
           </div>
           <div class="catch-copy">
@@ -7532,8 +7491,8 @@
     <script src="save-slots.js?v=252-1"></script>
     <script src="title-flow.js?v=252-1"></script>
     <script src="nushi-atlas.js?v=202-1"></script>
-    <script src="fish-additions-252-98.js?v=252-98"></script>
-    <script src="fish-art-252-96.js?v=252-96"></script>
+    <script src="fish-additions-252-99.js?v=252-99"></script>
+    <script src="fish-art-252-99.js?v=252-99"></script>
     <script src="tackle-art.js?v=252-82"></script>
     <script src="item-art.js?v=252-28"></script>
     <script src="item-object-art.js?v=252-28"></script>
@@ -11998,6 +11957,38 @@
         }
         return canvas;
       }
+      const catchLipCache = new Map();
+      function paintedCatchLip(context, artId, cells, frame) {
+        // Tail strokes keep the head still. The closed, part-open and open
+        // jaws may each leave different transparent padding around the lip.
+        const jaw = cells === 3 ? frame : 0;
+        const key = artId + "/" + jaw;
+        if (catchLipCache.has(key)) return catchLipCache.get(key);
+        const target = ShuFishArt.pose(artId, cells, frame).target;
+        const {width, height} = context.canvas;
+        const radius = 22, side = radius * 2 + 1;
+        const x0 = Math.round(target[0] * width) - radius;
+        const y0 = Math.round(target[1] * height) - radius;
+        const {data} = context.getImageData(x0, y0, side, side);
+        let point = target, best = Infinity;
+        for (let y = 1; y < side - 1; y++) for (let x = 1; x < side - 1; x++) {
+          const distance = (x - radius) ** 2 + (y - radius) ** 2;
+          if (distance >= best) continue;
+          const alpha = (y * side + x) * 4 + 3;
+          // Seat the point within the painted lip, clear of antialiasing
+          // and single-pixel whiskers at the edge of the source drawing.
+          if (Math.min(data[alpha], data[alpha-4], data[alpha+4],
+              data[alpha-side*4], data[alpha+side*4]) < 150) continue;
+          best = distance;
+          point = [(x0+x+.5)/width, (y0+y+.5)/height];
+        }
+        if (best < Infinity) catchLipCache.set(key, point);
+        return point;
+      }
+      function setHangingFishLip(element, point) {
+        element.style.setProperty("--lip-x", point[0] * 100 + "%");
+        element.style.setProperty("--lip-y", point[1] * 100 + "%");
+      }
       function drawFishAtlasFrame(
         element,
         spriteAsset,
@@ -12035,6 +12026,11 @@
               ? ShuFishArt.drawPortrait(context,image,artId)
               : ShuFishArt.draw(context,image,artId,spriteCells,spriteFrame,resolveImage,{swimFrame,resistanceBend,swimEffort,tailCurl});
             if(painted===false)return;
+            if (element.id === "catchFish") {
+              setHangingFishLip(element, paintedCatchLip(context, artId, spriteCells, spriteFrame));
+            } else if (element.id === "battleFish" && battle?.phase === "landing") {
+              battle.landingLip = paintedCatchLip(context, artId, spriteCells, spriteFrame);
+            }
             ShuAquariumLife.decorate(context,aquariumLook,aquariumPose);
             canvas.dataset.artPaintKey=key;
           };
@@ -22640,6 +22636,11 @@
             ? fishMouthAssets[f.id]
             : fishMouthPartAssets[f.id] || fishMouthAssets[f.id]
           : fishCatchAssets[f.id] || fishAssets[f.id];
+        // Shio-kakure's dedicated catch strip has 224 × 124 cells with
+        // its lower lip at the same point in all eight drawings.
+        setHangingFishLip(hangingFish, f.id === "shiokakure"
+          ? [198.5 / 224, 73.5 / 124]
+          : catchLipCache.get(f.id + "/" + (cells === 3 ? frame : 0)) || ShuFishArt.pose(f.id, cells, frame).target);
         const standaloneAsset = standaloneFishFrameAsset(
           f.id,
           asset,
@@ -22959,14 +22960,14 @@
         stopBattleFishArt();
         const paint=now=>{
           battleArtAnimationFrame=0;
-          if(!battle||!["fight","escape","lure","interest","bite"].includes(battle.phase))return;
+          if(!battle||!["fight","landing","escape","lure","interest","bite"].includes(battle.phase))return;
           if(!document.hidden&&!battle.pausedAt){
             if(now-battleArtLastPaintAt>=32){
               battleArtLastPaintAt=now;
               if(["fight","escape"].includes(battle.phase))renderBattleFish();
-              renderUnderwaterTravel();
+              if(battle.phase!=="landing")renderUnderwaterTravel();
             }
-            if(battle.phase==="fight")syncBattleFishLine();
+            if(battle.phase==="fight" || battle.phase==="landing")syncBattleFishLine();
           }
           battleArtAnimationFrame=requestAnimationFrame(paint);
         };
@@ -23171,14 +23172,13 @@
         const hookPoseFrame = Number(
           fishElement.dataset.hookPoseFrame ?? spriteFrame,
         );
-        const pose = ShuFishArt.species[battle.f.id]&&(spriteMode==='turn'||spriteMode==='mouth')
-          ? ShuFishArt.hookPose(battle.f.id,spriteMode==='turn'?7:3,hookPoseFrame)
-          : fishHookPoseOverrides[battle.f.id]?.[spriteMode]?.[hookPoseFrame] ||
-          fishHookPoseFrames[spriteMode]?.[hookPoseFrame];
-        let mouthProjection = spriteMode === "turn" && pose
-          ? pose.xScale
-          : facing * (pose?.xScale || 1);
-        const mouthYOffset = pose?.yOffset || 0;
+        const artId = ShuFishArt.fightVariants[battle.f.id] || battle.f.id;
+        const cells = spriteMode === "turn" ? 7 : spriteMode === "mouth" ? 3 : 8;
+        const point = battle.phase === "landing" && battle.landingLip
+          ? battle.landingLip : ShuFishArt.pose(artId, cells, hookPoseFrame).target;
+        const localX = point[0] - .5, localY = point[1] - .5;
+        const frameFacing = spriteMode === "turn" ? 1 : facing;
+        let mouthProjection = frameFacing * localX / ShuFishArt.headOffset;
         const visual = battleFishVisualPose();
         const scale = visual.displayScale;
         let angle = visual.rotation;
@@ -23190,11 +23190,9 @@
         // the exact responsive sprite size, then convert to the line SVG's
         // deliberately stretched 1000 x 500 coordinate space.
         const localMouthX =
-          profile.x * fishElement.offsetWidth * scale *
-          visual.stretch *
-          mouthProjection;
+          localX * fishElement.offsetWidth * scale * visual.stretch * frameFacing;
         const localMouthY =
-          (profile.y + mouthYOffset) * fishElement.offsetHeight * scale *
+          localY * fishElement.offsetHeight * scale *
           visual.squash;
         let rotatedMouthX = localMouthX * cos - localMouthY * sin;
         let rotatedMouthY = localMouthX * sin + localMouthY * cos;
@@ -23209,8 +23207,8 @@
               // CSS is still moving/turning the sprite between battle ticks.
               // Attach to that displayed pose, rather than its future target.
               const projection=mouthProjection/visual.displayFacing;
-              const x=profile.x*fishElement.offsetWidth*projection;
-              const y=(profile.y+mouthYOffset)*fishElement.offsetHeight;
+              const x=localX*fishElement.offsetWidth*frameFacing/visual.displayFacing;
+              const y=localY*fishElement.offsetHeight;
               rotatedMouthX=matrix.a*x+matrix.c*y;rotatedMouthY=matrix.b*x+matrix.d*y;
               const down=Math.hypot(matrix.c,matrix.d)||1;
               cos=matrix.d/down;sin=-matrix.c/down;angle=Math.atan2(sin,cos)*180/Math.PI;
@@ -23223,16 +23221,10 @@
         const tackleFacing = Math.abs(mouthProjection) > 0.06
           ? Math.sign(mouthProjection)
           : battle.turning?.to || facing;
-        const lipX = clampBattle(
-          (centerX+rotatedMouthX)*1000/sceneWidth,
-          20,
-          990,
-        );
-        const lipY = clampBattle(
-          (centerY+rotatedMouthY)*500/sceneHeight,
-          48,
-          490,
-        );
+        // The lip can pass the viewport edge during the landing leap.
+        // The water layer clips fish and tackle together at that edge.
+        const lipX = (centerX+rotatedMouthX)*1000/sceneWidth;
+        const lipY = (centerY+rotatedMouthY)*500/sceneHeight;
 
         const outwardX = mouthProjection * cos;
         const outwardY = mouthProjection * sin;
@@ -23240,8 +23232,8 @@
         const downY = cos;
         const insetX=-outwardX*profile.inset+downX*profile.drop;
         const insetY=-outwardY*profile.inset+downY*profile.drop;
-        const rootX=clampBattle(lipX+insetX*1000/sceneWidth,20,990);
-        const rootY=clampBattle(lipY+insetY*500/sceneHeight,48,490);
+        const rootX=lipX+insetX*1000/sceneWidth;
+        const rootY=lipY+insetY*500/sceneHeight;
 
         // The shank lives behind the fish and begins just inside the lower
         // lip.  The long line ends at its tiny eye; the front layer shows only
@@ -23250,21 +23242,12 @@
         const hookEyeY = -4 * profile.tackleScale;
         const rotatedEyeX = hookEyeX * cos - hookEyeY * sin;
         const rotatedEyeY = hookEyeX * sin + hookEyeY * cos;
-        const lineX = clampBattle(
-          rootX + rotatedEyeX * 1000 / sceneWidth,
-          20,
-          995,
-        );
-        const lineY = clampBattle(
-          rootY + rotatedEyeY * 500 / sceneHeight,
-          45,
-          495,
-        );
+        const lineX = rootX + rotatedEyeX * 1000 / sceneWidth;
+        const lineY = rootY + rotatedEyeY * 500 / sceneHeight;
         return {
           rootX,
           rootY,
-          // Unclipped sprite-relative offsets also work as the fish enters
-          // from outside the view, where line coordinates are edge-clamped.
+          // Sprite-relative offsets are also used during the lure approach.
           offsetPercentX:(visual.offsetX+rotatedMouthX+insetX)*100/sceneWidth,
           offsetPercentY:(visual.offsetY+rotatedMouthY+insetY)*100/sceneHeight,
           lineX,
@@ -23699,14 +23682,14 @@
         setIconText($("#battleMsg"), battle.ten >= 85 ? UiExtraArt.get("warning") : "", "針："+ShuFishing.hookState(battle)+"。 "+tension+recovery+messages[phase]);
       }
       function syncBattleFishLine() {
-        if(!battle||battle.phase!=="fight")return;
-        const slack=battle.fightMode==="nushi"?battle.lineSlack:battle.calm;
+        if(!battle || (battle.phase!=="fight" && battle.phase!=="landing"))return;
+        const slack=battle.phase==="fight" && (battle.fightMode==="nushi"?battle.lineSlack:battle.calm);
         const anchor = battleMouthAndHook();
         const linePath = $("#linePath");
         linePath.setAttribute(
           "d",
-          slack
-            ? `M 150 48 Q 250 118 190 205 Q 270 310 ${anchor.lineX} ${anchor.lineY}`
+          battle.phase === "landing" ? `M 150 48 Q 162 42 ${anchor.lineX} ${anchor.lineY}`
+            : slack ? `M 150 48 Q 250 118 190 205 Q 270 310 ${anchor.lineX} ${anchor.lineY}`
             : `M 150 48 Q 285 150 ${anchor.lineX} ${anchor.lineY}`,
         );
         linePath.classList.toggle("slack", slack);
@@ -23819,10 +23802,7 @@
         $("#battleMsg").textContent = battle.practice
           ? "サム「そう、それでいい！ゆっくり水面へ寄せられたな」"
           : "左の水面まで巻き上げた！釣り上げ成功！";
-        $("#linePath").setAttribute(
-          "d",
-          `M 150 48 Q 162 42 ${battle.surfaceX * 10} ${battle.surfaceY * 5}`,
-        );
+        syncBattleFishLine();
         showSurfaceSplash();
         playGameAudioSample("fishCatch", { restart: true });
         vibrate([80, 35, 80, 35, 150]);
@@ -25179,7 +25159,7 @@
       setInterval(advancePetSceneFrame, 60);
       setInterval(advanceDogCareScene, 60);
       if (new URLSearchParams(location.search).get("villageReference") !== "1" && "serviceWorker" in navigator)
-        navigator.serviceWorker.register("./sw.js?v=252-98").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=252-99").catch(() => {});
 
       worldLife=ShuWorldLife.create({map:$('#map'),state:()=>s,environment:gameSceneryEnvironment,
         visible:()=>!villageSaveSuspended&&!document.hidden&&!playerHomeIsActive()&&!battle&&!document.querySelector('.modal.open')&&$('#game').classList.contains('active'),walkable:isWalkableWorld});

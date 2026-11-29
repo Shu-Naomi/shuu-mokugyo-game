@@ -145,12 +145,15 @@ test("the hook anchor matches the rendered transform for every fish, facing, pos
         const [dx, dy, angle, scaleX, scaleY, scale] = transform.slice(1).map(Number);
         const data = read(window, `(() => {
           const el=$("#battleFish"), mode=el.dataset.spriteMode, frame=Number(el.dataset.hookPoseFrame ?? el.dataset.spriteFrame);
-          return { profile:fishMouthProfiles[battle.f.id], pose:fishHookPoseOverrides[battle.f.id]?.[mode]?.[frame] || fishHookPoseFrames[mode]?.[frame], mode };
+          const art = ShuFishArt.fightVariants[battle.f.id] || battle.f.id;
+          const point = ShuFishArt.pose(art, mode === "turn" ? 7 : mode === "mouth" ? 3 : 8, frame).target;
+          return { profile:fishMouthProfiles[battle.f.id], point, headOffset:ShuFishArt.headOffset, mode };
         })()`);
-        const { profile, pose } = data;
-        const projection = data.mode === "turn" ? pose.xScale : facing * (pose?.xScale || 1);
-        const px = profile.x * 180 * scale * Math.abs(scaleX) * projection;
-        const py = (profile.y + (pose?.yOffset || 0)) * 100 * scale * scaleY;
+        const { profile, point } = data;
+        const x = (point[0] - .5) * (data.mode === "turn" ? 1 : facing);
+        const projection = x / data.headOffset;
+        const px = x * 180 * scale * Math.abs(scaleX);
+        const py = (point[1] - .5) * 100 * scale * scaleY;
         const rad = angle * Math.PI / 180, cos = Math.cos(rad), sin = Math.sin(rad);
         const lipX = width * .5 + dx + px * cos - py * sin;
         const lipY = height * .54 + dy + px * sin + py * cos;
