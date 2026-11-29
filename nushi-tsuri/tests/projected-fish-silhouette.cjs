@@ -1,7 +1,7 @@
 const currentScripts = require('./fixtures/current-game-scripts.cjs');
 const path=require('node:path'),M=currentScripts.load('fish-motion');
 const {runInNewContext}=require('node:vm'),fs=require('node:fs');
-const reference={ShuFishAdditions:currentScripts.load('fish-additions'),ShuFishMotion:{
+const reference={atob,ShuFishAdditions:currentScripts.load('fish-additions'),ShuFishCorrespondence:currentScripts.load('fish-correspondence'),ShuFishMotion:{
  profile:id=>({...M.profile(id),amplitude:0,fin:0})
 }};
 runInNewContext(fs.readFileSync(path.join(__dirname,'..',currentScripts.file('fish-art')),'utf8'),reference);

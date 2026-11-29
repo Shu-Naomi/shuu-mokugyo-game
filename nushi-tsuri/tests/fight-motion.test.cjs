@@ -127,3 +127,24 @@ test('an old cached motion module falls back safely during an interrupted update
   assert.deepEqual(app.errors,[]);
  }finally{app.dispose();}
 });
+
+test('the tail stays attached across the old mid-oblique source switch',async()=>{
+  const ctx=createCanvas(448,224).getContext('2d');
+  for(const id of ['nigoi','shirogisu','ainame']){
+    const sheet=await loadImage(path.join(__dirname,'..',A.assets(id)[0]));
+    for(const heading of [1.5,4.5]){
+      const spans=[];
+      for(const yaw of [heading-1/16,heading,heading+1/16]){
+        assert.ok(A.draw(ctx,sheet,id,7,yaw,()=>sheet,{swimFrame:3.1,swimEffort:1.25,swimDrive:.6}));
+        const data=ctx.getImageData(0,0,448,224).data;
+        let left=448,right=-1;
+        for(let i=0;i<448*224;i++)if(data[i*4+3]>=150){
+          left=Math.min(left,i%448);right=Math.max(right,i%448);
+        }
+        assert.ok(right>left,id+' visible');
+        spans.push(right-left+1);
+      }
+      assert.ok(Math.max(...spans)-Math.min(...spans)<32,id+' has a continuous oblique span');
+    }
+  }
+});

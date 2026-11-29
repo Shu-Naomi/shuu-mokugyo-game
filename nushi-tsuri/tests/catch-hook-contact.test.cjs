@@ -5,6 +5,39 @@ const {createCanvas, loadImage} = require('@napi-rs/canvas');
 const {boot} = require('./game-harness.cjs');
 const Art = require('./fixtures/current-fish-art.cjs');
 
+test('fight breathing moves the jaw while the upper lip and flank stay registered',async()=>{
+  const ctx=createCanvas(448,224).getContext('2d');
+  const images=new Map();
+  for(const base of Object.keys(Art.species)){
+    if(base==='ishidai')continue; // Uses its dedicated hand-registered jaw cells.
+    const id=Art.fightVariants[base]||base,asset=Art.assets(id)[0];
+    if(!images.has(asset))images.set(asset,await loadImage(path.join(__dirname,'..',asset)));
+    const image=images.get(asset),motion={swimFrame:1.75,swimDrive:.74};
+    const paint=(cells,frame)=>{
+      Art.draw(ctx,image,id,cells,frame,()=>image,motion);
+      return ctx.getImageData(0,0,448,224).data;
+    };
+    const closed=paint(8,0);
+    const lip=Art.fightLip(id,Art.pose(id,8,0,true));
+    const x=Math.floor(lip[0]*448),y=Math.floor(lip[1]*224);
+    let previous=closed;
+    for(const jaw of [1,2]){
+      const frame=paint(3,jaw);
+      assert.deepEqual(Art.fightLip(id,Art.pose(id,3,jaw,true)),lip,id+' fixed upper lip');
+      assert.ok(frame[(y*448+x)*4+3]>=150,id+' hook touches the painted lip');
+      let moving=0,outside=0;
+      for(let i=0;i<frame.length;i+=4){
+        if(frame[i]===previous[i] && frame[i+1]===previous[i+1] && frame[i+2]===previous[i+2] && frame[i+3]===previous[i+3])continue;
+        moving++;
+        if(Math.abs((i/4)%448-x)>42 || Math.abs(Math.floor(i/1792)-y)>36)outside++;
+      }
+      assert.ok(moving>0,id+' distinct breath '+jaw);
+      assert.equal(outside,0,id+' body and fins remain on the same pixels');
+      previous=frame;
+    }
+  }
+});
+
 test('the hanging hook is seated in the painted jaw for every catch sprite and jaw state', async () => {
   const app = boot(), w = app.window;
   const sprite = w.document.querySelector('#catchFish');

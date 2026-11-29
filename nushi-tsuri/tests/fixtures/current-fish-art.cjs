@@ -8,6 +8,7 @@ const {compileFunction} = require('node:vm');
 const runtime = {
   ShuFishAdditions: currentScripts.load('fish-additions'),
   ShuFishMotion: currentScripts.load('fish-motion'),
+  ShuFishCorrespondence: currentScripts.load('fish-correspondence'),
 };
 const renderer = join(__dirname, '../..', currentScripts.file('fish-art'));
 compileFunction(readFileSync(renderer, 'utf8'), ['globalThis', 'module'], {filename: renderer})(runtime, undefined);

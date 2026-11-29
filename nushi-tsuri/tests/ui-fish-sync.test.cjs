@@ -146,7 +146,8 @@ test("the hook anchor matches the rendered transform for every fish, facing, pos
         const data = read(window, `(() => {
           const el=$("#battleFish"), mode=el.dataset.spriteMode, frame=Number(el.dataset.hookPoseFrame ?? el.dataset.spriteFrame);
           const art = ShuFishArt.fightVariants[battle.f.id] || battle.f.id;
-          const point = ShuFishArt.pose(art, mode === "turn" ? 7 : mode === "mouth" ? 3 : 8, frame).target;
+          const pose = ShuFishArt.pose(art, mode === "turn" ? 7 : mode === "mouth" ? 3 : 8, frame, true);
+          const point = ShuFishArt.fightLip(art,pose);
           return { profile:fishMouthProfiles[battle.f.id], point, headOffset:ShuFishArt.headOffset, mode };
         })()`);
         const { profile, point } = data;
