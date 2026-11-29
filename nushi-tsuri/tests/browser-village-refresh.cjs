@@ -163,19 +163,36 @@ module.exports=async function villageRefresh(url,screen){
   assert.deepEqual(await value('s.petLife.raceTreats'),{launch:0,finish:0,sampled:false});
   await canPress('#danRaceSamples');await press('#danRaceSamples');
   assert.deepEqual(await value('s.petLife.raceTreats'),{launch:1,finish:1,sampled:true});
-  await page.locator('#danEntrantPicker').selectOption('pet-1');
+  assert.equal(await page.locator('#danEntrantPicker option[value="pet-1"]').count(),0);
+  const grass=page.locator('[data-dan-course="gate"]');
+  assert.equal(await grass.locator('.dan-race-lane .dan-race-gate').count(),3);
+  await canPress('#danRaceDesk');await press('#danRaceDesk');
+  await page.locator('#danAthletePicker').selectOption('pet-1');
+  await canPress('#danRegisterAthlete');await press('#danRegisterAthlete');
+  await canPress('#danTrain-obstacle');await press('#danTrain-obstacle');
+  assert.match(await page.locator('#danTrain-obstacle').innerText(),/Lv 1\/5/);
+  assert.equal(await page.locator('.dan-stable-lesson:disabled').count(),3);
+  await shot('race-training');await press('#danRaceDesk');
+  assert.equal(await page.locator('#danEntrantPicker').inputValue(), 'pet-1');
   await canPress('#danCoursePicker');await page.locator('#danCoursePicker').selectOption('mill');
   await canPress('#danRoutePicker');await page.locator('#danRoutePicker').selectOption('bank');
   await canPress('#danRaceStart');await press('#danRaceStart');
   const course=page.locator('[data-dan-course="mill"][data-flow]');
   await course.waitFor({state:'visible'});
+  assert.equal(await course.locator('.dan-race-start-gate .dan-race-board').count(),3);
+  await page.clock.runFor(700);
+  assert.deepEqual(await course.locator('[data-racer]').evaluateAll(nodes=>nodes.map(n=>Number(n.dataset.progress))),[0,0,0]);
+  assert.ok(await page.locator('#danRaceSpurt').isDisabled());
+  await page.clock.runFor(1500);
   const flow=new Set();
   for(let i=0;i<18;i++){
    flow.add(await course.getAttribute('data-flow'));await page.clock.runFor(200);
   }
   assert.deepEqual([...flow].sort(),['calm','surge','warning'],'the mill telegraphs its current on screen');
   for(const art of ['.dan-race-wheel','.dan-race-island','.dan-race-flow']){
-   assert.ok(await course.locator(art).isVisible(),'visible course feature '+art);
+   const features=course.locator('.dan-race-lane '+art);
+   assert.equal(await features.count(),3);
+   for(const feature of await features.all())assert.ok(await feature.isVisible(),'visible course feature '+art);
   }
   await shot('race-running');
   await page.clock.runFor(22000);

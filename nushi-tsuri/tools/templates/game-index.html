@@ -6494,7 +6494,7 @@
     <link rel="stylesheet" href="field-guide.css?v=248-2" />
     <link rel="stylesheet" href="village-guide.css?v=252-5" />
     <link rel="stylesheet" href="mandy-cat.css?v=252-97" />
-    <link rel="stylesheet" href="village-fish-games.css?v=252-84" />
+    <link rel="stylesheet" href="village-fish-games-252-104.css?v=252-104" />
     <link rel="stylesheet" href="pet-life.css?v=252-84" />
     <link rel="stylesheet" href="lake-story.css?v=206-1" />
     <link rel="stylesheet" href="lake-research.css?v=252-6" />
@@ -6569,7 +6569,7 @@
     </section>
     <section id="game" class="screen game">
       <header class="hud">
-        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-103</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
+        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-104</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
         ><span id="weather" class="hud-weather" role="status" aria-label="今日の天気：晴れ">晴れ</span><span><span class="ui-inline-art" data-ui-art="ui:coin" aria-hidden="true"></span> <b id="money">300</b>円</span
         ><span><i id="hudBaitArt" aria-hidden="true"></i><b id="bait">5</b></span
         ><span id="boatHud" hidden></span><span class="grow"><span class="ui-inline-art" data-ui-art="extra:fishingRod" aria-hidden="true"></span> <b id="rod">竹の竿</b></span
@@ -7423,7 +7423,7 @@
       </main>
       <section class="modal village-fish-games" id="villageFishGames" role="dialog" aria-modal="true" aria-labelledby="villageFishTitle">
         <div class="panel village-fish-panel">
-          <header class="village-fish-header"><h2 id="villageFishTitle"></h2><button type="button" data-close>村へ戻る</button></header>
+          <header class="village-fish-header"><h2 id="villageFishTitle"></h2><button type="button" id="danRaceDesk" hidden>選手登録・訓練</button><button type="button" data-close>村へ戻る</button></header>
           <div id="villageFishBody" class="village-fish-body"></div>
         </div>
       </section>
@@ -7515,7 +7515,7 @@
     <script src="compact-ui.js?v=252-84"></script>
     <script src="pet-life-ui.js?v=252-84"></script>
     <script src="village-fish-cards.js?v=252-84"></script>
-    <script src="village-fish-race.js?v=252-84"></script>
+    <script src="village-fish-race-252-104.js?v=252-104"></script>
     <script src="tackle-balance-252-98.js?v=252-98"></script>
     <script src="fishing-duel-252-98.js?v=252-98"></script>
     <script src="underwater-camera.js?v=246-1"></script>
@@ -15234,7 +15234,7 @@
           {
             id: "west-shrine", x: 36, y: 61, radius: 8,
             interaction: danRaceFront.interaction, facing: "up",
-            hint: "ダンの魚レース場。Aで水草の門に出走する。",
+            hint: "ダンの魚レース場。Aで選手の登録・訓練とレースへ。",
             fishGame: "race",
           },
           {
@@ -19265,9 +19265,31 @@
       }
       let villageFishController = null;
       let villageFishRunSerial = 0;
+      const danPracticeNames = {pace:"巡航", obstacle:"障害越え", dash:"ダッシュ"};
+      const danPracticeCap = 5;
+      function danRaceRoster(saved) {
+        if (!Array.isArray(saved)) return [];
+        // Boarding pauses competition. Keep the same registration for the
+        // returning individual, but never pass it on to a replacement fish.
+        const owned = new Map(ShuPetLife.allFish(s).map(f => [f.uid, f.species]));
+        const seen = new Set(), roster = [];
+        for (const row of saved) {
+          if (!row || !owned.has(row.uid) || owned.get(row.uid) !== row.species || seen.has(row.uid)) continue;
+          seen.add(row.uid);
+          const lesson = {};
+          for (const key of Object.keys(danPracticeNames)) {
+            const value = row.lesson?.[key];
+            lesson[key] = Number.isSafeInteger(value) ? Math.max(0, Math.min(danPracticeCap, value)) : 0;
+          }
+          roster.push({uid:row.uid, species:row.species, lesson,
+            practicedDay:Number.isSafeInteger(row.practicedDay) ? row.practicedDay : -1});
+        }
+        return roster;
+      }
       function villageFishBook() {
         const data = s.villageFishGames;
         return {
+          athletes: danRaceRoster(data?.athletes),
           raceBests: Array.isArray(data?.raceBests) ? data.raceBests.filter(row =>
             row && typeof row.uid === "string" && typeof row.species === "string" &&
             typeof row.course === "string" && Number.isSafeInteger(row.timeCs) && row.timeCs > 0) : [],
@@ -19306,19 +19328,51 @@
         if (villageSaveSuspended || battle || document.querySelector(".modal.open")) return;
         const modal = $("#villageFishGames"), host = $("#villageFishBody");
         const isRace = game === "race";
-        const entrants = s.petLife.fish.map(specimen => {
-          const generation = petUi.generationOf(specimen);
-          return {
-            uid: specimen.uid, species: specimen.species, specimen,
-            name: ShuPetLife.individualName(specimen, petCatalog),
-            speciesName: ShuPetLife.displayName(specimen, petCatalog),
-            generation, generationLabel: generation === null ? "世代不明" : `第${generation}世代`,
-          };
-        });
+        function raceCandidates() {
+          const today = gameClockAt(s.gameMinutes).dayIndex;
+          const roster = new Map(danRaceRoster(s.villageFishGames?.athletes).map(row => [row.uid, row]));
+          return s.petLife.fish.map(specimen => {
+            const athlete = roster.get(specimen.uid), generation = petUi.generationOf(specimen);
+            return {
+              uid: specimen.uid, species: specimen.species, specimen,
+              name: ShuPetLife.individualName(specimen, petCatalog),
+              speciesName: ShuPetLife.displayName(specimen, petCatalog),
+              generation, generationLabel: generation === null ? "世代不明" : `第${generation}世代`,
+              registered: !!athlete, lesson: athlete?.lesson ?? {pace:0, obstacle:0, dash:0},
+              trainedToday: athlete?.practicedDay === today,
+            };
+          });
+        }
         let currentRun = null;
         let finishedRun = null;
         const context = {
-          entrants: () => entrants,
+          entrants: () => raceCandidates().filter(f => f.registered),
+          raceCandidates,
+          registerAthlete(uid) {
+            const specimen = s.petLife.fish.find(f => f.uid === uid);
+            if (!specimen) return {ok:false, message:"水槽にいる自分の魚を選んでね。"};
+            const book = villageFishBook();
+            if (book.athletes.some(f => f.uid === uid)) return {ok:false, message:"この魚はもう選手登録しているよ。"};
+            book.athletes.push({uid, species:specimen.species, lesson:{pace:0, obstacle:0, dash:0}, practicedDay:-1});
+            return storeVillageFishBook(book)
+              ? {ok:true, message:`${ShuPetLife.individualName(specimen, petCatalog)}を選手登録したよ！`}
+              : {ok:false, message:"選手登録を保存できなかったよ。もう一度試してね。"};
+          },
+          trainAthlete(uid, key) {
+            const book = villageFishBook(), athlete = book.athletes.find(row => row.uid === uid);
+            if (!athlete || !s.petLife.fish.some(f => f.uid === uid && f.species === athlete.species)) {
+              return {ok:false, message:"水槽にいる登録選手を選んでね。"};
+            }
+            if (!Object.hasOwn(danPracticeNames, key)) return {ok:false, message:"練習メニューを選んでね。"};
+            const today = gameClockAt(s.gameMinutes).dayIndex;
+            if (athlete.practicedDay === today) return {ok:false, message:"この魚は今日の練習を終えたよ。"};
+            if (athlete.lesson[key] >= danPracticeCap) return {ok:false, message:"この練習は最高レベルに達しているよ。"};
+            athlete.lesson[key]++;
+            athlete.practicedDay = today;
+            return storeVillageFishBook(book)
+              ? {ok:true, message:`${danPracticeNames[key]}がレベル${athlete.lesson[key]}に上がったよ！`}
+              : {ok:false, message:"練習結果を保存できなかったよ。もう一度試してね。"};
+          },
           getSampleStatus: () => s.petLife.raceTreats?.sampled === true,
           claimSamples: () => ShuPetLife.claimRaceSamples(s, () => save()),
           getRaceBest: (uid, course) =>
@@ -19355,6 +19409,9 @@
           fishName: species => petCatalog.find(f => f.id === species)?.name ?? "魚",
           drawFish: (element, species, frame = 0, specimen = null) =>
             drawAquariumSprite(element, species, frame, {spriteMode: "swim", yaw: 0}, specimen),
+          playStartSignal() {
+            scheduleAudioTone({frequency:785, endFrequency:880, duration:.24, volume:.075, attack:.009, release:.06});
+          },
           newRunId() {
             currentRun = globalThis.crypto?.randomUUID?.() ?? `race-${Date.now()}-${++villageFishRunSerial}`;
             finishedRun = null;
@@ -19370,7 +19427,7 @@
             if (!Number.isSafeInteger(timeCs) || timeCs < 1) return null;
             const eligible = rental
               ? ["funa", "ayu"].includes(species) && uid === "rental-" + species
-              : entrants.some(f => f.uid === uid && f.species === species);
+              : raceCandidates().some(f => f.registered && f.uid === uid && f.species === species);
             const validCourse = course === "水草の門" ? route == null
               : course === "水車の分かれ道" && ["wheel", "bank"].includes(route);
             if (!eligible || !validCourse) return null;
@@ -19395,7 +19452,7 @@
             const book = villageFishBook();
             const printed = book.records.find(record => record.id === currentRun);
             if (printed) return printed;
-            const entrant = entrants.find(f => f.uid === finishedRun.uid);
+            const entrant = raceCandidates().find(f => f.registered && f.uid === finishedRun.uid);
             const f = entrant?.specimen;
             const record = {
               id: currentRun, uid: entrant?.uid ?? null, species: result.species,
@@ -25174,7 +25231,7 @@
           return;
         }
         if (event.key !== "Tab") return;
-        const controls = [...event.currentTarget.querySelectorAll("button:enabled, select:enabled, input:enabled")];
+        const controls = [...event.currentTarget.querySelectorAll("button:enabled, select:enabled, input:enabled")].filter(control => !control.closest("[hidden]"));
         const first = controls[0], last = controls[controls.length - 1];
         if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
         else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
@@ -25465,7 +25522,7 @@
       setInterval(advancePetSceneFrame, 60);
       setInterval(advanceDogCareScene, 60);
       if (new URLSearchParams(location.search).get("villageReference") !== "1" && "serviceWorker" in navigator)
-        navigator.serviceWorker.register("./sw.js?v=252-103").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=252-104").catch(() => {});
 
       worldLife=ShuWorldLife.create({map:$('#map'),state:()=>s,environment:gameSceneryEnvironment,
         visible:()=>!villageSaveSuspended&&!document.hidden&&!playerHomeIsActive()&&!battle&&!document.querySelector('.modal.open')&&$('#game').classList.contains('active'),walkable:isWalkableWorld});

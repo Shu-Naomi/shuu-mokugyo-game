@@ -1,0 +1,1078 @@
+.village-fish-games.modal {
+  --fish-ink: #eff0de;
+  --fish-muted: #c5d4c5;
+  --fish-gold: #f4d694;
+  inset: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  width: auto;
+  height: auto;
+  max-width: 930px;
+  max-height: 590px;
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 4px double #d4bb7b;
+  border-radius: 10px;
+  background: #162c36;
+  color: var(--fish-ink);
+  box-shadow: 0 5px 0 #152123, 0 12px 28px #081b2480;
+}
+.village-fish-panel {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+}
+.village-fish-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 17px;
+  border-bottom: 2px solid #a08a5b;
+  background: #203d43;
+}
+#villageFishTitle {
+  margin: 0;
+  font-size: clamp(17px, 2.15vw, 24px);
+  line-height: 1.25;
+  color: var(--fish-gold);
+}
+.village-fish-games button, .village-fish-games select {
+  min-height: 40px;
+  max-width: 100%;
+  padding: 5px 14px;
+  font-weight: 700;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.25;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.village-fish-games button:focus-visible, .village-fish-games select:focus-visible {
+  outline: 3px solid #ffdf93;
+  outline-offset: -3px;
+}
+.village-fish-games button:disabled {
+  opacity: .65;
+  cursor: default;
+}
+.village-fish-games select {
+  min-width: 0;
+  color: var(--fish-ink);
+  background-color: #162e38;
+  border: 1px solid #99ada1;
+  font-weight: 600;
+}
+.village-fish-header button {
+  flex: 0 0 auto;
+  background: #253c42;
+  color: #f5dfad;
+  border: 1px solid #c0a777;
+  box-shadow: inset 0 -2px #14282e;
+}
+.village-fish-body {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: clamp(10px, 1.75vw, 20px);
+}
+.village-fish-body [hidden] { display: none !important; }
+
+.dan-race {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 100%;
+  height: 100%;
+}
+.dan-race-entry, .dan-race-foot {
+  display: flex;
+  align-items: center;
+  gap: 9px 14px;
+  min-width: 0;
+}
+.dan-race-entry label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--fish-gold);
+}
+.dan-race-entry select {
+  max-width: min(55vw, 420px);
+  text-overflow: ellipsis;
+}
+.dan-race-course {
+  position: relative;
+  isolation: isolate;
+  flex: 1 0 115px;
+  min-height: 115px;
+  min-width: 0;
+  overflow: hidden;
+  border: 3px double #91a782;
+  border-radius: 5px;
+  background-color: #24554d;
+  background-image: linear-gradient(0deg, #16363565, #164c524a 48%, #32686025), url("assets/underwater-river-shallow-v64.jpg");
+  background-size: cover;
+  background-position: center 52%;
+  image-rendering: pixelated;
+}
+.dan-race-course-name {
+  position: absolute;
+  z-index: 1;
+  top: 4px;
+  left: 7px;
+  padding: 2px 6px;
+  border-left: 2px solid #cbb573;
+  background: #173736e8;
+  color: #f5e4af;
+  font-size: 11px;
+  line-height: 1.2;
+}
+.dan-race-course::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-top: 3px solid #a9d2b76b;
+  border-bottom: 4px solid #355b40;
+  background: linear-gradient(0deg, transparent 26%, #d6f1da35 26% 26.5%, transparent 26.5% 49.6%, #d6f1da35 49.6% 50.1%, transparent 50.1% 72%, #d6f1da35 72% 72.5%, transparent 72.5%);
+}
+.dan-race-gate {
+  position: absolute;
+  left: 41.8%;
+  width: 8.7%;
+  inset-block: 0;
+  pointer-events: none;
+}
+.dan-race-gate::before, .dan-race-gate::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  height: 42%;
+  background: repeating-linear-gradient(72deg, #254a37 0 8px, #52814b 8px 12px, #6d9955 12px 14px, #396b46 14px 21px);
+  clip-path: polygon(0 0, 100% 0, 95% 49%, 88% 73%, 83% 70%, 83% 38%, 72% 68%, 69% 93%, 61% 100%, 58% 80%, 61% 48%, 51% 66%, 44% 91%, 39% 88%, 43% 51%, 33% 72%, 28% 78%, 24% 69%, 29% 38%, 18% 56%, 12% 66%, 9% 59%, 14% 27%, 5% 44%);
+}
+.dan-race-gate::before { top: 0; }
+.dan-race-gate::after { bottom: 0; transform: rotate(180deg); }
+.dan-race-finish {
+  position: absolute;
+  left: 94%;
+  inset-block: 0;
+  width: 7px;
+  background: repeating-conic-gradient(#f7e9b5 0 25%, #304641 0 50%) 0 0 / 7px 7px;
+  box-shadow: -2px 0 #344a40, 1px 0 #bad7ba;
+}
+.dan-race-runner {
+  position: absolute;
+  z-index: 2;
+  width: clamp(45px, 6vw, 77px);
+  height: clamp(23px, 3vw, 39px);
+  transform: translate(-77%, -50%);
+  pointer-events: none;
+}
+.dan-race-runner[data-racer="player"] { z-index: 3; }
+.dan-race-fish {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(1px 2px 0 #0c2c31a8);
+}
+.dan-race-fish canvas, .dan-race-fish img, .fish-card-art canvas, .fish-card-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.dan-race-tag {
+  position: absolute;
+  top: 90%;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: clamp(65px, 12vw, 108px);
+  padding: 1px 5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border: 1px solid #98b7aa;
+  border-radius: 3px;
+  background: #163a40f2;
+  color: #fff9df;
+  font-weight: 700;
+  font-size: 11px;
+  line-height: 1.15;
+}
+.dan-race-runner[data-racer="player"] .dan-race-tag {
+  border-color: #f0ca6c;
+  background: #ffe2a1;
+  color: #382d24;
+}
+.dan-race-foot { flex-wrap: wrap; }
+.dan-race-status {
+  flex: 1 1 200px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.village-fish-games[data-game="cards"] {
+  max-height: 470px;
+  background: #193b37;
+  --fish-muted: #d4d8bc;
+}
+.village-fish-games[data-game="cards"] .village-fish-header {
+  background: #283e33;
+  border-bottom-color: #ba9861;
+}
+.fish-card-shop {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  min-width: 0;
+}
+.fish-card-shop h3, .fish-card-shop p { margin: 0; }
+.fish-game-options, .card-hand, .card-showdown {
+  display: flex;
+  align-items: stretch;
+  gap: clamp(8px, 1.4vw, 16px);
+}
+.fish-game-options {
+  flex-wrap: wrap;
+}
+.fish-game-options > * {
+  flex: 1 1 150px;
+}
+.village-fish-games .fish-game-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+  border: 3px double #a48b5e;
+  padding: 12px;
+  background: #ead9b3;
+  color: #293d33;
+  box-shadow: 0 3px 0 #122923;
+}
+.fish-game-choice small, .fish-playing-card small {
+  font-weight: 600;
+  font-size: 12px;
+}
+.card-situation, .card-verdict {
+  padding: 8px 12px;
+  border-left: 3px solid #cfaf70;
+  background: #142f2c;
+  color: #f4e7c8;
+  line-height: 1.45;
+}
+.card-situation strong, .card-verdict strong { color: #ffe49d; }
+.card-hand, .card-showdown {
+  justify-content: center;
+  align-items: stretch;
+}
+.village-fish-games .fish-playing-card {
+  position: relative;
+  display: flex;
+  flex: 0 1 190px;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 6px;
+  text-align: center;
+  color: #273d36;
+  background: #eee0bc;
+  border: 4px double #b69c68;
+  border-radius: 5px;
+  box-shadow: 0 3px 0 #0d2623;
+}
+.fish-card-art {
+  display: block;
+  position: relative;
+  align-self: stretch;
+  width: 100%;
+  min-width: 0;
+  height: clamp(44px, 12vh, 90px);
+  overflow: hidden;
+  image-rendering: pixelated;
+}
+.fish-playing-card:has(.fish-card-art), .fish-game-choice:has(.fish-card-art) {
+  background: linear-gradient(150deg, #fff0c9, #dfcda3);
+}
+.fish-card-art::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border: 1px solid #a3926b;
+  background: linear-gradient(#1c45433b, #23443a3d), url("assets/underwater-sea-shallow-v65.jpg") center 56% / cover;
+}
+.fish-card-art > canvas, .fish-card-art > img { z-index: 1; }
+.fish-card-art > canvas { position: relative; }
+.village-fish-games .fish-playing-card[aria-pressed="true"] {
+  border-color: #ffe696;
+  box-shadow: 0 0 0 2px #c2a166, 0 3px 0 2px #142b24;
+}
+.card-tackle, .fish-game-actions, .card-album-select {
+  display: flex;
+  align-items: center;
+  gap: 6px 10px;
+  flex-wrap: wrap;
+}
+.card-tackle button {
+  border: 1px solid #9caa89;
+  background: #26493e;
+  color: #f3eace;
+  box-shadow: inset 0 -2px #1a332d;
+}
+.card-tackle button[aria-pressed="true"] {
+  border-color: #ffdfa1;
+  background: #e7c989;
+  color: #2d382d;
+}
+.fish-game-actions { justify-content: flex-end; }
+.card-album-select select { max-width: 100%; }
+.card-verdict { font-size: 14px; }
+.village-fish-games [data-race-phase="result"] ol {
+  margin: 0;
+  padding: 0;
+  list-style-position: inside;
+}
+@media (max-height: 500px) {
+  .village-fish-games.modal {
+    inset: max(3px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(3px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  }
+  .village-fish-header { padding: 3px 11px; }
+  #villageFishTitle { font-size: 17px; }
+  .village-fish-body { padding: 6px 11px 8px; }
+  .village-fish-games button, .village-fish-games select { min-height: 36px; padding: 4px 10px; font-size: 13px; }
+  .fish-card-shop, .dan-race { gap: 6px; }
+  .village-fish-games .fish-game-choice { padding: 6px; gap: 4px; }
+  .village-fish-games .fish-playing-card { padding: 4px; border-width: 3px; }
+  .card-situation, .card-verdict { padding: 5px 8px; }
+  .card-situation, .card-verdict, .dan-race-status { font-size: 13px; }
+}
+@media (max-width: 550px) {
+  .village-fish-games.modal {
+    inset-inline: max(4px, env(safe-area-inset-left)) max(4px, env(safe-area-inset-right));
+  }
+  .village-fish-header { padding-inline: 8px; }
+  .village-fish-body { padding-inline: 8px; }
+  .fish-game-options { gap: 7px; }
+  .dan-race-foot { gap: 6px; }
+  .dan-race-entry { flex-wrap: wrap; gap: 6px; }
+  .dan-race-runner { width: 42px; height: 22px; }
+  .dan-race-tag { max-width: 62px; font-size: 10px; }
+}
+
+.card-prompt, .card-hint { line-height: 1.45; overflow-wrap: anywhere; }
+.card-prompt { font-size: 14px; }
+.card-hint { color: var(--fish-muted); font-size: 12px; }
+.card-choice-caption { display: grid; gap: 2px; }
+.card-choice-caption small { color: #485547; }
+.fish-game-choice[data-card-action="album"] {
+  color: #f6e8b9;
+  border-color: #bfa26c;
+  background: linear-gradient(90deg, #223f38 0 5px, #a68b58 5px 6px, #2b5144 6px 100%);
+}
+.fish-game-choice[data-card-action="album"] small { color: #dae3c3; }
+.fish-game-options .fish-card-art { height: clamp(65px, 17vh, 128px); }
+.fish-card-name { font-size: 15px; line-height: 1.2; overflow-wrap: anywhere; }
+.fish-card-imprint { border-top: 1px solid #aa9c71; color: #364f42; }
+.fish-playing-card.is-commemorative .fish-card-art::before {
+  background-image: linear-gradient(#1c45433b, #23443a3d), url("assets/underwater-river-shallow-v64.jpg");
+}
+.village-fish-games .fish-playing-card.is-foil {
+  border-color: #ffdc77;
+  background: linear-gradient(120deg, #d8ab58 0%, #f7e5ab 21%, #f1d184 48%, #fff1bd 68%, #d6a954 100%);
+}
+.card-foil-mark {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  z-index: 2;
+  padding: 2px 4px;
+  border: 1px solid #e9c26d;
+  border-radius: 3px;
+  color: #fff1b4;
+  background: #514426;
+}
+.card-verdict span, .card-verdict strong { display: block; }
+.card-verdict strong { margin-bottom: 3px; }
+.card-album-select { color: var(--fish-gold); font-size: 13px; font-weight: 700; }
+.card-album-select select { flex: 1; min-width: 64px; }
+.village-fish-games .fish-game-actions button:not(.fish-game-primary),
+#danRaceAgain, #danRaceSamples, #danRaceRetryBest {
+  background: #284a40;
+  border: 1px solid #b8b391;
+  color: var(--fish-ink);
+  box-shadow: inset 0 -2px #17362d;
+}
+
+@media (min-width: 600px) {
+  .fish-card-shop { height: auto; min-height: 100%; align-content: center; }
+  .fish-card-shop[data-card-screen="shop"] { justify-content: center; }
+  .fish-card-shop[data-card-screen="play"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto auto;
+    grid-template-areas:
+      "score score"
+      "hand prompt"
+      "hand tackle"
+      "hand hint"
+      "picker actions";
+    align-items: center;
+  }
+  .card-situation { grid-area: score; }
+  [data-card-screen="play"] .card-prompt { grid-area: prompt; }
+  .card-hand { grid-area: hand; align-self: stretch; }
+  [data-card-screen="play"] .card-album-select { grid-area: picker; }
+  .card-tackle { grid-area: tackle; }
+  [data-card-screen="play"] .card-hint { grid-area: hint; }
+  [data-card-screen="play"] .fish-game-actions { grid-area: actions; justify-content: flex-start; }
+  .fish-card-shop[data-card-screen="result"] { justify-content: center; }
+  .card-showdown .fish-playing-card { flex-basis: 220px; }
+  .fish-card-shop[data-card-screen="album"]:has(.fish-playing-card) {
+    display: grid;
+    grid-template-columns: minmax(145px, .7fr) minmax(0, 1.3fr);
+    grid-template-rows: repeat(4, auto);
+    grid-template-areas:
+      "preview picker"
+      "preview prompt"
+      "preview count"
+      "preview actions";
+    align-items: center;
+  }
+  [data-card-screen="album"] .fish-playing-card { grid-area: preview; }
+  [data-card-screen="album"] .card-album-select { grid-area: picker; }
+  [data-card-screen="album"] .card-prompt { grid-area: prompt; }
+  [data-card-screen="album"] .card-hint { grid-area: count; }
+  [data-card-screen="album"] .fish-game-actions { grid-area: actions; justify-content: flex-start; }
+}
+@media (max-width: 599px) {
+  .fish-card-shop { height: auto; }
+  [data-card-screen="album"] .fish-playing-card { flex: none; align-self: center; width: min(220px, 100%); }
+  .fish-card-shop .fish-game-choice { flex: 1 1 120px; }
+}
+
+.dan-race[data-race-phase="result"] { justify-content: center; }
+.dan-race-result {
+  display: grid;
+  grid-template-columns: minmax(85px, .8fr) minmax(150px, 1.2fr);
+  grid-template-rows: auto 1fr;
+  gap: 8px 16px;
+  align-items: center;
+  padding: clamp(8px, 2vw, 20px);
+  border: 3px double #9eaa89;
+  border-radius: 5px;
+  background: #203f40;
+}
+.dan-race-result h3 {
+  grid-column: 2;
+  margin: 0;
+  font-size: clamp(18px, 2.4vw, 26px);
+  line-height: 1.3;
+  color: var(--fish-gold);
+  overflow-wrap: anywhere;
+}
+.dan-race-result ol {
+  grid-column: 2;
+  counter-reset: dan-place;
+  font-size: 13px;
+}
+.dan-race-result li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 5px 1px;
+  border-bottom: 1px solid #75938566;
+  counter-increment: dan-place;
+}
+.dan-race-result li::before { content: counter(dan-place); color: #d7bf80; font-weight: bold; }
+.dan-race-result li b { overflow-wrap: anywhere; }
+.dan-race-result li span { margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.dan-race-portrait {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  display: block;
+  position: relative;
+  min-height: 82px;
+  height: 100%;
+  overflow: hidden;
+  border: 2px solid #809680;
+  border-radius: 4px;
+}
+.dan-race-portrait::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#153c4440, #16454440), url("assets/underwater-river-shallow-v64.jpg") center / cover;
+}
+.dan-race-portrait canvas, .dan-race-portrait img {
+  position: absolute;
+  inset: 6% 5%;
+  width: 90%;
+  height: 88%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.dan-race-runner.is-spurting::before {
+  content: "";
+  position: absolute;
+  right: 86%;
+  top: 32%;
+  width: 28%;
+  height: 2px;
+  background: #d8efcb;
+  box-shadow: -4px 6px #b0dad0, 3px 12px #90ccc1;
+}
+@media (max-height: 500px) {
+  .dan-race-result { padding: 8px; gap: 4px 12px; }
+  .dan-race-result li { padding: 3px 1px; }
+  .dan-race-result h3 { font-size: 18px; }
+}
+
+/* Riao's shop and the three-card table share the original felt and card stock. */
+[data-card-screen="shop"] .fish-game-options {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+[data-card-screen="shop"] .fish-game-choice { grid-column: span 2; }
+[data-card-screen="shop"] :is([data-card-action="duel"], [data-card-action="catch-print"]) {
+  grid-column: span 3;
+  text-align: left;
+  padding-inline: 15px;
+}
+[data-card-screen="shop"] [data-card-action="duel"] {
+  color: #fff3d2;
+  background: #386252;
+  border-color: #e5c884;
+}
+[data-card-screen="shop"] [data-card-action="catch-print"] {
+  color: #ffefd1;
+  background: #674d39;
+  border-color: #c4a477;
+}
+[data-card-screen="shop"] .fish-card-art { height: clamp(38px, 11vh, 78px); }
+
+.duel-roster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
+  padding: 6px 10px;
+  border-left: 3px solid #9aa983;
+  background: #243e34;
+  color: #ebecd5;
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.duel-rival-card {
+  padding: 1px 5px;
+  border: 1px solid #829b7e;
+  border-radius: 3px;
+  background: #2a4c3e;
+  white-space: nowrap;
+}
+.duel-spent-tools { color: #d6d8c3; }
+.duel-roster .is-spent { color: #bac7b5; text-decoration: line-through; }
+.duel-deck, .duel-hand.card-hand {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(6px, 1.2vw, 12px);
+  min-width: 0;
+}
+.duel-slot {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 4px;
+  padding: 5px 6px;
+  border: 1px solid #66816a;
+  border-radius: 4px;
+  background: #223d34;
+}
+.duel-slot b { color: var(--fish-gold); font-size: 13px; }
+.duel-slot select { min-width: 0; width: 100%; text-overflow: ellipsis; }
+.duel-hand .fish-playing-card[disabled] {
+  opacity: .6;
+  filter: saturate(.3);
+  box-shadow: none;
+}
+.duel-hand .fish-card-imprint {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.duel-log {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 12px;
+  margin: 0;
+  padding: 5px 9px;
+  border: 1px solid #667e66;
+  border-radius: 4px;
+  color: #e8e7ca;
+  background: #1c362d;
+  font-size: 12px;
+  line-height: 1.4;
+  list-style: none;
+}
+.fish-card-shop:is([data-card-screen^="duel-"], [data-card-screen="catch-print"]) {
+  min-width: 0;
+  justify-content: center;
+}
+
+@media (min-width: 600px) {
+  [data-card-screen="duel-play"], [data-card-screen="duel-setup"],
+  [data-card-screen="duel-result"], [data-card-screen="catch-print"]:has(.fish-playing-card) {
+    display: grid;
+    align-items: center;
+  }
+  [data-card-screen="duel-setup"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  [data-card-screen="duel-play"] {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-areas: "score score" "hand rival" "hand tackle" "hand hint" "hand actions";
+  }
+  [data-card-screen="duel-play"] .duel-roster { grid-area: rival; }
+  [data-card-screen="duel-play"] .card-hint { grid-area: hint; }
+  [data-card-screen="duel-play"] .fish-game-actions { grid-area: actions; justify-content: flex-start; }
+  [data-card-screen="duel-result"] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "score score" "pair verdict" "pair history" "pair actions";
+  }
+  [data-card-screen="duel-result"] .card-showdown { grid-area: pair; }
+  [data-card-screen="duel-result"] .card-verdict { grid-area: verdict; }
+  [data-card-screen="duel-result"] .duel-log { grid-area: history; }
+  [data-card-screen="duel-result"] .fish-game-actions { grid-area: actions; justify-content: flex-start; }
+  [data-card-screen="catch-print"]:has(.fish-playing-card) {
+    grid-template-columns: minmax(140px, .7fr) minmax(0, 1.3fr);
+  }
+  [data-card-screen="catch-print"] .fish-playing-card {
+    grid-column: 1;
+    grid-row: 1 / span 4;
+    align-self: center;
+  }
+  [data-card-screen="catch-print"]:has(.fish-playing-card) > :not(.fish-playing-card) { grid-column: 2; }
+  [data-card-screen="catch-print"] .fish-game-actions { justify-content: flex-start; }
+}
+
+@media (max-height: 500px) and (min-width: 600px) {
+  [data-card-screen="duel-setup"] .fish-card-art,
+  [data-card-screen="duel-play"] .fish-card-art,
+  [data-card-screen="duel-result"] .fish-card-art { height: clamp(42px, 14vh, 60px); }
+  [data-card-screen="duel-play"] .card-tackle { gap: 4px; }
+  [data-card-screen="duel-play"] .card-tackle button { padding-inline: 7px; }
+  .duel-roster { padding: 4px 7px; font-size: 12px; }
+}
+@media (max-width: 599px) {
+  [data-card-screen="shop"] .fish-game-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  [data-card-screen="shop"] .fish-game-choice,
+  [data-card-screen="shop"] :is([data-card-action="duel"], [data-card-action="catch-print"]) { grid-column: auto; }
+  [data-card-screen="shop"] [data-card-action="album"] { grid-column: 1 / -1; }
+}
+
+[data-card-screen="catch-print"] input[type="text"] {
+  flex: 1;
+  min-width: 7em;
+  max-width: 100%;
+  min-height: 36px;
+  box-sizing: border-box;
+  padding: 5px 9px;
+  border: 1px solid #9bb397;
+  border-radius: 4px;
+  color: #fff3ce;
+  background: #172e2a;
+  font: inherit;
+  font-size: 16px;
+}
+[data-card-screen="catch-print"] input:focus-visible {
+  outline: 3px solid var(--fish-gold);
+  outline-offset: -3px;
+}
+
+/* The fork and the millrace share the swimmers' coordinate system. */
+.dan-race-course[data-dan-course="mill"] {
+  background-image:
+    linear-gradient(0deg, #203e36b8, #205b5e87 25%, #36766ca3 49%, #256874ad 76%, #203e39b3),
+    url("assets/underwater-river-shallow-v64.jpg");
+}
+.dan-race-course[data-dan-course="mill"]::before {
+  border: 0;
+  background:
+    repeating-linear-gradient(117deg, transparent 0 13px, #adba6b 13px 16px, transparent 16px 29px) left bottom / 100% 3% no-repeat,
+    linear-gradient(180deg, #3d5535 0 2%, #83975a 2% 3%, #514834 3% 4%, #a1beb075 4% 6%, transparent 6% 92%, #91afa381 92% 94%, #594e34 94% 96%, #94a667 96% 98%, #48623d 98%);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 95%, 8% 95%, 8% 93%, 22% 93%, 22% 96%, 37% 96%, 37% 94%, 52% 94%, 52% 96%, 66% 96%, 66% 93%, 81% 93%, 81% 95%, 100% 95%, 100% 4%, 83% 4%, 83% 6%, 71% 6%, 71% 4%, 47% 4%, 47% 6%, 34% 6%, 34% 4%, 19% 4%, 19% 5%, 0 5%);
+}
+.dan-race-island {
+  position: absolute;
+  left: 27%;
+  top: 42%;
+  width: 42.5%;
+  height: 21%;
+  background: #8ac3b7;
+  clip-path: polygon(0 47%, 10% 39%, 15% 25%, 23% 24%, 29% 11%, 36% 11%, 40% 3%, 64% 3%, 66% 9%, 72% 9%, 79% 25%, 85% 25%, 90% 38%, 100% 47%, 92% 57%, 86% 72%, 79% 72%, 74% 86%, 67% 86%, 61% 100%, 38% 100%, 34% 92%, 27% 92%, 20% 75%, 13% 70%, 8% 56%);
+}
+.dan-race-island::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 3px;
+  clip-path: inherit;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 11px, #584c384d 11px 15px, transparent 15px 39px) center 81% / 100% 18% no-repeat,
+    repeating-linear-gradient(122deg, transparent 0 13px, #66793e 13px 15px, transparent 15px 31px) center 33% / 85% 17% no-repeat,
+    linear-gradient(#b1ba75 0 15%, #879951 15% 48%, #72884e 48% 59%, #b1a06a 59% 69%, #776343 69% 85%, #534f3d 85%);
+}
+
+/* A timber sluice house stands behind the turning paddle wheel. */
+.dan-race-course[data-dan-course="mill"]::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 53%;
+  width: clamp(32px, 6.3vw, 70px);
+  height: clamp(21px, 12%, 42px);
+  clip-path: polygon(0 25%, 12% 25%, 12% 12%, 22% 12%, 22% 0, 76% 0, 76% 12%, 88% 12%, 88% 25%, 100% 25%, 100% 36%, 93% 36%, 93% 100%, 8% 100%, 8% 36%, 0 36%);
+  background:
+    linear-gradient(#e2c88b 0 22%, #503e31 22% 100%) 63% 72% / 13% 30% no-repeat,
+    linear-gradient(#554437, #554437) 20% 100% / 7% 66% no-repeat,
+    linear-gradient(#554437, #554437) 82% 100% / 7% 66% no-repeat,
+    linear-gradient(#935d46 0 10%, #a76d4e 10% 22%, #7f4f3c 22% 30%, #4c4134 30% 39%, #ceae76 39% 85%, #78664b 85%);
+}
+.dan-race-wheel {
+  position: absolute;
+  z-index: 1;
+  left: 52%;
+  top: 1%;
+  width: clamp(30px, 5.1vw, 56px);
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  filter: drop-shadow(2px 2px 0 #253b3bc4);
+}
+.dan-race-wheel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #d5b87a 0 9%, #644e38 10% 17%, transparent 18% 45%, #453e32 46% 49%, #c49a62 50% 56%, #594533 57% 62%, transparent 63%),
+    repeating-conic-gradient(from 6deg, #4c4031 0 4deg, #d0a169 4deg 12deg, #966c43 12deg 20deg, transparent 20deg 45deg);
+  transform: rotate(var(--wheel-angle, 0deg));
+}
+.dan-race-wheel::after {
+  content: "";
+  position: absolute;
+  left: 43%;
+  top: 43%;
+  width: 14%;
+  height: 14%;
+  background: #ead29a;
+  border: 1px solid #584c35;
+  box-sizing: border-box;
+}
+.dan-race-flow {
+  position: absolute;
+  left: 43.5%;
+  top: 21%;
+  width: 10.5%;
+  height: 19%;
+  overflow: hidden;
+  opacity: .42;
+  background: linear-gradient(90deg, transparent, #8ac4bf44 70%, #c0e2cd87);
+  clip-path: polygon(0 57%, 18% 40%, 9% 33%, 34% 26%, 52% 13%, 46% 5%, 100% 0, 100% 79%, 82% 91%, 68% 85%, 48% 100%, 51% 81%, 27% 86%, 33% 67%);
+}
+.dan-race-flow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 15px, #ccebdd 15px 23px, transparent 23px 31px) 0 30% / auto 2px repeat-x,
+    repeating-linear-gradient(90deg, #f2f1d7 0 10px, transparent 10px 24px) 0 62% / auto 3px repeat-x,
+    repeating-linear-gradient(90deg, transparent 0 9px, #b0ddd5 9px 23px, transparent 23px 33px) 0 82% / auto 2px repeat-x;
+  transform: translateX(calc(sin(var(--wheel-angle, 0deg)) * 5px));
+}
+[data-dan-course="mill"][data-flow="warning"] .dan-race-flow {
+  opacity: .82;
+  background: linear-gradient(90deg, transparent, #99ceca70, #eee2a1bd);
+}
+[data-dan-course="mill"][data-flow="surge"] .dan-race-flow {
+  opacity: 1;
+  background: repeating-linear-gradient(122deg, #77bbc1 0 5px, #acd9d4 5px 8px, #dfeddb 8px 11px, #70b0b0 11px 17px);
+}
+.dan-race-route-wheel, .dan-race-route-bank {
+  position: absolute;
+  z-index: 1;
+  left: 30%;
+  padding: 2px 5px;
+  border-left: 2px solid #aed1bc;
+  color: #e2ebd4;
+  background: #203f3ce8;
+  font-weight: 700;
+  font-size: 11px;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.dan-race-route-wheel { top: 7%; }
+.dan-race-route-bank { bottom: 7%; }
+[data-route="wheel"] .dan-race-route-wheel,
+[data-route="bank"] .dan-race-route-bank {
+  border-color: #f5d484;
+  color: #ffe6a1;
+  background: #403b26f2;
+}
+[data-route="wheel"] .dan-race-route-wheel::before,
+[data-route="bank"] .dan-race-route-bank::before { content: "▸ "; }
+
+.dan-race-entry:has(#danCoursePicker) { flex-wrap: wrap; gap: 4px 8px; }
+.dan-race-entry:has(#danCoursePicker) select { flex: 1 1 85px; width: 0; max-width: 100%; }
+.dan-race-entry:has(#danCoursePicker) #danEntrantPicker { flex-grow: 1.5; }
+.dan-race-entry label { white-space: nowrap; }
+.dan-race-result .dan-race-best,
+.dan-race-result .dan-race-commentary {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.dan-race-result .dan-race-best { color: var(--fish-gold); font-variant-numeric: tabular-nums; }
+.dan-race-result .dan-race-commentary { color: var(--fish-muted); }
+.fish-card-race-time {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  line-height: 1.2;
+  color: #344638;
+  font-variant-numeric: tabular-nums;
+}
+.card-best-stamp {
+  padding: 1px 3px;
+  border: 1px solid #974939;
+  border-radius: 2px;
+  color: #853d30;
+  font-size: 10px;
+  line-height: 1;
+  white-space: nowrap;
+}
+@media (max-height: 500px) {
+  .dan-race-course[data-dan-course="mill"] .dan-race-wheel { width: clamp(28px, 4.5vw, 40px); }
+  .dan-race-result .dan-race-best, .dan-race-result .dan-race-commentary { font-size: 12px; }
+}
+@media (max-width: 550px) {
+  .dan-race-entry:has(#danCoursePicker) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+  .dan-race-entry:has(#danCoursePicker) select { width: 100%; }
+  .dan-race-entry:has(#danRoutePicker:not([hidden])) #danEntrantPicker { grid-column: span 3; }
+}
+
+.village-fish-header #danRaceDesk { margin-inline-start: auto; }
+.village-fish-header #danRaceDesk[hidden] { display: none; }
+.dan-stable-entry { display:flex; align-items:center; gap:10px; }
+.dan-stable-entry label { flex-shrink:0; color:var(--fish-gold); font-weight:700; }
+.dan-stable-entry select { flex:1; }
+.dan-stable-panel {
+  flex:1 0 auto; display:grid; grid-template-columns:minmax(120px, .75fr) minmax(260px, 2fr);
+  gap:clamp(12px, 2vw, 26px); align-items:center;
+}
+.dan-stable-specimen {
+  margin:0; align-self:stretch; display:flex; flex-direction:column; justify-content:center; align-items:center;
+  min-width:0; padding:8px; border:2px solid #64877d; border-radius:6px; box-sizing:border-box;
+  background:linear-gradient(#173c4690,#163a41a8),url("assets/underwater-river-shallow-v64.jpg") center/cover;
+}
+.dan-stable-portrait { position:relative; display:block; width:100%; max-width:240px; aspect-ratio:2; }
+.dan-stable-portrait canvas, .dan-stable-portrait img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; image-rendering:pixelated; }
+.dan-stable-specimen figcaption { color:#f7e4b8; font-weight:700; text-align:center; overflow-wrap:anywhere; }
+.dan-stable-training h3,.dan-stable-empty h3 { margin:0 0 8px; color:var(--fish-gold); }
+.dan-stable-training p,.dan-stable-empty p { margin:5px 0 12px; line-height:1.45; }
+.dan-stable-lessons { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
+.village-fish-games .dan-stable-lesson {
+  display:grid; align-content:start; gap:5px; padding:8px 7px; text-align:left;
+  color:#f0ecdb; background:#25464b; border:1px solid #8da79a; box-shadow:inset 0 -3px #19383b;
+}
+.dan-stable-lesson b { color:#f6d489; font-size:.95em; }
+.dan-stable-lesson small { font-weight:500; font-size:.88em; }
+.dan-stable-empty { margin:auto; text-align:center; }
+@media (max-width:600px) {
+  .dan-stable-panel { grid-template-columns:minmax(88px,.6fr) minmax(180px,1.8fr); }
+  .dan-stable-lessons { grid-template-columns:1fr; gap:4px; }
+  .village-fish-games .dan-stable-lesson { display:flex; flex-wrap:wrap; gap:4px 8px; align-items:center; }
+}
+@media (max-height:440px) and (orientation:landscape) {
+  .dan-stable-portrait { max-width:150px; }
+  .dan-stable-specimen { align-self:center; width:100%; }
+}
+
+/* The three atlas cells use the same reeds and mossy stones as the village. */
+.dan-race-gate::before,
+.dan-race-gate::after {
+  clip-path: none;
+  background: url("assets/dan-lane-obstacles-252-104.webp") no-repeat;
+  background-size: 200% 137.5%;
+  background-clip: content-box;
+  background-origin: content-box;
+  box-sizing: border-box;
+  image-rendering: auto;
+}
+.dan-race-gate::before {
+  top: 0;
+  height: 25.5%;
+  right: 7%;
+  border-top: clamp(2px, 1cqh, 4px) solid transparent;
+  background-position: left top;
+}
+.dan-race-gate::after {
+  bottom: 0;
+  height: 41%;
+  left: 8%;
+  border-bottom: clamp(2px, 1cqh, 4px) solid transparent;
+  background-position: right top;
+  transform: none;
+}
+.dan-race-island {
+  clip-path: none;
+  background: url("assets/dan-lane-obstacles-252-104.webp") center bottom / 100% 366.667% no-repeat;
+  image-rendering: auto;
+  filter: drop-shadow(0 1px 0 #153f424d);
+}
+.dan-race-island::before { content: none; }
+.dan-race-wheel {
+  /* The timber support stays still behind the revolving paddles. */
+  background:
+    linear-gradient(76deg, transparent 39%, #493b2c 40% 44%, #987752 45% 49%, transparent 50%) left bottom / 50% 59% no-repeat,
+    linear-gradient(104deg, transparent 47%, #574532 48% 52%, #a2845a 53% 58%, transparent 59%) right bottom / 50% 59% no-repeat;
+  filter: drop-shadow(0 1px 1px #173132b3);
+}
+.dan-race-wheel::before {
+  background:
+    radial-gradient(circle, #d1b482 0 7%, #795434 8% 15%, #493d31 16% 20%, transparent 21% 42%, #443d31 43% 45%, #d4ac70 46% 49%, #8e683d 50% 54%, #6a5038 55% 59%, #41453f 60% 62%, transparent 63%),
+    repeating-conic-gradient(from 4deg, #423c31 0deg 3deg, #bc9461 3deg 8deg, #987144 8deg 13deg, #684b32 13deg 18deg, transparent 18deg 45deg);
+}
+.dan-race-wheel::after {
+  width: 16%;
+  height: 16%;
+  left: 42%;
+  top: 42%;
+  border-radius: 50%;
+  border: 0;
+  background: radial-gradient(circle at 35% 25%, #e0d5aa, #a7a789 36%, #565b50 67%, #393d34 80%);
+}
+
+
+/* Dan's lane equipment. */
+.dan-race-course {
+  container-type: size;
+  --board-y: 0%;
+}
+.dan-race-course::before,
+.dan-race-course[data-dan-course="mill"]::before,
+.dan-race-course[data-dan-course="mill"]::after { content: none; }
+.dan-race-course[data-dan-course="mill"] {
+  background-image: linear-gradient(0deg, #183a3470, #20585754 62%, #49796230), url("assets/underwater-river-shallow-v64.jpg");
+}
+.dan-race-lane {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 33.333333%;
+  overflow: hidden;
+  pointer-events: none;
+}
+.dan-race-lane + .dan-race-lane::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background:
+    repeating-linear-gradient(90deg, #634b2c 0 1px, #c7a968 1px 5px, #ede1ac 5px 7px, #715f3f 7px 8px, transparent 8px 42px) 0 0 / auto 3px repeat-x,
+    linear-gradient(#bad9c37a, #304e4caa) 0 1px / 100% 1px no-repeat;
+}
+.dan-race-start-gate {
+  position: absolute;
+  left: 7%;
+  inset-block: 0;
+  z-index: 2;
+  width: clamp(7px, 1.1cqw, 13px);
+  overflow: hidden;
+}
+.dan-race-board {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  transform: translateY(var(--board-y));
+  border-inline: 1px solid #503a2b;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 8px, #6a482f 8px 9px, #e7c994 9px 10px, transparent 10px 11px),
+    linear-gradient(90deg, #cdae79 0 14%, #b18c54 14% 34%, #8c623b 36% 70%, #6c4b32 85%);
+}
+.dan-race-board::before, .dan-race-board::after {
+  content: "";
+  position: absolute;
+  inset: 8% 0 auto;
+  height: 3px;
+  background: linear-gradient(#e7d8a2, #797751 50%, #484c40 80%);
+}
+.dan-race-board::after { top: auto; bottom: 8%; }
+.dan-race-start-signal {
+  position: absolute;
+  z-index: 4;
+  top: 50%;
+  left: 17%;
+  transform: translateY(-50%);
+  color: #fff0b9;
+  font: bold clamp(20px, 9cqh, 33px)/1.1 system-ui, sans-serif;
+  letter-spacing: .02em;
+  text-shadow: 0 1px 3px #102e34, 1px 2px 2px #18312e, -1px -1px 2px #173b3e;
+}
+.dan-race-lane .dan-race-gate::before { height: 25.5%; }
+.dan-race-lane .dan-race-gate::after { height: 41%; }
+.dan-race-lane .dan-race-island {
+  left: 32%;
+  top: 37%;
+  width: 28.5%;
+  height: 26%;
+}
+.dan-race-lane .dan-race-flow { left: 43.54%; width: 10.44%; top: 16%; height: 22%; }
+.dan-race-course .dan-race-lane .dan-race-wheel {
+  left: 53.98%;
+  top: 42%;
+  transform: translate(-50%, -50%);
+  width: min(4cqw, 10cqh, 40px);
+}
+.dan-race-course .dan-race-runner {
+  width: 9.9%;
+  width: min(9.9cqw, 47cqh, 126px);
+  height: auto;
+  aspect-ratio: 2;
+  transform: translate(var(--nose-x, -82%), var(--nose-y, -62%));
+}
+.dan-race-tag {
+  top: 80%;
+  font-size: clamp(9px, 3.5cqh, 12px);
+  line-height: 1.1;
+  padding: 1px 4px;
+}
+.dan-race-runner.tag-above .dan-race-tag { top: auto; bottom: 78%; }
+.dan-race-course-name {
+  left: auto;
+  right: 7.25%;
+  top: 3px;
+  font-size: clamp(9px, 3.5cqh, 12px);
+}
+.dan-race-course .dan-race-fish {
+  transform-origin: calc(0% - var(--nose-x)) calc(0% - var(--nose-y));
+  transform: rotate(atan2(var(--lane-rise, 0cqh), .87cqw));
+}
