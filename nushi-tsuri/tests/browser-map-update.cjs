@@ -51,9 +51,11 @@ const media = [
   {file:'assets/fish-mejina.png', width:1472, height:684},
   {file:'assets/fish-hoshikagami.png', width:1372, height:330}
 ];
-const priorMediaCount = {'v252-85':3, 'v252-92':3, 'v252-93':5, 'v252-94':10, 'v252-95':12, 'v252-96':12, 'v252-97':13, 'v252-98':16};
+const priorMediaCount = {'v252-85':3, 'v252-92':3, 'v252-93':5, 'v252-94':10, 'v252-95':12, 'v252-96':12, 'v252-97':13, 'v252-98':16, 'v252-99':16};
 assert.ok(priorMediaCount[oldRelease], 'Unrecognized baseline ' + oldRelease);
-const priorMedia = media.slice(0, priorMediaCount[oldRelease]).map(item => item.previous ?? item);
+const predatesCrustaceanArt = Number(oldRelease.split('-')[1]) < 99;
+const priorMedia = media.slice(0, priorMediaCount[oldRelease]).map(item =>
+  predatesCrustaceanArt ? (item.previous ?? item) : item);
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const fileHash = (directory, file) => sha256(fs.readFileSync(path.join(directory, file)));
 const mime = {html:'text/html; charset=utf-8', js:'text/javascript', css:'text/css', json:'application/json', png:'image/png', jpg:'image/jpeg', webp:'image/webp', svg:'image/svg+xml', mp3:'audio/mpeg', wav:'audio/wav'};
