@@ -1,5 +1,6 @@
+const currentScripts = require('./fixtures/current-game-scripts.cjs');
 const assert=require('node:assert/strict'),{chromium}=require('playwright');
-const {seed,saveKey}=require('./game-harness.cjs'),R=require('../regional-nushi.js');
+const {seed,saveKey}=require('./game-harness.cjs'),R=currentScripts.load('regional-nushi');
 module.exports=async function motionAndCoast(url,mobile){
   const browser=await chromium.launch({headless:true}),errors=[],failedAssets=[];
   const context=await browser.newContext({viewport:mobile?{width:844,height:390}:{width:1280,height:720},

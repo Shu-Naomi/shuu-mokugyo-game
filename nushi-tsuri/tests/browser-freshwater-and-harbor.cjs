@@ -8,7 +8,7 @@ const {server} = require('./browser-reference-village-evidence.cjs');
 const enter = require('./browser-start-adventure.cjs');
 const {assertRelease, matchesSourceHtml} = require('./browser-release.cjs');
 const {seed,saveKey} = require('./game-harness.cjs');
-const suite = process.argv[2] || 'freshwater-and-harbor';
+const suite = (require.main === module && process.argv[2]) || 'freshwater-and-harbor';
 assert.ok(['freshwater-and-harbor','crustaceans'].includes(suite), 'unknown browser suite');
 const crustaceans = suite === 'crustaceans';
 const trips = crustaceans ? require('./fixtures/canal-crustaceans.cjs') : require('./fixtures/freshwater-and-harbor.cjs');
@@ -169,7 +169,7 @@ async function capture(browser,url,trip,mode) {
   } finally { await context.close(); }
 }
 
-(async()=>{
+if (require.main === module) (async()=>{
   const publicURL = process.env.FISH_BASE_URL;
   const host = publicURL ? null : server();
   fs.mkdirSync(out,{recursive:true});
@@ -189,3 +189,5 @@ async function capture(browser,url,trip,mode) {
     } finally { await browser.close(); }
   } finally { if (host) await new Promise(resolve=>host.close(resolve)); }
 })().catch(e=>{console.error(e);process.exitCode=1;});
+
+module.exports = { painted, reel };

@@ -1,3 +1,4 @@
+const currentScripts = require('./fixtures/current-game-scripts.cjs');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -5,7 +6,7 @@ const path = require('node:path');
 const { createCanvas, loadImage } = require('@napi-rs/canvas');
 const { boot, seed, read, saveKey } = require('./game-harness.cjs');
 const Coast = require('../coast-voyage.js');
-const Tackle = require('../tackle-balance.js');
+const Tackle = currentScripts.load('tackle-balance');
 
 function withBoat(vehicle='canoe', extra={}) {
   return { ...seed(), x:154,y:123,direction:'right',hp:100,

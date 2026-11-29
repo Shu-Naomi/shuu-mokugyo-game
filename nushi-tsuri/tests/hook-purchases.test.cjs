@@ -1,6 +1,7 @@
+const currentScripts = require('./fixtures/current-game-scripts.cjs');
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const {boot,seed,read,saveKey}=require('./game-harness.cjs');
-const Slots=require('../save-slots.js'),Balance=require('../tackle-balance.js');
+const Slots=require('../save-slots.js'),Balance=currentScripts.load('tackle-balance');
 const hooks=['small','medium','large','micro','carp'],prices={small:200,large:400,micro:600,carp:800};
 const fixture=extra=>({...seed(),mapRegion:'mountainPond',x:120,y:109,direction:'up',hp:100,money:3000,dogFollowing:false,soundEnabled:false,ownedHooks:['medium'],selectedHook:'medium',selectedBait:'worm',baits:{worm:20,nushiSecret:2},...extra});
 const click=(w,q)=>{const b=w.document.querySelector(q);assert.ok(b,q);b.click();};

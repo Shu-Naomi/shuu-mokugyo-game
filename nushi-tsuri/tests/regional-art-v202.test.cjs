@@ -1,8 +1,9 @@
+const currentScripts = require('./fixtures/current-game-scripts.cjs');
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const {createCanvas,loadImage,Image}=require('@napi-rs/canvas');
 const {boot,seed,read}=require('./game-harness.cjs');
-const R=require('../regional-nushi.js'),M=require('../mountain-region.js');
+const R=currentScripts.load('regional-nushi'),M=require('../mountain-region.js');
 test('real production boss painters isolate all swim, turn and jaw frames and correctly animate catch cards',async()=>{
   const app=boot(),w=app.window,backing=new WeakMap(),old=w.HTMLCanvasElement.prototype.getContext;
   w.HTMLCanvasElement.prototype.getContext=function(...args){

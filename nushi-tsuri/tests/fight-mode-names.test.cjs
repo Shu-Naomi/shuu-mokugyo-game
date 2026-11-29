@@ -41,7 +41,7 @@ test('legacy catch memories display current names without rewriting their IDs',(
 });
 test('player help contains only the new mode names',()=>{
  const fs=require('node:fs'),path=require('node:path');
- const help=fs.readFileSync(path.join(__dirname,'../lake-research.js'),'utf8');
+ const help=fs.readFileSync(path.join(__dirname,'..',currentScripts.file('lake-research')),'utf8');
  assert.match(help,/クラシック方式/);assert.match(help,/テンション方式/);
  assert.doesNotMatch(help,/ぬし釣り式|ゲージ式/);
 });

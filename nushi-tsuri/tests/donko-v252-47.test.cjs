@@ -1,7 +1,7 @@
 const currentScripts = require('./fixtures/current-game-scripts.cjs');
 const {test}=require('node:test'),assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs');
 const {createCanvas,loadImage}=require('@napi-rs/canvas');
-const {boot,seed,read,saveKey}=require('./game-harness.cjs'),A=require('./fixtures/current-fish-art.cjs'),F=currentScripts.load('fish-additions'),D=currentScripts.load('fishing-duel'),L=currentScripts.load('aquarium-life'),R=require('../regional-nushi.js');
+const {boot,seed,read,saveKey}=require('./game-harness.cjs'),A=require('./fixtures/current-fish-art.cjs'),F=currentScripts.load('fish-additions'),D=currentScripts.load('fishing-duel'),L=currentScripts.load('aquarium-life'),R=currentScripts.load('regional-nushi');
 const base=()=>({...seed(),soundEnabled:false,hp:100,money:50000,gameMinutes:1200,mapRegion:'village',x:123,y:92,ownedRods:['bamboo','clearStream','tideMaster'],selectedRod:'clearStream',selectedBait:'worm',selectedHook:'small',baits:{worm:20,river:20,smallShrimp:20}});
 function rollFor(w,id,distance,spot){for(let n=0;n<10000;n++){w.eval('Math.random=()=>'+(n+.5)/10000);if(read(w,`pick(${distance},'${spot}')?.id`)===id)return (n+.5)/10000;}throw Error('no ordinary encounter for '+id+' at '+spot);}
 for(const mode of ['gauge','nushi'])test('Donko real encounter, single award, record, aquarium care, boarding and saved restoration: '+mode,()=>{
