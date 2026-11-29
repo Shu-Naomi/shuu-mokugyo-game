@@ -1,5 +1,5 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
-const I=require('../offshore-island.js'),L=require('../world-life.js'),{boot,seed,read,saveKey}=require('./game-harness.cjs'),{verges,transits,reefTransits}=require('./offshore-collision-fixture.cjs');
+const I=require('./fixtures/current-game-scripts.cjs').load('offshore-island'),L=require('../world-life.js'),{boot,seed,read,saveKey}=require('./game-harness.cjs'),{verges,transits,reefTransits}=require('./offshore-collision-fixture.cjs');
 function withinEdge(point,edge){
  if(edge.min!==undefined)assert.ok(point[edge.axis]>=edge.min,edge.id+' crossed the painted northern/western edge');
  if(edge.max!==undefined)assert.ok(point[edge.axis]<=edge.max,edge.id+' crossed the painted southern edge');

@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{chromium}=require('playwright');
-const {seed,saveKey}=require('./game-harness.cjs'),M=require('../mountain-region.js');
+const {seed,saveKey}=require('./game-harness.cjs'),M=require('./fixtures/current-game-scripts.cjs').load('mountain-region');
 const {paintedLoop,decks,banks:marshBanks,fishCases}=require('./marsh-v237.cjs');
 const directions=['up','right','down','left'];
 function route(region,start,goal){

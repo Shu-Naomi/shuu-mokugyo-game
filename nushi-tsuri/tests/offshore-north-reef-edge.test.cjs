@@ -1,6 +1,6 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict');
-const I=require('../offshore-island.js'),L=require('../world-life.js');
+const I=require('./fixtures/current-game-scripts.cjs').load('offshore-island'),L=require('../world-life.js');
 // Independent foot-anchor landmarks traced on the painting and 11312.png.
 // The companion is below the player: its feet are not the player collision anchor.
 test('reported middle reef northern rim stops before the foamy water gap',()=>{

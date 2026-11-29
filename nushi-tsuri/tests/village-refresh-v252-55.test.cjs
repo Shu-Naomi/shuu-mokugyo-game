@@ -2,7 +2,7 @@ const currentScripts = require('./fixtures/current-game-scripts.cjs');
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const {createCanvas,loadImage}=require('@napi-rs/canvas');
-const Data=require('../scene-layers.js'),Rural=require('../rural-canals.js');
+const Data=require('../scene-layers.js'),Rural=currentScripts.load('rural-canals');
 const {boot,seed,read,saveKey}=require('./game-harness.cjs');
 const root=path.resolve(__dirname,'..');
 const state=w=>read(w,'({money:s.money,hp:s.hp,baits:s.baits,caught:s.caught,equipment:s.equipment,questCompletions:s.questCompletions,gameMinutes:s.gameMinutes})');
@@ -22,13 +22,10 @@ test('the selected cohesive master and clean underlay remain the reviewed native
  assert.ok(d.parts.some(p=>p.kind==='water'&&p.effect),'water remains alive');
  const html=fs.readFileSync(path.join(root,'index.html'),'utf8'),sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
  // Current HUD/registration/cache coherence is guarded by release-version.test.cjs.
- // Keep the original village artwork modules pinned alongside the revised wetland geometry.
- for(const file of ['scene-layers.js','layered-scenery.js','field-guide.js','mountain-region.js','lake-intro.js']){
-  const url=file+'?v='+(file==='mountain-region.js'?'252-72':'252-55');
+ for(const name of ['scene-layers','layered-scenery','field-guide','mountain-region','lake-intro','rural-canals']){
+  const url=currentScripts.url(name);
   assert.ok(html.includes(url),url);assert.ok(sw.includes(url),url);
  }
- const ruralUrl=currentScripts.url('rural-canals');
- assert.ok(html.includes(ruralUrl),ruralUrl);assert.ok(sw.includes(ruralUrl),ruralUrl);
  assert.ok(fs.readFileSync(path.join(root,'field-guide.js'),'utf8').includes(d.source),'guide uses the same village artwork');
  assert.equal(require('../lake-intro.js').art.village,d.source,'the opening village scene uses the same reviewed map');
 });

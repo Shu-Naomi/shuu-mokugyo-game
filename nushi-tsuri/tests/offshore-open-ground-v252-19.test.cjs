@@ -1,5 +1,5 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),path=require('node:path');
-const I=require('../offshore-island.js'),L=require('../world-life.js'),{transits,blocked}=require('./offshore-collision-fixture.cjs');
+const I=require('./fixtures/current-game-scripts.cjs').load('offshore-island'),L=require('../world-life.js'),{transits,blocked}=require('./offshore-collision-fixture.cjs');
 test('fixed direction sequences cross both reported roads and the shelter forecourt without invisible walls',()=>{
  for(const trace of transits){let p=trace.from;assert.equal(I.walkable(p.x,p.y),true,trace.id+' start');
   for(const [direction,x,y]of trace.steps){p=L.moveTarget(p.x,p.y,direction,4,I.walkable);assert.deepEqual(p,{x,y},trace.id+' '+direction);}

@@ -2,7 +2,7 @@ const currentScripts = require('./fixtures/current-game-scripts.cjs');
 // Real generated production page + native Canvas, not a composited mock viewport.
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),assert=require('node:assert/strict');
 const {createHash}=require('node:crypto'),{chromium}=require('playwright'),{seed,saveKey}=require('./game-harness.cjs');
-const M=require('../mountain-region.js'),R=require('../rural-canals.js'),O=require('../offshore-island.js');
+const M=currentScripts.load('mountain-region'),R=currentScripts.load('rural-canals'),O=require('../offshore-island.js');
 const root=path.resolve(__dirname,'..'),dir=path.resolve(process.env.RURAL_EVIDENCE_DIR||'/tmp/rural-canals-evidence','outdoor-night');
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.mp3':'audio/mpeg','.wav':'audio/wav'};
 const server=http.createServer((req,res)=>{try{const name=new URL(req.url,'http://localhost').pathname.replace(/^\/nushi-tsuri\//,'')||'index.html',file=path.resolve(root,name);if(!file.startsWith(root+path.sep)||!fs.statSync(file).isFile())throw Error('path');res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream','Cache-Control':'no-store'});fs.createReadStream(file).pipe(res);}catch{res.writeHead(404);res.end();}});
@@ -47,7 +47,7 @@ const digest=b=>createHash('sha256').update(b).digest('hex');
     assert.deepEqual(errors,[]);results.push({place:place.id,day,night,untouched,errors});
    }finally{await context.close();}
   }
-  const sourceFiles=['index.html','outdoor-light.js','mountain-region.js','coast-voyage.js','offshore-island.js',currentScripts.file('rural-canals'),R.data.shadowRepair.asset];
+  const sourceFiles=['index.html','outdoor-light.js',currentScripts.file('mountain-region'),'coast-voyage.js','offshore-island.js',currentScripts.file('rural-canals'),R.data.shadowRepair.asset];
   const sourceDigests=Object.fromEntries(sourceFiles.map(name=>[name,digest(fs.readFileSync(path.join(root,name)))]));
   fs.writeFileSync(path.join(dir,'results.json'),JSON.stringify({sourceDigests,viewport:{width:844,height:390,dpr:2},results},null,2));console.log('OUTDOOR_NIGHT_BROWSER_PASS',results.length,'maps');
  }finally{await browser.close();await new Promise(r=>server.close(r));}

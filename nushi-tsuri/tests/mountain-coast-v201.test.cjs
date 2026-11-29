@@ -1,3 +1,4 @@
+const currentScripts = require('./fixtures/current-game-scripts.cjs');
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
@@ -5,7 +6,7 @@ const path=require('node:path');
 const vm=require('node:vm');
 const {createCanvas,Image}=require('@napi-rs/canvas');
 const {boot,seed,read,saveKey}=require('./game-harness.cjs');
-const Mountain=require('../mountain-region.js');
+const Mountain=currentScripts.load('mountain-region');
 const Coast=require('../coast-voyage.js');
 
 function streamSave(extra={}) {
@@ -141,9 +142,9 @@ test('decoded mountain landscape is opaque and preserves detail under night tint
   class LocalImage extends Image{
     set src(source){pending.push(new Promise((resolve,reject)=>{const paint=this.onload;this.onload=()=>{paint?.();resolve();};this.onerror=reject;}));super.src=path.join(__dirname,'..',source);}
   }
-  const context={Image:LocalImage};vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../rural-canals.js'),'utf8'),context);
+  const context={Image:LocalImage};vm.runInNewContext(fs.readFileSync(path.join(__dirname,'..',currentScripts.file('rural-canals')),'utf8'),context);
   vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../outdoor-light.js'),'utf8'),context);
-  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../mountain-region.js'),'utf8'),context);
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'..',currentScripts.file('mountain-region')),'utf8'),context);
   const day=createCanvas(960,540),night=createCanvas(960,540);
   context.ShuMountain.paint(day,{period:'day'});await Promise.all(pending);
   context.ShuMountain.paint(night,{period:'night'});
@@ -152,6 +153,6 @@ test('decoded mountain landscape is opaque and preserves detail under night tint
   for(let i=0;i<a.length;i+=4*17){assert.equal(a[i+3],255);colors.add(`${a[i]},${a[i+1]},${a[i+2]}`);da+=a[i]+a[i+1]+a[i+2];nb+=b[i]+b[i+1]+b[i+2];}
   assert.ok(colors.size>1000);assert.ok(nb>da*.4&&nb<da*.8);
   const offline=require('./release-assets.cjs').releaseAssets();
-  offline.assertPageAsset('mountain-region.js');
+  offline.assertPageAsset(currentScripts.file('mountain-region'));
   for(const asset of [Mountain.asset,'assets/coast-rowboat-v226.png'])offline.assertCached(asset);
 });

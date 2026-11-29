@@ -1,6 +1,7 @@
+const currentScripts = require('./fixtures/current-game-scripts.cjs');
 const {boot,seed,read}=require('./game-harness.cjs');
 const {findRoute}=require('./water-routes-v220.cjs');
-const M=require('../mountain-region.js');
+const M=currentScripts.load('mountain-region');
 const I=require('../offshore-island.js');
 
 function runFight({id='namazu',delayMs=600,tier=.5,rngSeed=301,mode='nushi',holdAlways=false,gaugeThreshold=65,gaugeResumeThreshold=gaugeThreshold,waterFxSeed=null,rod='tideMaster',regionalTrip=null,onLanding=null}){

@@ -1,6 +1,7 @@
+const currentScripts = require('./fixtures/current-game-scripts.cjs');
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const Mountain=require('../mountain-region.js');
+const Mountain=currentScripts.load('mountain-region');
 const {boot,seed,read,saveKey}=require('./game-harness.cjs');
 const stream=(extra={})=>({...seed(),mapRegion:'stream',hp:100,x:152,y:128,...extra});
 function tap(w,direction,count=1){

@@ -2,7 +2,7 @@ const currentScripts = require('./fixtures/current-game-scripts.cjs');
 // Run separately from the deterministic unit suite: real Chromium, painted maps and UI inputs.
 const assert=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs'),path=require('node:path');
 const {createHash}=require('node:crypto'),{chromium}=require('playwright');
-const {seed,saveKey}=require('./game-harness.cjs'),M=require('../mountain-region.js');
+const {seed,saveKey}=require('./game-harness.cjs'),M=currentScripts.load('mountain-region');
 const {pressProduct}=require('./compact-ui-helpers.cjs');
 const root=path.resolve(__dirname,'..'),publicUrl='https://shu-naomi.github.io/shuu-mokugyo-game/nushi-tsuri/';
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -13,7 +13,7 @@ async function waitForPublication(){
     try{
       const response=await fetch(publicUrl+'?release='+process.env.GITHUB_SHA,{cache:'no-store',signal:AbortSignal.timeout(15000)});
       if(response.ok&&digest(Buffer.from(await response.arrayBuffer()))===expected){
-        for(const file of ['catch-memories.js','catch-memories.css','sw.js','compact-ui.js','compact-ui.css','cast-tackle.css','fishing-duel.css','scene-layers.js','layered-scenery.js','scenery-worker.js','assets/mountain-cast-v219.png','player-options.js','player-options.css',currentScripts.file('tackle-balance'),'item-categories.css',currentScripts.file('fish-art'),currentScripts.file('fishing-duel'),'pet-life.js','pet-life-ui.js','pet-life.css','assets/aquarium-isaki-adult-v230.png','assets/aquarium-interior-v214.webp','save-slots.js','save-slots.css','lake-story.js','lake-story.css','lake-intro.js','lake-intro.css','music-tracks.js','mountain-region.js','coast-voyage.js',currentScripts.file('regional-nushi'),'nushi-atlas.js',currentScripts.file('aquarium-life'),
+        for(const file of ['catch-memories.js','catch-memories.css','sw.js','compact-ui.js','compact-ui.css','cast-tackle.css','fishing-duel.css','scene-layers.js','layered-scenery.js','scenery-worker.js','assets/mountain-cast-v219.png','player-options.js','player-options.css',currentScripts.file('tackle-balance'),'item-categories.css',currentScripts.file('fish-art'),currentScripts.file('fishing-duel'),'pet-life.js','pet-life-ui.js','pet-life.css','assets/aquarium-isaki-adult-v230.png','assets/aquarium-interior-v214.webp','save-slots.js','save-slots.css',currentScripts.file('lake-story'),'lake-story.css','lake-intro.js','lake-intro.css','music-tracks.js',currentScripts.file('mountain-region'),'coast-voyage.js',currentScripts.file('regional-nushi'),'nushi-atlas.js',currentScripts.file('aquarium-life'),
           'assets/coast-tarai-v224.png','assets/coast-rowboat-v226.png',
           'assets/wetland-world-v227.png','assets/wetland-cast-v227.png','assets/pass-pond-v202.png','assets/pass-marsh-v202.png','assets/cave-lake-v202.png',
           'assets/stream-nushi-v202.png','assets/coast-nushi-v202.png','assets/cave-nushi-v202.png','assets/star-nushi-v202.png',

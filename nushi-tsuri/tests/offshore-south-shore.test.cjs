@@ -1,6 +1,6 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict');
-const I=require('../offshore-island.js'),L=require('../world-life.js');
+const I=require('./fixtures/current-game-scripts.cjs').load('offshore-island'),L=require('../world-life.js');
 // Landmarks traced from the actual painting and screenshot 11313. Follow the
 // connected rock rim clockwise rather than the former straight line over pools.
 const route=[[56,68],[52,68],[52,76],[52,81],[40,81],[36,81],[36,80],[35,80],[35,76],[28,76],[26,76],[26,70],[27,70],[27,69]];

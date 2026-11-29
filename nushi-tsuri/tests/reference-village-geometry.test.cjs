@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict');
-const ref=require('../village-reference');
+const ref=require('./fixtures/current-game-scripts.cjs').load('village-reference');
 assert.equal(ref.enabled,false);
 assert.deepEqual(ref.point([1672,941]),[240,135]);
 const check=(px,py,value,label)=>assert.equal(ref.walkable(...ref.point([px,py])),value,label);

@@ -1,7 +1,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const Mountain = require('../mountain-region.js');
-const Coast = require('../coast-voyage.js');
+const Mountain = require('./fixtures/current-game-scripts.cjs').load('mountain-region');
+const Coast = require('./fixtures/current-game-scripts.cjs').load('coast-voyage');
 const Life = require('../world-life.js');
 
 // Foot positions traced on the background independently of the collision polygons.

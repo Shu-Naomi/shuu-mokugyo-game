@@ -1,5 +1,5 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
-const M=require('../mountain-region.js');
+const M=require('./fixtures/current-game-scripts.cjs').load('mountain-region');
 const {boot,seed,read,saveKey}=require('./game-harness.cjs');
 const {routeTo}=require('./wetland-v227.cjs');
 const fixture=(extra={})=>({...seed(),mapRegion:'mountainPond',x:196,y:40,hp:100,soundEnabled:false,...extra});

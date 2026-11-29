@@ -1,5 +1,5 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
-const I=require('../offshore-island.js'),L=require('../world-life.js'),root=path.resolve(__dirname,'..');
+const I=require('./fixtures/current-game-scripts.cjs').load('offshore-island'),L=require('../world-life.js'),root=path.resolve(__dirname,'..');
 // These neighboring sandy foot positions were read from the final painting,
 // including the foot anchor in 10596.png. They are not trail vertices.
 const lanes=[[77,59],[78,59],[76,59],[77,60.5],[76,60.5],[75,60.5],[74,61],[73,61],[74,62],[70,64],[69,64],[71,63]];

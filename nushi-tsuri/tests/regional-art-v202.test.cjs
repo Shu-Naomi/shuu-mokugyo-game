@@ -3,7 +3,7 @@ const {test}=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const {createCanvas,loadImage,Image}=require('@napi-rs/canvas');
 const {boot,seed,read}=require('./game-harness.cjs');
-const R=currentScripts.load('regional-nushi'),M=require('../mountain-region.js');
+const R=currentScripts.load('regional-nushi'),M=currentScripts.load('mountain-region');
 test('real production boss painters isolate all swim, turn and jaw frames and correctly animate catch cards',async()=>{
   const app=boot(),w=app.window,backing=new WeakMap(),old=w.HTMLCanvasElement.prototype.getContext;
   w.HTMLCanvasElement.prototype.getContext=function(...args){
@@ -36,9 +36,9 @@ test('decoded mountain backgrounds are opaque and detailed; underground navigati
   class LocalImage extends Image{set src(source){pending.push(new Promise((resolve,reject)=>{
     const paint=this.onload;this.onload=()=>{paint?.();resolve();};this.onerror=reject;
   }));super.src=path.join(__dirname,'..',source);}}
-  const context={Image:LocalImage};vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../rural-canals.js'),'utf8'),context);
+  const context={Image:LocalImage};vm.runInNewContext(fs.readFileSync(path.join(__dirname,'..',currentScripts.file('rural-canals')),'utf8'),context);
   vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../outdoor-light.js'),'utf8'),context);
-  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../mountain-region.js'),'utf8'),context);
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'..',currentScripts.file('mountain-region')),'utf8'),context);
   for(const region of ['mountainPond','mountainMarsh','cave']){
     const canvas=createCanvas(960,540);context.ShuMountain.paint(canvas,{period:'day'},region);await Promise.all(pending);
     const pixels=canvas.getContext('2d').getImageData(0,0,960,540).data,colors=new Set();

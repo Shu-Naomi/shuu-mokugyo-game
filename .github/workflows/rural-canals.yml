@@ -28,6 +28,7 @@ jobs:
       - run: node browser-rural-canals.cjs
         env:
           RURAL_EVIDENCE_DIR: rural-evidence
+      - run: node browser-fast-travel-v252-101.cjs
       - name: Check out the shipped v252-85 browser client
         if: github.event.pull_request.number == 374 || github.head_ref == 'fix/rural-bridge-junction-v252-93'
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803

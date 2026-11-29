@@ -1,4 +1,5 @@
-const assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs'),M=require('../mountain-region.js');
+const currentScripts = require('./fixtures/current-game-scripts.cjs');
+const assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs'),M=currentScripts.load('mountain-region');
 module.exports=async function guide(page,mobile,viewport){
  const press=q=>page.locator(q)[mobile?'tap':'click'](),directory=path.join(__dirname,'browser-evidence-v238');fs.mkdirSync(directory,{recursive:true});
  const initial=await page.evaluate(()=>JSON.parse(JSON.stringify(s))),snapshot=()=>page.evaluate(()=>JSON.stringify({money:s.money,hp:s.hp,time:s.gameMinutes,caught:s.caught,baits:s.baits,equipment:s.equipment,rod:s.selectedRod,bait:s.selectedBait,hook:s.selectedHook,x:s.x,y:s.y,region:s.mapRegion,direction:s.direction}));

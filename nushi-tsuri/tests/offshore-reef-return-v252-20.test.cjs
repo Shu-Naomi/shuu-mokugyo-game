@@ -1,5 +1,5 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),path=require('node:path');
-const I=require('../offshore-island.js'),L=require('../world-life.js'),{reefTransits,blocked}=require('./offshore-collision-fixture.cjs');
+const I=require('./fixtures/current-game-scripts.cjs').load('offshore-island'),L=require('../world-life.js'),{reefTransits,blocked}=require('./offshore-collision-fixture.cjs');
 test('the northwestern rock tops have fixed outward and return routes to the sandy road while tide pools stay closed',()=>{
  for(const trace of reefTransits){let p=trace.from;assert.equal(I.walkable(p.x,p.y),true,trace.id+' start');for(const [d,x,y]of trace.steps){p=L.moveTarget(p.x,p.y,d,4,I.walkable);assert.deepEqual(p,{x,y},trace.id+' '+d);}}
  for(const [x,y]of blocked)assert.equal(I.walkable(x,y),false,'obstacle '+x+','+y);

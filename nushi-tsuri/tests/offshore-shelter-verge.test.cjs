@@ -1,5 +1,5 @@
 const {test}=require('node:test'), assert=require('node:assert/strict');
-const I=require('../offshore-island.js'), L=require('../world-life.js');
+const I=require('./fixtures/current-game-scripts.cjs').load('offshore-island'), L=require('../world-life.js');
 
 test('the two sides of the shelter tree crown follow the painted verge',()=>{
   for(const [x,y] of [[97,61],[97.5,61],[92,59],[97,62]]) assert.equal(I.walkable(x,y),false,'leaves '+[x,y]);
