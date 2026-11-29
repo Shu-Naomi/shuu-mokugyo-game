@@ -1,6 +1,6 @@
 const roster = require('./fixtures/fish-roster-counts.cjs');
 const {test}=require('node:test'),assert=require('node:assert/strict');
-const M=require('../mountain-region.js'),{boot,seed,read,saveKey}=require('./game-harness.cjs');
+const M=require('./fixtures/current-game-scripts.cjs').load('mountain-region'),{boot,seed,read,saveKey}=require('./game-harness.cjs');
 const {routeTo}=require('./wetland-v227.cjs'),{findRoute}=require('./water-routes-v220.cjs');
 const {paintedLoop,decks,banks,fishCases}=require('./marsh-v237.cjs');
 const fixture=extra=>({...seed(),mapRegion:'mountainMarsh',...M.regions.mountainMarsh.entry,hp:100,soundEnabled:false,...extra});

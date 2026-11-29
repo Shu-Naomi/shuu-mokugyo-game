@@ -1,4 +1,4 @@
-const M=require('../mountain-region.js');
+const M=require('./fixtures/current-game-scripts.cjs').load('mountain-region');
 const samples=[[820,790],[810,820],[815,845],[1520,470]];
 const stops=[['west-entrance',117,118],['south-shore',120,106],['west-bend',25,62],['west-shore',38,62],['north-path',120,20],['north-shore',120,25],['east-bend',218,67],['east-shore',202,65],['house',227,75],['ridge',212,10]];
 function route(start,target,region='mountainPond',tolerance=1.1){

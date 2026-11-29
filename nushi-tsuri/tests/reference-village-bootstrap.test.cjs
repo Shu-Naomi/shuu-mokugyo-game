@@ -1,3 +1,4 @@
+const currentScripts = require('./fixtures/current-game-scripts.cjs');
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
@@ -8,7 +9,7 @@ const originalRead=fs.readFileSync;
 let harness;
 try{
  fs.readFileSync=function(file,...args){
-  if(String(file).endsWith('/village-reference.js'))return '/* intentionally unavailable offline */';
+  if(String(file).endsWith('/' + currentScripts.file('village-reference')))return '/* intentionally unavailable offline */';
   return originalRead.call(this,file,...args);
  };
  delete require.cache[harnessPath];

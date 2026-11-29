@@ -1,5 +1,6 @@
+const currentScripts = require('./fixtures/current-game-scripts.cjs');
 const {test}=require('node:test'),assert=require('node:assert/strict');
-const M=require('../mountain-region.js'),Life=require('../world-life.js');
+const M=currentScripts.load('mountain-region'),Life=require('../world-life.js');
 const {boot,seed,read,saveKey}=require('./game-harness.cjs');
 const valley=Life.buildings.filter(b=>b.region==='stream');
 test('valley doors are human-sized without changing artwork or scaling residents',()=>{
@@ -100,9 +101,9 @@ test('runtime hillside compositing preserves every pixel outside the clip and us
   set src(source){pending.push(new Promise((resolve,reject)=>{const paint=this.onload;this.onload=()=>{paint?.();resolve();};this.onerror=reject;}));super.src=path.join(__dirname,'..',source);}
  }
  const context={Image:LocalImage,OffscreenCanvas:function(width,height){return createCanvas(width,height);}};
- vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../rural-canals.js'),'utf8'),context);
+ vm.runInNewContext(fs.readFileSync(path.join(__dirname,'..',currentScripts.file('rural-canals')),'utf8'),context);
  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../outdoor-light.js'),'utf8'),context);
- vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../mountain-region.js'),'utf8'),context);
+ vm.runInNewContext(fs.readFileSync(path.join(__dirname,'..',currentScripts.file('mountain-region')),'utf8'),context);
  const mountain=context.ShuMountain,overlay=mountain.regions.stream.overlay;
  // This exact terrain-only image was visually reviewed with both terraces empty.
  // A replacement requires another visual review, not silently accepting baked sprites.

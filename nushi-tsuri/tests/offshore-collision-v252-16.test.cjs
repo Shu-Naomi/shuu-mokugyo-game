@@ -1,5 +1,5 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
-const I=require('../offshore-island.js'),L=require('../world-life.js'),{boot,seed,read,saveKey}=require('./game-harness.cjs'),{floors,blocked}=require('./offshore-collision-fixture.cjs');
+const I=require('./fixtures/current-game-scripts.cjs').load('offshore-island'),L=require('../world-life.js'),{boot,seed,read,saveKey}=require('./game-harness.cjs'),{floors,blocked}=require('./offshore-collision-fixture.cjs');
 function route(from,target){
  const queue=[{x:from.x,y:from.y,parent:-1}],seen=new Set([from.x+','+from.y]);
  for(let i=0;i<queue.length;i++){const p=queue[i];if(Math.hypot(p.x-target.x,p.y-target.y)<=(target.radius||1.2)){
@@ -47,5 +47,5 @@ test('all three fishing shores and service landmarks remain reachable and the fr
 test('the original map painting stays unchanged and the HTML and offline cache select the repaired collision module',()=>{
  const root=path.resolve(__dirname,'..'),sha=file=>crypto.createHash('sha256').update(fs.readFileSync(path.join(root,file))).digest('hex');
  assert.equal(sha('assets/offshore-world-v251.png'),'58cb82c22b3ae8cc4b10b4ba6e72720d206458b8b2f7e9f2abb2ef2c7e17b9c9');
- for(const file of ['index.html','sw.js'])assert.match(fs.readFileSync(path.join(root,file),'utf8'),/offshore-island\.js\?v=252-85/);
+ require('./release-assets.cjs').releaseAssets().assertPageAsset(require('./fixtures/current-game-scripts.cjs').file('offshore-island'));
 });

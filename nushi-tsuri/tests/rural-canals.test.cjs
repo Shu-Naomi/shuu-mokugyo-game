@@ -2,7 +2,7 @@ const currentScripts = require('./fixtures/current-game-scripts.cjs');
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {boot,seed,read,saveKey}=require('./game-harness.cjs');
 const {planRuralRoute}=require('./rural-canals-route.cjs');
-const M=require('../mountain-region.js'),R=currentScripts.load('rural-canals');
+const M=currentScripts.load('mountain-region'),R=currentScripts.load('rural-canals');
 const fixture=extra=>({...seed(),mapRegion:'village',x:210,y:43,hp:100,soundEnabled:false,...extra});
 const resources=w=>read(w,'({money:s.money,hp:s.hp,baits:s.baits,caught:s.caught,equipment:s.equipment,questCompletions:s.questCompletions,gameMinutes:s.gameMinutes})');
 function walk(w,target){const steps=w.eval('('+planRuralRoute.toString()+')('+JSON.stringify(target)+')');for(const direction of steps){const b=w.document.querySelector('[data-move="'+direction+'"]');b.onpointerdown({preventDefault(){},currentTarget:b,pointerId:1});b.onpointerup();}return steps.length;}

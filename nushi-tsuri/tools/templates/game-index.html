@@ -5323,6 +5323,50 @@
         display: grid;
         gap: 1px;
       }
+      #fieldMenu nav button[hidden] { display: none; }
+      @media (max-height: 560px), (max-width: 600px) {
+        #fieldMenu {
+          position: fixed; top: max(39px, env(safe-area-inset-top)); right: max(6px, env(safe-area-inset-right));
+          width: min(368px, 57vw); max-height: calc(100dvh - 47px); box-sizing: border-box;
+        }
+        #fieldMenuClose { min-width: 44px; min-height: 44px; }
+        #fieldMenu nav { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+        #fieldMenu nav button { min-height: 44px; padding: 3px 5px; grid-template-columns: 23px minmax(0, 1fr); }
+      }
+      @media (max-height: 350px) and (orientation: landscape) {
+        #fieldMenu { top: max(6px, env(safe-area-inset-top)); max-height: calc(100dvh - 12px); }
+        #fieldMenu .field-menu-label small { display: none; }
+      }
+      @media (max-width: 600px) and (orientation: portrait) {
+        #fieldMenu { width: min(352px, calc(100vw - 16px)); }
+      }
+      #fastTravel {
+        position: fixed; inset: 0; z-index: 120; margin: 0; padding: 8px;
+        border: 0; border-radius: 0; background: #10252ed9;
+        align-items: center; justify-content: center; transform: none !important;
+      }
+      #fastTravel.open { display: flex; }
+      .travel-window {
+        width: min(650px, 96vw); max-height: 96dvh; box-sizing: border-box; overflow: auto;
+        padding: clamp(9px, 2vw, 18px); border: 4px double #dfbe73; border-radius: 10px;
+        background: #152f41; color: #fff1cb; box-shadow: 0 6px 22px #0008;
+      }
+      .travel-window header, .travel-window footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+      .travel-window p, #fastTravel h2 { margin: 0; }
+      #fastTravel h2 { font-size: clamp(16px, 3vw, 23px); }
+      .travel-window button { min-height: 44px; padding: 4px 10px; border: 1px solid #b9ab83; border-radius: 5px; background: #354d57; color: #fff5d6; font: inherit; }
+      .travel-window button:focus-visible { outline: 3px solid #75dfed; outline-offset: 1px; }
+      #fastTravelOrigin, #fastTravelStatus { font-size: clamp(12px, 2vw, 15px); line-height: 1.35; }
+      #fastTravelOrigin { margin: 3px 0 8px; color: #d3eaeb; }
+      #fastTravelPlaces { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+      #fastTravelPlaces button { text-align: left; font-size: clamp(12px, 2.2vw, 16px); }
+      #fastTravelPlaces button[aria-pressed="true"], #fastTravelGo:enabled { color: #302316; background: #f6d992; border-color: #ffe6b4; }
+      #fastTravelPlaces button:disabled, #fastTravelGo:disabled { opacity: .6; }
+      .travel-window footer { margin-top: 9px; padding-top: 7px; border-top: 1px solid #8a805f; }
+      #fastTravelGo { flex: none; min-width: 6em; }
+      @media (max-width: 500px) and (orientation: portrait) {
+        #fastTravelPlaces { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
       .field-menu-label small {
         color: #624524;
         font-size: .64em;
@@ -6525,7 +6569,7 @@
     </section>
     <section id="game" class="screen game">
       <header class="hud">
-        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-100</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
+        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-101</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
         ><span id="weather" class="hud-weather" role="status" aria-label="今日の天気：晴れ">晴れ</span><span><span class="ui-inline-art" data-ui-art="ui:coin" aria-hidden="true"></span> <b id="money">300</b>円</span
         ><span><i id="hudBaitArt" aria-hidden="true"></i><b id="bait">5</b></span
         ><span id="boatHud" hidden></span><span class="grow"><span class="ui-inline-art" data-ui-art="extra:fishingRod" aria-hidden="true"></span> <b id="rod">竹の竿</b></span
@@ -6685,6 +6729,10 @@
             <button type="button" data-field-menu-target="record">
               <span class="field-menu-icon" aria-hidden="true"><span class="ui-inline-art" data-ui-art="ui:book" aria-hidden="true"></span></span>
               <span class="field-menu-label">図鑑<small>魚の記録・水辺の案内</small></span>
+            </button>
+            <button type="button" data-field-menu-target="fastTravel">
+              <span class="field-menu-icon" aria-hidden="true"><span class="ui-inline-art" data-ui-art="ui:pin" aria-hidden="true"></span></span>
+              <span class="field-menu-label">ファストトラベル<small>訪れた場所へ移動する</small></span>
             </button>
             <button type="button" data-field-menu-target="story">
               <span class="field-menu-icon" aria-hidden="true">✦</span>
@@ -7380,6 +7428,14 @@
         </div>
       </section>
     </section>
+    <section id="fastTravel" class="modal" role="dialog" aria-modal="true" aria-labelledby="fastTravelTitle">
+      <div class="travel-window">
+        <header><h2 id="fastTravelTitle">ファストトラベル</h2><button type="button" id="fastTravelBack" data-close>戻る</button></header>
+        <p id="fastTravelOrigin"></p>
+        <div id="fastTravelPlaces" role="group" aria-label="行き先"></div>
+        <footer><p id="fastTravelStatus" role="status"></p><button type="button" id="fastTravelGo" disabled>移動する</button></footer>
+      </div>
+    </section>
     <section class="modal world-house" id="worldHouse" role="dialog" aria-modal="true" aria-labelledby="worldHouseTitle">
       <header><h2 id="worldHouseTitle">水辺の民家</h2><button data-close>外へ出る</button></header>
       <div class="world-house-scene"><canvas id="worldHousePixels" width="1536" height="864" aria-label="灯りのともる民家の居間"></canvas></div>
@@ -7415,7 +7471,7 @@
         <button id="optionsDeletedReturn" type="button" hidden>セーブ選択画面へ戻る</button>
       </div>
     </section>
-    <script src="village-reference.js?v=252-73"></script>
+    <script src="village-reference-252-101.js?v=252-101"></script>
     <script>
       // Keep normal offline play usable, but fail closed for an unsafe preview.
       function showReferenceVillageFailure(reason) {
@@ -7474,25 +7530,25 @@
       </div>
     </section>
     <script src="outdoor-light.js?v=252-85"></script>
-    <script src="coast-voyage.js?v=252-72"></script>
+    <script src="coast-voyage-252-101.js?v=252-101"></script>
     <script src="shiokakure.js?v=252-78"></script>
-    <script src="offshore-island.js?v=252-85"></script>
+    <script src="offshore-island-252-101.js?v=252-101"></script>
     <script src="world-life.js?v=252-74"></script>
     <script src="mandy-cat-252-98.js?v=252-98"></script>
     <script src="field-guide.js?v=252-55"></script>
-    <script src="rural-canals-252-95.js?v=252-95"></script>
-    <script src="mountain-region.js?v=252-72"></script>
+    <script src="rural-canals-252-101.js?v=252-101"></script>
+    <script src="mountain-region-252-101.js?v=252-101"></script>
     <script src="regional-nushi-252-98.js?v=252-98"></script>
     <script src="lake-intro.js?v=252-55"></script>
     <script src="timed-rest.js?v=252-32"></script>
     <script src="village-guide.js?v=252-5"></script>
-    <script src="lake-story.js?v=252-51"></script>
+    <script src="lake-story-252-101.js?v=252-101"></script>
     <script src="lake-research-252-98.js?v=252-98"></script>
     <script src="save-slots.js?v=252-1"></script>
     <script src="title-flow.js?v=252-1"></script>
     <script src="nushi-atlas.js?v=202-1"></script>
     <script src="fish-additions-252-99.js?v=252-99"></script>
-    <script src="fish-art-252-100.js?v=252-100"></script>
+    <script src="fish-art-252-101.js?v=252-101"></script>
     <script src="tackle-art.js?v=252-82"></script>
     <script src="item-art.js?v=252-28"></script>
     <script src="item-object-art.js?v=252-28"></script>
@@ -13268,6 +13324,7 @@
       s.avatar = ShuPlayerOptions.gender(s.avatar);
       s.playerName = ShuPlayerOptions.name(s.playerName);
       ShuLakeStory.normalize(s);
+      recordHarborVisit(false);
       if(Object.hasOwn(s,"villageGuide"))s.villageGuide=ShuVillageGuide.normalize(s.villageGuide);
       function save() {
         if (villageSaveSuspended) return false;
@@ -14787,9 +14844,12 @@
         close();releaseHeldInputs();clearTimeout(walkTimer);clearTimeout(dogWalkTimer);clearInterval(playerWalkInterval);playerWalkInterval=0;
         playerWalking=false;dogWalking=false;playerAnimFrame=0;dogWorldPosition=null;
         $("#player").classList.remove("walking");$("#dog").classList.remove("walking");
+        const firstVisit = ShuLakeStory.visit(s,s.mapRegion);
         advanceGameTime(s,result.minutes);
         log(returning?"船長タツの漁船で星見港へ戻った。帰りの運賃は支払い済み。":"往復800円を払い、船長タツの漁船で潮風島へ渡った。帰りもこの船で戻れる。");
-        const map=$("#map");map.classList.add("region-arrival");hideFieldMenu();render();map.getBoundingClientRect();map.classList.remove("region-arrival");save();return true;
+        const map=$("#map");map.classList.add("region-arrival");hideFieldMenu();render();map.getBoundingClientRect();map.classList.remove("region-arrival");
+        if(firstVisit)showRescueToast("行き先に「潮風島の船着き場」が加わった。");
+        save();return true;
       }
       function offshoreAction() {
         if(ShuOffshore.atPier(s))return openOffshoreFerry();
@@ -14817,6 +14877,136 @@
         showRescueToast(s.boatActive?"水面へ向いてAで釣れる。桟橋ではAで降りられる。":"水辺へ向いてAで釣ろう。桟橋ではAで乗船できる。");
         return true;
       }
+      function recordHarborVisit(notify = true) {
+        if (s.mapRegion !== "village" || s.lakeStory.visited.harbor) return;
+        if (!ShuOffshore.atPier(s) && !activeLandingDock()) return;
+        if (ShuLakeStory.visit(s,"harbor") && notify) showRescueToast("行き先に「星見港の舟着き場」が加わった。");
+      }
+      function fastTravelDestinations() {
+        const visited = s.lakeStory.visited;
+        const places = [{id:"village", region:"village", name:"村の西口", ...PLAYER_HOME_MAP_RETURN}];
+        for (const [id, region] of Object.entries(ShuMountain.regions)) {
+          if (visited[id]) places.push({id, region:id, name:region.name, ...region.entry});
+        }
+        if (visited.harbor || visited.coast || visited.offshore) {
+          const dock = ShuVillageReference.enabled ? ShuVillageReference.routes.boat.land : ShuCoast.docks.harbor.land;
+          places.push({id:"harbor", region:"village", name:"星見港の舟着き場", ...dock, direction:"up"});
+        }
+        if (visited.offshore) places.push({id:"offshore", region:ShuOffshore.id, name:"潮風島の船着き場", ...ShuOffshore.entry});
+        return places;
+      }
+      function fastTravelRestriction() {
+        if (playerHomeIsActive() || playerHomeState.transitioning) return "村の道に出ると移動できるよ。";
+        if (s.tournament) return "大会が終わったら移動できるよ。";
+        if (s.boatActive) return "航海中だよ。自分の船で星見港へ帰ろう。";
+        if (s.mapRegion === "coast") return "小島を出るには、桟橋から自分の船で星見港へ戻ろう。";
+        return "";
+      }
+      function fastTravelReady() {
+        return gameStarted && !villageSaveSuspended && !battle && !rescueInProgress &&
+          !forageDiscoveryInProgress && !$("#catchCard").classList.contains("show") &&
+          !document.querySelector(".modal.open:not(#fastTravel)");
+      }
+      function fastTravelPassage(place) {
+        const outbound = place.region === ShuOffshore.id && s.mapRegion !== ShuOffshore.id;
+        const returning = place.region !== ShuOffshore.id && s.mapRegion === ShuOffshore.id;
+        if (!outbound && !returning) return null;
+        // Plan the crossing with the ferry's own rules. Apply its fare and time
+        // only once the destination has a safe landing and the player confirms.
+        const passenger = {mapRegion:returning ? ShuOffshore.id : "village",
+          ...(returning ? ShuOffshore.entry : ShuOffshore.harbor),
+          money:s.money, boatActive:s.boatActive, tournament:s.tournament};
+        return ShuOffshore.voyage(passenger, returning);
+      }
+      function selectFastTravel(id) {
+        const dialog = $("#fastTravel");
+        const place = fastTravelDestinations().find(place => place.id === id);
+        if (!place || !dialog.classList.contains("open")) return;
+        const restriction = fastTravelRestriction();
+        const passage = fastTravelPassage(place);
+        const here = s.mapRegion === place.region && near(place.x, place.y, 2);
+        const reason = restriction || (here ? "もうこの場所にいるよ。" : "") ||
+          (passage && !passage.ok ? passage.reason : "");
+        dialog.dataset.destination = id;
+        for (const button of $("#fastTravelPlaces").children)
+          button.setAttribute("aria-pressed", String(button.dataset.travelTo === id));
+        $("#fastTravelGo").disabled = Boolean(reason);
+        $("#fastTravelStatus").textContent = reason || (passage
+          ? (passage.cost ? `渡し船で${place.name}へ。往復${passage.cost}円・片道${passage.minutes}分。`
+              : `星見港経由で${place.name}へ。帰りの運賃は支払い済み・片道${passage.minutes}分。`)
+          : `${place.name}へ移動するよ。`);
+        return reason ? null : {place, passage};
+      }
+      function openFastTravel() {
+        if (!fastTravelReady() || !canShowFieldMenu()) return false;
+        releaseHeldInputs();
+        const restriction = fastTravelRestriction();
+        const places = fastTravelDestinations();
+        const list = $("#fastTravelPlaces");
+        list.replaceChildren();
+        for (const place of places) {
+          const button = document.createElement("button");
+          button.type = "button"; button.textContent = place.name;
+          button.dataset.travelTo = place.id;
+          button.setAttribute("aria-pressed", "false");
+          button.disabled = Boolean(restriction);
+          button.onclick = event => {
+            selectFastTravel(place.id);
+            if (event.detail === 0 && !$("#fastTravelGo").disabled) $("#fastTravelGo").focus({preventScroll:true});
+          };
+          list.append(button);
+        }
+        const regionName = ShuMountain.isRegion(s.mapRegion) ? ShuMountain.regionData(s.mapRegion).name :
+          s.mapRegion === ShuOffshore.id ? ShuOffshore.name : s.mapRegion === "coast" ? "星見沿岸" : "村";
+        $("#fastTravelOrigin").textContent = `現在地　${regionName}`;
+        $("#fastTravelStatus").textContent = restriction || "行き先を選ぼう。初めて訪れた地域がここに加わるよ。";
+        delete $("#fastTravel").dataset.destination;
+        $("#fastTravelGo").disabled = true;
+        open("fastTravel");
+        (list.querySelector("button:not(:disabled)") || $("#fastTravelBack")).focus({preventScroll:true});
+        return true;
+      }
+      function takeFastTravel() {
+        const dialog = $("#fastTravel");
+        if (!dialog.classList.contains("open") || !fastTravelReady()) return false;
+        const route = selectFastTravel(dialog.dataset.destination);
+        if (!route) return false;
+        const {place, passage} = route;
+        // The normal movement predicate uses the active region. Probe the new
+        // region synchronously and roll back before any render, save or charge.
+        const origin = s.mapRegion;
+        s.mapRegion = place.region;
+        let landing;
+        try {
+          landing = nearestWalkableWorld(place.x, place.y, 4);
+          if (Math.hypot(landing.x-place.x, landing.y-place.y) > 4.01 ||
+              !isWalkableWorld(landing.x, landing.y) ||
+              ![[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy]) =>
+                isWalkableWorldSegment(landing.x,landing.y,landing.x+dx,landing.y+dy))) {
+            $("#fastTravelStatus").textContent = "この入口には安全な足場が見つからないよ。別の行き先を選ぼう。";
+            return false;
+          }
+        } finally { s.mapRegion = origin; }
+        if (passage) {
+          s.money -= passage.cost;
+          advanceGameTime(s, passage.minutes);
+        }
+        releaseHeldInputs();
+        clearTimeout(walkTimer); clearTimeout(dogWalkTimer);
+        clearInterval(playerWalkInterval); playerWalkInterval = 0;
+        playerWalking = false; dogWalking = false; playerAnimFrame = 0; dogWorldPosition = null;
+        $("#player").classList.remove("walking"); $("#dog").classList.remove("walking");
+        Object.assign(s, landing, {mapRegion:place.region, direction:place.direction, boatActive:false});
+        close(); hideFieldMenu();
+        const map = $("#map");
+        map.classList.add("region-arrival");
+        const message = `${place.name}に到着した。${passage ? (passage.cost ? `渡船の往復運賃${passage.cost}円を支払った。` : "帰りの渡船は支払い済み。") : ""}`;
+        log(message);
+        render(); map.getBoundingClientRect(); map.classList.remove("region-arrival");
+        showRescueToast(message); armDogIdle(); scheduleIdleStatus(900);
+        $("#menu").focus({preventScroll:true});
+        return true;
+      }
       function travelRural() {
         return travelMountain(true,{region:ShuRural.id,...ShuRural.entry});
       }
@@ -14832,7 +15022,7 @@
         $("#player").classList.remove("walking"); $("#dog").classList.remove("walking");
         const target=destination || {region:entering?"stream":"village",...(entering?ShuMountain.entry:ShuMountain.villageReturn)};
         s.mapRegion=target.region;s.boatActive=false;
-        ShuLakeStory.visit(s,target.region);
+        const firstVisit = ShuLakeStory.visit(s,target.region);
         Object.assign(s,{x:target.x,y:target.y,direction:target.direction});
         dogWorldPosition=null;
         log(s.mapRegion===ShuRural.id?"北東の水車から畦道を進み、田園の用水路へやってきた。南の道を戻れば村へ帰れる。"
@@ -14845,6 +15035,7 @@
         // normal short walking transitions.
         mapElement.getBoundingClientRect();
         mapElement.classList.remove("region-arrival");
+        if(firstVisit)showRescueToast(`行き先に「${ShuMountain.regionData(s.mapRegion).name}」が加わった。`);
         save(); return true;
       }
       function mountainAction() {
@@ -15134,12 +15325,17 @@
               map: { x: 90, y: 80, direction: "left" },
               interior: { x: 52, y: 72, direction: "down" },
             },
+            // Trace the lower edge of the dirt lane around the foreground bushes
+            // and the fork to the south gate, in percent of the fitted garden.
+            path: [
+              [2,69], [16,70], [27,72], [46,69], [64,70], [83,69], [98,69],
+              [98,81.5], [92,82.5], [88,82], [83,84], [74,86], [63,86],
+              [60,90], [61,98], [51,98], [51,88], [47,86], [37,85],
+              [29,86], [17,86], [11,84], [7,80], [2,78],
+            ],
             walkable: [
-              { left: 2, right: 98, top: 70, bottom: 83 },
-              { left: 29, right: 90, top: 65.5, bottom: 83 },
-              { left: 47, right: 57, top: 61, bottom: 84 },
-              { left: 44, right: 65, top: 81, bottom: 87 },
-              { left: 48, right: 62, top: 84, bottom: 98 },
+              { left: 29, right: 90, top: 65.5, bottom: 78 },
+              { left: 47, right: 57, top: 61, bottom: 74 },
             ],
             blocked: [
               // Footprints measured from the v160 garden artwork. Keep the
@@ -15434,7 +15630,7 @@
         return inWorldRect(x, y, samShopInteractionBounds);
       }
       function isOnLakeDock(x, y) {
-        if(ShuVillageReference.enabled)return inWorldRect(x,y,ShuVillageReference.geometry.lakeDockBounds);
+        if(ShuVillageReference.enabled)return pointInPolygon(x,y,ShuVillageReference.geometry.lakeDockPolygon);
         return x >= 105.5 && x <= 114 && y >= 10.5 && y <= 19.5;
       }
       function isLakeWater(x, y) {
@@ -15542,7 +15738,16 @@
               return { x: candidateX, y: candidateY };
           }
         }
+        if (s.mapRegion === "coast") {
+          if (s.boatActive) return { ...ShuCoast.docks.harbor.water };
+          const island = ShuCoast.coastName(x, y);
+          return { ...ShuCoast.docks[island].land };
+        }
         if(s.mapRegion===ShuOffshore.id)return {x:ShuOffshore.entry.x,y:ShuOffshore.entry.y};
+        if (s.mapRegion === "village" && ShuVillageReference.enabled) {
+          const { x, y } = ShuVillageReference.exits.home.return;
+          return { x, y };
+        }
         return ShuMountain.isRegion(s.mapRegion) ? {x:ShuMountain.regionData(s.mapRegion).entry.x,y:ShuMountain.regionData(s.mapRegion).entry.y} : { x: 123, y: 92 };
       }
       function fishingSpotById(id, fallback = true) {
@@ -15916,8 +16121,9 @@
       ) {
         const data = playerHomeAreaData[area];
         if (!data || !Number.isFinite(x) || !Number.isFinite(y)) return false;
-        return data.walkable.some((bounds) => inWorldRect(x, y, bounds)) &&
-          !data.blocked.some((bounds) => inWorldRect(x, y, bounds));
+        const onGround = data.walkable.some((bounds) => inWorldRect(x, y, bounds)) ||
+          (data.path && pointInPolygon(x, y, data.path));
+        return Boolean(onGround) && !data.blocked.some((bounds) => inWorldRect(x, y, bounds));
       }
       function nearbyPlayerHomeEvent(
         area = playerHomeState.area,
@@ -18634,6 +18840,7 @@
       function openFieldMenuTarget(target) {
         hideFieldMenu();
         if (target === "record") open("record");
+        else if (target === "fastTravel") openFastTravel();
         else if (target === "story") openLakeStory();
         else if (target === "lakeCamp") openTimedRest("camp");
         else if (target === "petNotebook") petUi.open("notebook");
@@ -18725,7 +18932,10 @@
         if (moved && s.mapRegion==="village" && enterPlayerHomeFromMap()) return;
         $("#player").classList.add("walking");
         $("#dog").classList.add("walking");
-        if (moved && s.mapRegion==="village") maybeDogDiscoverForagePoint();
+        if (moved && s.mapRegion==="village") {
+          recordHarborVisit();
+          maybeDogDiscoverForagePoint();
+        }
         clearTimeout(walkTimer);
         clearTimeout(dogWalkTimer);
         walkTimer = setTimeout(() => {
@@ -23985,6 +24195,19 @@
           $("#catchStoryButton").hidden = false;
         }
       }
+      $("#fastTravelGo").onclick = takeFastTravel;
+      $("#fastTravel").onkeydown = event => {
+        const buttons = [...$("#fastTravel").querySelectorAll("button:not(:disabled)")];
+        const index = buttons.indexOf(document.activeElement);
+        const step = {ArrowDown:1, ArrowRight:1, ArrowLeft:-1, ArrowUp:-1}[event.key];
+        if (step || event.key === "Tab") {
+          const offset = step || (event.shiftKey ? -1 : 1);
+          buttons[(index + offset + buttons.length) % buttons.length]?.focus({preventScroll:true});
+        } else if (event.key.toLowerCase() === "z") {
+          if (!event.repeat) document.activeElement?.closest("button")?.click();
+        } else return;
+        event.preventDefault(); event.stopPropagation();
+      };
       $("#offshoreFerryGo").onclick=takeOffshoreFerry;
       $("#offshoreFerryCancel").onclick=close;
       function endBattle() {
@@ -24059,6 +24282,7 @@
         if (closingFishGame) stopVillageFishGame();
         const openModals = [...document.querySelectorAll(".modal.open")];
         openModals.forEach(modal=>ShuCompactUI.release(modal,false));
+        const closingFastTravel = $("#fastTravel").classList.contains("open");
         const closingFieldGuide = $("#fieldGuide").classList.contains("open");
         const closingStory = $("#lakeStory").classList.contains("open");
         const storyTarget = closingStory ? lakeStoryReturn : null;
@@ -24083,6 +24307,12 @@
         renderRivals();
         syncSceneSound();
         hideStarFortuneReveal({ rerender: false });
+        if(closingFastTravel){
+          showFieldMenu();
+          $('[data-field-menu-target="fastTravel"]').focus({preventScroll:true});
+          resumeRegionalScenery();
+          return;
+        }
         if(closingFieldGuide){
           const target=fieldGuideReturn;fieldGuideReturn=null;villageGuideMapOpen=false;
           if(target){open(target.id);$(target.focus).focus({preventScroll:true});return;}
@@ -24911,6 +25141,19 @@
       $("#back").onclick = backAction;
       $("#menu").onclick = toggleFieldMenu;
       $("#fieldMenuClose").onclick = hideFieldMenu;
+      $("#fieldMenu").onkeydown = event => {
+        if (!fieldMenuIsOpen()) return;
+        const buttons = [...$("#fieldMenu").querySelectorAll("button:not(:disabled):not([hidden])")];
+        const index = buttons.indexOf(document.activeElement);
+        const step = {ArrowDown:1, ArrowRight:1, ArrowUp:-1, ArrowLeft:-1}[event.key];
+        if (step) buttons[(index + step + buttons.length) % buttons.length]?.focus({preventScroll:true});
+        else if (event.key.toLowerCase() === "z") {
+          if (!event.repeat) document.activeElement?.closest("button")?.click();
+        } else if (event.key === "Escape" || event.key.toLowerCase() === "x") {
+          hideFieldMenu(); $("#menu").focus({preventScroll:true});
+        } else return;
+        event.preventDefault(); event.stopPropagation();
+      };
       $("#fishdexFieldGuide").onclick = openFieldGuide;
       $("#villageGuideOpen").onclick=openVillageGuide;
       $("#villageGuideJournal").onclick=openVillageGuide;
@@ -25083,6 +25326,8 @@
         if (e.key.toLowerCase() === "m" && !battle) {
           uiFeedback.cue(fieldMenuIsOpen() ? "back" : "confirm", e);
           toggleFieldMenu();
+          if (fieldMenuIsOpen()) $("#fieldMenu nav button").focus({preventScroll:true});
+          else $("#menu").focus({preventScroll:true});
         }
       });
       addEventListener("keyup", (e) => {
@@ -25159,7 +25404,7 @@
       setInterval(advancePetSceneFrame, 60);
       setInterval(advanceDogCareScene, 60);
       if (new URLSearchParams(location.search).get("villageReference") !== "1" && "serviceWorker" in navigator)
-        navigator.serviceWorker.register("./sw.js?v=252-100").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=252-101").catch(() => {});
 
       worldLife=ShuWorldLife.create({map:$('#map'),state:()=>s,environment:gameSceneryEnvironment,
         visible:()=>!villageSaveSuspended&&!document.hidden&&!playerHomeIsActive()&&!battle&&!document.querySelector('.modal.open')&&$('#game').classList.contains('active'),walkable:isWalkableWorld});

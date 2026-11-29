@@ -1,5 +1,5 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
-const M=require('../mountain-region.js'),L=require('../world-life.js');
+const M=require('./fixtures/current-game-scripts.cjs').load('mountain-region'),L=require('../world-life.js');
 const {boot,seed,read,saveKey}=require('./game-harness.cjs'),{samples,stops,route}=require('./pond-paths.cjs');
 const region='mountainPond';
 const progress=w=>read(w,'({money:s.money,hp:s.hp,baits:s.baits,caught:s.caught,time:s.gameMinutes,equipment:s.equipment})');

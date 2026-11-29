@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { createCanvas, loadImage } = require('@napi-rs/canvas');
 const { boot, seed, read, saveKey } = require('./game-harness.cjs');
-const Coast = require('../coast-voyage.js');
+const Coast = currentScripts.load('coast-voyage');
 const Tackle = currentScripts.load('tackle-balance');
 
 function withBoat(vehicle='canoe', extra={}) {
@@ -23,6 +23,24 @@ test('coastal land, water and docks agree with equipment speeds and stamina cost
   assert.equal(Coast.costFor('canoe'),2);
   assert.equal(Coast.costFor('tarai'),1);
   for(const id of ['shirogisu','ainame','madai'])assert.ok(Tackle.weight(id,'shrimp','medium')>0,id);
+});
+
+test('a coastal save stranded far from either island restores feet to a dock or a boat to navigable water',()=>{
+  for (const [boatActive, x, y] of [[false, 8, 8], [false, 231, 14], [true, 146, 70]]) {
+    const app = boot(withBoat('canoe', {mapRegion:'coast', boatActive, x, y}));
+    try {
+      const w = app.window;
+      const position = state(w);
+      assert.equal(position.region, 'coast');
+      assert.equal(position.boat, boatActive);
+      assert.equal(position.hp, 100);
+      const valid = boatActive ? Coast.water : Coast.shore;
+      assert.ok(valid(position.x, position.y));
+      const fallback = read(w, 'nearestWalkableWorld(' + x + ',' + y + ',0)');
+      assert.ok(valid(fallback.x, fallback.y));
+      assert.deepEqual(app.errors, []);
+    } finally { app.dispose(); }
+  }
 });
 
 test('harbor A boards an owned boat, movement consumes stamina and time, island rest restores health and returning persists',()=>{

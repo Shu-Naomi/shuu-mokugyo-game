@@ -1,5 +1,5 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
-const M=require('../mountain-region.js'),Life=require('../world-life.js'),{boot,seed,read,saveKey}=require('./game-harness.cjs');
+const M=require('./fixtures/current-game-scripts.cjs').load('mountain-region'),Life=require('../world-life.js'),{boot,seed,read,saveKey}=require('./game-harness.cjs');
 const {planMarshRoute,marshRing,marshFeet}=require('./marsh-retreat-route.cjs');
 const region='mountainMarsh',fixture=extra=>({...seed(),mapRegion:region,...M.regions[region].entry,hp:100,dogFollowing:true,soundEnabled:false,...extra});
 const progress=w=>read(w,'({money:s.money,hp:s.hp,time:s.gameMinutes,baits:s.baits,caught:s.caught,equipment:s.equipment,quests:s.questCompletions,dog:s.dog,dogAffinity:s.dogAffinity})');

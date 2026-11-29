@@ -2,7 +2,7 @@ const currentScripts = require('./fixtures/current-game-scripts.cjs');
 const roster = require('./fixtures/fish-roster-counts.cjs');
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {createCanvas,loadImage}=require('@napi-rs/canvas');
-const {boot,seed,read,saveKey}=require('./game-harness.cjs'),I=require('../offshore-island.js'),Life=require('../world-life.js'),Slots=require('../save-slots.js'),A=require('./fixtures/current-fish-art.cjs'),F=currentScripts.load('fish-additions');
+const {boot,seed,read,saveKey}=require('./game-harness.cjs'),I=currentScripts.load('offshore-island'),Life=require('../world-life.js'),Slots=require('../save-slots.js'),A=require('./fixtures/current-fish-art.cjs'),F=currentScripts.load('fish-additions');
 const cases=[['shimaaji','east','shrimp','large',50,58],['ishigakidai','west','shell','large',50,59],['akahata','cove','smallShrimp','medium',20,60]];
 const copy=x=>JSON.parse(JSON.stringify(x));
 const {runFight}=require('./nushi-playability-v228.cjs');
@@ -60,7 +60,7 @@ for(const mode of ['gauge','nushi'])test('island fish use their real shore, norm
 test('exclusive fish do not leak to the mainland, while their island guide and offline assets are complete',()=>{
  const sw=fs.readFileSync(path.join(__dirname,'../sw.js'),'utf8');
  for(const [id,area]of cases){const d=F.definitions.find(f=>f.id===id);assert.ok(d.locations.includes(I.name));assert.ok(F.pools[`offshore-${area}-mid`][id]>0);for(const [spot,weights]of Object.entries(F.pools))if(!spot.startsWith('offshore-'))assert.ok(!weights[id],id+' excluded from '+spot);assert.notEqual(A.species[id].asset,A.species[d.base].asset);assert.ok(sw.includes(A.species[id].asset));}
- for(const a of Object.values(I.assets))assert.ok(sw.includes(a));assert.ok(sw.includes('./offshore-island.js?v=252-85'));assert.ok(sw.includes('./offshore-island.css?v=252-71'));
+ for(const a of Object.values(I.assets))assert.ok(sw.includes(a));assert.ok(sw.includes('./' + currentScripts.url('offshore-island')));assert.ok(sw.includes('./offshore-island.css?v=252-71'));
  const a=boot({...seed(),mapRegion:I.id,...I.entry});try{const w=a.window,before=snapshot(w);w.open('record');w.document.querySelector('#fishdexFieldGuide').click();assert.equal(w.document.querySelector('#fieldGuideRegion').textContent,I.name);assert.equal(w.document.querySelectorAll('[data-guide-place]').length,3);assert.deepEqual(snapshot(w),before);assert.deepEqual(a.errors,[]);}finally{a.dispose();}
 });
 

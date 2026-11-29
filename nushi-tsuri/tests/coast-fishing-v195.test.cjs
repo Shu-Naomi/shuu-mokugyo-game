@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const { createCanvas, loadImage } = require('@napi-rs/canvas');
 const { boot, seed, read } = require('./game-harness.cjs');
-const Coast = require('../coast-voyage.js');
+const Coast = require('./fixtures/current-game-scripts.cjs').load('coast-voyage');
 const Layers = require('../scene-layers.js');
 
 const ready = (x, y) => ({ ...seed(), x, y, hp:100, maxHp:100,

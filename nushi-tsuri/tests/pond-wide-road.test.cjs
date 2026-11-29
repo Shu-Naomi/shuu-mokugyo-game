@@ -1,6 +1,6 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const path=require('node:path'),{createCanvas,loadImage}=require('@napi-rs/canvas');
-const M=require('../mountain-region.js'),L=require('../world-life.js');
+const M=require('./fixtures/current-game-scripts.cjs').load('mountain-region'),L=require('../world-life.js');
 const {boot,seed,read}=require('./game-harness.cjs');
 const region='mountainPond';
 const touch=(w,d)=>{const n=w.document.querySelector(`[data-move="${d}"]`);n.onpointerdown({preventDefault(){},currentTarget:n,pointerId:1});n.onpointerup();};

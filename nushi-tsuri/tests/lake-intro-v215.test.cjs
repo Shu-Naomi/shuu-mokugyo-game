@@ -1,5 +1,6 @@
+const currentScripts = require('./fixtures/current-game-scripts.cjs');
 const {test}=require('node:test'),assert=require('node:assert/strict');
-const Story=require('../lake-story.js'),Intro=require('../lake-intro.js');
+const Story=currentScripts.load('lake-story'),Intro=require('../lake-intro.js');
 const {boot,seed,read,saveKey}=require('./game-harness.cjs');
 const resources=w=>read(w,'({money:s.money,hp:s.hp,clock:s.gameMinutes,caught:s.caught,baits:s.baits,rod:s.ownedRods,affinity:s.dogAffinity,petLife:s.petLife,quests:s.questCompletions,x:s.x,y:s.y})');
 const shown=w=>w.document.querySelector('#lakeIntro').classList.contains('open');

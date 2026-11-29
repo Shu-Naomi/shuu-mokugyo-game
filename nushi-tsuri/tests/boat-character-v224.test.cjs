@@ -1,3 +1,4 @@
+const currentScripts = require('./fixtures/current-game-scripts.cjs');
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
@@ -30,7 +31,7 @@ test('changing boat and hero before image decoding keeps the latest pose when ei
   }
   const context={Image:DelayedImage};
   vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../outdoor-light.js'),'utf8'),context);
-  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../coast-voyage.js'),'utf8'),context);
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'..',currentScripts.file('coast-voyage')),'utf8'),context);
   const calls=[],ctx=new Proxy({drawImage(...args){calls.push(args)}},{get:(o,k)=>k in o?o[k]:()=>{}});
   const canvas={width:192,height:144,getContext:()=>ctx},coast=context.ShuCoast;
   coast.paintBoat(canvas,'canoe','up',0,'boy',false);
@@ -46,6 +47,6 @@ test('changing boat and hero before image decoding keeps the latest pose when ei
 test('the detailed tub is supplied by the released renderer and its offline cache',()=>{
   const root=path.join(__dirname,'..'),sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
   assert.ok(sw.includes('./assets/coast-tarai-v224.png'));
-  assert.ok(sw.includes('./coast-voyage.js?v=252-72'));
+  assert.ok(sw.includes('./' + currentScripts.url('coast-voyage')));
   assert.ok(fs.existsSync(path.join(root,'assets/coast-tarai-v224.png')));
 });

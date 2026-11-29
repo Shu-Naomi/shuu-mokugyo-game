@@ -1,7 +1,7 @@
 const roster = require('./fixtures/fish-roster-counts.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{chromium}=require('playwright');
 const {seed,saveKey,boot}=require('./game-harness.cjs'),{findRoute}=require('./water-routes-v220.cjs'),{pressProduct}=require('./compact-ui-helpers.cjs');
-const {fishCases,pondLoop}=require('./living-waters-v238.cjs'),M=require('../mountain-region.js'),Life=require('../world-life.js'),directions=['up','right','down','left'];
+const {fishCases,pondLoop}=require('./living-waters-v238.cjs'),M=require('./fixtures/current-game-scripts.cjs').load('mountain-region'),Life=require('../world-life.js'),directions=['up','right','down','left'];
 function route(region,start,goal){
  const queue=[{...start,path:[]}],seen=new Set([start.x+','+start.y]);
  for(let i=0;i<queue.length;i++){const p=queue[i];if(goal(p.x,p.y))return p.path;for(const d of directions){const n=M.moveTarget(p.x,p.y,d,4,region),key=n.x+','+n.y;if(!seen.has(key)){seen.add(key);queue.push({...n,path:[...p.path,d]});}}}

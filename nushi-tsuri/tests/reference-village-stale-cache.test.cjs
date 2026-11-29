@@ -1,4 +1,5 @@
 'use strict';
+const currentScripts = require('./fixtures/current-game-scripts.cjs');
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const harnessPath=require.resolve('./game-harness.cjs');
 const oldSave=fs.readFileSync(path.join(__dirname,'fixtures/reference-baseline-save-slots-f220d0a.js'),'utf8');
@@ -8,7 +9,7 @@ function harness(replaceSave,controller=false){
   fs.readFileSync=function(file,...args){
    const source=original.call(this,file,...args);
    if(String(file).endsWith('/save-slots.js')&&replaceSave)return replaceSave(source);
-   if(String(file).endsWith('/village-reference.js')&&controller)return source+'\nObject.defineProperty(navigator,"serviceWorker",{value:{controller:{},register:()=>Promise.resolve()}});';
+   if(String(file).endsWith('/' + currentScripts.file('village-reference'))&&controller)return source+'\nObject.defineProperty(navigator,"serviceWorker",{value:{controller:{},register:()=>Promise.resolve()}});';
    return source;
   };
   delete require.cache[harnessPath];return require(harnessPath);

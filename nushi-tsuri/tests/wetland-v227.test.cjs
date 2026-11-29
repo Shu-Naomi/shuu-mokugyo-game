@@ -2,7 +2,7 @@ const roster = require('./fixtures/fish-roster-counts.cjs');
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {createCanvas,loadImage}=require('@napi-rs/canvas');
 const {boot,seed,read,saveKey}=require('./game-harness.cjs'),{findRoute}=require('./water-routes-v220.cjs');
-const {cases,routeTo}=require('./wetland-v227.cjs'),M=require('../mountain-region.js'),Art=require('./fixtures/current-fish-art.cjs'),Layers=require('../scene-layers.js');
+const {cases,routeTo}=require('./wetland-v227.cjs'),M=require('./fixtures/current-game-scripts.cjs').load('mountain-region'),Art=require('./fixtures/current-fish-art.cjs'),Layers=require('../scene-layers.js');
 const root=path.join(__dirname,'..');
 test('wetland is reachable on foot from the marsh; all three banks and the return remain usable after reload',()=>{
  const app=boot({...seed(),hp:100,soundEnabled:false,mapRegion:'mountainMarsh',...M.regions.mountainMarsh.entry}),w=app.window;let snapshot;

@@ -1,5 +1,5 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
-const M=require('../mountain-region.js'),Life=require('../world-life.js');
+const M=require('./fixtures/current-game-scripts.cjs').load('mountain-region'),Life=require('../world-life.js');
 const {boot,seed,read,saveKey}=require('./game-harness.cjs');
 // Search the same quarter-unit swept movement as the field, without a DOM
 // render per search edge. Actual routes below still execute through touch UI.

@@ -1,10 +1,11 @@
+const currentScripts = require('./fixtures/current-game-scripts.cjs');
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const Migration = require('../village-save-migration.js');
 const reference = require('../village-reference.js');
-const otherRegions = ['coast', 'offshore', ...Object.keys(require('../mountain-region.js').regions)];
+const otherRegions = ['coast', 'offshore', ...Object.keys(currentScripts.load('mountain-region').regions)];
 const options = { reference, otherRegions };
 const save = () => ({ mapVersion: 102, mapRegion: 'village', x: 74, y: 39.5, direction: 'up',
   money: 4321, hp: 37, gameMinutes: 500, caught: { funa: 2 }, baits: { worm: 7 },

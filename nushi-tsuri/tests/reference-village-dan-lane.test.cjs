@@ -1,6 +1,6 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const ref=require('../village-reference');
+const ref=require('./fixtures/current-game-scripts.cjs').load('village-reference');
 const {boot,seed,read}=require('./game-harness.cjs');
 
 // Independent source-art coordinates from the reported screenshot: the dirt

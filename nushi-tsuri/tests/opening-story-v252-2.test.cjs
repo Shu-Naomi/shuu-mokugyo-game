@@ -1,5 +1,6 @@
+const currentScripts = require('./fixtures/current-game-scripts.cjs');
 const {test}=require('node:test'),assert=require('node:assert/strict');
-const Intro=require('../lake-intro.js'),Story=require('../lake-story.js'),O=require('../player-options.js'),Slots=require('../save-slots.js');
+const Intro=require('../lake-intro.js'),Story=currentScripts.load('lake-story'),O=require('../player-options.js'),Slots=require('../save-slots.js');
 const {boot,seed,read,saveKey}=require('./game-harness.cjs'),enter=require('./title-test-flow.cjs');
 const click=(w,q)=>w.document.querySelector(q).click(),shown=w=>w.document.querySelector('#lakeIntro').classList.contains('open');
 const step=w=>w.eval('ShuLakeIntro.pages[lakeIntroIndex].id');

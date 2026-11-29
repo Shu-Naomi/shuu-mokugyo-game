@@ -1,5 +1,6 @@
+const currentScripts = require('./fixtures/current-game-scripts.cjs');
 const assert=require('node:assert/strict'),{chromium}=require('playwright');
-const {seed,saveKey}=require('./game-harness.cjs'),{findRoute}=require('./water-routes-v220.cjs'),M=require('../mountain-region.js');
+const {seed,saveKey}=require('./game-harness.cjs'),{findRoute}=require('./water-routes-v220.cjs'),M=currentScripts.load('mountain-region');
 
 module.exports=async function fightControls(url,mobile=false){
  const cases=mobile?[['namazu','nushi'],['raigyo','nushi'],['starNushi','nushi'],['starNushi','gauge']]:

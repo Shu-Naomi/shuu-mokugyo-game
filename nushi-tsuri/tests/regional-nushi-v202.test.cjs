@@ -1,6 +1,6 @@
 const currentScripts = require('./fixtures/current-game-scripts.cjs');
 const {test}=require('node:test'),assert=require('node:assert/strict');
-const M=require('../mountain-region.js'),R=currentScripts.load('regional-nushi');
+const M=currentScripts.load('mountain-region'),R=currentScripts.load('regional-nushi');
 const {boot,seed,read,saveKey}=require('./game-harness.cjs');
 const finished=region=>Object.fromEntries(R.ordinary[region].map(id=>[id,1]));
 const mountainSave=(region,extra={})=>({...seed(),hp:100,mapRegion:region,...M.regions[region].entry,...extra});

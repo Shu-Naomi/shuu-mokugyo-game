@@ -1,6 +1,6 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const {boot,seed,read,saveKey}=require('./game-harness.cjs');
-const L=require('../world-life.js'),M=require('../mountain-region.js'),Cast=require('../pixel-cast.js');
+const L=require('../world-life.js'),M=require('./fixtures/current-game-scripts.cjs').load('mountain-region'),Cast=require('../pixel-cast.js');
 const {createCanvas,loadImage}=require('@napi-rs/canvas');
 const path=require('node:path');
 test('pond saves recover from painted water or old building walls onto ground with more than one exit',()=>{
