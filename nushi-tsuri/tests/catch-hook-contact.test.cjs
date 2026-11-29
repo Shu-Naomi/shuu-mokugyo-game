@@ -85,3 +85,30 @@ test('painted turn headings keep their width when control passes to the reflecte
     }
   } finally { app.dispose(); }
 });
+
+test('the hook eye passes continuously across the jaw in both turn directions', () => {
+  const app = boot(), w = app.window;
+  try {
+    w.eval('cast(fishingSpots[0]);beginFishing();clearInterval(timer);battle.f=fish.find(f=>f.id==="ishidai");startFight();clearInterval(timer);finishHookReveal()');
+    const scene = w.document.querySelector('#fishScene'), sprite = w.document.querySelector('#battleFish');
+    for (const [el, width, height] of [[scene,741,290],[sprite,150,75]]) {
+      for (const [prop,value] of Object.entries({clientWidth:width,clientHeight:height,offsetWidth:width,offsetHeight:height})) {
+        Object.defineProperty(el,prop,{value,configurable:true});
+      }
+    }
+    sprite.dataset.spriteMode = 'turn';
+    delete sprite.dataset.hookPoseFrame;
+    for (const direction of [1,-1]) {
+      let lastEye;
+      for (let i = -4; i <= 4; i++) {
+        sprite.dataset.spriteFrame = String(3 + direction * i / 16);
+        w.syncBattleFishLine();
+        const anchor = w.battleMouthAndHook();
+        const eye = (anchor.lineX - anchor.rootX) * scene.clientWidth / 1000;
+        if (lastEye !== undefined) assert.ok(Math.abs(eye - lastEye) < 1, 'eye moved less than one CSS pixel relative to the lip');
+        lastEye = eye;
+        assert.ok(w.document.querySelector('#linePath').getAttribute('d').endsWith(anchor.lineX+' '+anchor.lineY));
+      }
+    }
+  } finally { app.dispose(); }
+});

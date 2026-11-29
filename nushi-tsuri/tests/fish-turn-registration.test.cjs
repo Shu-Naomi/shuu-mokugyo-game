@@ -4,6 +4,27 @@ const path = require('node:path');
 const {createCanvas, loadImage} = require('@napi-rs/canvas');
 const art = require('./fixtures/current-fish-art.cjs');
 
+test('ishidai keeps its painted flank and lip when it opens its jaw after a turn', async () => {
+  const id = art.fightVariants.ishidai;
+  const images = new Map();
+  for (const asset of art.assets(id)) {
+    images.set(asset, await loadImage(path.join(__dirname, '..', asset)));
+  }
+  const ctx = createCanvas(448,224).getContext('2d');
+  const resolve = asset => images.get(asset);
+  let flankArea;
+  for (const [cells, frame] of [[7,0],[8,0],[3,1],[3,2]]) {
+    assert.ok(art.draw(ctx, images.values().next().value, id, cells, frame, resolve, {swimFrame:0,swimDrive:0}));
+    const [u,v] = art.pose(id,cells,frame).target;
+    const lip = ctx.getImageData(Math.round(u*448)-2,Math.round(v*224)-2,5,5).data;
+    assert.ok(lip.some((c,i) => i%4 === 3 && c>=150), 'painted lip under the hook');
+    const flank = ctx.getImageData(0,0,Math.round(u*448)-22,224).data;
+    const area = flank.reduce((sum,c,i) => sum + Number(i%4 === 3 && c>=150), 0);
+    flankArea ??= area;
+    assert.ok(area > 0 && Math.abs(area / flankArea - 1) < .01, 'the jaw moves without replacing or resizing the flank');
+  }
+});
+
 test('the body passes through the frontal drawing without jumping across the aquarium', async () => {
   const ctx = createCanvas(448, 224).getContext('2d');
   for (const id of ['ainame', 'madai', 'shirogisu', 'kasago', 'koi', 'unagi', 'hoshikagami', 'namazu', 'magochi']) {

@@ -46,6 +46,39 @@ function fixture(){const app=boot({...seed(),hp:100,fightMode:'nushi',ownedRods:
   for(const [key,value]of Object.entries(values))Object.defineProperty(node,key,{configurable:true,value});
  app.window.document.querySelector('#pull').parentElement.getBoundingClientRect=()=>({top:310,width:200});
  app.window.eval('cast();beginFishing();battle.cast=50;launchSurfaceCast();settleSurfaceCast();battle.f=fish.find(f=>f.id==="starNushi");var motionNow=10000;Date.now=()=>motionNow;startFight();clearInterval(timer);stopBattleFishArt();releaseBattleAction();battle.gillWash=null;');return app;}
+test('the displayed stroke and heading carry through a mid-turn change of course',()=>{
+ const app=fixture(),w=app.window;
+ try{
+  const samples=read(w,`(()=>{
+   Object.assign(battle,{f:fish.find(f=>f.id==="ishidai"),nushiWindow:null,
+     facing:1,turning:null,swimPhase:3.4,mood:{calm:false},pitch:15,vx:-2});
+   const profile=fishMotionProfiles.ishidai,log=[];
+   const sample=()=>{renderBattleFish();return {
+     heading:turnHeading(motionNow),stroke:Number($("#battleFish").dataset.artSwimFrame),
+     drive:Number($("#battleFish").dataset.swimDrive),angle:battleFishVisualPose().rotation
+   }};
+   for(const direction of [...Array(4).fill(-1),...Array(8).fill(1)]){
+     updateFishTurn(direction,profile);
+     animateFishBody(battle.mood,2);
+     battle.renderAngle=battle.pitch*battle.facing;
+     const start=sample();motionNow+=120;log.push([start,sample()]);
+   }
+   return log;
+  })()`);
+  for(let i=1;i<samples.length;i++){
+   const end=samples[i-1][1],start=samples[i][0];
+   assert.ok(Math.abs(start.heading-end.heading)<1e-6,'no jump on reversal');
+   assert.ok(Math.abs(start.stroke-end.stroke)<1e-6,'no phase reset at front');
+   assert.ok(Math.abs(start.drive-end.drive)<1e-6,'drive is continuous');
+   assert.ok(Math.abs(start.angle-end.angle)<1e-6,'pitch passes through frontal without flipping');
+  }
+  const furthest=Math.max(...samples.map(row=>row[1].heading));
+  assert.ok(furthest>3 && furthest<6,'the fish crosses the front, then reacts before completing its original turn');
+  assert.equal(samples.at(-1)[1].heading,0,'the fish follows the new course');
+  assert.ok(M.strokeDrive(5,{danger:true},false,false,0)>M.strokeDrive(.3,{calm:true},false,false,0)+.65);
+  assert.deepEqual(app.errors,[]);
+ }finally{app.dispose();}
+});
 test('fight painting leaves geometry, balance and saves unchanged; pause/resume freezes its phase',()=>{
  const app=fixture(),w=app.window;
  try{
