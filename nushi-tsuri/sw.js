@@ -104,7 +104,7 @@ const CORE_ASSETS = [
   "./assets/fish-magochi-v246.png",
   "./field-guide.js?v=252-55",
   "./field-guide.css?v=248-2",
-  "./world-life.js?v=252-74",
+  "./world-life-252-101.js?v=252-101",
   "./fish-additions-252-99.js?v=252-99",
   "./assets/fish-kawamutsu-v238.png",
   "./assets/fish-herabuna-v238.png",

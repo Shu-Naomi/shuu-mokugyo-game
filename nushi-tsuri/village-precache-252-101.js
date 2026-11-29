@@ -48,11 +48,11 @@ self.SHU_VILLAGE_PRECACHE = [
   "./coast-voyage-252-101.js?v=252-101&sha256=52ef6a638410e5862e8f6836d818b2d55d2dac11097daeaacab1c1207f986fa0",
   "./shiokakure.js?v=252-78&sha256=103d09c383e77c347a4b55a0fdf46800599a142aff2f726771d7ed42e6667a93",
   "./offshore-island-252-101.js?v=252-101&sha256=3016b62a9105bcf20dd4feea01eef06789413d04f783e7660611ddd6c63bb075",
-  "./world-life.js?v=252-74&sha256=61add7ea099cc86d276994916e1ce91eb5c79ec925cb8c9a627f0f61bf269f9b",
+  "./world-life-252-101.js?v=252-101&sha256=c9b942704a524f97eca4d5befd05e1908cf68f3fd34a23c451219af2b54dfb1a",
   "./mandy-cat-252-98.js?v=252-98&sha256=638069e0176ebf88b1f48bf852e82cc9419fcad2e283f8cb1830acec0363752c",
   "./field-guide.js?v=252-55&sha256=090d16ad600738580bcf5144d970dd42e964e4997b7fe3f2a3c6085d0ee09abd",
   "./rural-canals-252-101.js?v=252-101&sha256=450f928d02d0cdb04bf760046e031bc0d030a70e9b8f485da76d5b79bd595159",
-  "./mountain-region-252-101.js?v=252-101&sha256=d68e7daf260bbe1c67f04472da7e49f804bba3f6d62d48b8e2d56de431598517",
+  "./mountain-region-252-101.js?v=252-101&sha256=d2f75ef15f5ca851c24d45c53f2f3fcf6bca72158faa21ae64e2c9ac55e938b9",
   "./regional-nushi-252-98.js?v=252-98&sha256=913d7adb5537f73f799b40b98377eba2e4edbda09b0caf029360530a8b106462",
   "./lake-intro.js?v=252-55&sha256=08982305778b85d0e085ed358006f33223698f3c2cb0f434e77c55e5549ed3df",
   "./timed-rest.js?v=252-32&sha256=5b3d88ed9144bd283419e711711227810270cffebf5305ac13ddf5cb5d578a5f",
@@ -84,9 +84,9 @@ self.SHU_VILLAGE_PRECACHE = [
   "./assets/village-reference-254a6ea78adbef4f.png"
 ];
 self.SHU_VILLAGE_ENTRY = "./release-252-101.html";
-self.SHU_VILLAGE_BUILD = "b61ec93e4934ee8e45b540204db67692332661cb0b30fa60a3faba9869ea75a6";
+self.SHU_VILLAGE_BUILD = "808e561da42c4b8d17267a3cf0c1e1d68bf2eb7be378e814dbc311ba30833fc0";
 self.SHU_VILLAGE_DIGESTS = {
-  "index.html": "a46604e006060513e69fc80941bcb79b6dd8921eb5514b996434a8c6b4351d2d",
+  "index.html": "5f62e387c3e69d1f77823c6e158abda8be60495eb271a8a43d52a9f97d2bc65c",
   "item-categories.css": "11df933b17adb72198f12fa6ff27f68b3cfaba9c2909e8c35584cb43f2f6b89c",
   "pixel-scenes.css": "9257fc29b5175bdd44965c3703c170a9c7e432093f502dff4c6ad7c1ed5587d6",
   "field-guide.css": "2d5b1ac4cfb4135b1d6c3e7af278df5efffabd54e3140e24fa16b07a3190664d",
@@ -134,11 +134,11 @@ self.SHU_VILLAGE_DIGESTS = {
   "coast-voyage-252-101.js": "52ef6a638410e5862e8f6836d818b2d55d2dac11097daeaacab1c1207f986fa0",
   "shiokakure.js": "103d09c383e77c347a4b55a0fdf46800599a142aff2f726771d7ed42e6667a93",
   "offshore-island-252-101.js": "3016b62a9105bcf20dd4feea01eef06789413d04f783e7660611ddd6c63bb075",
-  "world-life.js": "61add7ea099cc86d276994916e1ce91eb5c79ec925cb8c9a627f0f61bf269f9b",
+  "world-life-252-101.js": "c9b942704a524f97eca4d5befd05e1908cf68f3fd34a23c451219af2b54dfb1a",
   "mandy-cat-252-98.js": "638069e0176ebf88b1f48bf852e82cc9419fcad2e283f8cb1830acec0363752c",
   "field-guide.js": "090d16ad600738580bcf5144d970dd42e964e4997b7fe3f2a3c6085d0ee09abd",
   "rural-canals-252-101.js": "450f928d02d0cdb04bf760046e031bc0d030a70e9b8f485da76d5b79bd595159",
-  "mountain-region-252-101.js": "d68e7daf260bbe1c67f04472da7e49f804bba3f6d62d48b8e2d56de431598517",
+  "mountain-region-252-101.js": "d2f75ef15f5ca851c24d45c53f2f3fcf6bca72158faa21ae64e2c9ac55e938b9",
   "regional-nushi-252-98.js": "913d7adb5537f73f799b40b98377eba2e4edbda09b0caf029360530a8b106462",
   "lake-intro.js": "08982305778b85d0e085ed358006f33223698f3c2cb0f434e77c55e5549ed3df",
   "timed-rest.js": "5b3d88ed9144bd283419e711711227810270cffebf5305ac13ddf5cb5d578a5f",

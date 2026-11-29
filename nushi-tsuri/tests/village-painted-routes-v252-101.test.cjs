@@ -32,6 +32,16 @@ test('field movement follows the painted dirt, harbor piers and west beach surf'
       assert.ok(Math.abs(Math.hypot(after[0]-before[0],after[1]-before[1])-4)<1e-8,
         `full ${dir} stride at painted ground ${px},${py}`);
     }
+    // Approach from both the ferry NPC and its slightly offset landing point.
+    // Each sequence follows only the dry capstones, around the harbor pocket.
+    for (const [startX,route] of [
+      [1430,'RRDRRDDLD'],[1455,'RDRRDDLD'],
+    ]) {
+      position(w,startX,625);
+      for (const turn of route) w.move({R:'right',D:'down',L:'left'}[turn]);
+      const [x,y] = read(w,'[s.x,s.y]');
+      assert.ok(ref.inside(x,y,ref.rect(1440,1500,710,749)), 'reached the eastern pier from '+startX);
+    }
     position(w,400,737);
     w.move('down');
     const shore = read(w,'[s.x,s.y]');

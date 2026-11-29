@@ -7533,7 +7533,7 @@
     <script src="coast-voyage-252-101.js?v=252-101"></script>
     <script src="shiokakure.js?v=252-78"></script>
     <script src="offshore-island-252-101.js?v=252-101"></script>
-    <script src="world-life.js?v=252-74"></script>
+    <script src="world-life-252-101.js?v=252-101"></script>
     <script src="mandy-cat-252-98.js?v=252-98"></script>
     <script src="field-guide.js?v=252-55"></script>
     <script src="rural-canals-252-101.js?v=252-101"></script>
@@ -18897,7 +18897,8 @@
         if (ShuMountain.isRegion(s.mapRegion)) {
           Object.assign(s, ShuMountain.moveTarget(previousX, previousY, d, n, s.mapRegion));
         } else if(s.mapRegion===ShuOffshore.id||s.mapRegion==='village'||s.mapRegion==='coast'&&!s.boatActive){
-          Object.assign(s,ShuWorldLife.moveTarget(previousX,previousY,d,n,isWalkableWorld));
+          const fineFooting = s.mapRegion === "village" && ShuVillageReference.enabled;
+          Object.assign(s,ShuWorldLife.moveTarget(previousX,previousY,d,n,isWalkableWorld,fineFooting));
         } else {
           ({
             left: () => (s.x -= n),

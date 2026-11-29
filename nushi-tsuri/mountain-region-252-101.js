@@ -1,5 +1,5 @@
 (function (root, factory) {
-  const api = factory(typeof module === "object" && module.exports ? require("./world-life.js") : root.ShuWorldLife, typeof module === "object" && module.exports ? require("./rural-canals-252-101.js") : root.ShuRural, typeof module === "object" && module.exports ? require("./outdoor-light.js") : root.ShuOutdoorLight);
+  const api = factory(typeof module === "object" && module.exports ? require("./world-life-252-101.js") : root.ShuWorldLife, typeof module === "object" && module.exports ? require("./rural-canals-252-101.js") : root.ShuRural, typeof module === "object" && module.exports ? require("./outdoor-light.js") : root.ShuOutdoorLight);
   if (typeof module === "object" && module.exports) module.exports = api;
   root.ShuMountain = api;
 })(typeof globalThis !== "undefined" ? globalThis : this, function (Life, Rural, OutdoorLight) {
