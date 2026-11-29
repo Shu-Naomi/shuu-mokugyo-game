@@ -1,6 +1,7 @@
+const currentScripts = require('./fixtures/current-game-scripts.cjs');
 const roster = require('./fixtures/fish-roster-counts.cjs');
 const {test}=require('node:test'),assert=require('node:assert/strict');
-const H=require('../shiokakure.js'),I=require('../offshore-island.js'),R=require('../regional-nushi.js');
+const H=require('../shiokakure.js'),I=require('../offshore-island.js'),R=currentScripts.load('regional-nushi');
 const {boot,seed,read,saveKey}=require('./game-harness.cjs');
 const {runFight}=require('./nushi-playability-v228.cjs');
 const shore={mapRegion:'offshore',x:45,y:33,direction:'down'};

@@ -1,8 +1,9 @@
+const currentScripts = require('./fixtures/current-game-scripts.cjs');
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
-const Balance=require('../tackle-balance.js');
+const Balance=currentScripts.load('tackle-balance');
 const Art=require('../tackle-art.js');
 const {boot,seed,read,saveKey}=require('./game-harness.cjs');
 
@@ -16,8 +17,8 @@ function fixedCatches(window,spot='lake-mid',bait='corn',hook='small',casts=1000
 }
 
 test('species data and hook bands favor funa with corn + small hook, carp with large hook, and still allow bycatch',()=>{
-  assert.equal(Object.keys(Balance.species).length,40);
-  for(const id of ['streamNushi','coastNushi','caveNushi','starNushi','shiokakure'])assert.equal(Balance.species[id].band,'large',id);
+  assert.equal(Object.keys(Balance.species).length,41);
+  for(const id of ['streamNushi','coastNushi','caveNushi','starNushi','shiokakure','hoshikagami'])assert.equal(Balance.species[id].band,'large',id);
   for(const [id,profile] of Object.entries(Balance.species)){
     assert.ok(['small','medium','large'].includes(profile.band),id);
     assert.ok(Object.keys(profile.baits).length>=8,id);
@@ -123,7 +124,7 @@ test('21 unique pixel icons appear for all bait, hooks, small tackle, collectibl
 
 test('release references and offline cache contain both pixel and balance modules',()=>{
   const root=path.join(__dirname,'..'),html=fs.readFileSync(path.join(root,'index.html'),'utf8'),sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
-  for(const [id,version] of [['tackle-balance','252-71'],['tackle-art','252-82']]){
-    assert.ok(html.includes(`${id}.js?v=${version}`));assert.ok(sw.includes(`./${id}.js?v=${version}`));
+  for(const url of [currentScripts.url('tackle-balance'),'tackle-art.js?v=252-82']){
+    assert.ok(html.includes(url));assert.ok(sw.includes('./'+url));
   }
 });

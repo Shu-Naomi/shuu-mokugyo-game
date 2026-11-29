@@ -1,6 +1,7 @@
+const currentScripts = require('./fixtures/current-game-scripts.cjs');
 const roster = require('./fixtures/fish-roster-counts.cjs');
 const {test}=require('node:test'),assert=require('node:assert/strict');
-const Notes=require('../lake-research.js'),Regional=require('../regional-nushi.js');
+const Notes=currentScripts.load('lake-research'),Regional=currentScripts.load('regional-nushi');
 const {boot,seed,read,saveKey}=require('./game-harness.cjs');
 const click=(w,id)=>w.document.querySelector('#'+id).click();
 const model=w=>read(w,'ShuLakeResearch.model(s,{fish,encyclopedia:fishEncyclopediaData,baits:baitData,rods:rodData,tackle:ShuTackle,legendary:ShuRegional.legendary,finalReady:ShuRegional.finalReady})');
@@ -37,6 +38,9 @@ test('clues follow actual visits and catches, keep unknown names hidden and neve
   assert.equal(model(w).clues.find(c=>c.id==='streamNushi').name,'渓流のヌシ');
   assert.equal(model(w).clues.find(c=>c.id==='starNushi').name,'夜の湖');
   assert.doesNotMatch(JSON.stringify(model(w).clues),/星降るヌシ/);
+  assert.ok(!model(w).clues.some(c=>c.id==='hoshikagami'));
+  w.eval('s.caught.hoshikagami=1');
+  assert.equal(model(w).clues.find(c=>c.id==='hoshikagami').name,'星鏡');
  }finally{app.dispose();}
 });
 test('reading, filtering and selecting an uncaught fish changes no saved game state, supplies or discovery',()=>{

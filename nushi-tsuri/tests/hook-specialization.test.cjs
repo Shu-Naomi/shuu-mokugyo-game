@@ -1,5 +1,6 @@
+const currentScripts = require('./fixtures/current-game-scripts.cjs');
 const {test}=require('node:test'),assert=require('node:assert/strict');
-const Balance=require('../tackle-balance.js');
+const Balance=currentScripts.load('tackle-balance');
 const {boot,seed,read,saveKey}=require('./game-harness.cjs');
 const hooks=['small','medium','large','micro','carp'];
 function specimens(w,id,hook){return read(w,`(()=>{const counts={};let sum=0;for(let i=0;i<5000;i++){let calls=0;const p=rollFishSpecimen(fish.find(f=>f.id===${JSON.stringify(id)}),()=>calls++?.5:(i+.5)/5000,${JSON.stringify(hook)});if(calls!==2)throw Error('RNG draw count');const t=fishSizeTierById(${JSON.stringify(id)},p.tierId);if(p.hundredths<t.minHundredths||p.hundredths>t.maxHundredths)throw Error('size bounds');counts[p.tierId]=(counts[p.tierId]||0)+1;sum+=p.hundredths;}return {counts,mean:sum/5000};})()`);}

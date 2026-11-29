@@ -13,7 +13,7 @@ async function waitForPublication(){
     try{
       const response=await fetch(publicUrl+'?release='+process.env.GITHUB_SHA,{cache:'no-store',signal:AbortSignal.timeout(15000)});
       if(response.ok&&digest(Buffer.from(await response.arrayBuffer()))===expected){
-        for(const file of ['catch-memories.js','catch-memories.css','sw.js','compact-ui.js','compact-ui.css','cast-tackle.css','fishing-duel.css','scene-layers.js','layered-scenery.js','scenery-worker.js','assets/mountain-cast-v219.png','player-options.js','player-options.css','tackle-balance.js','item-categories.css',currentScripts.file('fish-art'),currentScripts.file('fishing-duel'),'pet-life.js','pet-life-ui.js','pet-life.css','assets/aquarium-isaki-adult-v230.png','assets/aquarium-interior-v214.webp','save-slots.js','save-slots.css','lake-story.js','lake-story.css','lake-intro.js','lake-intro.css','music-tracks.js','mountain-region.js','coast-voyage.js','regional-nushi.js','nushi-atlas.js',currentScripts.file('aquarium-life'),
+        for(const file of ['catch-memories.js','catch-memories.css','sw.js','compact-ui.js','compact-ui.css','cast-tackle.css','fishing-duel.css','scene-layers.js','layered-scenery.js','scenery-worker.js','assets/mountain-cast-v219.png','player-options.js','player-options.css',currentScripts.file('tackle-balance'),'item-categories.css',currentScripts.file('fish-art'),currentScripts.file('fishing-duel'),'pet-life.js','pet-life-ui.js','pet-life.css','assets/aquarium-isaki-adult-v230.png','assets/aquarium-interior-v214.webp','save-slots.js','save-slots.css','lake-story.js','lake-story.css','lake-intro.js','lake-intro.css','music-tracks.js','mountain-region.js','coast-voyage.js',currentScripts.file('regional-nushi'),'nushi-atlas.js',currentScripts.file('aquarium-life'),
           'assets/coast-tarai-v224.png','assets/coast-rowboat-v226.png',
           'assets/wetland-world-v227.png','assets/wetland-cast-v227.png','assets/pass-pond-v202.png','assets/pass-marsh-v202.png','assets/cave-lake-v202.png',
           'assets/stream-nushi-v202.png','assets/coast-nushi-v202.png','assets/cave-nushi-v202.png','assets/star-nushi-v202.png',
@@ -49,9 +49,11 @@ async function smoke(url,screenshots=true){
     if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(state));
   },{key:saveKey,state:saved});
   const page=await context.newPage(),errors=[],failedAssets=[];
+  const regionalModules = ['regional-nushi','nushi-atlas','mountain-region','aquarium-life'].map(currentScripts.file);
   page.on('pageerror',error=>errors.push(error.message));
   page.on('response',response=>{
-    if(response.status()>=400&&(/v202\.png|(?:regional-nushi|nushi-atlas|mountain-region)\.js/.test(response.url()) || new URL(response.url()).pathname.endsWith('/' + currentScripts.file('aquarium-life'))))
+    const asset = new URL(response.url()).pathname.split('/').pop();
+    if(response.status()>=400&&(asset.endsWith('v202.png') || regionalModules.includes(asset)))
       failedAssets.push(response.status()+' '+response.url());
   });
   // Route from game coordinates: CSS percentages round on serialization,
