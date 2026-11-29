@@ -73,11 +73,23 @@ test('racing a named aquarium fish prints a chosen finish once and the same card
     original = read(w, 's.petLife.fish');
     const advance = clock(w);
     enter(w, 'race');
-    const picker = w.document.querySelector('#danEntrantPicker');
-    assert.match([...picker.options].find(option => option.value === 'pet-34').textContent, /世代不明/);
-    const own = [...picker.options].find(option => option.textContent.includes(pet.nickname));
-    assert.ok(own, 'the named aquarium entrant is available');
-    picker.value = own.value; picker.dispatchEvent(new w.Event('change', { bubbles: true }));
+    const entrants = () => [...w.document.querySelector('#danEntrantPicker').options];
+    assert.ok(entrants().every(option => option.value.startsWith('rental-')));
+    choose(w, '#danRaceDesk');
+    const candidates = [...w.document.querySelector('#danAthletePicker').options];
+    assert.match(candidates.find(option => option.value === 'pet-34').textContent, /世代不明/);
+    assert.ok(candidates.find(option => option.value === pet.uid).textContent.includes(pet.nickname));
+    assert.equal(w.document.querySelector('#danTrain-pace'), null);
+    pick(w, '#danAthletePicker', pet.uid);
+    choose(w, '#danRegisterAthlete');
+    assert.equal(w.document.querySelectorAll('.dan-stable-lesson:enabled').length, 3);
+    choose(w, '#danTrain-pace');
+    assert.match(w.document.querySelector('.dan-race-status').textContent, /ほし丸の巡航がレベル1/);
+    assert.match(w.document.querySelector('#danTrain-pace').textContent, /Lv 1\/5/);
+    assert.equal(w.document.querySelectorAll('.dan-stable-lesson:enabled').length, 0);
+    choose(w, '#danRaceDesk');
+    assert.equal(w.document.querySelector('#danEntrantPicker').value, pet.uid);
+    assert.equal(entrants().filter(option => !option.value.startsWith('rental-')).length, 1);
     choose(w, '#danRaceStart'); advance(2200);
     const cue = w.document.querySelector('#danRaceSpurt');
     cue.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'z', bubbles: true, repeat: true }));
@@ -101,6 +113,10 @@ test('racing a named aquarium fish prints a chosen finish once and the same card
     assert.ok(records[0].rank >= 1 && records[0].rank <= 3);
     assert.equal(records[0].rental, false);
     assert.deepEqual(read(w, 's.petLife.fish'), original, 'racing preserves the fish and its care');
+    assert.equal(w.document.querySelector('#danRaceDesk').textContent, 'この選手を訓練');
+    choose(w, '#danRaceDesk');
+    assert.equal(w.document.querySelector('#danAthletePicker').value, pet.uid);
+    assert.match(w.document.querySelector('.dan-race-status').textContent, /また明日/);
     persisted = JSON.parse(w.localStorage.getItem(saveKey));
     assert.deepEqual(persisted.villageFishGames.records, records);
     assert.deepEqual(app.errors, []);
@@ -124,16 +140,33 @@ test('racing a named aquarium fish prints a chosen finish once and the same card
   } finally { resumed.dispose(); }
 });
 
-test('the first arrival keeps the narrow gate, while different racers benefit from different spurt timing', () => {
-  const race = require('../village-fish-race.js');
+test('the start board holds every lane, then timing the one spurt can win the straight', () => {
+  const race = require('./fixtures/current-game-scripts.cjs').load('village-fish-race');
   const waiting = race.createRace('launch');
-  waiting.elapsed = 6; waiting.gateOwner = 1; waiting.passages = 1;
-  Object.assign(waiting.runners[1], { x: 49, gateOrder: 1 });
-  waiting.runners[2].x = 39.95; waiting.runners[0].x = 39.8;
-  race.advance(waiting, .5);
-  assert.equal(waiting.runners[2].gateOrder, 2);
-  assert.equal(waiting.runners[0].gateOrder, 0, 'the earlier arrival goes next even if its index is higher');
-
+  race.advance(waiting, 1.7);
+  assert.ok(waiting.countdown > 0);
+  assert.equal(waiting.gateLift, 0);
+  assert.equal(race.spurt(waiting), false);
+  assert.equal(waiting.elapsed, 0, 'official timing begins with the signal');
+  assert.ok(waiting.runners.every(f => f.x === 0 && f.spurtAt === null));
+  race.advance(waiting, .2);
+  assert.ok(waiting.gateLift > 0 && waiting.gateLift < 1);
+  assert.ok(waiting.runners.every(f => f.x === 0));
+  assert.equal(race.spurt(waiting), false, 'the board is still across the lanes');
+  assert.ok(Math.abs(waiting.elapsed - .1) < 1e-8);
+  race.advance(waiting, .2);
+  assert.equal(waiting.gateLift, 1);
+  assert.ok(waiting.runners.every(f => f.x === 0));
+  race.advance(waiting, .05);
+  assert.ok(waiting.runners.every(f => f.x > 0));
+  // Three fish enter three separate openings on the same tick. Ranking never
+  // makes a swimmer wait for a fish in another lane to clear its own gate.
+  waiting.runners.forEach((f,i) => { f.x = 39.95 + i * .01; });
+  race.advance(waiting, .05);
+  assert.deepEqual(waiting.runners.map(f=>f.gateOrder), [3,2,1]);
+  assert.ok(waiting.runners.every(f=>f.x>40));
+  race.advance(waiting, .3);
+  assert.equal(waiting.gateLift, 1);
   function run(style, signalAt) {
     const r = race.createRace(style);
     for (let frame = 0; frame < 1800 && !r.finished; frame++) {
@@ -143,13 +176,12 @@ test('the first arrival keeps the narrow gate, while different racers benefit fr
         assert.equal(race.spurt(r), false, 'one signal per race');
       }
       race.advance(r, 1 / 60);
-      assert.ok(r.runners.filter(f => f.x > 40 && f.x < 50).length <= 1, 'one fish fits through the gate at a time');
     }
     assert.ok(r.finished);
     return { rank: 1 + r.runners.filter(f => f.finishTime < r.runners[0].finishTime).length,
       gate: r.runners[0].gateOrder };
   }
-  assert.equal(run('launch', 24).gate, 1);
+  assert.deepEqual(run('launch', 24), {gate:1, rank:1});
   assert.ok(run('launch', 24).rank < run('launch', 70).rank);
   assert.ok(run('finish', 70).rank < run('finish', 24).rank);
   assert.ok(run('launch', Infinity).rank > 1, 'the field also finishes without an input');
@@ -348,11 +380,11 @@ function pick(w,selector,value) {
 }
 
 test('mill branches share a repeatable current and rivals; training changes the chosen spurt phase', () => {
-  const {createRace,advance,spurt}=require('../village-fish-race.js');
+  const {createRace,advance,spurt}=require('./fixtures/current-game-scripts.cjs').load('village-fish-race');
   function run(style,route,training,signalAt) {
     const race=createRace(style,0,{course:'mill',route,training});
     if(signalAt!=null){
-      advance(race,signalAt);assert.ok(spurt(race));assert.equal(spurt(race),false);
+      advance(race,race.countdown+signalAt);assert.ok(spurt(race));assert.equal(spurt(race),false);
     }
     advance(race,30);
     assert.equal(race.finished,true);
@@ -366,6 +398,25 @@ test('mill branches share a repeatable current and rivals; training changes the 
   assert.ok(late[0].finish<Math.min(late[1].finish,late[2].finish),'one late spurt overtakes both rivals');
   assert.ok(run('launch','wheel',-2,3.5)[0].finish<run('launch','wheel',2,3.5)[0].finish);
   assert.ok(run('finish','bank',2,11)[0].finish<run('finish','bank',-2,11)[0].finish);
+});
+
+test('Dan lessons improve the selected swimmer in each discipline and do not boost opponents', () => {
+  const engine=require('./fixtures/current-game-scripts.cjs').load('village-fish-race');
+  function run(lesson, useDash) {
+    const race=engine.createRace('finish',0,{course:'gate',lesson});
+    engine.advance(race,11.8);
+    if(useDash)assert.ok(engine.spurt(race));
+    engine.advance(race,25);
+    return race.runners.map(f=>f.finishTime);
+  }
+  const base=run(undefined,false);
+  assert.deepEqual(run({dash:5},false),base, 'dash drilling pays off only on cue');
+  for(const stat of ['pace','obstacle','dash']){
+    const boosted=run({[stat]:5},true),untrained=run({},true);
+    assert.ok(boosted[0]<untrained[0],stat+' improves the recorded time');
+    assert.deepEqual(boosted.slice(1),untrained.slice(1));
+    assert.deepEqual(run({[stat]:999},true),boosted);
+  }
 });
 
 test('a third-place personal best on the mill persists before printing and imprints exactly one card', () => {
