@@ -17,6 +17,15 @@ test('pond saves recover from painted water or old building walls onto ground wi
 });
 test('buildings leave the painted main trails and pond ring clear',()=>{
  for(const region of Object.keys(M.regions)){
+  if(region==='mountainPond'){
+   // This region has no trail-radius geometry. Check the entire painted
+   // cabin base against the walk mask instead of sampling old centrelines.
+   const b=L.buildings.find(building=>building.region===region),r=L.footprint(b);
+   for(let x=r.left+.15;x<r.right;x+=.25)for(let y=r.top+.15;y<r.bottom;y+=.25)
+    assert.equal(M.walkable(x,y,region),false,'cabin base '+x+','+y);
+   assert.equal(M.walkable(b.x,b.y,region),true,'the door approach is outside the base');
+   continue;
+  }
   for(const trail of M.regions[region].trails)for(let i=1;i<trail.length;i++){
    const a=trail[i-1],b=trail[i],steps=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])*4);
    for(let n=0;n<=steps;n++){const t=n/steps,x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t;assert.equal(L.solid(x,y,region),false,region+' '+x+','+y);}
