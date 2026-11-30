@@ -90,9 +90,13 @@
       walls:[[[149,46],[157,46],[166,47],[175,47],[183,46],[184,48],[176,50],[165,50],[154,49],[149,48]]]},
     mountainPond:{asset:"assets/pass-pond-v252-51.png",name:"峠の池",entry:{x:120,y:128,direction:"up"},
       returnGate:{left:106,right:134,top:122,bottom:133},bridges:[],
-      // Fishing identity is region metadata. The shoreline comes from the
-      // background-sized terrain mask, shared with the developer overlay.
-      waters:{highPond:{terrain:"water"}},
+      // Keep the guidebook's original selectable lake outline. The mask controls
+      // the actual walking shore and the water reached by the interaction ray.
+      waters:{highPond:[[120,27.3],[133.6,29.6],[146,32.8],[158.7,36.9],[172.2,42.6],
+        [182,48.3],[193,52.9],[198.2,59.1],[200.7,65],[198.5,71],[192.5,78.6],
+        [183,85.2],[169.7,90.4],[156.5,94.8],[142.7,98.4],[130,101],[118.1,102.2],
+        [103.5,97.3],[88.6,92.7],[74.9,88.1],[63,83.5],[50.8,79],[47.2,78.5],[45,73.5],
+        [39.8,65.3],[39.6,58],[48,51.3],[59,48.5],[60.5,39],[65,37],[74,36.5],[83,36],[93,32.7]]},
       landmarks:[{id:"marsh",x:219,y:8,name:"沼へ続く尾根",message:"尾根の先に、葦の揺れる水辺が見える。"}]},
     mountainMarsh:{asset:"assets/pass-marsh-v252-50.webp",name:"峠の沼",entry:{x:48,y:128,direction:"up"},
       returnGate:{left:45,right:54,top:126,bottom:133},trailRadius:5.1,bankRadius:0,
@@ -247,12 +251,8 @@
   }
   function waterType(x,y,region="stream") {
     if(!Number.isFinite(x)||!Number.isFinite(y)||x<2||x>238||y<2||y>133||onBridge(x,y,region))return null;
-    const zones = Object.entries(regionData(region).waters);
-    if (region === "mountainPond") {
-      const surface = PondCollision.kindAt(x,y);
-      return zones.find(([,zone]) => zone.terrain === surface)?.[0] || null;
-    }
-    return zones.find(([,poly])=>inside(x,y,poly))?.[0] || null;
+    if (region === "mountainPond") return PondCollision.kindAt(x,y) === "water" ? "highPond" : null;
+    return Object.entries(regionData(region).waters).find(([,poly])=>inside(x,y,poly))?.[0] || null;
   }
   function walkable(x,y,region="stream") {
     if(!Number.isFinite(x)||!Number.isFinite(y)||x<2||x>238||y<2||y>133)return false;

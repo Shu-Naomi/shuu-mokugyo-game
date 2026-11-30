@@ -53,7 +53,7 @@ self.SHU_VILLAGE_PRECACHE = [
   "./field-guide.js?v=252-55&sha256=090d16ad600738580bcf5144d970dd42e964e4997b7fe3f2a3c6085d0ee09abd",
   "./rural-canals-252-101.js?v=252-101&sha256=450f928d02d0cdb04bf760046e031bc0d030a70e9b8f485da76d5b79bd595159",
   "./pond-collision-252-105.js?v=252-105&sha256=728ae4511ae0bada1dd08c022289542512e4ff52e3d9141e9192064567a3874f",
-  "./mountain-region-252-105.js?v=252-105&sha256=484d7ec69ad452d2429bf57a76878c27732da11113fe2d7d01ad99861d998536",
+  "./mountain-region-252-105.js?v=252-105&sha256=9c54e85cb87fdaf30ac546495e482536a5aa547d6a2b0b761e6201de87777c19",
   "./pond-collision-view-252-105.js?v=252-105&sha256=b3245aa29a758cf7ba21c3c2b2ced39d13d237ce9956635b49bb8512f035d63d",
   "./regional-nushi-252-98.js?v=252-98&sha256=913d7adb5537f73f799b40b98377eba2e4edbda09b0caf029360530a8b106462",
   "./lake-intro.js?v=252-55&sha256=08982305778b85d0e085ed358006f33223698f3c2cb0f434e77c55e5549ed3df",
@@ -87,9 +87,9 @@ self.SHU_VILLAGE_PRECACHE = [
   "./assets/village-reference-254a6ea78adbef4f.png"
 ];
 self.SHU_VILLAGE_ENTRY = "./release-252-105.html";
-self.SHU_VILLAGE_BUILD = "f0b9374b222908d61b3890ab9ff9cdd0acd706e830ebaf5dc38e1811a9520998";
+self.SHU_VILLAGE_BUILD = "0a9f2b17765c023bec1389940e7d3638137f6eddfab1f2cdf526f0a564c5d632";
 self.SHU_VILLAGE_DIGESTS = {
-  "index.html": "c5b2a460e40f5b3a0d6783c9677af10afc99f7f5860eb92263ca3ad576931908",
+  "index.html": "12a0214f253840d9ea770228193691e694a2066028f3f1f13f8a9d45f4285bbb",
   "item-categories.css": "11df933b17adb72198f12fa6ff27f68b3cfaba9c2909e8c35584cb43f2f6b89c",
   "pixel-scenes.css": "9257fc29b5175bdd44965c3703c170a9c7e432093f502dff4c6ad7c1ed5587d6",
   "field-guide.css": "2d5b1ac4cfb4135b1d6c3e7af278df5efffabd54e3140e24fa16b07a3190664d",
@@ -142,7 +142,7 @@ self.SHU_VILLAGE_DIGESTS = {
   "field-guide.js": "090d16ad600738580bcf5144d970dd42e964e4997b7fe3f2a3c6085d0ee09abd",
   "rural-canals-252-101.js": "450f928d02d0cdb04bf760046e031bc0d030a70e9b8f485da76d5b79bd595159",
   "pond-collision-252-105.js": "728ae4511ae0bada1dd08c022289542512e4ff52e3d9141e9192064567a3874f",
-  "mountain-region-252-105.js": "484d7ec69ad452d2429bf57a76878c27732da11113fe2d7d01ad99861d998536",
+  "mountain-region-252-105.js": "9c54e85cb87fdaf30ac546495e482536a5aa547d6a2b0b761e6201de87777c19",
   "pond-collision-view-252-105.js": "b3245aa29a758cf7ba21c3c2b2ced39d13d237ce9956635b49bb8512f035d63d",
   "regional-nushi-252-98.js": "913d7adb5537f73f799b40b98377eba2e4edbda09b0caf029360530a8b106462",
   "lake-intro.js": "08982305778b85d0e085ed358006f33223698f3c2cb0f434e77c55e5549ed3df",

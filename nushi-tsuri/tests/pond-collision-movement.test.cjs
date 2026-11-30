@@ -80,3 +80,18 @@ test('shore casting, the house and the two exits each have independent triggers'
   assert.equal(mountain.exitAt(120,128,region)?.region,'stream');
   assert.equal(mountain.exitAt(218,7,region)?.region,'mountainMarsh');
 });
+
+test('the pond remains selectable in the field guide with its original illustrated outline', () => {
+  const app=boot(atPond(120,128)), w=app.window, doc=w.document;
+  try {
+    w.open('record');
+    doc.querySelector('#fishdexFieldGuide').click();
+    assert.ok(doc.querySelector('#fieldGuide.open'));
+    doc.querySelector('[data-guide-place="pond-house"]').click();
+    doc.querySelector('[data-guide-place="water-highPond"]').click();
+    assert.match(doc.querySelector('#fieldGuideMap').getAttribute('aria-label'),/選択中：峠の池/);
+    const outline=doc.querySelector('#fieldGuideOverlay polygon');
+    assert.equal(outline.getAttribute('points'),previous.regions.mountainPond.waters.highPond.map(p=>p.join(',')).join(' '));
+    assert.deepEqual(app.errors,[]);
+  } finally {app.dispose();}
+});

@@ -20,6 +20,10 @@ function route(start,target,region='mountainPond',tolerance=1.1){
    return result.reverse();
   }
   for(const direction of ['up','right','down','left']){
+   // These controls leave the region. Use A at the destination when the
+   // calling test explicitly verifies an exit.
+   if(direction==='up' && p.y<=6 && M.exitAt(p.x,p.y,region)) continue;
+   if(direction==='down' && p.y>=129 && M.atReturnGate(p.x,p.y,region)) continue;
    const n=M.moveTarget(p.x,p.y,direction,4,region),key=n.x+','+n.y,cost=p.cost+1;
    if((best.get(key)??Infinity)<=cost)continue;
    best.set(key,cost);
