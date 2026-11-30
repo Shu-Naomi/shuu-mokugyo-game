@@ -41,8 +41,12 @@ test('fixed touch sequences cross the actual road width, without pathfinder stee
 
 test('wider switchbacks still require turns around each cliff face',()=>{
  for(const p of [[205,15],[214,15],[200,22],[199,22],[195,30],[192,31],[183,37]])assert.equal(M.walkable(...p,region),false,p.join(','));
- assert.ok(M.moveTarget(200,26,'up',12,region).y>=23);
- assert.ok(M.moveTarget(192,33,'up',10,region).y>=32);
+ for(const [x,y,cliffY] of [[200,26,22],[192,33,31]]) {
+  const stopped=M.moveTarget(x,y,'up',12,region);
+  assert.ok(stopped.y>cliffY && stopped.y<y);
+  assert.equal(M.walkable(stopped.x,stopped.y-.25,region),false,'next foot substep crosses the rock lip');
+  assert.deepEqual(M.moveTarget(stopped.x,stopped.y,'up',4,region),stopped);
+ }
  for(const x of [106,110,120,130,134])assert.equal(M.exitAt(x,130,region)?.region,'stream',`wide entrance ${x}`);
  for(const p of [[224,12],[225,23],[224,31],[210,15],[130,10],[219,56],[180,113],[120,60]])assert.equal(M.walkable(...p,region),false,`forest, cliff or water ${p}`);
 });

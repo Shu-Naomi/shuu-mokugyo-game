@@ -7,7 +7,7 @@ const Mountain = require('./fixtures/current-game-scripts.cjs').load('mountain-r
 const crossings = [
   ['stream', 80, 25, 'right', 84, 25],          // spur east of the northern pass
   ['stream', 150, 114, 'left', 146, 114],       // inside edge of the entrance bend
-  ['mountainPond', 111, 120, 'left', 108, 120], // west side of the broad entrance
+  ['mountainPond', 111, 120, 'left', 107, 120], // west side of the broad entrance
   ['mountainMarsh', 33, 46, 'right', 37, 46],   // northwest loop beside the reeds
   ['mountainMarsh', 39, 96, 'right', 43, 96],   // southwest loop
   ['wetland', 232, 42, 'left', 228, 42],        // east bend above the reed marsh
