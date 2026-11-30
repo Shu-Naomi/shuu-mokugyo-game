@@ -1775,7 +1775,7 @@
         background-repeat: no-repeat;
         image-rendering: pixelated;
       }
-      .map.v54-map > :not(#player):not(#dog):not(#petScene):not(#forageLayer):not(#tournamentNpcLayer):not(#rivalLayer):not(#worldPixels):not(#coastPixels):not(#mountainPixels):not(#offshorePixels):not(#offshoreShip):not(#boatVisual):not(#worldLifeLayer):not(#ruralSign):not(#shiokakureContour):not(#mandyCatSprite) {
+      .map.v54-map > :not(#player):not(#dog):not(#petScene):not(#forageLayer):not(#tournamentNpcLayer):not(#rivalLayer):not(#worldPixels):not(#coastPixels):not(#mountainPixels):not(#pondCollisionOverlay):not(#offshorePixels):not(#offshoreShip):not(#boatVisual):not(#worldLifeLayer):not(#ruralSign):not(#shiokakureContour):not(#mandyCatSprite) {
         display: none !important;
       }
       #mandyCatSprite {
@@ -1808,14 +1808,36 @@
         image-rendering: pixelated; pointer-events: none;
       }
       .map.region-arrival,
+      .map.pond-footing > #player, .map.pond-footing > #dog { transition-property: none !important; }
       .map.region-arrival > #player,
       .map.region-arrival > #dog { transition: none !important; }
       .map.v54-map #mountainPixels { display: none; }
-      .map.v54-map.mountain > :not(#player):not(#dog):not(#mountainPixels):not(#worldLifeLayer) { display: none !important; }
+      .map.v54-map.mountain > :not(#player):not(#dog):not(#mountainPixels):not(#pondCollisionOverlay):not(#worldLifeLayer) { display: none !important; }
       .map.v54-map.mountain #worldPixels { display: none !important; }
       .map.v54-map.mountain #mountainPixels {
         display: block !important; position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1;
         image-rendering: pixelated; pointer-events: none;
+      }
+      #pondCollisionOverlay {
+        /* Buildings and residents switch between depth 2 and 6 as the player walks. */
+        position: absolute; inset: 0; width: 100%; height: 100%; z-index: 7;
+        pointer-events: none; image-rendering: pixelated; opacity: .42;
+      }
+      #pondCollisionPanel {
+        display: flex; align-self: flex-end; align-items: center; gap: 6px;
+        max-width: 100%; box-sizing: border-box; pointer-events: auto;
+        padding: 3px 6px 3px 3px; border-radius: 6px;
+        color: #fff8e8; background: #122321ed; font: 600 12px/1.3 system-ui, sans-serif;
+      }
+      #pondCollisionPanel[hidden], #pondCollisionOverlay[hidden], #pondCollisionLegend[hidden],
+      .world.field-menu-active #pondCollisionPanel { display: none; }
+      #pondCollisionToggle { min-height: 32px; padding: 3px 8px; font: inherit; }
+      #pondCollisionToggle[aria-pressed="true"] { background: #245346; color: white; }
+      #pondCollisionLegend { display: flex; gap: 5px; flex-wrap: wrap; }
+      #pondCollisionLegend > span { display: inline-flex; align-items: center; gap: 3px; }
+      #pondCollisionLegend > span::before {
+        content: ""; width: .7em; height: .7em; border: 1px solid #fff8;
+        background: var(--surface-color);
       }
       .map.v54-map #boatVisual { display: none; }
       .map.v54-map.coast.boating #boatVisual {
@@ -6569,7 +6591,7 @@
     </section>
     <section id="game" class="screen game">
       <header class="hud">
-        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-104</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
+        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-105</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
         ><span id="weather" class="hud-weather" role="status" aria-label="今日の天気：晴れ">晴れ</span><span><span class="ui-inline-art" data-ui-art="ui:coin" aria-hidden="true"></span> <b id="money">300</b>円</span
         ><span><i id="hudBaitArt" aria-hidden="true"></i><b id="bait">5</b></span
         ><span id="boatHud" hidden></span><span class="grow"><span class="ui-inline-art" data-ui-art="extra:fishingRod" aria-hidden="true"></span> <b id="rod">竹の竿</b></span
@@ -7537,7 +7559,9 @@
     <script src="mandy-cat-252-98.js?v=252-98"></script>
     <script src="field-guide.js?v=252-55"></script>
     <script src="rural-canals-252-101.js?v=252-101"></script>
-    <script src="mountain-region-252-101.js?v=252-101"></script>
+    <script src="pond-collision-252-105.js?v=252-105"></script>
+    <script src="mountain-region-252-105.js?v=252-105"></script>
+    <script src="pond-collision-view-252-105.js?v=252-105"></script>
     <script src="regional-nushi-252-98.js?v=252-98"></script>
     <script src="lake-intro.js?v=252-55"></script>
     <script src="timed-rest.js?v=252-32"></script>
@@ -7610,6 +7634,8 @@
       const playerOptions = ShuPlayerOptions.create(()=>localStorage), dialogueTyper = ShuPlayerOptions.typer(window);
       let textSpeed = playerOptions.read().textSpeed, pendingSaveDeletion = null, optionsReturnFocus = null;
       let audioOptions = playerOptions.read();
+      const syncPondCollisionView = new URLSearchParams(location.search).get("collision") === "1"
+        ? ShuPondCollisionView.create(document, ShuPondCollision) : null;
       const $ = (s) => document.querySelector(s),
         WORLD_WIDTH = 240,
         WORLD_HEIGHT = 135,
@@ -12581,6 +12607,7 @@
         dogMotionDirection = "",
         dogWalking = false,
         dogWorldPosition = null,
+        pondFootMotions = new WeakMap(),
         dogAnimFrame = 0,
         playerWalking = false,
         playerAnimFrame = 0,
@@ -15720,6 +15747,8 @@
       }
       function isWalkableWorldSegment(fromX, fromY, toX, toY, step = 0.75) {
         if (![fromX, fromY, toX, toY].every(Number.isFinite)) return false;
+        if (s.mapRegion === "mountainPond")
+          return ShuPondCollision.walkableSegment(fromX, fromY, toX, toY);
         const distance = Math.hypot(toX - fromX, toY - fromY);
         const samples = Math.max(1, Math.ceil(distance / step));
         for (let index = 0; index <= samples; index += 1) {
@@ -18316,6 +18345,61 @@
           offshoreType,
         };
       }
+      // CSS interpolates left and top separately. At a pond switchback, both
+      // feet must finish the visible bend if the direct line crosses a rock.
+      function placeFieldFeet(node, left, top) {
+        const next = {x:left * WORLD_SCALE_X, y:top * WORLD_SCALE_Y};
+        const previous = pondFootMotions.get(node);
+        if (s.mapRegion === "mountainPond" && previous &&
+            previous.end.x === next.x && previous.end.y === next.y) return;
+        node.style.left = left + "%";
+        node.style.top = top + "%";
+        if (s.mapRegion !== "mountainPond") {
+          if (previous) previous.animation?.cancel();
+          pondFootMotions.delete(node);
+          return;
+        }
+        const motion = {end:next};
+        pondFootMotions.set(node, motion);
+        if (!previous) return;
+        const progress = previous.animation?.effect.getComputedTiming().progress;
+        previous.animation?.cancel();
+        if (!node.animate || $("#map").classList.contains("region-arrival") ||
+            matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const clear = (a,b) => ShuPondCollision.walkableSegment(a.x,a.y,b.x,b.y);
+        let remaining = [previous.end];
+        if (typeof progress === "number" && progress < 1) {
+          const index = previous.path.findIndex(p => p.offset > progress);
+          if (index > 0) {
+            const a = previous.path[index-1], b = previous.path[index];
+            const t = (progress - a.offset) / (b.offset - a.offset);
+            remaining = [{x:a.x+(b.x-a.x)*t, y:a.y+(b.y-a.y)*t},
+              ...previous.path.slice(index)];
+          }
+        }
+        // A straight chord is fine on open ground. At an inside corner keep
+        // the remaining validated waypoints up to the first clear approach.
+        let join = remaining.findIndex(p => clear(p,next));
+        if (join < 0 && node.id === "dog" && dogWorldPosition &&
+            clear(remaining[remaining.length-1],dogWorldPosition) && clear(dogWorldPosition,next)) {
+          join = remaining.push(dogWorldPosition) - 1;
+        }
+        // Explicit teleports (e.g. a rescued old save) have no walked path.
+        if (join < 0) return;
+        const path = [...remaining.slice(0,join+1), next].map(p => ({x:p.x, y:p.y}));
+        let distance = 0;
+        path[0].offset = 0;
+        for (let i=1; i<path.length; i++) {
+          distance += Math.hypot(path[i].x-path[i-1].x, path[i].y-path[i-1].y);
+          path[i].offset = distance;
+        }
+        if (!distance) return;
+        for (const p of path) p.offset /= distance;
+        motion.path = path;
+        motion.animation = node.animate(path.map(p => ({
+          left:worldToMapX(p.x)+"%", top:worldToMapY(p.y)+"%", offset:p.offset,
+        })), {duration:node.id === "dog" ? 620 : 360, easing:"linear"});
+      }
       function dogFollowPosition() {
         const world = ensureDogWorldPosition();
         return {
@@ -18374,7 +18458,7 @@
         return isWalkableWorld(target.x, target.y) &&
             isWalkableWorldSegment(base.x, base.y, target.x, target.y)
           ? candidate
-          : { left: position.left, top: Math.min(maxTop, position.top) };
+          : { left: position.left, top: s.mapRegion === "mountainPond" ? position.top : Math.min(maxTop, position.top) };
       }
       function companionDirection() {
         const dogLeft = dogDisplayLeft(dogFollowPosition());
@@ -18383,6 +18467,10 @@
         // prefer the horizontal side so the hand reaches toward the dog
         // instead of making the player stare past it vertically.
         return dogLeft < playerLeft ? "left" : "right";
+      }
+      function placeDogFeet(node, position = dogFollowPosition()) {
+        const feet = safeDogDisplayPosition(position);
+        placeFieldFeet(node, feet.left, feet.top);
       }
       function dogDisplayLeft(position = dogFollowPosition()) {
         return safeDogDisplayPosition(position).left;
@@ -18580,10 +18668,12 @@
         const mapElement=$("#map");
         mapElement.classList.toggle("coast",coast);
         mapElement.classList.toggle("mountain",mountain);
+        mapElement.classList.toggle("pond-footing",s.mapRegion === "mountainPond");
         mapElement.classList.toggle("offshore",offshore);
         $("#ruralSign").hidden=ShuVillageReference.enabled||s.mapRegion!=="village";
         mandySprite.hidden = s.mapRegion !== "village";
         $("#mountainPixels").dataset.region=mountain?s.mapRegion:"inactive";
+        syncPondCollisionView?.(s.mapRegion);
         const ferry=$("#offshoreShip");ferry.hidden=!(offshore||(!ShuVillageReference.enabled&&s.mapRegion==="village"));
         if(!ferry.hidden){const point=offshore?{x:118,y:104}:{x:214,y:119};ferry.style.left=`${worldToMapX(point.x)}%`;ferry.style.top=`${worldToMapY(point.y)}%`;ShuOffshore.paintShip(ferry,offshore);}
         if(mountain) {
@@ -18623,8 +18713,7 @@
         );
         mapElement.style.transform =
           `translate3d(${-cameraX / WORLD_SCALE_X}%, ${-cameraY / WORLD_SCALE_Y}%, 0)`;
-        $("#player").style.left = `${mapX}%`;
-        $("#player").style.top = `${mapY}%`;
+        placeFieldFeet($("#player"),mapX,mapY);
         const boatVisual=$("#boatVisual");
         if (coast&&s.boatActive) {
           boatVisual.style.left=`${mapX}%`;
@@ -18634,8 +18723,7 @@
         renderPlayer();
         const dogPosition = dogFollowPosition();
         $("#dog").hidden = !s.dogFollowing;
-        $("#dog").style.left = `${dogDisplayLeft(dogPosition)}%`;
-        $("#dog").style.top = `${dogDisplayTop(dogPosition)}%`;
+        placeDogFeet($("#dog"),dogPosition);
         $("#dog").style.zIndex = dogDisplayTop(dogPosition) > mapY ? "6" : "4";
         $("#dog").className = `companion canvas-dog ${s.dog} dir-${s.direction} ${dogIdleMode}`;
         if (["idle-beg", "idle-sleep"].includes(dogIdleMode))
@@ -19094,8 +19182,7 @@
         dogMotionDirection = "";
         dogWalking = false;
         $("#dog")?.classList.remove("idle-sit", "idle-sleep", "idle-dig", "idle-beg");
-        $("#dog").style.left = `${dogDisplayLeft()}%`;
-        $("#dog").style.top = `${dogDisplayTop()}%`;
+        placeDogFeet($("#dog"));
         $("#dog").style.zIndex =
           dogDisplayTop() > worldToMapY(s.y) ? "6" : "4";
         renderPlayer();
@@ -19123,8 +19210,7 @@
           dogWalking = true;
           dog.className = `companion canvas-dog ${s.dog} dir-${dogMotionDirection} walking reaction-walk`;
           drawDog();
-          dog.style.left = `${dogDisplayLeft(dogPosition)}%`;
-          dog.style.top = `${dogDisplayTop(dogPosition)}%`;
+          placeDogFeet(dog,dogPosition);
           reactionTransitionTimer = setTimeout(() => {
             if (battle || !dogIdleMode) return;
             dogWalking = false;
@@ -19181,8 +19267,7 @@
             dog.className = `companion canvas-dog ${s.dog} dir-${dogMotionDirection} walking reaction-walk`;
             drawDog();
             renderPlayer();
-            dog.style.left = `${dogDisplayLeft(dogPosition)}%`;
-            dog.style.top = `${dogDisplayTop(dogPosition)}%`;
+            placeDogFeet(dog,dogPosition);
             dog.style.zIndex = "6";
             reactionTransitionTimer = setTimeout(() => {
               if (battle || dogIdleMode !== "idle-sleep") return;
@@ -19202,8 +19287,7 @@
           }
         }
 
-        dog.style.left = `${dogDisplayLeft(dogPosition)}%`;
-        dog.style.top = `${dogDisplayTop(dogPosition)}%`;
+        placeDogFeet(dog,dogPosition);
         dog.style.zIndex =
           dogDisplayTop(dogPosition) > worldToMapY(s.y) ? "6" : "4";
         dog.className = `companion canvas-dog ${s.dog} dir-${s.direction} ${dogIdleMode}`;
@@ -19245,8 +19329,7 @@
           if (dogWalking) {
             const dog = $("#dog");
             dog.className = `companion canvas-dog ${s.dog} dir-${dogMotionDirection} walking reaction-walk`;
-            dog.style.left = `${targetLeft}%`;
-            dog.style.top = `${targetTop}%`;
+            placeFieldFeet(dog,targetLeft,targetTop);
             dog.style.zIndex = targetTop > worldToMapY(s.y) ? "6" : "4";
             drawDog();
             dogWalkTimer = setTimeout(() => {
@@ -25522,7 +25605,7 @@
       setInterval(advancePetSceneFrame, 60);
       setInterval(advanceDogCareScene, 60);
       if (new URLSearchParams(location.search).get("villageReference") !== "1" && "serviceWorker" in navigator)
-        navigator.serviceWorker.register("./sw.js?v=252-104").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=252-105").catch(() => {});
 
       worldLife=ShuWorldLife.create({map:$('#map'),state:()=>s,environment:gameSceneryEnvironment,
         visible:()=>!villageSaveSuspended&&!document.hidden&&!playerHomeIsActive()&&!battle&&!document.querySelector('.modal.open')&&$('#game').classList.contains('active'),walkable:isWalkableWorld});
