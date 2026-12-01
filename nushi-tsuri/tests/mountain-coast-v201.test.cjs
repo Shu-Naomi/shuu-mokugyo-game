@@ -33,7 +33,7 @@ test('the actual four-unit walking grid connects the village road, bridge, three
   assert.deepEqual([...waters].sort(),['marsh','pond','stream']);
   assert.equal(Mountain.walkable(112,40),false,'stream remains solid water');
   assert.equal(Mountain.walkable(112,72),true,'bridge is a walkable crossing');
-  assert.equal(Mountain.fishingWater(112,72,'down'),null,'bridge is not a cast spot');
+  assert.equal(Mountain.fishingWater(112,72,'down')?.type,'stream','bridge overlooks the stream');
   assert.equal(Mountain.walkable(10,10),false,'forest/cliff is not an open plane');
 });
 
