@@ -43,7 +43,7 @@ function bootWorker({ workerSource = source, stores = new Map() } = {}) {
     return stores.get(name);
   }
   const context = vm.createContext({
-    URL, Request, Response, Headers, crypto: webcrypto,
+    URL, Request, Response, Headers, AbortController, setTimeout, clearTimeout, crypto: webcrypto,
     self: {
       location, crypto: webcrypto, registration: { scope: "https://game.test/nushi-tsuri/" }, addEventListener: (name, handler) => { listeners[name] = handler; },
       skipWaiting: async () => { state.skippedWaiting = true; }, clients: { claim: async () => { state.claimed = true; } },
@@ -221,7 +221,8 @@ test("a restarted worker serves unchanged earlier bytes offline once and repairs
   for (const file of spriteFiles) {
     assert.deepEqual(Buffer.from(await (await restarted.fetch(file)).arrayBuffer()), spriteBytes.get(file));
   }
-  assert.equal(restarted.requests.length, 0, "offline lookups use the committed cache mapping");
+  assert.deepEqual(restarted.requests.map(({request}) => assetPath(request)), ["current-release.json"],
+    "only the canonical launch checks the network");
   const previousCache = stores.get(baseline);
   assert.equal(await previousCache.get(new URL(map, scope).href).clone().text(), "stale map at the same URL");
   assert.equal(await previousCache.get(new URL("./index.html", scope).href).clone().text(), "v252-85 game");
@@ -279,7 +280,7 @@ test("an existing v252-92 installs only missing sprite bytes and keeps its core 
     assert.deepEqual(Buffer.from(await (await restarted.fetch(file)).arrayBuffer()), spriteBytes.get(file));
   }
   assert.equal(await (await restarted.fetch("./", {mode: "navigate"})).text(), bodyFor("./index.html"));
-  assert.equal(restarted.requests.length, 0);
+  assert.deepEqual(restarted.requests.map(({request}) => assetPath(request)), ["current-release.json"]);
   assert.equal(restarted.writes.length, 0);
 });
 
@@ -304,9 +305,10 @@ test("a failed sprite-only update preserves a committed v252-92 and can be retri
     const retry = bootWorker({stores});
     assert.equal(await (await retry.fetch("./", {mode: "navigate"})).text(), bodyFor("./index.html"));
     assert.equal(await (await retry.fetch("./assets/fish-aji-v68.png")).text(), bodyFor("./assets/fish-aji-v68.png"));
+    const beforeInstall = retry.requests.length;
     retry.state.network = async request => assetResponse(request);
     await retry.install();
-    assert.ok(retry.requests.every(({request}) => spriteFiles.includes(assetPath(request))), "retry fetches only sprites");
+    assert.ok(retry.requests.slice(beforeInstall).every(({request}) => spriteFiles.includes(assetPath(request))), "retry install fetches only sprites");
     assert.deepEqual(Buffer.from(await (await retry.fetch(last)).arrayBuffer()), spriteBytes.get(last));
   }
 });
@@ -393,7 +395,7 @@ test("a late old-worker response stays isolated while its original cache remains
   assert.equal((await current.fetch(oldCss)).type, "error", "new worker never reads preserved old CSS");
 });
 
-test("navigation keeps the installed release while the server changes or goes offline", async () => {
+test("navigation keeps the installed release when no verified update is available", async () => {
   const app = bootWorker();
   app.state.network = async request => assetResponse(request);
   await app.install();
@@ -406,6 +408,60 @@ test("navigation keeps the installed release while the server changes or goes of
   assert.equal(await (await app.fetch("./index.html", {mode: "navigate"})).text(), bodyFor("./index.html"));
   assert.equal(app.writes.length, writes, "server or error pages never replace the installed page");
   assert.equal((await bootWorker().fetch("./", { mode: "navigate" })).type, "error");
+});
+
+test("canonical launches serve a strictly newer verified page without replacing the offline entry", async () => {
+  const app = bootWorker();
+  seedPublishedCore(app);
+  const [, major, minor] = /release-(\d+)-(\d+)\.html/.exec(app.entry);
+  const next = `./release-${major}-${Number(minor) + 1}.html`;
+  const page = "<!doctype html><title>next release</title>";
+  const sha256 = createHash("sha256").update(page).digest("hex");
+  app.state.network = async request => {
+    assert.equal(request.cache, "no-store");
+    assert.equal(request.redirect, "error");
+    assert.equal(request.mode, "same-origin");
+    if (request.url === new URL("current-release.json", scope).href) return Response.json({entry:next, sha256});
+    assert.equal(request.url, new URL(next, scope).href);
+    return new Response(page, {headers:{"Content-Type":"text/html; charset=utf-8"}});
+  };
+  for (const url of ["./", "./index.html?slot=1", "./"]) {
+    assert.equal(await (await app.fetch(url, {mode:"navigate"})).text(), page);
+  }
+  const requests = app.requests.length;
+  assert.equal(await (await app.fetch(app.entry, {mode:"navigate"})).text(), bodyFor("./index.html"));
+  assert.equal(app.requests.length, requests, "an explicit installed entry skips discovery");
+  assert.equal(app.writes.length, 0);
+});
+
+test("old, malformed, foreign or mismatched releases fall back to the installed document", async () => {
+  const app = bootWorker();
+  seedPublishedCore(app);
+  const [, major, minor] = /release-(\d+)-(\d+)\.html/.exec(app.entry);
+  const next = `./release-${Number(major) + 1}-0.html`;
+  const previous = Number(minor) > 0 ? `./release-${major}-${Number(minor) - 1}.html` : "./release-0-0.html";
+  const sha256 = "0".repeat(64);
+  for (const [entry, hash, expectedRequests] of [
+    [next, sha256, 2], [next, "abc", 1], [app.entry, sha256, 1], [previous, sha256, 1],
+    [`https://other.test/${next.slice(2)}`, sha256, 1], ["../release-999-0.html", sha256, 1],
+    [next + "?other=page", sha256, 1],
+  ]) {
+    const before = app.requests.length;
+    app.state.network = async request => assetPath(request) === "current-release.json"
+      ? Response.json({entry, sha256:hash}) : new Response("unverified page", {headers:{"Content-Type":"text/html"}});
+    assert.equal(await (await app.fetch("./", {mode:"navigate"})).text(), bodyFor("./index.html"));
+    assert.equal(app.requests.length - before, expectedRequests);
+  }
+});
+
+test("a stalled release check is aborted and the offline game launches", async () => {
+  const app = bootWorker();
+  seedPublishedCore(app);
+  app.state.network = request => new Promise((_, reject) =>
+    request.signal.addEventListener("abort", () => reject(request.signal.reason), {once:true}));
+  assert.equal(await (await app.fetch("./", {mode:"navigate"})).text(), bodyFor("./index.html"));
+  assert.equal(app.requests.length, 1);
+  assert.equal(app.requests[0].request.signal.aborted, true);
 });
 
 test("offline assets never receive HTML; cached assets work and partial/error responses stay uncached", async () => {

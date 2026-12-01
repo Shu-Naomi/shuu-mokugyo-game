@@ -5144,8 +5144,34 @@
       switchView('home');
       $('#startRhythm').scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
-    $('#goNushiTsuri').addEventListener('click', () => {
-      window.location.href = 'nushi-tsuri/';
+    $('#goNushiTsuri').addEventListener('click', async ({ currentTarget: button }) => {
+      const directory = new URL('nushi-tsuri/', document.baseURI);
+      if (!navigator.onLine) {
+        window.location.assign(directory);
+        return;
+      }
+      button.disabled = true;
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 2000);
+      let target = directory;
+      try {
+        const pointer = await fetch(new URL('current-release.json', directory), {
+          cache: 'no-store', redirect: 'error', signal: controller.signal,
+        });
+        if (pointer.ok) {
+          const { entry, sha256 } = await pointer.json();
+          if (typeof entry === 'string' && /^\.\/release-\d+-\d+\.html$/.test(entry) &&
+              typeof sha256 === 'string' && /^[a-f0-9]{64}$/.test(sha256)) {
+            target = new URL(entry, directory);
+          }
+        }
+      } catch {
+        // The canonical entry can reopen the game's installed offline release.
+      } finally {
+        clearTimeout(timeout);
+        button.disabled = false;
+      }
+      window.location.assign(target);
     });
     $('#goTailDefense').addEventListener('click', () => {
       resetTailDefenseScreen();

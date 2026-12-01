@@ -603,8 +603,36 @@ async function offlineMedia(request, type) {
     if (usableMedia(cached, type)) return cached;
   }
 }
-async function respond(event, file) {
+// A canonical launch can discover the next game while the previous worker still
+// controls this tab. Only the pinned game is used when the release check fails.
+async function newerReleasePage() {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 3500);
+  const options = {cache:'no-store', mode:'same-origin', redirect:'error', signal:controller.signal};
+  try {
+    const marker = await fetch(new Request(absolute('./current-release.json'), options));
+    if (marker.status !== 200) return;
+    const {entry, sha256} = await marker.json();
+    const pattern = /^\.\/release-(0|[1-9]\d*)-(0|[1-9]\d*)\.html$/;
+    const latest = typeof entry === 'string' && pattern.exec(entry);
+    if (!latest || typeof sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(sha256)) return;
+    const [major, minor] = latest.slice(1).map(Number);
+    const [ownMajor, ownMinor] = pattern.exec(self.SHU_VILLAGE_ENTRY).slice(1).map(Number);
+    if (!Number.isSafeInteger(major) || !Number.isSafeInteger(minor) ||
+        major < ownMajor || (major === ownMajor && minor <= ownMinor)) return;
+
+    const page = await fetch(new Request(absolute(entry), options));
+    if (/^text\/html(?:\s*;|$)/i.test(page.headers.get('Content-Type') || '') &&
+        await verified(page, sha256)) return page;
+  } catch (_) { /* Offline, timed out or incomplete release; use the installed entry. */ }
+  finally { clearTimeout(timeout); }
+}
+async function respond(event, file, checkForUpdate) {
   const request = event.request;
+  if (checkForUpdate) {
+    const newer = await newerReleasePage();
+    if (newer) return newer;
+  }
   if (file) {
     try {
       const cached = await getPinned(file);
@@ -646,5 +674,5 @@ self.addEventListener('fetch', event => {
   const canonical = url.pathname === scope.pathname || url.pathname === scope.pathname + 'index.html';
   const file = request.mode === 'navigate' && (canonical || url.pathname === new URL(absolute(self.SHU_VILLAGE_ENTRY)).pathname)
     ? 'index.html' : aliasPaths.get(url.href);
-  event.respondWith(respond(event, file).catch(() => Response.error()));
+  event.respondWith(respond(event, file, canonical && request.mode === 'navigate').catch(() => Response.error()));
 });

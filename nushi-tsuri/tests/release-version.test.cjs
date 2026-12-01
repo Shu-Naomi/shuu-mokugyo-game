@@ -46,8 +46,12 @@ function releaseParts(documentSource, workerSource) {
   }
 }
 
-test("visible release matches the worker registration and cache", () => {
-  releaseParts(html, worker);
+test("the hub, visible release, worker registration and offline cache agree", () => {
+  const release = releaseParts(html, worker);
+  const info = JSON.parse(fs.readFileSync(path.join(__dirname, "../current-release.json"), "utf8"));
+  assert.equal(info.entry, "./release-" + release + ".html");
+  const bytes = fs.readFileSync(path.join(__dirname, "..", info.entry));
+  assert.equal(info.sha256, crypto.createHash("sha256").update(bytes).digest("hex"));
 });
 
 test("release guard detects stale HUD, registration, and worker independently", () => {
