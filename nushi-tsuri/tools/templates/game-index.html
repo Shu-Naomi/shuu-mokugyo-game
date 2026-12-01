@@ -6628,7 +6628,7 @@
     </section>
     <section id="game" class="screen game">
       <header class="hud">
-        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-106</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
+        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-107</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
         ><span id="weather" class="hud-weather" role="status" aria-label="今日の天気：晴れ">晴れ</span><span><span class="ui-inline-art" data-ui-art="ui:coin" aria-hidden="true"></span> <b id="money">300</b>円</span
         ><span><i id="hudBaitArt" aria-hidden="true"></i><b id="bait">5</b></span
         ><span id="boatHud" hidden></span><span class="grow"><span class="ui-inline-art" data-ui-art="extra:fishingRod" aria-hidden="true"></span> <b id="rod">竹の竿</b></span
@@ -7621,7 +7621,7 @@
     <script src="tournament.js?v=180-1"></script>
     <script src="pixel-world.js?v=165-1"></script>
     <script src="pixel-cast.js?v=247-1"></script>
-    <script src="scene-layers.js?v=252-55"></script>
+    <script src="scene-layers-252-107.js?v=252-107"></script>
     <script src="layered-scenery.js?v=252-55"></script>
     <script>
       // Abort this same script before create(), save reads, migrations or UI
@@ -15569,6 +15569,9 @@
         pixelSceneCache.delete(canvas); return true;
       }
       function surfaceSceneryKind() {
+        if (battle?.streamBridgeDirection) {
+          return battle.streamBridgeDirection === "up" ? "stream-bridge-upstream" : "stream-bridge-downstream";
+        }
         if (battle?.bridgeView) return battle.bridgeView;
         return battle?.practice ? "pond" : battle?.mountainType ? `mountain-${battle.mountainType}` : battle?.waterZone === "sea"
           ? battle.coastType ? `coast-${battle.coastType}`
@@ -15659,7 +15662,10 @@
         const key = `${kind}:${s.avatar}:${rod}:${env.key}:${flying}:${progress}:${canvas.width}:${canvas.height}`;
         if (!resized && pixelCastKey === key) return false;
         const target = castSurfacePoint(battle?.castDistance ?? battle?.cast ?? 0);
-        pixelCastModel = ShuCast.draw(canvas, { avatar: s.avatar, rod, progress, flying, env,ground:battle?.bridgeView ? ShuSceneLayers.marshBridgePoint(kind,battle.playerX,battle.playerY) : ShuCast.groundFor(kind), frontSprite:playerImages?.[s.avatar],
+        let ground = ShuCast.groundFor(kind);
+        if (battle?.streamBridgeDirection) ground = ShuSceneLayers.get("surface-" + kind).castGround;
+        else if (battle?.bridgeView) ground = ShuSceneLayers.marshBridgePoint(kind, battle.playerX, battle.playerY);
+        pixelCastModel = ShuCast.draw(canvas, { avatar: s.avatar, rod, progress, flying, env, ground, frontSprite:playerImages?.[s.avatar],
           target: { x: target.x * canvas.width / 100, y: target.y * canvas.height / 100 } });
         pixelCastKey = key;
         return true;
@@ -18070,18 +18076,26 @@
           name: rod.name || "竹の竿",
         };
       }
+      function projectCastArtPoint(surface, point) {
+        const box = surface.getBoundingClientRect(), width = box.width || 640, height = box.height || 320;
+        const projected = ShuCast.layout(width, height, point).ground;
+        return {x: projected.x / width * 100, y: projected.y / height * 100};
+      }
       function castSurfacePoint(distance = 50) {
         const value = Math.max(0, Math.min(100, Number(distance) || 0));
         const surface = $("#castSurface");
+        if (battle?.streamBridgeDirection) {
+          const scenery = ShuSceneLayers.get("surface-" + surfaceSceneryKind());
+          const point = castLanePoint(scenery.castLane, value);
+          return projectCastArtPoint(surface, {...scenery.castGround, x:point.x / 100, y:point.y / 100});
+        }
         if (battle?.bridgeView) {
           // Follow the clear channel immediately beyond each gap in the railing.
           const north = battle.bridgeView === "marsh-bridge-north";
           const x = battle.playerX + (121 - battle.playerX) * value / 100;
           const y = north ? 54 - value * .085 : 89 + value * .047;
           const point = ShuSceneLayers.marshBridgePoint(battle.bridgeView,x,y);
-          const box = surface.getBoundingClientRect(), width = box.width || 640, height = box.height || 320;
-          const projected = ShuCast.layout(width,height,point).ground;
-          return {x:projected.x / width * 100,y:projected.y / height * 100};
+          return projectCastArtPoint(surface, point);
         }
         const practicePond = surface.classList.contains("art-sam-pond");
         if (practicePond) {
@@ -18147,7 +18161,14 @@
           : Math.max(6, Math.round(7 + distance * .26));
       }
       function castDepthName(depth = "shallow") {
-        return { shallow: "岸際", mid: "中層", deep: "深場" }[depth] || "岸際";
+        const shallow = battle?.streamBridgeDirection ? "浅場" : "岸際";
+        return { shallow, mid: "中層", deep: "深場" }[depth] || shallow;
+      }
+      function streamBridgeLabel() {
+        return `星見渓流・橋の上（${battle.streamBridgeDirection === "up" ? "上流" : "下流"}向き）`;
+      }
+      function castSpotName(spot) {
+        return battle?.streamBridgeDirection ? `${streamBridgeLabel()}・${castDepthName(spot.depth)}` : spot.name;
       }
       function seaCastLocaleAtWorld(x = s.x, y = s.y) {
         if (!Number.isFinite(x) || !Number.isFinite(y)) return "beach";
@@ -18243,6 +18264,7 @@
           const midpoint = (band.from + band.to) / 2;
           const point = castSurfacePoint(midpoint);
           const label = $(band.id);
+          label.textContent = castDepthName(band.depth);
           label.style.left = `${point.x}%`;
           label.style.top = `${point.y}%`;
           label.classList.toggle(
@@ -18293,6 +18315,8 @@
         battle.castDir = 1;
         const scene = $("#fishScene");
         const surface = $("#castSurface");
+        surface.dataset.platform = battle.streamBridgeDirection ? "stream-bridge" : "";
+        surface.dataset.direction = battle.streamBridgeDirection || "";
         scene.classList.remove("surface-diving");
         scene.classList.add("surface-casting");
         const illustratedClass = battle.practice
@@ -18311,6 +18335,7 @@
         setSurfaceCastMotionFrame(0, true);
         $("#castZoneName").textContent = battle.practice
           ? "SAM'S TRY POND・水面"
+          : battle.streamBridgeDirection ? streamBridgeLabel()
           : battle.offshoreType ? `${ShuOffshore.names[battle.offshoreType]}・海面`
           : battle.mountainType ? `${ShuMountain.names[battle.mountainType]}・水面`
           : battle.coastType ? `${ShuCoast.docks[battle.coastType].name}・海面` : {
@@ -18379,6 +18404,8 @@
           waterZone: water.zone,
           waterX: water.x,
           waterY: water.y,
+          streamBridgeDirection: mountainType === "stream" && s.mapRegion === "stream" && ShuMountain.onBridge(s.x,s.y,"stream")
+            ? s.direction : null,
           coastType,
           mountainType,
           offshoreType,
@@ -19963,6 +19990,7 @@
           minimumDepth,
           waterX: spot.waterX,
           waterY: spot.waterY,
+          streamBridgeDirection: spot.streamBridgeDirection || null,
           bridgeView: mountainType === "highMarsh" && ShuMountain.onBridge(s.x,s.y,s.mapRegion)
             ? (spot.waterY < s.y ? "marsh-bridge-north" : "marsh-bridge-south") : null,
           playerX: s.x,
@@ -19985,7 +20013,7 @@
         $("#distanceLabel").style.display = "none";
         $("#distanceMeter").parentElement.style.display = "none";
         $("#ten").parentElement.style.display = "none";
-        $("#fishName").textContent = profile.name;
+        $("#fishName").textContent = castSpotName(profile);
         $("#phaseLabel").textContent = " 仕掛け確認";
         renderFishingPreparation();
         $("#pull").innerHTML = "A<br><small>釣りを始める</small>";
@@ -21342,6 +21370,7 @@
         close();
         battle = {
           phase: "cast",
+          streamBridgeDirection: battle.streamBridgeDirection,
           bridgeView: battle.bridgeView,
           shiokakureObserved,
           fightMode:s.fightMode,
@@ -21618,9 +21647,10 @@
         syncSurfaceCastRig();
         $("#fishName").textContent = battle.practice
           ? "試し釣り池のウキ"
-          : fishingSpotById(battle.spot).name;
+          : castSpotName(fishingSpotById(battle.spot));
         $("#phaseLabel").textContent = battle.practice
           ? battle.tutorial ? " ② ウキを見る" : " アタリ待ち"
+          : battle.streamBridgeDirection ? " アタリ待ち"
           : ` ${castDepthName(battle.depth)}`;
         $("#battleMsg").textContent = battle.practice
           ? "サム「着水した。小さな揺れにはまだ合わせるな」"
@@ -24032,7 +24062,7 @@
         drawBattle();
         log(battle.practice
           ? "サムの試し釣り池で、練習用のフナが掛かった！"
-          : `${fishingSpotById(battle.spot).name}で${f.name}が掛かった！`);
+          : `${castSpotName(fishingSpotById(battle.spot))}で${f.name}が掛かった！`);
       }
       function wait() {
         if (document.querySelector(".modal.open")) return backAction();
@@ -24398,8 +24428,8 @@
           ? ` 調理用の${filletName}も一切れ残した。`
           : "";
         log(specimen
-          ? `${spot.name}で【${specimen.tierLabel}】${f.name} ${specimen.cmText}cmを釣り上げた！ ${salePrice}円獲得。${newSizeRecord ? "最大記録！" : ""}${crownDetail}${filletLog}`
-          : `${spot.name}で${f.name}を釣り上げた！ ${salePrice}円獲得。${filletLog}`);
+          ? `${castSpotName(spot)}で【${specimen.tierLabel}】${f.name} ${specimen.cmText}cmを釣り上げた！ ${salePrice}円獲得。${newSizeRecord ? "最大記録！" : ""}${crownDetail}${filletLog}`
+          : `${castSpotName(spot)}で${f.name}を釣り上げた！ ${salePrice}円獲得。${filletLog}`);
         const hazardDetail = resolveCatchHazard(f);
         const questDetail = questProgress.ready.length
           ? " ・ 依頼達成！"
@@ -25682,7 +25712,7 @@
       setInterval(advancePetSceneFrame, 60);
       setInterval(advanceDogCareScene, 60);
       if (new URLSearchParams(location.search).get("villageReference") !== "1" && "serviceWorker" in navigator)
-        navigator.serviceWorker.register("./sw.js?v=252-106").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=252-107").catch(() => {});
 
       worldLife=ShuWorldLife.create({map:$('#map'),state:()=>s,environment:gameSceneryEnvironment,
         visible:()=>!villageSaveSuspended&&!document.hidden&&!playerHomeIsActive()&&!battle&&!document.querySelector('.modal.open')&&$('#game').classList.contains('active'),walkable:isWalkableWorld});
