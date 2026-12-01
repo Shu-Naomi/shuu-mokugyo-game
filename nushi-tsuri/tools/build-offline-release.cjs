@@ -79,6 +79,8 @@ function writeOfflineRelease(root, version, assets, html) {
   writeGeneratedFile(path.join(root, 'village-precache-' + version + '.js'), manifest);
   const networkPage = html.replace(charset, charset + '\n' + gate);
   writeGeneratedFile(index, networkPage);
+  const currentRelease = {entry: candidateEntry, sha256: digests['index.html']};
+  writeGeneratedFile(path.join(root, 'current-release.json'), JSON.stringify(currentRelease) + '\n');
   return networkPage;
 }
 module.exports = { writeOfflineRelease };
