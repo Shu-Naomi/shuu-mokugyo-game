@@ -1,7 +1,7 @@
 // Keep this release suffix, the HUD badge, and the index.html registration in sync.
-const CACHE_NAME = "nushi-tsuri-v252-pass-pond-252-105";
+const CACHE_NAME = "nushi-tsuri-v252-stream-pad-252-106";
 
-importScripts("./village-precache-252-105.js");
+importScripts("./village-precache-252-106.js");
 const CORE_ASSETS = [
   ...self.SHU_VILLAGE_PRECACHE,
   "./assets/dan-lane-obstacles-252-104.webp",
@@ -168,7 +168,7 @@ const CORE_ASSETS = [
   "./nushi-presentation.js?v=252-75",
   "./assets/nushi-open-water-v245.webp",
   "./coast-voyage-252-101.js?v=252-101",
-  "./mountain-region-252-105.js?v=252-105",
+  "./mountain-region-252-106.js?v=252-106",
   "./regional-nushi-252-98.js?v=252-98",
   "./lake-story-252-101.js?v=252-101",
   "./lake-intro.js?v=252-55",

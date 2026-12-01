@@ -2869,12 +2869,63 @@
       }
       .dpad {
         position: absolute;
-        left: 14px;
-        bottom: 0;
-        width: 136px;
-        height: 96px;
+        left: max(16px, env(safe-area-inset-left));
+        bottom: max(5px, env(safe-area-inset-bottom));
+        width: clamp(96px, 18vh, 112px);
+        aspect-ratio: 1;
+        border: 2px solid #a9dbdeaa;
+        border-radius: 50%;
+        background: #102e4abd;
+        box-shadow: 0 0 0 3px #061e35aa, inset 0 0 14px #07182f;
+        pointer-events: auto;
+        touch-action: none;
       }
-      .dpad button,
+      .dpad::after {
+        content: "";
+        position: absolute;
+        left: var(--thumb-x, 50%);
+        top: var(--thumb-y, 50%);
+        transform: translate(-50%, -50%);
+        box-sizing: border-box;
+        width: 38%;
+        aspect-ratio: 1;
+        border: 1px solid #c3dfd9;
+        border-radius: 50%;
+        background: #799dacb8;
+        pointer-events: none;
+      }
+      .dpad button {
+        position: absolute;
+        width: 50%;
+        height: 50%;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        clip-path: circle(49%);
+        background: transparent;
+        color: #e8e2c9;
+        box-shadow: none;
+        font: 14px sans-serif;
+        touch-action: none;
+      }
+      .dpad button:active { transform: none; }
+      .dpad button:focus-visible { background: #a9dbde55; }
+      .dpad button span {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        opacity: .9;
+        pointer-events: none;
+      }
+      .dpad .up    { left: 25%; top: 0; }
+      .dpad .down  { left: 25%; bottom: 0; }
+      .dpad .left  { left: 0; top: 25%; }
+      .dpad .right { right: 0; top: 25%; }
+      .dpad .up span    { top: 26%; }
+      .dpad .down span  { top: 72%; }
+      .dpad .left span  { left: 26%; }
+      .dpad .right span { left: 72%; }
       .actions button {
         position: absolute;
         pointer-events: auto;
@@ -2886,20 +2937,6 @@
         color: #fff;
         border-color: #cbb274;
         box-shadow: 0 3px 0 #111;
-      }
-      .up {
-        left: 46px;
-      }
-      .down {
-        left: 46px;
-        top: 48px;
-      }
-      .left {
-        top: 48px;
-      }
-      .right {
-        left: 92px;
-        top: 48px;
       }
       .actions {
         position: absolute;
@@ -6591,7 +6628,7 @@
     </section>
     <section id="game" class="screen game">
       <header class="hud">
-        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-105</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
+        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-106</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
         ><span id="weather" class="hud-weather" role="status" aria-label="今日の天気：晴れ">晴れ</span><span><span class="ui-inline-art" data-ui-art="ui:coin" aria-hidden="true"></span> <b id="money">300</b>円</span
         ><span><i id="hudBaitArt" aria-hidden="true"></i><b id="bait">5</b></span
         ><span id="boatHud" hidden></span><span class="grow"><span class="ui-inline-art" data-ui-art="extra:fishingRod" aria-hidden="true"></span> <b id="rod">竹の竿</b></span
@@ -6790,11 +6827,11 @@
           <div><span>料理</span><b id="statusMeal">なし</b></div>
         </aside>
         <div class="controls">
-          <div class="dpad">
-            <button class="up" data-move="up">▲</button
-            ><button class="left" data-move="left">◀</button
-            ><button class="down" data-move="down">▼</button
-            ><button class="right" data-move="right">▶</button>
+          <div class="dpad" role="group" aria-label="移動パッド">
+            <button type="button" class="up" data-move="up" aria-label="上へ移動"><span aria-hidden="true">▴</span></button>
+            <button type="button" class="left" data-move="left" aria-label="左へ移動"><span aria-hidden="true">◂</span></button>
+            <button type="button" class="down" data-move="down" aria-label="下へ移動"><span aria-hidden="true">▾</span></button>
+            <button type="button" class="right" data-move="right" aria-label="右へ移動"><span aria-hidden="true">▸</span></button>
           </div>
           <div class="actions">
             <button class="a" id="action">A</button
@@ -7560,7 +7597,7 @@
     <script src="field-guide.js?v=252-55"></script>
     <script src="rural-canals-252-101.js?v=252-101"></script>
     <script src="pond-collision-252-105.js?v=252-105"></script>
-    <script src="mountain-region-252-105.js?v=252-105"></script>
+    <script src="mountain-region-252-106.js?v=252-106"></script>
     <script src="pond-collision-view-252-105.js?v=252-105"></script>
     <script src="regional-nushi-252-98.js?v=252-98"></script>
     <script src="lake-intro.js?v=252-55"></script>
@@ -12588,6 +12625,8 @@
         fieldMenuTimer = 0,
         playerWalkInterval = 0,
         moveHoldInterval = 0,
+        movePadPointer = null,
+        movePadDirection = null,
         dogWalkTimer = 0,
         idleTimer = 0,
         idleActionTimer = 0,
@@ -18790,7 +18829,8 @@
                 : "小島の水辺へ向いてAで釣る。桟橋へ戻れば乗船できる。"
           : mountain
             ? ShuMountain.atReturnGate(s.x,s.y,s.mapRegion) ? "来た道の入口だ。Aで戻れる。"
-              : ShuMountain.onBridge(s.x,s.y,s.mapRegion) ? spot ? "中央の釣り台。水面へ向いてAで釣る。小魚はハリ小、ライギョは活き小魚＋ハリ大で。" : ShuMountain.regionData(s.mapRegion).bridgeHint||"木の橋だ。釣りは岸へ降りてから。"
+              : ShuMountain.onBridge(s.x,s.y,s.mapRegion)
+                ? (spot && ShuMountain.regionData(s.mapRegion).bridgeCastHint) || ShuMountain.regionData(s.mapRegion).bridgeHint || "木の橋だ。釣りは岸へ降りてから。"
               : ShuWorldLife.nearby(s) ? `${ShuWorldLife.nearby(s).name}だ。Aで中へ入る。`
               : spot && ShuRural.names[spot.mountainType] ? `${ShuRural.data.notes[spot.mountainType]} 水へ向いてAで釣る。`
               : spot ? `${ShuMountain.names[spot.mountainType]}だ。水へ向いてAで釣る。${spot.mountainType==="stream"?"イワナはミミズ＋ハリ中で狙えるよ。":['pond','highPond'].includes(spot.mountainType)?"ワカサギは川虫＋ハリ小で中層を狙おう。":spot.mountainType==="highMarsh"?"岸際はハリ小で小魚、中層は活き小魚＋ハリ大でライギョを。":spot.mountainType==="marsh"?"ドジョウはミミズ＋ハリ小で岸際を狙おう。":"距離で深さを狙い分けよう。"}`
@@ -25213,6 +25253,12 @@
       function stopMoving() {
         clearInterval(moveHoldInterval);
         moveHoldInterval = 0;
+        const pointer = movePadPointer;
+        movePadPointer = movePadDirection = null;
+        const pad = $(".dpad");
+        pad.style.removeProperty("--thumb-x");
+        pad.style.removeProperty("--thumb-y");
+        if (pointer != null && pad.hasPointerCapture?.(pointer)) pad.releasePointerCapture(pointer);
       }
       let battleActionHeld=false;
       function releaseBattleAction(){
@@ -25277,17 +25323,48 @@
         }
       });
       function releaseHeldInputs() {stopMoving();releaseBattleAction();if(battle)battle.lurePulse=false;}
-      document.querySelectorAll("[data-move]").forEach((b) => {
-        b.onpointerdown = (e) => {
-          e.preventDefault();
-          e.currentTarget.setPointerCapture?.(e.pointerId);
-          stopMoving();
-          move(b.dataset.move);
-          moveHoldInterval = setInterval(() => move(b.dataset.move), 360);
-        };
-        b.onpointerup = stopMoving;
-        b.onpointercancel = stopMoving;
-        b.onlostpointercapture = stopMoving;
+      const movePad = $(".dpad");
+      function updateMovePad(event) {
+        const rect = movePad.getBoundingClientRect();
+        let direction = event.currentTarget.dataset.move;
+        if (rect.width && rect.height && Number.isFinite(event.clientX) && Number.isFinite(event.clientY)) {
+          const x = (event.clientX - rect.left) / rect.width * 2 - 1;
+          const y = (event.clientY - rect.top) / rect.height * 2 - 1;
+          const radius = Math.hypot(x, y);
+          const scale = 27 / Math.max(.75, radius);
+          movePad.style.setProperty("--thumb-x", (50 + x * scale) + "%");
+          movePad.style.setProperty("--thumb-y", (50 + y * scale) + "%");
+          direction = radius < .20 ? null : Math.abs(x) > Math.abs(y)
+            ? (x < 0 ? "left" : "right") : (y < 0 ? "up" : "down");
+        }
+        if (direction === movePadDirection) return;
+        movePadDirection = direction;
+        clearInterval(moveHoldInterval);
+        moveHoldInterval = 0;
+        if (direction) {
+          moveHoldInterval = setInterval(() => move(direction), 360);
+          move(direction);
+        }
+      }
+      function pressMovePad(event) {
+        if (movePadPointer !== null || event.button > 0) return;
+        event.preventDefault();
+        movePadPointer = event.pointerId;
+        movePad.setPointerCapture?.(event.pointerId);
+        updateMovePad(event);
+      }
+      function releaseMovePad(event) {
+        if (!event || event.pointerId === movePadPointer) stopMoving();
+      }
+      movePad.onpointerdown = event => { if (event.target === movePad) pressMovePad(event); };
+      movePad.onpointermove = event => {
+        if (event.pointerId === movePadPointer) updateMovePad(event);
+      };
+      movePad.onpointerup = movePad.onpointercancel = movePad.onlostpointercapture = releaseMovePad;
+      movePad.querySelectorAll("[data-move]").forEach(button => {
+        button.onpointerdown = pressMovePad;
+        button.onpointerup = releaseMovePad;
+        button.onclick = event => { if (event.detail === 0) move(button.dataset.move); };
       });
       $("#catchClose").onclick = hideCatchCard;
       $("#catchStoryButton").onclick = () => {const id=$("#catchStoryButton").dataset.storyChapter;hideCatchCard();openLakeStory(id);};
@@ -25605,7 +25682,7 @@
       setInterval(advancePetSceneFrame, 60);
       setInterval(advanceDogCareScene, 60);
       if (new URLSearchParams(location.search).get("villageReference") !== "1" && "serviceWorker" in navigator)
-        navigator.serviceWorker.register("./sw.js?v=252-105").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=252-106").catch(() => {});
 
       worldLife=ShuWorldLife.create({map:$('#map'),state:()=>s,environment:gameSceneryEnvironment,
         visible:()=>!villageSaveSuspended&&!document.hidden&&!playerHomeIsActive()&&!battle&&!document.querySelector('.modal.open')&&$('#game').classList.contains('active'),walkable:isWalkableWorld});

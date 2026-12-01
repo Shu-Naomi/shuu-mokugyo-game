@@ -78,7 +78,35 @@ test('real tree bases and open water stay solid while the formerly blocked entra
     assert.equal(Mountain.walkable(...p),true,'painted dirt '+p);
   for(const p of [[144,116],[143.6,127.6],[55.6,56.2],[112,40],[120,82],[50,38]])
     assert.equal(Mountain.walkable(...p),false,'tree or water '+p);
-  assert.equal(Mountain.fishingWater(112,72,'down'),null,'wooden deck still forbids casting');
+  for(const direction of ['left','right'])
+    assert.equal(Mountain.fishingWater(112,72,direction),null,'facing along the deck cannot cast');
+});
+
+test('the bridge can be fished upstream and downstream using the field controls',()=>{
+  for(const direction of ['up','down']){
+    const app=boot(stream()),w=app.window;
+    try{
+      tap(w,'up',9);tap(w,'left');tap(w,'up',5);tap(w,'left',9);
+      assert.deepEqual(read(w,'[s.x,s.y]'),[112,72]);
+      assert.match(w.document.querySelector('#hint').textContent,/上流.*下流/);
+      tap(w,direction);
+      const [x,y]=read(w,'[s.x,s.y]');
+      assert.ok(Mountain.onBridge(x,y));
+      const water=Mountain.fishingWater(x,y,direction);
+      assert.equal(water?.zone,'river');
+      assert.equal(Mountain.waterType(water.x,water.y),'stream');
+      assert.equal(Mountain.walkable(water.x,water.y),false);
+      assert.ok(direction==='up' ? water.y<y : water.y>y);
+      assert.match(w.document.querySelector('#hint').textContent,/橋の上から星見渓流へ/);
+      w.document.querySelector('#action').click();
+      assert.equal(read(w,'battle.phase'),'prep');
+      w.document.querySelector('#beginCast').click();
+      w.eval('battle.cast=50;launchSurfaceCast();settleSurfaceCast();clearInterval(timer)');
+      assert.deepEqual(read(w,'[battle.waterZone,battle.spot]'),['river','mountain-stream-mid']);
+      assert.deepEqual(read(w,'[s.x,s.y]'),[x,y]);
+      assert.deepEqual(app.errors,[]);
+    }finally{app.dispose();}
+  }
 });
 
 test('an old save inside the misplaced tree route moves to nearby dry ground and resumes without losing progress',()=>{
