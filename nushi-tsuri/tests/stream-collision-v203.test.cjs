@@ -100,13 +100,48 @@ test('the bridge can be fished upstream and downstream using the field controls'
       assert.match(w.document.querySelector('#hint').textContent,/橋の上から星見渓流へ/);
       w.document.querySelector('#action').click();
       assert.equal(read(w,'battle.phase'),'prep');
+      const location = `星見渓流・橋の上（${direction === 'up' ? '上流' : '下流'}向き）`;
+      const view = direction === 'up' ? 'stream-bridge-upstream' : 'stream-bridge-downstream';
+      const surface = w.document.querySelector('#castSurface');
+      const label = id => w.document.getElementById(id).textContent.trim();
+      assert.equal(surface.dataset.platform,'stream-bridge');
+      assert.equal(surface.dataset.direction,direction);
+      assert.equal(read(w,'surfaceSceneryKind()'),view);
+      assert.equal(label('castZoneName'),location);
+      assert.equal(label('castDepthShallow'),'浅場');
+      assert.equal(label('fishName'),location+'・浅場');
       w.document.querySelector('#beginCast').click();
+      assert.equal(read(w,'battle.streamBridgeDirection'),direction);
+      assert.equal(label('castZoneName'),location);
       w.eval('battle.cast=50;launchSurfaceCast();settleSurfaceCast();clearInterval(timer)');
       assert.deepEqual(read(w,'[battle.waterZone,battle.spot]'),['river','mountain-stream-mid']);
+      assert.equal(surface.dataset.locale,view);
+      assert.equal(label('fishName'),location+'・中層');
       assert.deepEqual(read(w,'[s.x,s.y]'),[x,y]);
+      w.eval('caught()');
+      assert.ok(read(w,'s.log').some(entry=>entry.includes(location+'・中層')&&entry.includes('釣り上げた')));
       assert.deepEqual(app.errors,[]);
     }finally{app.dispose();}
   }
+});
+
+test('leaving the bridge resets the cast origin and uses the ordinary stream bank labels',()=>{
+  const app=boot(stream({x:112,y:72,direction:'up'})),w=app.window;
+  try{
+    w.document.querySelector('#action').click();
+    assert.equal(read(w,'battle.streamBridgeDirection'),'up');
+    w.document.querySelector('#cancelCastPreparation').click();
+    tap(w,'right',5);tap(w,'down',2);tap(w,'left');
+    assert.equal(read(w,'ShuMountain.onBridge(s.x,s.y,s.mapRegion)'),false);
+    w.document.querySelector('#action').click();
+    assert.equal(read(w,'battle.phase'),'prep');
+    assert.equal(read(w,'battle.streamBridgeDirection'),null);
+    assert.equal(w.document.querySelector('#castSurface').dataset.platform,'');
+    assert.equal(w.document.querySelector('#castZoneName').textContent,'星見渓流・水面');
+    assert.equal(w.document.querySelector('#castDepthShallow').textContent,'岸際');
+    assert.equal(read(w,'surfaceSceneryKind()'),'mountain-stream');
+    assert.deepEqual(app.errors,[]);
+  }finally{app.dispose();}
 });
 
 test('an old save inside the misplaced tree route moves to nearby dry ground and resumes without losing progress',()=>{
