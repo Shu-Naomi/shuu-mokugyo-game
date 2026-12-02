@@ -5248,6 +5248,7 @@
       .tackle-options .hook-option small { color:#3c362d; font-size:.69rem; font-weight:700; line-height:1.3; }
       .tackle-options button:disabled { opacity:.47; }
       .hook-options { grid-template-columns:repeat(3,minmax(102px,1fr)); overflow-x:auto; }
+      .cast-tackle-nav button[hidden], #inventoryHookOptions[hidden] { display:none; }
       #inventoryHookOptions { grid-template-columns:1fr; overflow:visible; margin-bottom:12px; }
       #inventoryTackleSummary, #castTackleSummary { line-height:1.5; }
       #inventoryTackleSummary { margin:0 0 10px; }
@@ -5406,25 +5407,51 @@
       }
       #fastTravel.open { display: flex; }
       .travel-window {
-        width: min(650px, 96vw); max-height: 96dvh; box-sizing: border-box; overflow: auto;
-        padding: clamp(9px, 2vw, 18px); border: 4px double #dfbe73; border-radius: 10px;
-        background: #152f41; color: #fff1cb; box-shadow: 0 6px 22px #0008;
+        width: min(960px, 100%); max-height: 100%; box-sizing: border-box; overflow: auto;
+        display: grid; gap: clamp(4px, 1.2vh, 10px); padding: clamp(7px, 1.8vw, 16px);
+        border: 4px double #dfbe73; border-radius: 10px; background: #152f41;
+        color: #fff1cb; box-shadow: 0 6px 22px #0008;
       }
-      .travel-window header, .travel-window footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+      .travel-window header, .travel-window footer {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      }
       .travel-window p, #fastTravel h2 { margin: 0; }
       #fastTravel h2 { font-size: clamp(16px, 3vw, 23px); }
       .travel-window button { min-height: 44px; padding: 4px 10px; border: 1px solid #b9ab83; border-radius: 5px; background: #354d57; color: #fff5d6; font: inherit; }
       .travel-window button:focus-visible { outline: 3px solid #75dfed; outline-offset: 1px; }
       #fastTravelOrigin, #fastTravelStatus { font-size: clamp(12px, 2vw, 15px); line-height: 1.35; }
-      #fastTravelOrigin { margin: 3px 0 8px; color: #d3eaeb; }
-      #fastTravelPlaces { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
-      #fastTravelPlaces button { text-align: left; font-size: clamp(12px, 2.2vw, 16px); }
-      #fastTravelPlaces button[aria-pressed="true"], #fastTravelGo:enabled { color: #302316; background: #f6d992; border-color: #ffe6b4; }
-      #fastTravelPlaces button:disabled, #fastTravelGo:disabled { opacity: .6; }
-      .travel-window footer { margin-top: 9px; padding-top: 7px; border-top: 1px solid #8a805f; }
+      #fastTravelOrigin { margin-left: auto; color: #c5f1ee; }
+      #fastTravelOrigin::before, .travel-marker[aria-current="location"] span::before {
+        content: ""; display: inline-block; width: .58em; height: .58em; margin: 0 .42em .09em 0;
+        border: 1px solid #155b60; border-radius: 50%; background: #82eee1; box-shadow: 0 0 0 1px #c6ffff;
+      }
+      #fastTravelPlaces {
+        position: relative; isolation: isolate;
+        height: clamp(154px, 51dvh, 340px);
+        border: 1px solid #baab81; border-radius: 5px; overflow: hidden;
+        background: #839a80 url("assets/fast-travel-map-252-108.svg") center / 100% 100% no-repeat;
+      }
+      #fastTravelPlaces .travel-marker {
+        position: absolute; left: var(--map-x); top: var(--map-y); transform: translate(-50%, -50%);
+        display: grid; place-items: center; min-width: 44px; min-height: 44px;
+        padding: 0; border: 0; outline: none; background: transparent; box-shadow: none;
+        font-size: clamp(11px, 1.75vw, 15px); font-weight: bold; white-space: nowrap;
+      }
+      .travel-marker span {
+        display: block; padding: .25em .62em; border: 1px solid #ebd9a1; border-radius: 3px;
+        background: #293d3beF; color: #fff8d9; box-shadow: 0 2px 2px #26373379; line-height: 1.25;
+      }
+      .travel-marker[aria-current="location"] span { border: 2px solid #b1fcf4; background: #174f57; }
+      .travel-marker[aria-pressed="true"] span, #fastTravelGo:enabled {
+        color: #302316; background: #f6d992; border-color: #ffe6b4;
+      }
+      #fastTravelPlaces button:focus-visible span { outline: 2px solid #194557; outline-offset: 2px; }
+      #fastTravelPlaces button:disabled, #fastTravelGo:disabled { opacity: .75; }
+      .travel-window footer { gap: 10px; }
       #fastTravelGo { flex: none; min-width: 6em; }
       @media (max-width: 500px) and (orientation: portrait) {
-        #fastTravelPlaces { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        #fastTravel h2 { font-size: 15px; }
+        #fastTravelPlaces { height: clamp(220px, 42vh, 320px); }
       }
       .field-menu-label small {
         color: #624524;
@@ -6548,6 +6575,10 @@
         .tournament-rules > div, .tournament-summary > div { padding: 6px 9px; }
         .tournament-choices button { min-height: 44px; padding: 7px 10px; }
       }
+      #game.trail-boots-equipped .player,
+      #game.trail-boots-equipped .map { transition-duration: .18s; }
+      .trail-boots-art { width: 1.6em; height: 1.6em; vertical-align: middle; image-rendering: pixelated; }
+      #inventory .compact-equipment-summary { grid-template-columns: repeat(5,minmax(0,1fr)); }
     </style>
     <link rel="stylesheet" href="pixel-scenes.css?v=240-1" />
     <link rel="stylesheet" href="field-guide.css?v=248-2" />
@@ -6628,7 +6659,7 @@
     </section>
     <section id="game" class="screen game">
       <header class="hud">
-        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-107</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
+        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-108</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
         ><span id="weather" class="hud-weather" role="status" aria-label="今日の天気：晴れ">晴れ</span><span><span class="ui-inline-art" data-ui-art="ui:coin" aria-hidden="true"></span> <b id="money">300</b>円</span
         ><span><i id="hudBaitArt" aria-hidden="true"></i><b id="bait">5</b></span
         ><span id="boatHud" hidden></span><span class="grow"><span class="ui-inline-art" data-ui-art="extra:fishingRod" aria-hidden="true"></span> <b id="rod">竹の竿</b></span
@@ -7231,6 +7262,13 @@
                     </button>
                   </div>
                 </section>
+                <section class="shop-category" id="samCategory-feet" data-sam-category-panel="feet" aria-labelledby="samFootHeading" hidden>
+                  <div class="shop-category-heading"><b id="samFootHeading">靴</b><small>道具袋で履き替え</small></div>
+                  <div class="grid shop-goods">
+                    <button data-buy-feet="trailBoots"><span><b></b><small>方向キーを押し続けると、いつもの2倍の速さで歩ける</small></span>
+                      <strong><em data-sam-price></em><small data-sam-stock></small></strong></button>
+                  </div>
+                </section>
                 <div id="samDogGoods"></div>
                 <p class="sam-window-note">特別なおやつとおもちゃは星みくじ限定。好感度が上がるのは、ワンコ一匹につきゲーム内一日「おやつ一個＋遊び一回」まで。</p>
               </div>
@@ -7339,6 +7377,11 @@
                     <span><span class="ui-inline-art" data-ui-art="object:gloves" aria-hidden="true"></span> 手装備</span><b id="equipmentHands">なし</b>
                     <small>釣り手袋は危険魚の棘から手を守る。</small>
                     <div class="equipment-options" id="handEquipmentOptions"></div>
+                  </div>
+                  <div class="equipment-row">
+                    <span>靴</span><b id="equipmentFeet">いつもの靴</b>
+                    <small>渓歩ブーツは方向キーを押し続けると歩く速さが2倍になる。</small>
+                    <div class="equipment-options" id="footEquipmentOptions"></div>
                   </div>
                   <div class="equipment-row">
                     <span><span class="ui-inline-art" data-ui-art="object:canoe" aria-hidden="true"></span> 乗り物</span><b id="equipmentVehicle">なし</b>
@@ -7489,9 +7532,8 @@
     </section>
     <section id="fastTravel" class="modal" role="dialog" aria-modal="true" aria-labelledby="fastTravelTitle">
       <div class="travel-window">
-        <header><h2 id="fastTravelTitle">ファストトラベル</h2><button type="button" id="fastTravelBack" data-close>戻る</button></header>
-        <p id="fastTravelOrigin"></p>
-        <div id="fastTravelPlaces" role="group" aria-label="行き先"></div>
+        <header><h2 id="fastTravelTitle">ファストトラベル</h2><p id="fastTravelOrigin"></p><button type="button" id="fastTravelBack" data-close>戻る</button></header>
+        <div id="fastTravelPlaces" role="group" aria-label="星降る湖周辺の地図・行き先"></div>
         <footer><p id="fastTravelStatus" role="status"></p><button type="button" id="fastTravelGo" disabled>移動する</button></footer>
       </div>
     </section>
@@ -7571,12 +7613,12 @@
     <script src="pet-life.js?v=252-84"></script>
     <script src="fish-motion-252-102.js?v=252-102"></script>
     <script src="aquarium-life-252-98.js?v=252-98"></script>
-    <script src="compact-ui.js?v=252-84"></script>
+    <script src="compact-ui-252-108.js?v=252-108"></script>
     <script src="pet-life-ui.js?v=252-84"></script>
     <script src="village-fish-cards.js?v=252-84"></script>
     <script src="village-fish-race-252-104.js?v=252-104"></script>
     <script src="tackle-balance-252-98.js?v=252-98"></script>
-    <script src="fishing-duel-252-98.js?v=252-98"></script>
+    <script src="fishing-duel-252-108.js?v=252-108"></script>
     <script src="underwater-camera.js?v=246-1"></script>
     <script src="nushi-presentation.js?v=252-75"></script>
     <script src="catch-memories.js?v=229-1"></script>
@@ -7608,9 +7650,9 @@
     <script src="save-slots.js?v=252-1"></script>
     <script src="title-flow.js?v=252-1"></script>
     <script src="nushi-atlas.js?v=202-1"></script>
-    <script src="fish-additions-252-99.js?v=252-99"></script>
+    <script src="fish-additions-252-108.js?v=252-108"></script>
     <script src="fish-correspondence-252-103.js?v=252-103"></script>
-    <script src="fish-art-252-103.js?v=252-103"></script>
+    <script src="fish-art-252-108.js?v=252-108"></script>
     <script src="tackle-art.js?v=252-82"></script>
     <script src="item-art.js?v=252-28"></script>
     <script src="item-object-art.js?v=252-28"></script>
@@ -8285,7 +8327,8 @@
           },
           shoreReed: {name:"潮騒の竿",power:32,control:1.65,castMin:15,castMax:100,castSpeed:2.3,atlasColumn:50,price:65000,samShop:true},
           tideMaster: {name:"海王の竿",power:38,control:1.95,castMin:18,castMax:100,castSpeed:2.15,atlasColumn:75,price:120000,samShop:true},
-          lureRod: {name:"湖畔のルアーロッド",power:25,control:1.5,castMin:10,castMax:100,castSpeed:2.6,atlasColumn:50,price:25000,samShop:true},
+          lureRod: {name:"湖畔のルアーロッド",power:25,control:1.5,castMin:10,castMax:100,castSpeed:2.6,atlasColumn:50,castArt:"clearStream",price:25000,samShop:true},
+          kuroshioLure: {name:"黒潮のルアーロッド",power:35,control:1.85,castMin:12,castMax:100,castSpeed:2.2,atlasColumn:75,castArt:"starGazer",price:98000,samShop:true},
         },
         fieldItemData = {
           vegetableOnigiri: {
@@ -8842,6 +8885,10 @@
             name: "ヌシの古写し", icon: ItemObjectArt.get("nushiSketch"), rarity: 5,
             lore: "湖のヌシらしき巨大な影を描いた、作者不明の古い写し。",
           },
+        },
+        trailBoots = {
+          name: "渓歩ブーツ", price: 3000,
+          icon: '<img class="trail-boots-art" src="assets/trail-boots-252-108.svg" alt="">',
         },
         handEquipmentData = {
           gloves: {
@@ -12557,6 +12604,7 @@
             items: null,
             equipment: null,
             ownedHands: null,
+            ownedTrailBoots: false,
             ownedVehicles: null,
             mapRegion: "village",
             boatActive: false,
@@ -13210,7 +13258,7 @@
         const max=tiers?.[tiers.length-1]?.maxHundredths || 20000;
         return {id:f.id,name:f.name,legendary:ShuRegional.legendary(f.id),price:ShuRegional.legendary(f.id)?0:Math.max(300,Math.round(f.price*3/50)*50),
           min:tiers?.[0]?.minHundredths||100,start:Math.min(max,f.id==="nushi"?(normal?.minHundredths||10000):(small?.minHundredths||normal?.minHundredths||1000)),max,
-          waterLabel:["mejina","maanago","gonzui","shiokakure","coastNushi","aji","suzuki","kasago","hirame","mebaru","bora","kurodai","shirogisu","ainame","madai","isaki","kawahagi","mahaze","sayori","masaba","magochi","akakamasu","ishidai","utsubo","buri","hiramasa","kanpachi","shimaaji","ishigakidai","akahata","takabe","kuromejina","houraihimeji","kijihata","umazurahagi"].includes(f.id)?"海水":"淡水"};
+          waterLabel:fishEncyclopediaData[f.id].habitats.includes("sea")?"海水":"淡水"};
       });
       ShuFishing.normalize(s,rodData);
       // The title stays read-only. Persist the draw seed on Start, before
@@ -13369,6 +13417,8 @@
         s.equipment = { hands: null, vehicle: null };
       if (!("hands" in s.equipment)) s.equipment.hands = null;
       if (!("vehicle" in s.equipment)) s.equipment.vehicle = null;
+      s.ownedTrailBoots = s.ownedTrailBoots === true;
+      if (!s.ownedTrailBoots || s.equipment.feet !== "trailBoots") s.equipment.feet = null;
       if (!Array.isArray(s.ownedHands)) s.ownedHands = [];
       if (!Array.isArray(s.ownedVehicles)) s.ownedVehicles = [];
       s.ownedHands = [...new Set(s.ownedHands)].filter((id) => handEquipmentData[id]);
@@ -14953,6 +15003,29 @@
         if (!ShuOffshore.atPier(s) && !activeLandingDock()) return;
         if (ShuLakeStory.visit(s,"harbor") && notify) showRescueToast("行き先に「星見港の舟着き場」が加わった。");
       }
+      // Positions on the illustrated regional travel map, in its 800 × 280 art coordinates.
+      const travelMapPins = {
+        village:       {x:100, y:228},
+        stream:        {x:224, y:143},
+        mountainPond:  {x:104, y:53},
+        mountainMarsh: {x:336, y:51},
+        wetland:       {x:596, y:51},
+        cave:          {x:438, y:135},
+        ruralCanals:   {x:680, y:139, label:"田園・水車小屋"},
+        harbor:        {x:396, y:226, label:"星見港"},
+        offshore:      {x:672, y:231, label:"潮風島"},
+        coast:         {x:522, y:205, label:"星見沿岸"},
+      };
+      function placeTravelMarker(marker, id, name, originId) {
+        const pin = travelMapPins[id];
+        marker.className = "travel-marker";
+        marker.style.setProperty("--map-x", (pin.x / 8) + "%");
+        marker.style.setProperty("--map-y", (pin.y / 2.8) + "%");
+        const label = document.createElement("span");
+        label.textContent = pin.label || name;
+        marker.append(label);
+        if (id === originId) marker.setAttribute("aria-current", "location");
+      }
       function fastTravelDestinations() {
         const visited = s.lakeStory.visited;
         const places = [{id:"village", region:"village", name:"村の西口", ...PLAYER_HOME_MAP_RETURN}];
@@ -14999,7 +15072,7 @@
         const reason = restriction || (here ? "もうこの場所にいるよ。" : "") ||
           (passage && !passage.ok ? passage.reason : "");
         dialog.dataset.destination = id;
-        for (const button of $("#fastTravelPlaces").children)
+        for (const button of $("#fastTravelPlaces").querySelectorAll("button"))
           button.setAttribute("aria-pressed", String(button.dataset.travelTo === id));
         $("#fastTravelGo").disabled = Boolean(reason);
         $("#fastTravelStatus").textContent = reason || (passage
@@ -15015,9 +15088,14 @@
         const places = fastTravelDestinations();
         const list = $("#fastTravelPlaces");
         list.replaceChildren();
+        const inHarbor = places.some(place => place.id === "harbor" && s.mapRegion === "village" &&
+          (near(place.x,place.y,4) || ShuOffshore.atPier(s)));
+        const originId = inHarbor ? "harbor" : s.mapRegion;
         for (const place of places) {
           const button = document.createElement("button");
-          button.type = "button"; button.textContent = place.name;
+          button.type = "button";
+          button.setAttribute("aria-label", place.name);
+          placeTravelMarker(button, place.id, place.name, originId);
           button.dataset.travelTo = place.id;
           button.setAttribute("aria-pressed", "false");
           button.disabled = Boolean(restriction);
@@ -15027,10 +15105,15 @@
           };
           list.append(button);
         }
+        if (originId === "coast") {
+          const marker = document.createElement("span");
+          placeTravelMarker(marker, "coast", "星見沿岸", originId);
+          list.append(marker);
+        }
         const regionName = ShuMountain.isRegion(s.mapRegion) ? ShuMountain.regionData(s.mapRegion).name :
-          s.mapRegion === ShuOffshore.id ? ShuOffshore.name : s.mapRegion === "coast" ? "星見沿岸" : "村";
+          s.mapRegion === ShuOffshore.id ? ShuOffshore.name : s.mapRegion === "coast" ? "星見沿岸" : inHarbor ? "星見港" : "村";
         $("#fastTravelOrigin").textContent = `現在地　${regionName}`;
-        $("#fastTravelStatus").textContent = restriction || "行き先を選ぼう。初めて訪れた地域がここに加わるよ。";
+        $("#fastTravelStatus").textContent = restriction || "地図で行き先を選ぼう。訪れた場所へ移動できるよ。";
         delete $("#fastTravel").dataset.destination;
         $("#fastTravelGo").disabled = true;
         open("fastTravel");
@@ -15665,7 +15748,7 @@
         let ground = ShuCast.groundFor(kind);
         if (battle?.streamBridgeDirection) ground = ShuSceneLayers.get("surface-" + kind).castGround;
         else if (battle?.bridgeView) ground = ShuSceneLayers.marshBridgePoint(kind, battle.playerX, battle.playerY);
-        pixelCastModel = ShuCast.draw(canvas, { avatar: s.avatar, rod, progress, flying, env, ground, frontSprite:playerImages?.[s.avatar],
+        pixelCastModel = ShuCast.draw(canvas, { avatar: s.avatar, rod:rodData[rod]?.castArt || rod, progress, flying, env, ground, frontSprite:playerImages?.[s.avatar],
           target: { x: target.x * canvas.width / 100, y: target.y * canvas.height / 100 } });
         pixelCastKey = key;
         return true;
@@ -17483,14 +17566,14 @@
           paste:"今日はどの魚と出会えるか、楽しみじゃな。", corn:"黄色い一粒も、立派な釣りの相棒じゃ。",
           shrimp:"海へ行くなら、忘れずにな。", liveMinnow:"活きのいい小魚を揃えておいたぞ。",
         };
-        const comment = comments[button.dataset.buyBait] || (button.dataset.buyRod ? "竿選びも、釣りの楽しみじゃな。" : button.dataset.buyHook ? "一度買えば何度でも使える。魚に合うハリを選ぶんじゃ。" : button.dataset.buyLure ? "釣りの帰りに、また話を聞かせておくれ。" : button.dataset.buyHand ? "手をいたわって、長く釣りを楽しもうぞ。" : "相棒にも、よい一日をな。");
+        const comment = comments[button.dataset.buyBait] || (button.dataset.buyRod ? "竿選びも、釣りの楽しみじゃな。" : button.dataset.buyHook ? "一度買えば何度でも使える。魚に合うハリを選ぶんじゃ。" : button.dataset.buyLure ? "釣りの帰りに、また話を聞かせておくれ。" : button.dataset.buyFeet ? "遠くの釣り場にも、ひょいと行けるぞ。" : button.dataset.buyHand ? "手をいたわって、長く釣りを楽しもうぞ。" : "相棒にも、よい一日をな。");
         setSamShopDialogue(`「${feature}。${comment}」`);
       }
       function renderSamShop() {
         ShuCompactUI.release($("#store"));
         renderWeather();
         setDialogue($("#samStoryLine"),ShuLakeStory.dialogue(s,"sam"));
-        $("#samNewTackle").innerHTML=["lureRod","shoreReed","tideMaster"].map(id=>`<button data-buy-rod="${id}"><span><b>${rodData[id].name}</b><small>${ShuFishing.roles[id]}</small></span><strong><em data-sam-price>${rodData[id].price}円</em><small data-sam-stock></small></strong></button>`).join("");
+        $("#samNewTackle").innerHTML=["lureRod","shoreReed","kuroshioLure","tideMaster"].map(id=>`<button data-buy-rod="${id}"><span><b>${rodData[id].name}</b><small>${ShuFishing.roles[id]}</small></span><strong><em data-sam-price>${rodData[id].price}円</em><small data-sam-stock></small></strong></button>`).join("");
         $("#samHookGoods").innerHTML = Object.entries(ShuTackle.hooks).filter(([, hook]) => hook.price > 0).map(([id, hook]) => {
           const owned = s.ownedHooks.includes(id);
           return `<button data-buy-hook="${id}" class="${owned ? "owned" : ""}" ${owned ? "disabled" : ""} aria-label="${hook.name}、${hook.price}円、${owned ? "購入済み" : "未購入"}">` +
@@ -17508,6 +17591,7 @@
           if (s.money < lure.price) { setSamShopDialogue(`「${lure.name}は${lure.price}円じゃ。もう少し貯めておいで」`); return; }
           s.money -= lure.price;
           s.lures[id] = (s.lures[id] || 0) + 1;
+          if (!(s.lures[s.selectedLure] > 0)) s.selectedLure = id;
           renderSamShop(); render(); save();
           setSamShopDialogue(`「${lure.name}を1個、${lure.price}円じゃ。魚が食いついたらAを押し直して合わせるんじゃ」`);
         });
@@ -17584,10 +17668,16 @@
             `${item.name}、${owned ? "購入済み" : "未購入"}`,
           );
         });
+        const bootsButton = document.querySelector("[data-buy-feet]");
+        bootsButton.querySelector("b").innerHTML = trailBoots.icon + " " + trailBoots.name;
+        bootsButton.querySelector("[data-sam-price]").textContent = trailBoots.price + "円";
+        bootsButton.querySelector("[data-sam-stock]").textContent = s.ownedTrailBoots ? "✓ 購入済み" : "未購入";
+        bootsButton.classList.toggle("owned", s.ownedTrailBoots);
+        bootsButton.disabled = s.ownedTrailBoots;
         renderSamDogGoods();
         for (const tab of ["tackle", "goods"]) {
           const holder = $(tab === "tackle" ? "#samTackleCategories" : "#samGoodsCategories");
-          const counts = Object.fromEntries(samCategories[tab].map(({id}) => [id, document.querySelectorAll(`#samCategory-${id} [data-buy-bait], #samCategory-${id} [data-buy-rod], #samCategory-${id} [data-buy-hook], #samCategory-${id} [data-buy-lure], #samCategory-${id} [data-buy-hand], #samCategory-${id} [data-buy-dog-good]`).length]));
+          const counts = Object.fromEntries(samCategories[tab].map(({id}) => [id, document.querySelectorAll(`#samCategory-${id} [data-buy-bait], #samCategory-${id} [data-buy-rod], #samCategory-${id} [data-buy-hook], #samCategory-${id} [data-buy-lure], #samCategory-${id} [data-buy-hand], #samCategory-${id} [data-buy-feet], #samCategory-${id} [data-buy-dog-good]`).length]));
           renderItemCategories(holder, samCategories[tab], samShopCategories[tab], counts, "sam", setSamShopCategory);
         }
         setSamShopTab(samShopTab);
@@ -17713,13 +17803,27 @@
         }
         s.money -= price;
         ShuFishing.grantRod(s,id);
-        s.selectedRod = id;
+        ShuFishing.equipRod(s,id);
         log(`${item.name}を買って装備した！`);
         render();
         renderSamShop();
         setSamShopDialogue(`「${item.name}は購入済みじゃ。そのまま装備しておいたぞ」`);
         markPurchaseButton(document.querySelector(`[data-buy-rod="${id}"]`));
         save();
+        return true;
+      }
+      function buyTrailBoots() {
+        if (s.ownedTrailBoots) return false;
+        if (!Number.isFinite(s.money) || s.money < trailBoots.price) {
+          setSamShopDialogue(`「${trailBoots.name}は${trailBoots.price}円じゃ。今は少し足りんようじゃな」`);
+          return false;
+        }
+        s.money -= trailBoots.price;
+        s.ownedTrailBoots = true;
+        equipFootwear("trailBoots");
+        renderSamShop();
+        setSamShopDialogue("「さっそく履いてみたな。方向キーを押し続けてごらん！」");
+        markPurchaseButton(document.querySelector("[data-buy-feet]"));
         return true;
       }
       function buySamHand(id) {
@@ -17829,7 +17933,7 @@
       function grantStarFortunePrize(prizeId, random = Math.random) {
         if (prizeId === "starGazer") {
           const first=ShuFishing.grantRod(s,"starGazer");
-          if(first)s.selectedRod="starGazer";
+          if(first)ShuFishing.equipRod(s,"starGazer");
           return {fortune:first?"星大吉・大当たり":"星大吉・再会",
             message:first?"湖面の星が輝いた。星見の竿を授かった！":`星見の竿をもう一本授かった！所持${s.rodCopies.starGazer}本。道具袋で保管・売却・強化を選べるよ。`,
             logMessage:first?"星見の竿を授かり装備した。":"重なった星見の竿を一本保管した。",jackpot:true};
@@ -17871,6 +17975,7 @@
         if (lureData[prizeId]) {
           const item = lureData[prizeId];
           s.lures[prizeId] = (s.lures[prizeId] || 0) + 1;
+          if (usableLureIds.includes(prizeId) && !(s.lures[s.selectedLure] > 0)) s.selectedLure = prizeId;
           return {
             fortune: "釣運吉",
             message: `${item.name}を一個授かった！`,
@@ -18727,6 +18832,7 @@
         drawPetScene();
       }
       function render() {
+        $("#game").classList.toggle("trail-boots-equipped", trailBootsActive());
         $("#lakeCampMenu").hidden = !canCampAtLake();
         const hasPetNotebook=ShuPetNotebook.owned(s);$("#petNotebookMenu").hidden=!hasPetNotebook;$("#fieldMenu").classList.toggle("has-pet-notebook",hasPetNotebook);
         if(gameStarted&&ShuPetLife.sync(s,petCatalog,gameClockAt(s.gameMinutes).dayIndex) && petUi?.active)petUi.render();
@@ -18809,11 +18915,13 @@
         s.rod = (rodData[s.selectedRod]?.name || "竿未装備");
         s.power = ShuFishing.rod(s,s.selectedRod,rodData).power;
         const hudBaitArt=$("#hudBaitArt");
-        if(hudBaitArt.dataset.bait!==s.selectedBait){
-          hudBaitArt.innerHTML=ShuTackleArt.icon(s.selectedBait);
-          hudBaitArt.dataset.bait=s.selectedBait;
+        const lureOnly = ShuFishing.rodMethod(s.selectedRod) === "lure";
+        const hudTackleId = lureOnly ? (s.lures[s.selectedLure] > 0 ? s.selectedLure : "") : s.selectedBait;
+        if(hudBaitArt.dataset.bait!==hudTackleId){
+          hudBaitArt.innerHTML=hudTackleId ? ShuTackleArt.icon(hudTackleId) : "";
+          hudBaitArt.dataset.bait=hudTackleId;
         }
-        $("#bait").textContent = `${(baitData[s.selectedBait]?.name || "餌未選択")}×${s.bait}`;
+        $("#bait").textContent = lureOnly ? (lureData[hudTackleId]?.shortName || "ルアー未装備") : `${(baitData[s.selectedBait]?.name || "餌未選択")}×${s.bait}`;
         $("#rod").textContent = s.rod;
         $("#time").textContent = gameClockLabel(sceneGameMinutes()) + (s.tournament ? "（大会固定）" : "");
         renderTournamentHud();
@@ -18902,6 +19010,9 @@
         renderVillageGuideReminder();
         scheduleSave();
       }
+      function selectedLureName() {
+        return s.lures[s.selectedLure] > 0 ? lureData[s.selectedLure].name : "ルアー未装備";
+      }
       function renderIdleStatus() {
         const condition = s.hp <= Math.ceil(s.maxHp * 0.25)
           ? "危険"
@@ -18920,7 +19031,7 @@
         $("#statusHp").classList.toggle("low", hpPercent <= 35);
         $("#statusRod").textContent = (rodData[s.selectedRod]?.name || "竿未装備");
         syncRodDisplayArt("#statusRodArt");
-        $("#statusBait").textContent =
+        $("#statusBait").textContent = ShuFishing.rodMethod(s.selectedRod) === "lure" ? selectedLureName() :
           `${(baitData[s.selectedBait]?.name || "餌未選択")} ×${s.baits[s.selectedBait] || 0} · ${(ShuTackle.hooks[s.selectedHook]?.name || "ハリ未選択")}`;
         $("#statusDog").textContent = s.dogFollowing ? dogName() : "みんな家でお留守番";
         const activeMeal = activeMealEntry();
@@ -19010,6 +19121,9 @@
         else if (target === "dog") openDogCare();
         else if (target === "options") return openOptions();
         else if (target === "saveSlots") return returnToSaveSelection();
+      }
+      function trailBootsActive() {
+        return s.equipment.feet === "trailBoots" && !s.boatActive;
       }
       function move(d) {
         if (villageSaveSuspended) return false;
@@ -19121,6 +19235,7 @@
           drawDog();
           if (!forageDiscoveryInProgress) armDogIdle();
         }, 660);
+        return moved;
       }
       function drawDog() {
         const canvas = $("#dogSprite");
@@ -19962,7 +20077,7 @@
           showRescueToast(`大会の釣り場は${ShuTournament.definition(s.tournament).venue}。大会ビクで残り投数を確認できるよ。`);
           return;
         }
-        if (!hasFishingBait() && !hasUsableLureTackle()) {
+        if (ShuFishing.rodMethod(s.selectedRod) === "bait" && !hasFishingBait() && !hasUsableLureTackle()) {
           const message = "餌がないため、釣りができません。サムの店で補充しよう。";
           if (canReceiveDogRescue()) rescue();
           log(message);
@@ -20024,7 +20139,7 @@
         return Object.keys(baitData).some(id => (s.baits[id] || 0) > 0);
       }
       function hasUsableLureTackle() {
-        return s.ownedRods.includes("lureRod") && usableLureIds.some(id => s.lures[id] > 0);
+        return s.ownedRods.some(id => ShuFishing.rodMethod(id) === "lure") && usableLureIds.some(id => s.lures[id] > 0);
       }
       function hookPreparationProblem(baitId, hookId) {
         if (!s.ownedHooks.includes(hookId) || !Object.hasOwn(ShuTackle.hooks, hookId))
@@ -20038,10 +20153,10 @@
         if (battle?.practice) return "";
         if (!rodData[s.selectedRod] || !s.ownedRods.includes(s.selectedRod))
           return "釣り竿が未装備です。仕掛け変更で所持している竿を選ぼう。";
-        if (s.fishingMethod === "lure") {
-          if (s.selectedRod !== "lureRod") return "ルアー釣りにはルアーロッドが必要です。仕掛け変更で装備しよう。";
-          if (!usableLureIds.includes(s.selectedLure) || !(s.lures[s.selectedLure] > 0)) return "選んだルアーを持っていません。仕掛け変更か、フィールドへ戻れます。";
+        if (ShuFishing.rodMethod(s.selectedRod) === "lure") {
+          if (!usableLureIds.includes(s.selectedLure) || !(s.lures[s.selectedLure] > 0)) return "選んだルアーを持っていません。サムの店で買うか、仕掛け変更で別の竿を選ぼう。";
         } else {
+          if (s.fishingMethod === "lure") return "選んだ竿はエサ釣り用です。仕掛け変更で竿を装備し直そう。";
           const hookProblem = hookPreparationProblem(s.selectedBait, s.selectedHook);
           if (hookProblem) return hookProblem;
           if (!baitData[s.selectedBait]) return "餌とハリの組み合わせを確認しよう。仕掛け変更か、フィールドへ戻れます。";
@@ -20070,7 +20185,7 @@
         if (battle?.phase !== "prep" || battle.practice) return;
         const profile = fishingSpotById(battle.spot);
         $("#battleMsg").textContent =
-          fishingPreparationProblem() || `${ShuWeather.forecast(sceneGameMinutes()).label}・${profile.role}／${s.fishingMethod==="lure"?lureData[s.selectedLure]?.name || "ルアー未選択":`${(baitData[s.selectedBait]?.name || "餌未選択")} ×${s.baits[s.selectedBait]||0}／${(ShuTackle.hooks[s.selectedHook]?.name || "ハリ未選択")}`}／${(rodData[s.selectedRod]?.name || "竿未装備")}／${ShuFishing.modes[s.fightMode]}`;
+          fishingPreparationProblem() || `${ShuWeather.forecast(sceneGameMinutes()).label}・${profile.role}／${ShuFishing.rodMethod(s.selectedRod)==="lure"?selectedLureName():`${(baitData[s.selectedBait]?.name || "餌未選択")} ×${s.baits[s.selectedBait]||0}／${(ShuTackle.hooks[s.selectedHook]?.name || "ハリ未選択")}`}／${(rodData[s.selectedRod]?.name || "竿未装備")}／${ShuFishing.modes[s.fightMode]}`;
         syncSurfaceCastRodSprite(0);
         positionCastRodAtHand();
       }
@@ -20897,6 +21012,15 @@
         save();close();render();
         return true;
       }
+      function equipFootwear(id) {
+        if (id !== "" && (id !== "trailBoots" || !s.ownedTrailBoots)) return false;
+        s.equipment.feet = id || null;
+        log(`${id ? trailBoots.name : "いつもの靴"}に履き替えた。`);
+        renderInventory();
+        render();
+        save();
+        return true;
+      }
       function equipHand(id) {
         const next = id || null;
         if (next && !s.ownedHands.includes(next)) {
@@ -20977,6 +21101,7 @@
         const d=button.dataset,id=d.buyRod||d.pickRod;
         if(id)return rodDisplayMarkup(id);
         if(d.buyVehicle!=null||d.equipVehicle!=null)return vehicleData[d.buyVehicle||d.equipVehicle]?.icon||"";
+        if(d.buyFeet || d.equipFeet)return trailBoots.icon;
         if(d.buyHand!=null||d.equipHand!=null)return handEquipmentData[d.buyHand||d.equipHand]?.icon||"";
         if(d.pickBait)return ShuTackleArt.icon(d.pickBait);
         if(d.pickHook)return ShuTackleArt.icon("hook"+d.pickHook[0].toUpperCase()+d.pickHook.slice(1));
@@ -20987,7 +21112,7 @@
         return "";
       }
       function renderCompactInventory() {
-        ShuCompactUI.inventory($("#inventory"),{money:s.money,art:compactItemArt,methodDescription:button => {
+        ShuCompactUI.inventory($("#inventory"),{money:s.money,art:compactItemArt,lureOnly:ShuFishing.rodMethod(s.selectedRod)==="lure",methodDescription:button => {
           const id = button.dataset.pickLure;
           return id ? `${lureData[id].shortName} ×${s.lures[id] || 0} · ${lureData[id].desc}` : "所持している餌とハリを選んで投げる。";
         }});
@@ -21001,6 +21126,7 @@
           ? vehicleData[s.equipment.vehicle]?.name
           : "なし";
         $("#equipmentHands").textContent = handName || "素手";
+        $("#equipmentFeet").textContent = s.equipment.feet ? trailBoots.name : "いつもの靴";
         $("#equipmentVehicle").textContent = vehicleName || "なし";
         $("#equipmentDog").textContent = dogName();
         syncRodDisplayArt("#equipmentRodArt");
@@ -21010,6 +21136,14 @@
             `<button data-equip-hand="${id}" class="${s.equipment.hands === id ? "selected" : ""}">` +
             `${handEquipmentData[id].icon} ${handEquipmentData[id].name}</button>`),
         ].join("");
+        const footOptions = $("#footEquipmentOptions");
+        footOptions.innerHTML = (s.ownedTrailBoots ? ["", "trailBoots"] : [""]).map(id => {
+          const selected = (s.equipment.feet || "") === id;
+          return `<button data-equip-feet="${id}" aria-pressed="${selected}" class="${selected ? "selected" : ""}">${id ? trailBoots.icon + " " + trailBoots.name : "いつもの靴"}</button>`;
+        }).join("");
+        footOptions.querySelectorAll("button").forEach(button => {
+          button.onclick = () => equipFootwear(button.dataset.equipFeet);
+        });
         $("#vehicleEquipmentOptions").innerHTML = [
           `<button data-equip-vehicle="" class="${s.equipment.vehicle ? "" : "selected"}">徒歩</button>`,
           ...s.ownedVehicles.map((id) =>
@@ -21035,7 +21169,7 @@
       ];
       const samCategories = {
         tackle: [{id:"bait",label:"餌"},{id:"hooks",label:"ハリ"},{id:"rods",label:"釣り竿"},{id:"lures",label:"ルアー"}],
-        goods: [{id:"hands",label:"手装備"},{id:"dogTreats",label:"犬のおやつ"},{id:"dogToys",label:"犬のおもちゃ"}],
+        goods: [{id:"hands",label:"手装備"},{id:"feet",label:"靴",icon:trailBoots.icon},{id:"dogTreats",label:"犬のおやつ"},{id:"dogToys",label:"犬のおもちゃ"}],
       };
       function renderItemCategories(holder, categories, selected, counts, scope, select, countLabel = "販売") {
         holder.innerHTML = categories.map(({id, label, icon = ""}) => {
@@ -21239,8 +21373,13 @@
       let castTackleCategory = "bait";
       function setCastTackleCategory(category) {
         if (!["method","bait","hook","rod","fight"].includes(category)) return;
+        const lureOnly = ShuFishing.rodMethod(s.selectedRod) === "lure";
+        const baitCategories = ["bait","hook"];
+        if (lureOnly && baitCategories.includes(category)) category = "method";
         castTackleCategory = category;
         document.querySelectorAll("[data-cast-tackle]").forEach(button => {
+          button.hidden = lureOnly && baitCategories.includes(button.dataset.castTackle);
+          if (button.dataset.castTackle === "method") button.textContent = lureOnly ? "ルアー" : "釣り方";
           button.setAttribute("aria-pressed", String(button.dataset.castTackle === category));
           button.onclick = () => setCastTackleCategory(button.dataset.castTackle);
         });
@@ -21251,11 +21390,13 @@
         const focused = $("#tackle").contains(document.activeElement) ? document.activeElement : null;
         const focusAttribute = ["data-pick-bait","data-pick-hook","data-pick-rod","data-pick-lure","data-fishing-method","data-fight-mode","data-rod-duplicate"].find(key => focused?.hasAttribute(key));
         const focusValue = focusAttribute ? focused.getAttribute(focusAttribute) : null;
-        const baitMarkup = Object.entries(baitData).map(([id, b]) =>
+        const lureOnly = ShuFishing.rodMethod(s.selectedRod) === "lure";
+        const lureRod = lureOnly ? s.selectedRod : ["kuroshioLure","lureRod"].find(id => s.ownedRods.includes(id));
+        const baitMarkup = lureOnly ? "" : Object.entries(baitData).map(([id, b]) =>
           `<button data-pick-bait="${id}" class="bait-option ${s.selectedBait === id ? "selected" : ""}" aria-pressed="${s.selectedBait === id}">` +
           `<i>${ShuTackleArt.icon(id)}</i><span><b>${b.name}</b><small>${b.role}</small></span>` +
           `<strong>×${s.baits[id] || 0}</strong></button>`).join("");
-        const hookMarkup = Object.entries(ShuTackle.hooks).map(([id, hook]) => {
+        const hookMarkup = lureOnly ? "" : Object.entries(ShuTackle.hooks).map(([id, hook]) => {
           const owned = s.ownedHooks.includes(id), compatible = ShuTackle.allowed(s.selectedBait, id);
           const status = owned ? "所持・消耗なし" : `未購入・サムの店 ${hook.price}円`;
           return `<button data-pick-hook="${id}" data-hook-owned="${owned}" class="hook-option ${s.selectedHook === id ? "selected" : ""}" aria-pressed="${s.selectedHook === id}" ${owned && compatible ? "" : `disabled title="${owned ? "星湖の秘餌はハリ大のみ" : status}"`}>` +
@@ -21265,6 +21406,10 @@
         const rodMarkup = s.ownedRods.filter(id => rodData[id]).map(id =>
           `<button data-pick-rod="${id}" class="rod-option ${s.selectedRod === id ? "selected" : ""}">` +
           `${rodDisplayMarkup(id)}<span>${rodData[id].name}${s.rodLevels[id]?` ＋${s.rodLevels[id]}`:""}<small>${ShuFishing.roles[id]} · ${s.rodCopies[id]||1}本</small></span></button>`).join("");
+        $("#inventoryBaitOptions").parentElement.hidden = lureOnly;
+        $("#inventoryHookOptions").previousElementSibling.hidden = lureOnly;
+        $("#inventoryHookOptions").hidden = lureOnly;
+        $("#castTackle-method h3").textContent = lureOnly ? "ルアーを選ぶ" : "釣り方・ルアー";
         for (const id of ["#baitOptions", "#inventoryBaitOptions"])
           $(id).innerHTML = baitMarkup;
         for (const id of ["#hookOptions", "#inventoryHookOptions"])
@@ -21272,7 +21417,7 @@
         for (const id of ["#rodOptions", "#inventoryRodOptions"])
           $(id).innerHTML = rodMarkup;
         $("#equipmentRod").textContent = (rodData[s.selectedRod]?.name || "竿未装備");
-        const summary = `装備中：${(rodData[s.selectedRod]?.name || "竿未装備")} ＋ ${s.fishingMethod==="lure"?lureData[s.selectedLure]?.name || "ルアー未選択":`${(baitData[s.selectedBait]?.name || "餌未選択")} ×${s.baits[s.selectedBait]||0} ＋ ${(ShuTackle.hooks[s.selectedHook]?.name || "ハリ未選択")}`} ／ ${ShuFishing.modes[s.fightMode]}`;
+        const summary = `装備中：${(rodData[s.selectedRod]?.name || "竿未装備")} ＋ ${ShuFishing.rodMethod(s.selectedRod)==="lure"?selectedLureName():`${(baitData[s.selectedBait]?.name || "餌未選択")} ×${s.baits[s.selectedBait]||0} ＋ ${(ShuTackle.hooks[s.selectedHook]?.name || "ハリ未選択")}`} ／ ${ShuFishing.modes[s.fightMode]}`;
         for (const id of ["#inventoryTackleSummary", "#castTackleSummary"])
           $(id).textContent = summary;
         const preparationProblem = battle?.phase === "prep" ? fishingPreparationProblem() : "";
@@ -21281,26 +21426,25 @@
           let panel=$(id).nextElementSibling;
           if(!panel?.classList.contains("duel-options")){panel=document.createElement("div");panel.className="duel-options";$(id).after(panel);}
           panel.innerHTML=`<div role="group" aria-label="水中ファイト方式"><b>水中ファイト</b>${Object.entries(ShuFishing.modes).map(([key,name])=>`<button data-fight-mode="${key}" aria-pressed="${s.fightMode===key}">${name}</button>`).join("")}</div><p>${s.fightMode==="nushi"?"魚が走る間はAを離して待つ。糸が緩んだら押して引き、顔を振って抵抗する合図で離そう。左の水面へ寄せるには、魚に合う丈夫な竿が必要。":"Aを押して巻く。張力が上がったらAを離して待とう。"} Bを1回押すと糸を出して張力をすぐ逃がせる。魚との距離は少し開くので、張力が高い時に使おう。</p>
-            <div role="group" aria-label="釣り方"><button data-fishing-method="bait" aria-pressed="${s.fishingMethod==="bait"}">エサ釣り</button>${usableLureIds.map(id => `<button data-pick-lure="${id}" data-fishing-method="lure" aria-pressed="${s.fishingMethod === "lure" && s.selectedLure === id}" ${s.ownedRods.includes("lureRod") && s.lures[id] > 0 ? "" : "disabled"}>${lureData[id].shortName}</button>`).join("")}</div><small>ルアーにはルアーロッドが必要。アワセ後は一度Aを離してから引く。</small>
+            <div role="group" aria-label="${lureOnly ? "ルアー" : "釣り方"}">${lureOnly ? "" : '<button data-fishing-method="bait" aria-pressed="true">エサ釣り</button>'}${usableLureIds.map(id => `<button data-pick-lure="${id}" data-fishing-method="lure" aria-pressed="${lureOnly && s.selectedLure === id && s.lures[id] > 0}" ${lureRod && s.lures[id] > 0 ? "" : "disabled"}>${lureData[id].shortName}</button>`).join("")}</div><small>ルアーにはルアーロッドが必要。アワセ後は一度Aを離してから引く。</small>
             ${s.rodCopies.starGazer>1?`<div class="rod-duplicates"><b>星見の竿 ${s.rodCopies.starGazer}本 · 強化＋${s.rodLevels.starGazer}</b><button data-rod-duplicate="sell">余分な一本を売る · 12000円</button><button data-rod-duplicate="upgrade" ${s.rodLevels.starGazer>=5?"disabled":""}>一本を重ねて強化</button><small>選ばなければ保管。最後の一本は残るよ。</small></div>`:""}`;
           panel.querySelectorAll("[data-fight-mode]").forEach(b=>b.onclick=()=>{s.fightMode=b.dataset.fightMode;renderTackle();save();});
           panel.querySelectorAll("[data-rod-duplicate]").forEach(b=>b.onclick=()=>{const result=ShuFishing.duplicate(s,b.dataset.rodDuplicate);log(result.message);renderTackle();render();save();});
         }
         const castDuel = $("#inventoryTackleSummary").nextElementSibling;
         const groups = [...castDuel.querySelectorAll('[role="group"]')];
-        $("#castTackleMethods").innerHTML = `<div class="cast-method-buttons">${groups[1].innerHTML}</div><p>${s.fishingMethod === "lure" ? lureData[s.selectedLure].desc : "ルアーはサムの店で購入。ルアーロッドで繰り返し使えるよ。"}</p>`;
+        $("#castTackleMethods").innerHTML = `<div class="cast-method-buttons">${groups[1].innerHTML}</div><p>${lureOnly && s.lures[s.selectedLure] > 0 ? lureData[s.selectedLure].desc : "ルアーはサムの店で購入。ルアーロッドで繰り返し使えるよ。"}</p>`;
         $("#castFightOptions").innerHTML = `<div class="cast-fight-buttons">${groups[0].innerHTML}</div><p>${castDuel.querySelector("p").textContent}</p>`;
         $("#castRodDuplicates").innerHTML = castDuel.querySelector(".rod-duplicates")?.outerHTML || "";
-        $("#castBaitHint").textContent = s.fishingMethod === "lure" ? "ルアー釣りでは選んだ餌・ハリは抽選に影響しないよ。エサ釣りへ戻すときの仕掛けも選べる。" : hookPreparationProblem(s.selectedBait, s.selectedHook) || "所持数と得意な魚を見て選ぼう。餌を消費するのは投げた時だよ。";
+        $("#castBaitHint").textContent = hookPreparationProblem(s.selectedBait, s.selectedHook) || "所持数と得意な魚を見て選ぼう。餌を消費するのは投げた時だよ。";
         $("#tackle").querySelectorAll("[data-fight-mode]").forEach(b => b.onclick = () => { s.fightMode=b.dataset.fightMode;renderTackle();save(); });
         document.querySelectorAll("[data-fishing-method]").forEach(button => button.onclick = () => {
           const lureId = button.dataset.pickLure;
           if (lureId) {
-            if (!s.ownedRods.includes("lureRod") || !(s.lures[lureId] > 0)) return;
+            if (!lureRod || !(s.lures[lureId] > 0)) return;
             s.selectedLure = lureId;
-            s.selectedRod = "lureRod";
+            ShuFishing.equipRod(s,lureRod);
           }
-          s.fishingMethod = button.dataset.fishingMethod;
           renderTackle(); render(); save();
         });
         $("#tackle").querySelectorAll("[data-rod-duplicate]").forEach(b => b.onclick = () => { const result=ShuFishing.duplicate(s,b.dataset.rodDuplicate);log(result.message);renderTackle();render();save(); });
@@ -21321,8 +21465,7 @@
           save();
         });
         document.querySelectorAll("[data-pick-rod]").forEach(b => b.onclick = () => {
-          s.selectedRod = b.dataset.pickRod;
-          if(s.selectedRod!=="lureRod")s.fishingMethod="bait";
+          ShuFishing.equipRod(s,b.dataset.pickRod);
           renderTackle();
           render();
           save();
@@ -21343,6 +21486,7 @@
         const practice = Boolean(battle?.practice);
         const tutorial = Boolean(battle?.tutorial);
         const practiceBait = battle?.bait || "paste";
+        const method = practice ? "bait" : ShuFishing.rodMethod(s.selectedRod);
         wakeDog();
         hideCatchCard();
         resetBattleFeedback();
@@ -21376,8 +21520,8 @@
           fightMode:s.fightMode,
           rod:practice?"bamboo":s.selectedRod,
           equipment:ShuFishing.rod(s,practice?"bamboo":s.selectedRod,rodData),
-          method:practice?"bait":s.fishingMethod,
-          lure:s.selectedLure,
+          method,
+          lure:method === "lure" ? s.selectedLure : null,
           practice,
           tutorial,
           spot: spot.id,
@@ -21392,8 +21536,8 @@
           coastType,
           mountainType,
           offshoreType,
-          bait: practice ? practiceBait : s.selectedBait,
-          hook: practice ? "medium" : s.selectedHook,
+          bait: practice ? practiceBait : method === "bait" ? s.selectedBait : null,
+          hook: practice ? "medium" : method === "bait" ? s.selectedHook : null,
           baitCommitted: false,
           cast: 0,
           castMin: 0,
@@ -21626,12 +21770,12 @@
         stopSurfaceCastAnimation();
         clearTimeout(castLandingTimer);
         castLandingTimer = 0;
+        if(battle.method==="lure")return startLurePresentation();
         const crustacean = ["tenagaebi", "zarigani"].includes(battle.f?.id);
         const delay = battle.practice
           ? 850 + Math.random() * 650
           : (1500 + (crustacean ? 550 : 0) + Math.random() * 2600) /
             baitData[battle.bait || s.selectedBait].bite;
-        if(battle.method==="lure")return startLurePresentation();
         battle.phase = "wait";
         battle.biteScheduledAt = Date.now();
         battle.biteAt = Date.now() + delay;
@@ -24021,9 +24165,9 @@
         fishElement.style.transition = "none";
         fishElement.style.opacity = lureFight?"1":"0";
         $("#fishTackleBack").className =
-          `fish-tackle fish-tackle-back bait-${battle.bait || s.selectedBait}`;
+          `fish-tackle fish-tackle-back bait-${lureFight ? battle.lure : battle.bait || s.selectedBait}`;
         $("#fishTackleFront").className =
-          `fish-tackle fish-tackle-front bait-${battle.bait || s.selectedBait}`;
+          `fish-tackle fish-tackle-front bait-${lureFight ? battle.lure : battle.bait || s.selectedBait}`;
         renderBattleFish();
         void fishElement.offsetWidth;
         fishElement.style.removeProperty("transition");
@@ -24410,7 +24554,7 @@
             spotId: battle.spot, castLocale: battle.castLocale || battle.waterZone,
             rodId: battle.rod || s.selectedRod,
             baitId: battle.method === "lure" ? battle.lure : battle.bait || s.selectedBait,
-            hookId: battle.hook || s.selectedHook,
+            hookId: battle.method === "lure" ? "" : battle.hook || s.selectedHook,
             method: battle.method === "lure" ? "lure" : "bait",
             fightMode: battle.fightMode || s.fightMode,
           },{first,best:newSizeRecord},catchMemoryCatalog);
@@ -25281,7 +25425,7 @@
         return true;
       }
       function stopMoving() {
-        clearInterval(moveHoldInterval);
+        clearTimeout(moveHoldInterval);
         moveHoldInterval = 0;
         const pointer = movePadPointer;
         movePadPointer = movePadDirection = null;
@@ -25369,11 +25513,14 @@
         }
         if (direction === movePadDirection) return;
         movePadDirection = direction;
-        clearInterval(moveHoldInterval);
+        clearTimeout(moveHoldInterval);
         moveHoldInterval = 0;
         if (direction) {
-          moveHoldInterval = setInterval(() => move(direction), 360);
-          move(direction);
+          const step = () => {
+            moveHoldInterval = setTimeout(step, trailBootsActive() ? 180 : 360);
+            move(direction);
+          };
+          step();
         }
       }
       function pressMovePad(event) {
@@ -25551,6 +25698,7 @@
       document.querySelectorAll("[data-buy-rod]").forEach((button) =>
         button.onclick = () => buySamRod(button.dataset.buyRod),
       );
+      document.querySelector("[data-buy-feet]").onclick = buyTrailBoots;
       document.querySelectorAll("[data-buy-hand]").forEach((button) =>
         button.onclick = () => buySamHand(button.dataset.buyHand),
       );
@@ -25619,7 +25767,10 @@
         }[e.key];
         if (m) {
           if (!battle) uiFeedback.cue("select", e);
-          move(m);
+          const run = e.repeat && trailBootsActive();
+          const region = s.mapRegion, home = playerHomeState.area;
+          const moved = move(m);
+          if (run && moved && region === s.mapRegion && home === playerHomeState.area) move(m);
         }
         if (e.key === "z" || e.key === "Enter") {
           uiFeedback.cue("confirm", e);
@@ -25712,7 +25863,7 @@
       setInterval(advancePetSceneFrame, 60);
       setInterval(advanceDogCareScene, 60);
       if (new URLSearchParams(location.search).get("villageReference") !== "1" && "serviceWorker" in navigator)
-        navigator.serviceWorker.register("./sw.js?v=252-107").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=252-108").catch(() => {});
 
       worldLife=ShuWorldLife.create({map:$('#map'),state:()=>s,environment:gameSceneryEnvironment,
         visible:()=>!villageSaveSuspended&&!document.hidden&&!playerHomeIsActive()&&!battle&&!document.querySelector('.modal.open')&&$('#game').classList.contains('active'),walkable:isWalkableWorld});

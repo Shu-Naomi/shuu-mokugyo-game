@@ -1,6 +1,6 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const {boot,seed,read,saveKey}=require('./game-harness.cjs');
-const state=()=>({...seed(),hp:100,gameMinutes:420,mapRegion:'stream',x:128,y:76,direction:'left',selectedBait:'worm',selectedHook:'medium',ownedRods:['bamboo','clearStream','lureRod'],lures:{silverSpoon:1},baits:{worm:40,river:40,nushiSecret:1,shell:2}});
+const state=()=>({...seed(),hp:100,gameMinutes:420,mapRegion:'stream',x:112,y:72,direction:'up',selectedBait:'worm',selectedHook:'medium',ownedRods:['bamboo','clearStream','lureRod'],lures:{silverSpoon:1},baits:{worm:40,river:40,nushiSecret:1,shell:2}});
 const click=(w,q)=>{const b=w.document.querySelector(q);assert.ok(b,q);b.click();};
 const pages=w=>[...w.document.querySelectorAll('[data-cast-tackle-page]')].filter(p=>!p.hidden).map(p=>p.dataset.castTacklePage);
 

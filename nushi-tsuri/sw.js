@@ -1,7 +1,7 @@
 // Keep this release suffix, the HUD badge, and the index.html registration in sync.
-const CACHE_NAME = "nushi-tsuri-v252-stream-bridge-252-107";
+const CACHE_NAME = "nushi-tsuri-v252-travel-lures-252-108";
 
-importScripts("./village-precache-252-107.js");
+importScripts("./village-precache-252-108.js");
 const CORE_ASSETS = [
   ...self.SHU_VILLAGE_PRECACHE,
   "./assets/dan-lane-obstacles-252-104.webp",
@@ -12,6 +12,13 @@ const CORE_ASSETS = [
   "./assets/fish-tenagaebi-v252-99.png",
   "./assets/fish-zarigani-v252-99.png",
   "./assets/fish-aouo.png",
+  "./assets/fish-katsuo-252-108.webp",
+  "./assets/fish-suma-252-108.webp",
+  "./assets/fish-kihada-252-108.webp",
+  "./assets/fish-binnaga-252-108.webp",
+  "./assets/fish-aosame-252-108.webp",
+  "./assets/fish-yoshikirizame-252-108.webp",
+  "./assets/fish-shiira-252-108.webp",
   "./assets/fish-sougyo.png",
   "./assets/fish-maanago.png",
   "./assets/fish-gonzui.png",
@@ -108,7 +115,7 @@ const CORE_ASSETS = [
   "./field-guide.js?v=252-55",
   "./field-guide.css?v=248-2",
   "./world-life-252-101.js?v=252-101",
-  "./fish-additions-252-99.js?v=252-99",
+  "./fish-additions-252-108.js?v=252-108",
   "./assets/fish-kawamutsu-v238.png",
   "./assets/fish-herabuna-v238.png",
   "./assets/fish-himemasu-v238.png",
@@ -118,7 +125,9 @@ const CORE_ASSETS = [
   "./assets/settlement-buildings-sam-signs.png",
   "./assets/village-residents-v238.png",
 
-  "./compact-ui.js?v=252-84",
+  "./compact-ui-252-108.js?v=252-108",
+  "./assets/trail-boots-252-108.svg",
+  "./assets/fast-travel-map-252-108.svg",
   "./compact-ui.css?v=252-64",
   "./catch-memories.js?v=229-1",
   "./catch-memories.css?v=229-1",
@@ -162,7 +171,7 @@ const CORE_ASSETS = [
   "./assets/aquarium-fresh-v252-25.webp",
   "./assets/aquarium-salt-v252-25.webp",
   "./tackle-balance-252-98.js?v=252-98",
-  "./fishing-duel-252-98.js?v=252-98",
+  "./fishing-duel-252-108.js?v=252-108",
   "./fishing-duel.css?v=252-82",
   "./underwater-camera.js?v=246-1",
   "./nushi-presentation.js?v=252-75",
@@ -180,7 +189,7 @@ const CORE_ASSETS = [
   "./save-slots.css?v=207-1",
   "./nushi-atlas.js?v=202-1",
   "./fish-correspondence-252-103.js?v=252-103",
-  "./fish-art-252-103.js?v=252-103",
+  "./fish-art-252-108.js?v=252-108",
   "./assets/fish-suzuki-v216.png",
   "./assets/fish-kurodai-v216.png",
   "./assets/fish-moroko-v215.png",
