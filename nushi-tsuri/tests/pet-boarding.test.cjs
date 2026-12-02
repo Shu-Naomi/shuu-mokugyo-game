@@ -1,5 +1,6 @@
+const currentScripts = require('./fixtures/current-game-scripts.cjs');
 const {test}=require('node:test'),assert=require('node:assert/strict');
-const P=require('../pet-life.js'),M=require('../aquarium-mutations.js');
+const P=currentScripts.load('pet-life'),M=currentScripts.load('aquarium-mutations');
 const copy=x=>JSON.parse(JSON.stringify(x)),dogs=['shuu'];
 const catalog=[
  {id:'funa',name:'フナ',min:600,start:1200,max:6000,price:300,waterLabel:'淡水'},
@@ -112,7 +113,7 @@ test('malformed raw active and boarded lists remain bootable instead of spreadin
 test('all changed boarding modules have matching fresh cache URLs',()=>{
  const fs=require('node:fs'),path=require('node:path'),html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'),sw=fs.readFileSync(path.join(__dirname,'../sw.js'),'utf8');
  const offline=require('./release-assets.cjs').releaseAssets();
- const minimumRevision={'pet-life.js':27,'pet-notebook.js':27,'pet-life-ui.js':79,'pet-life.css':60};
+ const minimumRevision={[currentScripts.file('pet-life')]:27,'pet-notebook.js':27,[currentScripts.file('pet-life-ui')]:79,'pet-life.css':60};
  for(const [file,minimum] of Object.entries(minimumRevision)){
   const url=new URL(offline.assertPageAsset(file),'https://game.test/');
   const [major,minor]=url.searchParams.get('v').split('-').map(Number);
