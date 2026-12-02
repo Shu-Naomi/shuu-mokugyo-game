@@ -10,11 +10,15 @@ function shape(ctx){
  for(let n=0;n<448*224;n++)if(px[n*4+3]>100){const x=n%448,y=Math.floor(n/448);count++;left=Math.min(left,x);right=Math.max(right,x);if(x<2||x>445||y<2||y>221)edge++;}
  return {count,width:right-left+1,edge,bytes:Buffer.from(px)};
 }
-test('all catalogued species and twelve variants use explicit cosmetic profiles; variant aliases preserve the parent style',()=>{
- assert.equal(Object.keys(A.species).length,roster.total);assert.equal(Object.keys(A.aquarium).length,12);
+test('all catalogued species have cosmetic profiles and every aquarium variant inherits its species style',()=>{
+ const variants={oomejirozameOrange:'oomejirozame',tanagoGold:'tanago',raigyoAlbino:'raigyo',
+  kamatsukaAlbino:'kamatsuka',madaiBlue:'madai',dojoAlbino:'dojo',unagiAlbino:'unagi',medakaGold:'medaka',
+  namazuAlbino:'namazu',koiGold:'koi',funaGold:'funa',buriMojako:'buri',buriYoung:'buri'};
+ assert.equal(Object.keys(A.species).length,roster.total);
+ assert.deepEqual(Object.keys(A.aquarium).sort(),Object.keys(variants).sort());
  for(const id of Object.keys(A.species))assert.ok(M.profiles[id],id);
  for(const id of Object.keys(all))for(const key of ['amplitude','shoulder','falloff','wave','fin','pulse'])assert.ok(Number.isFinite(M.profile(id)[key]),id+' '+key);
- for(const [variant,id]of [['dojoAlbino','dojo'],['unagiAlbino','unagi'],['medakaGold','medaka'],['buriMojako','buri'],['tanagoGold','tanago']])assert.equal(M.profile(variant),M.profile(id));
+ for(const [variant,id]of Object.entries(variants))assert.equal(M.profile(variant),M.profile(id));
  assert.equal(new Set(['unagi','buri','kawahagi','hirame','kasago','koi'].map(id=>M.profile(id).family)).size,6);
  assert.notDeepEqual(M.profile('unagi'),M.profile('utsubo'));assert.notDeepEqual(M.profile('buri'),M.profile('hiramasa'));
 });

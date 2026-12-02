@@ -1,3 +1,4 @@
+const currentScripts = require('./fixtures/current-game-scripts.cjs');
 const {JSDOM}=require('jsdom');
 const {createHash}=require('node:crypto');
 const {inspectRelease}=require('./browser-cache-upgrade-evidence.cjs');
@@ -113,7 +114,7 @@ test('fresh and salt CSS assets preserve click-through scenery, fish layering an
     assert.ok(rules.some(([,selector,body])=>selector.includes(`[data-water-theme="${water}"]`)&&selector.includes('.pet-aquarium-scenery')&&body.includes(`assets/aquarium-${water}-v252-25.webp`)),`${water} explicit CSS asset routing`);
     assert.ok(assets.includes(`./assets/aquarium-${water}-v252-25.webp`),`${water} offline asset`);
   }
-  for(const file of ['pet-life.css','pet-life-ui.js']){
+  for(const file of ['pet-life.css',currentScripts.file('pet-life-ui')]){
     const url=pinnedPageAsset(html,assets,file);
     const [major,minor]=url.searchParams.get('v').split('-').map(Number);
     assert.ok(major>252||major===252&&minor>=25,`${file} cache revision keeps scenery or a later release`);

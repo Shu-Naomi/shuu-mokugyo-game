@@ -2,9 +2,10 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {boot, seed, read, saveKey} = require('./game-harness.cjs');
-const M = require('../aquarium-mutations-252-111.js');
-const P = require('../pet-life-252-111.js');
-const A = require('../aquarium-life-252-111.js');
+const currentScripts = require('./fixtures/current-game-scripts.cjs');
+const M = currentScripts.load('aquarium-mutations');
+const P = currentScripts.load('pet-life');
+const A = currentScripts.load('aquarium-life');
 const id='oomejirozame';
 const shark={id,name:'オオメジロザメ',price:5000,min:6000,start:9000,max:32000,waterLabel:'海水'};
 const orange={checked:true,kind:'orange',ruleVersion:1};
