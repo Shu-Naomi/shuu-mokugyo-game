@@ -15,7 +15,7 @@ test('葦の沼の旧記録を保ち、夜の星鏡と磯のメジナを別々�
     assert.deepEqual(read(w, "['nigoi','nishikigoi','mejina','hoshikagami'].map(id=>fishEncyclopediaData[id].number)"), [38,73,74,75]);
     for (const [id, water, legendary, ordinarySpots] of [
       ['nishikigoi','淡水',false,[spot]],
-      ['mejina','海水',false,['offshore-west-mid']],
+      ['mejina','海水',false,['offshore-west-shallow','offshore-west-mid']],
       ['hoshikagami','淡水',true,[]],
     ]) {
       const key = JSON.stringify(id);
