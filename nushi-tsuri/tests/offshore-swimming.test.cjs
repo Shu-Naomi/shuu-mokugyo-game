@@ -34,3 +34,44 @@ test('inspection and tank turns follow each pelagic gait while the tail continue
   assert.ok(aquarium.gait('yoshikirizame').turnSeconds>aquarium.gait('suma').turnSeconds);
   assert.ok(aquarium.gait('shiira').depth<aquarium.gait('binnaga').depth);
 });
+
+test('the fight canvas shows a travelling stroke behind a stable hooked head in all seven pelagics',async()=>{
+  const path=require('node:path');
+  const {createCanvas,loadImage}=require('@napi-rs/canvas');
+  const art=current.load('fish-art'),ctx=createCanvas(448,224).getContext('2d');
+  const range=values=>Math.max(...values)-Math.min(...values);
+  for(const id of species){
+    const image=await loadImage(path.join(__dirname,'..',art.assets(id)[0]));
+    const lip=art.pose(id,8,0).target;
+    let mouth,cruiseSweep;
+    for(const drive of [.12,.85]){
+      const edges=[],tailHeights=[],trunkHeights=[];
+      for(let frame=0;frame<8;frame++){
+        assert.ok(art.draw(ctx,image,id,8,frame,()=>image,{swimFrame:frame,swimDrive:drive,swimEffort:1.6}));
+        const mouthPixels=Buffer.from(ctx.getImageData(Math.round(lip[0]*448)-7,Math.round(lip[1]*224)-7,15,15).data);
+        if(!mouth)mouth=mouthPixels;
+        assert.deepEqual(mouthPixels,mouth,id+' upper lip stays hooked throughout the stroke');
+        const bytes=ctx.getImageData(0,0,448,224).data;
+        let left=448,right=-1;
+        for(let i=3;i<bytes.length;i+=4){
+          if(bytes[i]<=100)continue;
+          const x=(i>>2)%448;
+          left=Math.min(left,x);right=Math.max(right,x);
+        }
+        const heightAt=fromTail=>{
+          const x=Math.round(left+(right-left)*fromTail);
+          let sum=0,count=0;
+          for(let y=0;y<224;y++)if(bytes[(y*448+x)*4+3]>100){sum+=y;count++;}
+          return sum/count;
+        };
+        edges.push(left);tailHeights.push(heightAt(.17));trunkHeights.push(heightAt(.35));
+      }
+      // These distances are on the unscaled 448px sprite. Only a fraction
+      // reaches the phone display, so a one-pixel change isn't a visible beat.
+      assert.ok(range(edges)>=12 && range(trunkHeights)>=8,id+' body flex and tail foreshortening');
+      const sweep=range(tailHeights);
+      if(drive===.12)cruiseSweep=sweep;
+      else assert.ok(sweep>cruiseSweep*1.25 && sweep>27,id+' accelerates its stroke under load');
+    }
+  }
+});

@@ -80,3 +80,31 @@ for (const [index, [id, , depth, minutes]] of species.entries()) {
     } finally { restored.dispose(); }
   });
 }
+
+test('the shore hints lead to targetable reef and open-water fish before a first catch', () => {
+  for (const trip of [
+    {bank:'west', id:'mejina', name:'メジナ', bait:'shrimp', hook:'medium', rod:'shoreReed', distances:[20,48], minChance:.23},
+    {bank:'east', id:'aosame', name:'アオザメ', bait:'liveMinnow', hook:'large', rod:'tideMaster', distances:[48,80], minChance:.10}
+  ]) {
+    const app = boot({...seed(), mapRegion:island.id, ...island.fishingPoints.find(p=>p.id===trip.bank),
+      gameMinutes:720, caught:{}, ownedRods:[trip.rod], selectedRod:trip.rod, ownedHooks:['medium','large'],
+      selectedBait:trip.bait, selectedHook:trip.hook, baits:{[trip.bait]:10}});
+    try {
+      const w = app.window;
+      w.eval('action()');
+      assert.equal(read(w,'battle.phase'),'prep');
+      assert.match(w.document.querySelector('#battleMsg').textContent, new RegExp(trip.name));
+      w.eval('beginFishing();clearInterval(timer)');
+      const chances = trip.distances.map(distance => read(w,`(() => {
+        const depth=depthForCast(battle.waterZone,${distance},battle.minimumDepth);
+        const spot=fishingSpotById('offshore-'+battle.offshoreType+'-'+depth);
+        const candidates=fishingCandidates(${distance},spot,gameClockAt(sceneGameMinutes()).period,battle.bait,battle.hook);
+        return (candidates.find(entry=>entry.fish.id===${JSON.stringify(trip.id)})?.weight || 0)
+          / candidates.reduce((sum,entry)=>sum+entry.weight,0);
+      })()`));
+      assert.ok(chances[0] > 0 && chances[0] < chances[1], trip.name+' also bites one zone closer');
+      assert.ok(chances[1] >= trip.minChance && chances[1] < .5, trip.name+' has a practical best depth');
+      assert.deepEqual(app.errors,[]);
+    } finally { app.dispose(); }
+  }
+});

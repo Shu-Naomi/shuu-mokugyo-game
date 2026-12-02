@@ -6659,7 +6659,7 @@
     </section>
     <section id="game" class="screen game">
       <header class="hud">
-        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-109</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
+        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-110</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
         ><span id="weather" class="hud-weather" role="status" aria-label="今日の天気：晴れ">晴れ</span><span><span class="ui-inline-art" data-ui-art="ui:coin" aria-hidden="true"></span> <b id="money">300</b>円</span
         ><span><i id="hudBaitArt" aria-hidden="true"></i><b id="bait">5</b></span
         ><span id="boatHud" hidden></span><span class="grow"><span class="ui-inline-art" data-ui-art="extra:fishingRod" aria-hidden="true"></span> <b id="rod">竹の竿</b></span
@@ -7611,7 +7611,7 @@
     <script src="aquarium-mutations.js?v=252-24"></script>
     <script src="pet-notebook.js?v=252-27"></script>
     <script src="pet-life.js?v=252-84"></script>
-    <script src="fish-motion-252-109.js?v=252-109"></script>
+    <script src="fish-motion-252-110.js?v=252-110"></script>
     <script src="aquarium-life-252-109.js?v=252-109"></script>
     <script src="compact-ui-252-108.js?v=252-108"></script>
     <script src="pet-life-ui.js?v=252-84"></script>
@@ -7650,9 +7650,9 @@
     <script src="save-slots.js?v=252-1"></script>
     <script src="title-flow.js?v=252-1"></script>
     <script src="nushi-atlas.js?v=202-1"></script>
-    <script src="fish-additions-252-108.js?v=252-108"></script>
+    <script src="fish-additions-252-110.js?v=252-110"></script>
     <script src="fish-correspondence-252-103.js?v=252-103"></script>
-    <script src="fish-art-252-109.js?v=252-109"></script>
+    <script src="fish-art-252-110.js?v=252-110"></script>
     <script src="tackle-art.js?v=252-82"></script>
     <script src="item-art.js?v=252-28"></script>
     <script src="item-object-art.js?v=252-28"></script>
@@ -12163,12 +12163,13 @@
         spriteFrame,
         fishId = "",
         aquariumLook = null,
-        aquariumPose = null,
+        artPose = null,
       ) {
         const canvas = fishAtlasCanvas(element);
         if(ShuFishArt.species[fishId]?.asset===spriteAsset){
           clearStandaloneFishFrame(element);
-          const swimFrame=element.id==='battleFish'?Number(element.dataset.artSwimFrame||0):aquariumPose?.swimFrame;
+          const landingBend=artPose?.landingBend;
+          const swimFrame=artPose?.swimFrame ?? (element.id==='battleFish' ? Number(element.dataset.artSwimFrame||0) : undefined);
           const resistanceBend=element.id==='battleFish'?Number(element.dataset.resistanceBend||0):0;
           const swimEffort=element.id==='battleFish'?Number(element.dataset.swimEffort||1):1;
           const swimDrive=element.id==='battleFish' && (battle?.phase==='fight'||battle?.phase==='escape') && element.dataset.swimDrive!==undefined
@@ -12176,7 +12177,7 @@
           const tailCurl=element.id==='battleFish'&&element.dataset.tailCurl==='true';
           const artId=(element.id==='battleFish'&&ShuFishArt.fightVariants[fishId])||aquariumLook?.artId||fishId;
           const artAssets=ShuFishArt.assets(artId);
-          const key=`${artAssets[0]}|${spriteCells}|${spriteFrame}|${swimFrame??''}|${resistanceBend}|${swimEffort}|${swimDrive??''}|${tailCurl}|${fishId}${aquariumLook?`|${aquariumLook.key}|${aquariumPose?.yaw??''}`:''}`;
+          const key=`${artAssets[0]}|${spriteCells}|${spriteFrame}|${swimFrame??''}|${resistanceBend}|${swimEffort}|${swimDrive??''}|${tailCurl}|${landingBend??''}|${fishId}${aquariumLook?`|${aquariumLook.key}|${artPose?.yaw??''}`:''}`;
           const changed=canvas.dataset.artSpecies!==fishId;
           if(canvas.dataset.atlasKey!==key||canvas.width!==448||canvas.height!==224)delete canvas.dataset.artPaintKey;
           if(canvas.width!==448)canvas.width=448;
@@ -12193,14 +12194,14 @@
             const context=canvas.getContext('2d');
             const painted=element.id==='fishdexArt'
               ? ShuFishArt.drawPortrait(context,image,artId)
-              : ShuFishArt.draw(context,image,artId,spriteCells,spriteFrame,resolveImage,{swimFrame,resistanceBend,swimEffort,swimDrive,tailCurl});
+              : ShuFishArt.draw(context,image,artId,spriteCells,spriteFrame,resolveImage,{swimFrame,resistanceBend,swimEffort,swimDrive,tailCurl,landingBend});
             if(painted===false)return;
             if (element.id === "catchFish") {
               setHangingFishLip(element, paintedCatchLip(context, artId, spriteCells, spriteFrame));
             } else if (element.id === "battleFish" && battle?.phase === "landing") {
               battle.landingLip = paintedCatchLip(context, artId, spriteCells, spriteFrame);
             }
-            ShuAquariumLife.decorate(context,aquariumLook,aquariumPose);
+            ShuAquariumLife.decorate(context,aquariumLook,artPose);
             canvas.dataset.artPaintKey=key;
           };
           for(const source of sources)if(!source.complete||!source.naturalWidth){
@@ -22634,6 +22635,9 @@
         battle.swimAdvance=phaseAdvance*(frameCount/8);
         battle.artTickAt=Date.now();
         const escape=battle.phase==="escape";
+        if ((battle.phase==="fight" || escape) && ShuFishMotion.pelagicStrokes?.[battle.f.id]) {
+          battle.pelagicArtTicks=(battle.pelagicArtTicks||0)+1;
+        }
         battle.previousSwimDrive=battle.swimDrive || 0;
         if((escape || battle.phase==="fight") && typeof ShuFishMotion.strokeDrive==="function"){
           const fatigue=battle.fightMode==="nushi" && !escape ? ShuFishing.fatigue(battle) : 0;
@@ -22893,6 +22897,8 @@
         else if (mood?.calm && waterFxState.tick % 12 === 0) count = 1;
         const fishX = battle.x * 10;
         const fishY = battle.y * 5;
+        // Older fish have authored wake offsets. For other sprites the tail
+        // sits about .38 sprite widths from centre on the 1000-unit FX layer.
         const tailDistance = {
           tenagaebi: 32,
           zarigani: 32,
@@ -22912,7 +22918,8 @@
           bora: 94,
           mebaru: 68,
           nushi: 122,
-        }[battle.f.id];
+        }[battle.f.id] ?? (380 * ($("#battleFish").offsetWidth || 190) *
+          (battle.specimenVisualScale || 1) / ($("#fishScene").clientWidth || 844));
         if (battle.tailKick) {
           const wakeCount = mood?.danger ? 4 : ShuRegional.legendary(battle.f.id) ? 3 : 2;
           const tailX = fishX - battle.facing * tailDistance;
@@ -23176,7 +23183,22 @@
         scheduleIdleStatus(450);
         scheduleFieldMenu();
       }
-      function renderCatchFishLife(f, step) {
+      // Stroke period (ms) and maximum tail excursion as a fraction of body length.
+      const pelagicLandingStrokes = {
+        katsuo: [335, .17], suma: [365, .18], kihada: [470, .20], binnaga: [490, .175],
+        aosame: [420, .205], yoshikirizame: [660, .22], shiira: [375, .215],
+      };
+      function pelagicLandingPose(id, elapsedMs) {
+        const stroke = pelagicLandingStrokes[id];
+        if (!stroke) return null;
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return {swimFrame: 0, landingBend: 0};
+        const beats = Math.max(0, elapsedMs) / stroke[0];
+        const phase = beats * Math.PI * 2;
+        // A pulse of strong kicks eases into a pause while the fish hangs by its lip.
+        const pulse = .32 + .68 * (.5 + .5 * Math.cos(phase / 3)) ** 2;
+        return {swimFrame: beats * 8, landingBend: Math.sin(phase) * stroke[1] * pulse};
+      }
+      function renderCatchFishLife(f, step, elapsedMs = step * 130) {
         const hangingFish = $("#catchFish");
         const usesHandDrawnMouth = handDrawnMouthFishIds.has(f.id);
         if (handDrawnLifeFishIds.has(f.id) && !usesHandDrawnMouth) {
@@ -23246,7 +23268,7 @@
           clearStandaloneFishFrame(hangingFish);
           hangingFish.classList.add("canvas-atlas");
           hangingFish.style.backgroundImage = "none";
-          drawFishAtlasFrame(hangingFish, asset, cells, frame, f.id);
+          drawFishAtlasFrame(hangingFish, asset, cells, frame, f.id, null, pelagicLandingPose(f.id, elapsedMs));
         } else {
           clearStandaloneFishFrame(hangingFish);
           hangingFish.classList.remove("canvas-atlas");
@@ -23264,6 +23286,16 @@
         clearInterval(catchAnimationTimer);
         catchAnimationStep = 0;
         renderCatchFishLife(f, catchAnimationStep);
+        if (pelagicLandingStrokes[f.id]) {
+          if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          const start = performance.now();
+          catchAnimationTimer = setInterval(() => {
+            const elapsedMs = performance.now() - start;
+            catchAnimationStep = Math.floor(elapsedMs / 130);
+            renderCatchFishLife(f, catchAnimationStep, elapsedMs);
+          }, 40);
+          return;
+        }
         const frameDelay = {
           moroko: 105,
           aji: 100,
@@ -23575,7 +23607,13 @@
             if(now-battleArtLastPaintAt>=32){
               battleArtLastPaintAt=now;
               if(["fight","escape"].includes(battle.phase))renderBattleFish();
-              if(battle.phase!=="landing")renderUnderwaterTravel();
+              if (battle.phase === "landing") {
+                if (battle.landingArtStartedAt !== undefined) {
+                  const id = battle.f.id;
+                  drawFishAtlasFrame($("#battleFish"), fishAssets[id], 8, 0, id, null,
+                    pelagicLandingPose(id, now - battle.landingArtStartedAt));
+                }
+              } else renderUnderwaterTravel();
             }
             if(battle.phase==="fight" || battle.phase==="landing")syncBattleFishLine();
           }
@@ -23646,8 +23684,12 @@
         const artNow=battle.pausedAt||Date.now();
         const artFraction=clampBattle((artNow-(battle.artTickAt??artNow))/120,0,1);
         const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const fightMotion=battle.phase==="fight"&&typeof ShuFishMotion.fight==="function"?ShuFishMotion.fight(battle.f.id,
-          ((battle.swimTick||0)+artFraction)*.12,{
+        const pelagic=ShuFishMotion.pelagicStrokes?.[battle.f.id];
+        const fighting=battle.phase==="fight" || battle.phase==="escape";
+        const artSeconds=pelagic ? Math.max(0,(battle.pelagicArtTicks||0)-1+artFraction)*.12
+          : ((battle.swimTick||0)+artFraction)*.12;
+        const fightMotion=(battle.phase==="fight" || (pelagic && fighting))&&typeof ShuFishMotion.fight==="function"?ShuFishMotion.fight(battle.f.id,
+          artSeconds,{
             reduced,
             calm:Boolean(battle.mood?.calm),
             quiet:Boolean(battle.gillWash||battle.turning||resistance||sandGrounded),
@@ -23657,7 +23699,6 @@
         element.dataset.swimEffort=String(fightMotion.effort);
         element.dataset.tailCurl=String(battle.phase==="fight" && battle.mood?.motion==="tailflip" &&
           (battle.moodTick||0)<4 && !reduced);
-        const fighting=battle.phase==="fight" || battle.phase==="escape";
         const drive=battle.swimDrive||0, previous=battle.previousSwimDrive||0;
         if(fighting)element.dataset.swimDrive=String(reduced || sandGrounded ? 0 : previous+(drive-previous)*artFraction);
         else delete element.dataset.swimDrive;
@@ -23665,7 +23706,7 @@
         // speed or direction cannot reset the tail or make it run backwards.
         const advance=battle.swimAdvance||0;
         const stroke=(battle.frame||0)+(battle.swimPhase||0)%1;
-        const artSwimFrame=fighting ? ((stroke-advance*(1-artFraction))%spriteCells+spriteCells)%spriteCells
+        const artSwimFrame=fighting ? ((stroke-advance*(1-artFraction)+(pelagic?fightMotion.extraFrame:0))%spriteCells+spriteCells)%spriteCells
           : stroke+advance*artFraction;
         element.dataset.artSwimFrame=String(artSwimFrame);
         let spriteFrame = ShuFishArt.species[battle.f.id]?artSwimFrame%spriteCells:(battle.frame || 0) % spriteCells;
@@ -24122,6 +24163,7 @@
         battle.frame = 0;
         battle.swimPhase = 0;
         battle.swimAdvance=0;battle.artTickAt=Date.now();
+        battle.pelagicArtTicks=0;
         battle.previousSwimDrive=0;battle.swimDrive=0;
         battle.tailStroke = 0;
         battle.tailKick = false;
@@ -24395,7 +24437,10 @@
         } else if (fishGridAtlasAssets.has(fishAssets[battle.f.id])) {
           fishElement.classList.add("life-canvas");
           fishElement.style.setProperty("background", "transparent", "important");
-          drawFishAtlasFrame(fishElement, fishAssets[battle.f.id], landingCells, 0, battle.f.id);
+          const id = battle.f.id;
+          const landingPose = pelagicLandingPose(id, 0);
+          if (landingPose) battle.landingArtStartedAt = performance.now();
+          drawFishAtlasFrame(fishElement, fishAssets[id], landingCells, 0, id, null, landingPose);
         } else {
           fishElement.style.backgroundImage = `url("${fishAssets[battle.f.id]}")`;
           fishElement.style.backgroundSize = `${landingCells * 100}% 100%`;
@@ -25863,7 +25908,7 @@
       setInterval(advancePetSceneFrame, 60);
       setInterval(advanceDogCareScene, 60);
       if (new URLSearchParams(location.search).get("villageReference") !== "1" && "serviceWorker" in navigator)
-        navigator.serviceWorker.register("./sw.js?v=252-109").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=252-110").catch(() => {});
 
       worldLife=ShuWorldLife.create({map:$('#map'),state:()=>s,environment:gameSceneryEnvironment,
         visible:()=>!villageSaveSuspended&&!document.hidden&&!playerHomeIsActive()&&!battle&&!document.querySelector('.modal.open')&&$('#game').classList.contains('active'),walkable:isWalkableWorld});

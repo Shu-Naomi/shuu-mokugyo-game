@@ -72,6 +72,52 @@ test('the hanging hook is seated in the painted jaw for every catch sprite and j
   } finally { app.dispose(); }
 });
 
+test('landed pelagic fish kick across the screen while the lip remains planted', async () => {
+  const app = boot(), w = app.window;
+  const ctx = createCanvas(448, 224).getContext('2d');
+  let painted;
+  w.ShuFishArt = {...w.ShuFishArt, draw(canvas, image, id, cells, frame, resolveImage, motion) {
+    painted = {id, cells, frame, motion};
+    return true;
+  }};
+  try {
+    for (const id of ['katsuo','suma','kihada','binnaga','aosame','yoshikirizame','shiira']) {
+      const image = await loadImage(path.join(__dirname, '..', Art.assets(id)[0]));
+      const tailCentres = [];
+      let previousHead, tailStart;
+      for (let ms = 0; ms <= 600; ms += 50) {
+        painted = null;
+        w.renderCatchFishLife({id}, 0, ms); // Hold the jaw closed to isolate the body stroke.
+        assert.equal(painted?.id, id, id + ' redraws even between jaw frames');
+        const {cells, frame, motion} = painted;
+        Art.draw(ctx, image, id, cells, frame, () => image, motion);
+        const head = ctx.getImageData(330, 117, 55, 47).data;
+        if (previousHead) assert.deepEqual(head, previousHead, id + ' fixed head and lip');
+        previousHead = head;
+        const data = ctx.getImageData(0, 0, 448, 224).data;
+        if (tailStart === undefined) {
+          for (let x = 0; x < 448 && tailStart === undefined; x++) {
+            for (let y = 0; y < 224; y++) {
+              if (data[(y * 448 + x) * 4 + 3] > 150) { tailStart = x; break; }
+            }
+          }
+        }
+        let mass = 0, sum = 0;
+        for (let x = tailStart; x < tailStart + 40; x++) for (let y = 0; y < 224; y++) {
+          if (data[(y * 448 + x) * 4 + 3] > 150) { mass++; sum += y; }
+        }
+        assert.ok(mass, id + ' tail remains visible');
+        tailCentres.push(sum / mass);
+      }
+      const excursion = Math.max(...tailCentres) - Math.min(...tailCentres);
+      assert.ok(excursion >= 24, id + ' tail excursion in rendered pixels: ' + excursion);
+    }
+    w.matchMedia = () => ({matches:true});
+    assert.equal(w.pelagicLandingPose('aosame', 250).landingBend, 0);
+    assert.deepEqual(app.errors, []);
+  } finally { app.dispose(); }
+});
+
 test('the line and tackle follow the displayed fish throughout its landing transition', () => {
   const app = boot(), w = app.window;
   const scene = w.document.querySelector('#fishScene'), sprite = w.document.querySelector('#battleFish');
