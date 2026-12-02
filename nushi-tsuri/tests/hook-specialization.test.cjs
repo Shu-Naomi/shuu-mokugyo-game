@@ -27,14 +27,38 @@ test('real specimen lottery reduces large individuals, preserves general tackle 
  }finally{app.dispose();}
 });
 test('actual cast resolution supplies the bait hook, excludes lure hooks, and spends only its normal resources',()=>{
- const app=boot({...seed(),hp:100,x:123,y:92,direction:'up',baits:{worm:20},ownedRods:['bamboo','lureRod'],lures:{silverSpoon:1}}),w=app.window;
+ const app=boot({...seed(),hp:100,baits:{worm:20},ownedHooks:['medium','micro','carp'],
+  ownedRods:['bamboo','lureRod'],lures:{silverSpoon:1}}),w=app.window;
+ const click=selector=>{
+  const button=w.document.querySelector(selector);
+  assert.ok(button && !button.disabled && !button.closest('[hidden]'),selector);
+  button.click();
+ };
  try{
   w.eval('window.originalSpecimen=rollFishSpecimen;window.receivedHooks=[];rollFishSpecimen=function(f,r,h){receivedHooks.push(h);return originalSpecimen(f,r,h)}');
-  for(const method of ['bait','lure'])for(const hook of ['micro','carp']){
-   w.eval(`s.fishingMethod=${JSON.stringify(method)};s.selectedRod=${JSON.stringify(method==='lure'?'lureRod':'bamboo')};s.selectedHook=${JSON.stringify(hook)};cast();beginFishing();battle.cast=50`);
+  for(const hook of ['micro','carp'])for(const method of ['bait','lure']){
+   w.cast();
+   click('#wait');
+   click('#tackle [data-cast-tackle="rod"]');
+   if(method==='bait'){
+    click('#tackle [data-pick-rod="bamboo"]');
+    click('#tackle [data-cast-tackle="hook"]');
+    click(`#tackle [data-pick-hook="${hook}"]`);
+   }else{
+    click('#tackle [data-pick-rod="lureRod"]');
+    assert.equal(w.document.querySelector('#tackle [data-pick-hook]'),null);
+    click('#tackle [data-cast-tackle="method"]');
+    click('#tackle [data-pick-lure="silverSpoon"]');
+   }
+   click('#beginCast');
+   assert.equal(read(w,'battle.phase'),'cast');
+   w.eval('clearInterval(timer);battle.cast=50');
    const before=read(w,'({bait:s.baits.worm,time:s.gameMinutes,caught:s.caught,lure:s.lures.silverSpoon})');
-   assert.equal(w.launchSurfaceCast(),true);assert.equal(read(w,'receivedHooks.at(-1)'),method==='bait'?hook:null);
-   assert.equal(read(w,'battle.hook'),hook);assert.ok(read(w,'battle.specimen.hundredths')>0);
+   assert.equal(w.launchSurfaceCast(),true);
+   const activeHook=method==='bait'?hook:null;
+   assert.deepEqual(read(w,'[battle.method,battle.hook,receivedHooks.at(-1)]'),[method,activeHook,activeHook]);
+   assert.equal(read(w,'s.selectedHook'),hook,'the bait setup remembers its hook while using a lure');
+   assert.ok(read(w,'battle.specimen.hundredths')>0);
    assert.equal(read(w,'s.baits.worm'),before.bait-(method==='bait'?1:0));assert.equal(read(w,'s.gameMinutes'),before.time+10);assert.deepEqual(read(w,'s.caught'),before.caught);assert.equal(read(w,'s.lures.silverSpoon'),before.lure);
    w.eval('clearTimeout(castLandingTimer);endBattle()');
   }assert.deepEqual(app.errors,[]);
