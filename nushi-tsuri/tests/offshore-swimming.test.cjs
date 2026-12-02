@@ -75,3 +75,21 @@ test('the fight canvas shows a travelling stroke behind a stable hooked head in 
     }
   }
 });
+
+test('the shark, akame and porcupinefish keep their hooked lip through the full painted turn',async()=>{
+  const path=require('node:path');
+  const {createCanvas,loadImage}=require('@napi-rs/canvas');
+  const art=current.load('fish-art'),ctx=createCanvas(448,224).getContext('2d');
+  for(const id of ['oomejirozame','oomejirozameOrange','akame','harisenbon']){
+    const image=await loadImage(path.join(__dirname,'..',art.assets(id)[0]));
+    for(let i=0;i<=96;i++){
+      const heading=i/16,frame=i%8;
+      assert.ok(art.draw(ctx,image,id,7,heading,()=>image,{swimFrame:frame,swimDrive:.75,swimEffort:1.7}));
+      const [u,v]=art.fightLip(id,art.pose(id,7,heading,true));
+      const alpha=ctx.getImageData(Math.floor(u*448),Math.floor(v*224),1,1).data[3];
+      assert.ok(alpha>=150,id+' upper jaw at heading '+heading);
+    }
+  }
+  assert.ok(aquarium.gait('oomejirozame').turnSeconds>aquarium.gait('akame').turnSeconds);
+  assert.ok(aquarium.gait('harisenbon').speed<aquarium.gait('oomejirozame').speed);
+});
