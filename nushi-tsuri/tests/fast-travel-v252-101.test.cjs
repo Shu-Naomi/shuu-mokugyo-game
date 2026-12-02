@@ -80,7 +80,15 @@ test('all visited landings have an exit step on the production village layout; f
       assert.ok(w.eval('[[1,0],[-1,0],[0,1],[0,-1]].some(([x,y])=>isWalkableWorldSegment(s.x,s.y,s.x+x,s.y+y))'),region);
     }
     assert.deepEqual(resources(w),before);
-    show(w); click(w,'[data-travel-to="offshore"]');
+    show(w);
+    const map=w.document.querySelector('#fastTravelPlaces');
+    const pins=[...map.querySelectorAll('button[data-travel-to]')];
+    assert.equal(new Set(pins.map(p=>p.style.getPropertyValue('--map-x') + ',' + p.style.getPropertyValue('--map-y'))).size,9);
+    assert.ok(pins.every(p=>p.getAttribute('aria-label') && p.textContent.trim()));
+    assert.equal(map.querySelector('[aria-current="location"]').dataset.travelTo,'harbor');
+    click(w,'[data-travel-to="offshore"]');
+    assert.equal(map.querySelector('[aria-pressed="true"]').dataset.travelTo,'offshore');
+    assert.equal(map.querySelector('[aria-current="location"]').dataset.travelTo,'harbor');
     assert.match(w.document.querySelector('#fastTravelStatus').textContent,/800円.*60分/);
     w.backAction(); assert.deepEqual(resources(w),before);
     travel(w,'offshore');
@@ -105,6 +113,11 @@ test('tournaments, coastal sailing and shore, interiors, active fishing and inva
       w.eval(setup);
       show(w);
       assert.equal(w.document.querySelector('[data-travel-to="stream"]').disabled,true);
+      if (w.eval('s.mapRegion') === 'coast') {
+        const here=w.document.querySelector('#fastTravelPlaces [aria-current="location"]');
+        assert.equal(here.textContent,'星見沿岸');
+        assert.equal(here.matches('button'),false);
+      }
       w.selectFastTravel('offshore'); assert.equal(w.takeFastTravel(),false);
       w.eval('s.tournament=null;playerHomeState.area=null;s.mapRegion="village";s.boatActive=false');
       w.close(); w.hideFieldMenu();

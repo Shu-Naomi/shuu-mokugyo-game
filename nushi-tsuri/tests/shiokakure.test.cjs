@@ -114,7 +114,7 @@ test('fast lure startles the fish, recovers the spoon and allows a later encount
 });
 test('the gentle drop remains available after 600 ms on each recommended rod',()=>{
  for(const rod of ['shoreReed','tideMaster','lureRod']){
-  const app=boot({...seed(),...shore,hp:100,ownedRods:[rod],selectedRod:rod,selectedBait:'shell',selectedHook:'large',baits:{shell:10}}),w=app.window;
+  const app=boot({...seed(),...shore,hp:100,ownedRods:[rod],selectedRod:rod,lures:{silverSpoon:1},selectedBait:'shell',selectedHook:'large',baits:{shell:10}}),w=app.window;
   try{
    w.eval('for(let i=0;i<30;i++)ShuShiokakure.step(shiokakureEncounter,s);action();beginFishing();clearInterval(timer);var nearTick;setInterval=fn=>(nearTick=fn,0);battleTick();for(let i=0;i<5;i++)nearTick()');
    assert.ok(read(w,'battle.cast<=24'),rod+' comfortable near cast');

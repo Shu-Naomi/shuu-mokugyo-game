@@ -3,12 +3,14 @@ const {boot,seed,read}=require('./game-harness.cjs');
 const {findRoute}=require('./water-routes-v220.cjs');
 const M=currentScripts.load('mountain-region');
 const I=require('../offshore-island.js');
+const fishing=currentScripts.load('fishing-duel');
 
 function runFight({id='namazu',delayMs=600,tier=.5,rngSeed=301,mode='nushi',holdAlways=false,gaugeThreshold=65,gaugeResumeThreshold=gaugeThreshold,waterFxSeed=null,rod='tideMaster',regionalTrip=null,onLanding=null}){
  const island={shiokakure:{area:'west',bait:'shell',distance:20,hook:'large'},takabe:{area:'east',bait:'shrimp',distance:50,hook:'small'},kuromejina:{area:'west',bait:'shrimp',distance:50,hook:'medium'},houraihimeji:{area:'cove',bait:'smallShrimp',distance:80,hook:'medium'},shimaaji:{area:'east',bait:'shrimp',distance:50},ishigakidai:{area:'west',bait:'shell',distance:50},akahata:{area:'cove',bait:'smallShrimp',distance:20}}[id];
  const upland=id==='browntrout'||id==='laketrout';
  const wet=id==='raigyo',sea=['utsubo','buri','hiramasa','kanpachi'].includes(id),bait=regionalTrip?.bait||island?.bait||(wet||sea?'liveMinnow':id==='nushi'||id==='starNushi'?'nushiSecret':'worm');
- const app=boot({...seed(),hp:100,maxHp:100,soundEnabled:false,gameMinutes:regionalTrip?.minutes??(wet?600:1320),
+ const lureTrip=fishing.rodMethod(rod)==='lure';
+ const app=boot({...seed(),...(lureTrip?{lures:{silverSpoon:1},selectedLure:'silverSpoon'}:{}),hp:100,maxHp:100,soundEnabled:false,gameMinutes:regionalTrip?.minutes??(wet?600:1320),
   ...(regionalTrip?regionalTrip.bank:upland?{mapRegion:'mountainPond',...M.regions.mountainPond.entry}:island?{mapRegion:I.id,...(id==='shiokakure'?{x:45,y:33,direction:'down'}:I.fishingPoints.find(p=>p.id===island.area))}:wet?{mapRegion:'wetland',...M.regions.wetland.entry}:sea?{mapRegion:'village',x:210,y:104,direction:'down'}:{}),
   ownedRods:[rod],selectedRod:rod,fightMode:mode,selectedHook:regionalTrip?.hook||(upland?'medium':island?.hook||(island?.area==='cove'?'medium':'large')),selectedBait:bait,
   baits:{river:20,worm:20,nushiSecret:20,liveMinnow:20,shrimp:20,shell:20,smallShrimp:20,[bait]:20},caught:id==='starNushi'?{streamNushi:1,coastNushi:1,caveNushi:1}:{}}),w=app.window;
@@ -35,7 +37,15 @@ function runFight({id='namazu',delayMs=600,tier=.5,rngSeed=301,mode='nushi',hold
    battle.specimen=rollFishSpecimen(battle.f,()=>${tier});battle.specimenVisualScale=fishVisualScale(battle.specimen);var testNow=200000,testRng=${rngSeed};Date.now=()=>testNow;
    Math.random=()=>((testRng=Math.imul(testRng,1664525)+1013904223>>>0)/4294967296);
    ${waterFxSeed===null?'':`var gameRandom=Math.random,particleRng=${Number(waterFxSeed)};Math.random=()=>((particleRng=Math.imul(particleRng,1664525)+1013904223>>>0)/4294967296);resetWaterFx();Math.random=gameRandom;`}
-   battle.biteAt=testNow;syncBitePhase();pressBattleAction();releaseBattleAction();stopBattleFishArt();
+   if(battle.method==='lure'){
+    for(let i=0;i<240&&battle&&battle.phase!=='bite';i++){
+     if(battle.phase==='lure'&&i%2===0)pressBattleAction();else releaseBattleAction();
+     updateLurePresentation();
+    }
+    if(battle?.phase!=='bite')throw Error('No spoon strike');
+    releaseBattleAction();
+   }else{battle.biteAt=testNow;syncBitePhase();}
+   pressBattleAction();releaseBattleAction();stopBattleFishArt();
    var fightTick;setInterval=fn=>(fightTick=fn,9001);battleTick();
    // Skip painting only: real mood selection, cue text, line/rod physics,
    // movement, warning clocks, input edges and landing are still executed.
