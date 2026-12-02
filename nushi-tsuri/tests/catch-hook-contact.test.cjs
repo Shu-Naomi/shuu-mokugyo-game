@@ -5,6 +5,25 @@ const {createCanvas, loadImage} = require('@napi-rs/canvas');
 const {boot} = require('./game-harness.cjs');
 const Art = require('./fixtures/current-fish-art.cjs');
 
+test('the battle line queries the upper lip of the displayed shark colour',()=>{
+  const app=boot(),w=app.window;
+  let measured;
+  const art=w.ShuFishArt;
+  w.ShuFishArt={...art,fightLip(id,pose){measured=[id,pose.heading];return art.fightLip(id,pose);}};
+  try {
+    w.eval('cast();beginFishing();battle.cast=50;launchSurfaceCast();settleSurfaceCast();battle.f=fish.find(f=>f.id==="oomejirozame");startFight();clearInterval(timer);stopBattleFishArt();battle.fightMode="gauge";battle.turning={from:1,to:-1};');
+    for(const variant of ['oomejirozameOrange','oomejirozame']){
+      w.eval(variant==='oomejirozameOrange' ? 'battle.specimen={mutation:{checked:true,kind:"orange",ruleVersion:1}}' : 'battle.specimen={}');
+      for(const yaw of [1.5,3,4.5]){
+        w.eval('battle.turnSpriteFrame='+yaw+';renderBattleFish();battleMouthAndHook();');
+        const canvas=w.document.querySelector('#battleFish canvas');
+        assert.equal(canvas.dataset.artVariant,variant);
+        assert.deepEqual(measured,[variant,yaw]);
+      }
+    }
+  }finally{app.dispose();}
+});
+
 test('fight breathing moves the jaw while the upper lip and flank stay registered',async()=>{
   const ctx=createCanvas(448,224).getContext('2d');
   const images=new Map();
@@ -81,7 +100,7 @@ test('landed pelagic fish kick across the screen while the lip remains planted',
     return true;
   }};
   try {
-    for (const id of ['katsuo','suma','kihada','binnaga','aosame','yoshikirizame','shiira']) {
+    for (const id of ['katsuo','suma','kihada','binnaga','aosame','yoshikirizame','shiira','oomejirozame','akame','harisenbon']) {
       const image = await loadImage(path.join(__dirname, '..', Art.assets(id)[0]));
       const tailCentres = [];
       let previousHead, tailStart;
