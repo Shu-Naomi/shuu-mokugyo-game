@@ -44,10 +44,14 @@ test('all originals keep body volume, pixel count, fixed lips and exact projecte
   for(const heading of [0,.125,1.25,2.5,3,3.5,4.75,5.875,6]){
    let first,lip;const target=A.pose(id,7,heading).target,x=Math.round(target[0]*448)-10,y=Math.round(target[1]*224)-10;
    const projected=projectedSilhouette(ctx,image,id,7,heading,resolve);
+   // The ribbonfish and deep-bodied bitterling turn edge-on. Check their
+   // narrow authored silhouettes against the projected area at the same yaw.
+   const edgeOnBody=id==='tachiuo'||id==='kanehira';
+   const minArea=edgeOnBody?Math.max(2000,projected(0).count*.85):3500;
    for(const phase of [0,.1,2,4,6,7.9,8]){
     assert.equal(A.draw(ctx,image,id,7,heading,resolve,{swimFrame:phase}),true);
     const s=shape(ctx),head=Buffer.from(ctx.getImageData(x,y,21,21).data);
-    assert.ok(s.count>3500,id+'/'+heading+' complete');assert.equal(s.edge,0,id+'/'+heading+' unclipped');
+    assert.ok(s.count>minArea,id+'/'+heading+' complete');assert.equal(s.edge,0,id+'/'+heading+' unclipped');
     const expected=projected(phase);
     assert.equal(s.count,expected.count,id+'/'+heading+' exact projected pixel count');
     assert.equal(s.width,expected.width,id+'/'+heading+' exact projected width');
