@@ -1,8 +1,10 @@
+const {loadTurnCoverage}=require('./fixtures/turn-coverage.cjs');
 const {test}=require('node:test'),assert=require('node:assert/strict'),path=require('node:path');
 const {createCanvas,loadImage}=require('@napi-rs/canvas');
 const Art=require('./fixtures/current-fish-art.cjs'),{boot,read}=require('./game-harness.cjs');
 
 test('every fish has distinct complete intermediate turn silhouettes, including the front and reversed side',async()=>{
+  const checkCoverage=await loadTurnCoverage();
   const images=new Map(),canvas=createCanvas(448,224),ctx=canvas.getContext('2d');
   for(const [id,species]of Object.entries(Art.species)){
     for(const src of Art.assets(id))if(!images.has(src))images.set(src,await loadImage(path.join(__dirname,'..',src)));
@@ -11,7 +13,7 @@ test('every fish has distinct complete intermediate turn silhouettes, including 
       const frame=step/4;assert.equal(Art.draw(ctx,images.get(species.asset),id,7,frame,src=>images.get(src)),true);
       const bytes=Buffer.from(ctx.getImageData(0,0,448,224).data);let visible=0,edge=0;
       for(let n=0;n<448*224;n++)if(bytes[n*4+3]>100){visible++;const x=n%448,y=Math.floor(n/448);if(x<2||x>445||y<2||y>221)edge++;}
-      assert.ok(visible>3500,`${id}/${frame} complete body`);assert.equal(edge,0,`${id}/${frame} unclipped`);
+      checkCoverage(id,frame,visible);assert.equal(edge,0,`${id}/${frame} unclipped`);
       if(previous)assert.notDeepEqual(bytes,previous,`${id}/${frame} changes between authored headings`);
       previous=bytes;
     }
