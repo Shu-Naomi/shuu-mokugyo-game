@@ -1,3 +1,4 @@
+const {loadTurnCoverage}=require('./fixtures/turn-coverage.cjs');
 const { expectedPrecache } = require('./browser-release.cjs');
 const currentScripts = require('./fixtures/current-game-scripts.cjs');
 const roster = require('./fixtures/fish-roster-counts.cjs');
@@ -8,6 +9,7 @@ const Art=require('./fixtures/current-fish-art.cjs'),{boot,read}=require('./game
 
 test('all fish paint complete, unclipped silhouettes in every swim, turn and jaw pose',async()=>{
   const images=new Map(),canvas=createCanvas(448,224),ctx=canvas.getContext('2d');
+  const checkCoverage=await loadTurnCoverage();
   assert.equal(Object.keys(Art.species).length,roster.total);
   for(const [id,species]of Object.entries(Art.species)){
     for(const asset of Art.assets(id))if(!images.has(asset))images.set(asset,await loadImage(path.join(__dirname,'..',asset)));
@@ -18,7 +20,7 @@ test('all fish paint complete, unclipped silhouettes in every swim, turn and jaw
       for(let n=0;n<448*224;n++)if(data[n*4+3]>100){
         opaque++;const x=n%448,y=Math.floor(n/448);if(x<2||x>445||y<2||y>221)edge++;
       }
-      assert.ok(opaque>3500,`${id} ${cells}/${frame}: visible body, fins and tail`);
+      checkCoverage(id,cells===7?frame:null,opaque);
       assert.equal(edge,0,`${id} ${cells}/${frame}: no clipping`);
     }
   }

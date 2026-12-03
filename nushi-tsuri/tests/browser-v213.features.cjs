@@ -1,3 +1,4 @@
+const {loadTurnCoverage}=require('./fixtures/turn-coverage.cjs');
 const currentScripts = require('./fixtures/current-game-scripts.cjs');
 const assert=require('node:assert/strict'),{chromium}=require('playwright');
 const {seed,saveKey}=require('./game-harness.cjs'),R=currentScripts.load('regional-nushi');
@@ -70,7 +71,8 @@ module.exports=async function motionAndCoast(url,mobile){
         }
       }return results;
     });
-    for(const p of poses){assert.ok(p.visible>3500,p.id+'/'+p.frame+' full body');assert.equal(p.edge,0);assert.ok(p.finite);assert.ok(p.delta<40,p.id+' continuous hook '+p.delta);}
+    const checkCoverage=await loadTurnCoverage();
+    for(const p of poses){checkCoverage(p.id,p.frame,p.visible);assert.equal(p.edge,0);assert.ok(p.finite);assert.ok(p.delta<40,p.id+' continuous hook '+p.delta);}
     // Restart the same real sea cast and use its normal DOM A events. Only
     // elapsed time is accelerated; moods, retrieval, landing and rewards run normally.
     await page.evaluate(()=>{endBattle();action();beginFishing();Math.random=()=>.999999;battle.cast=85;launchSurfaceCast();settleSurfaceCast();

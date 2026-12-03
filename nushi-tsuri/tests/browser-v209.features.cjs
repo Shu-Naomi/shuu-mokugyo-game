@@ -1,3 +1,4 @@
+const {loadTurnCoverage}=require('./fixtures/turn-coverage.cjs');
 // Exercise the new artwork and care/recipe controls in the real browser.
 const roster = require('./fixtures/fish-roster-counts.cjs');
 const currentScripts = require('./fixtures/current-game-scripts.cjs');
@@ -201,7 +202,8 @@ module.exports=async function features(url,mobile){
     const fishCount=await page.evaluate(()=>fish.length);
     assert.equal(fishCount,roster.total);
     assert.equal(fishResult.length,fishCount*9*2);
-    for(const r of fishResult){assert.equal(r.art,r.id);assert.ok(r.opaque>3500,r.id+' painted '+r.heading);assert.ok(r.hook.every(Number.isFinite));
+    const checkCoverage=await loadTurnCoverage();
+    for(const r of fishResult){assert.equal(r.art,r.id);checkCoverage(r.id,r.heading,r.opaque);assert.ok(r.hook.every(Number.isFinite));
       if(r.tallFins!==null)assert.equal(r.tallFins,r.id==='shirogisu'?2:1,r.id+' actual dorsal silhouette');}
     await page.evaluate(()=>{s.fightMode='nushi';openPracticePond();beginFishing();battle.cast=50;launchSurfaceCast();settleSurfaceCast();
       battle.biteAt=Date.now();syncBitePhase();pull();clearInterval(timer);timer=0;finishHookReveal();battle.f=fish.find(f=>f.id==='nushi');
