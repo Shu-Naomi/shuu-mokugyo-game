@@ -18,7 +18,18 @@ test('all fish paint complete, unclipped silhouettes in every swim, turn and jaw
       for(let n=0;n<448*224;n++)if(data[n*4+3]>100){
         opaque++;const x=n%448,y=Math.floor(n/448);if(x<2||x>445||y<2||y>221)edge++;
       }
-      assert.ok(opaque>3500,`${id} ${cells}/${frame}: visible body, fins and tail`);
+      if(cells===7 && frame===3 && (id==='kanehira'||id==='tachiuo')){
+        // In this one head-on pose the fish presents its thin edge. Use the
+        // painted frontal cell itself to check coverage after downsampling.
+        const [x,y,width,height]=currentScripts.load('fish-additions').art[id].boxes[3];
+        const source=createCanvas(width,height).getContext('2d');
+        source.drawImage(image,x,y,width,height,0,0,width,height);
+        const original=source.getImageData(0,0,width,height).data;
+        let occupied=0;
+        for(let k=3;k<original.length;k+=4)if(original[k]>100)occupied++;
+        const expected=occupied*Art.scaleFor(id)**2;
+        assert.ok(opaque>2000 && Math.abs(opaque/expected-1)<.03,id+' complete frontal silhouette');
+      }else assert.ok(opaque>3500,`${id} ${cells}/${frame}: visible body, fins and tail`);
       assert.equal(edge,0,`${id} ${cells}/${frame}: no clipping`);
     }
   }
