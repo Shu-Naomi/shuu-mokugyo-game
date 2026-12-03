@@ -76,11 +76,12 @@ test('the fight canvas shows a travelling stroke behind a stable hooked head in 
   }
 });
 
-test('the shark, akame and porcupinefish keep their hooked lip through the full painted turn',async()=>{
+test('the lake and marine fish keep their hooked lip through the full painted turn',async()=>{
   const path=require('node:path');
   const {createCanvas,loadImage}=require('@napi-rs/canvas');
   const art=current.load('fish-art'),ctx=createCanvas(448,224).getContext('2d');
-  for(const id of ['oomejirozame','oomejirozameOrange','akame','harisenbon']){
+  for(const id of ['oomejirozame','oomejirozameOrange','akame','harisenbon','kanehira','hasu','biwamasu',
+    'biwakoounamazu','tobiuo','tachiuo','minokasago','matsukasauo']){
     const image=await loadImage(path.join(__dirname,'..',art.assets(id)[0]));
     for(let i=0;i<=96;i++){
       const heading=i/16,frame=i%8;

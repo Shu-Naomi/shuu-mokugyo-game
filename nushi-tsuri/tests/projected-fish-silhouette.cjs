@@ -28,8 +28,10 @@ function projectedSilhouette(ctx,image,id,cells,frame,resolve){
  // Vertical translations of an intact column preserve its area. A paddling
  // fin also remaps a small patch *within* the column. Sample that patch on
  // the original silhouette to include exactly the exposed or hidden texels.
- const blade=({oomejirozame:[.41,56],akame:[.43,2],harisenbon:[.41,-19]})[species];
- const sculls=species==='harisenbon';
+ const blade=({oomejirozame:[.41,56],akame:[.43,2],harisenbon:[.41,-19],
+  minokasago:[0.59,50],matsukasauo:[0.51,-2],kanehira:[0.35,17],hasu:[0.36,25],biwamasu:[0.33,25],biwakoounamazu:[0.37,44],tachiuo:[0.32,5],tobiuo:[0.87,-60]})[species];
+ const scullBeats=({harisenbon:2,minokasago:1,matsukasauo:2})[species];
+ const sculls=Boolean(scullBeats);
  const bladeWidth=sculls ? .15 : .085;
  const band=sculls ? Math.min(32,Math.max(13,.16*span)) : Math.min(15,Math.max(5,.055*span));
  const centreY=blade?target[1]*224+blade[1]:0;
@@ -37,7 +39,7 @@ function projectedSilhouette(ctx,image,id,cells,frame,resolve){
 
  return phase=>{
   const angle=phase*Math.PI/4;
-  const finStroke=sculls?Math.sin(angle*2)*(5+5*load):Math.sin(angle)*(2.8+3*load);
+  const finStroke=sculls?Math.sin(angle*scullBeats)*(5+5*load):Math.sin(angle)*(2.8+3*load);
   let expectedCount=0,minX=448,maxX=-1;
   for(let dx=0;dx<448;dx++){
    const rear=Math.min(1,Math.max(0,(cos>=0?headX-dx-.5:dx+.5-headX)/span));

@@ -100,7 +100,8 @@ test('landed pelagic fish kick across the screen while the lip remains planted',
     return true;
   }};
   try {
-    for (const id of ['katsuo','suma','kihada','binnaga','aosame','yoshikirizame','shiira','oomejirozame','akame','harisenbon']) {
+    for (const id of ['katsuo','suma','kihada','binnaga','aosame','yoshikirizame','shiira','oomejirozame','akame','harisenbon',
+      'kanehira','hasu','biwamasu','biwakoounamazu','tobiuo','tachiuo','minokasago','matsukasauo']) {
       const image = await loadImage(path.join(__dirname, '..', Art.assets(id)[0]));
       const tailCentres = [];
       let previousHead, tailStart;
