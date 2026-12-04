@@ -1,7 +1,7 @@
 // Keep this release suffix, the HUD badge, and the index.html registration in sync.
-const CACHE_NAME = "nushi-tsuri-v252-hundred-fish-252-113";
+const CACHE_NAME = "nushi-tsuri-v252-lateral-swimming-252-114";
 
-importScripts("./village-precache-252-113.js");
+importScripts("./village-precache-252-114.js");
 const CORE_ASSETS = [
   ...self.SHU_VILLAGE_PRECACHE,
   "./assets/dan-lane-obstacles-252-104.webp",
@@ -201,7 +201,7 @@ const CORE_ASSETS = [
   "./save-slots.css?v=207-1",
   "./nushi-atlas.js?v=202-1",
   "./fish-correspondence-252-103.js?v=252-103",
-  "./fish-art-252-112.js?v=252-112",
+  "./fish-art-252-114.js?v=252-114",
   "./assets/fish-suzuki-v216.png",
   "./assets/fish-kurodai-v216.png",
   "./assets/fish-moroko-v215.png",
