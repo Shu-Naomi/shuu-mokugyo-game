@@ -6659,7 +6659,7 @@
     </section>
     <section id="game" class="screen game">
       <header class="hud">
-        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-114</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
+        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-115</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
         ><span id="weather" class="hud-weather" role="status" aria-label="今日の天気：晴れ">晴れ</span><span><span class="ui-inline-art" data-ui-art="ui:coin" aria-hidden="true"></span> <b id="money">300</b>円</span
         ><span><i id="hudBaitArt" aria-hidden="true"></i><b id="bait">5</b></span
         ><span id="boatHud" hidden></span><span class="grow"><span class="ui-inline-art" data-ui-art="extra:fishingRod" aria-hidden="true"></span> <b id="rod">竹の竿</b></span
@@ -7634,12 +7634,12 @@
     <script src="coast-voyage-252-101.js?v=252-101"></script>
     <script src="shiokakure.js?v=252-78"></script>
     <script src="offshore-island-252-101.js?v=252-101"></script>
-    <script src="world-life-252-101.js?v=252-101"></script>
+    <script src="world-life-252-115.js?v=252-115"></script>
     <script src="mandy-cat-252-98.js?v=252-98"></script>
-    <script src="field-guide.js?v=252-55"></script>
+    <script src="field-guide-252-115.js?v=252-115"></script>
     <script src="rural-canals-252-101.js?v=252-101"></script>
     <script src="pond-collision-252-105.js?v=252-105"></script>
-    <script src="mountain-region-252-106.js?v=252-106"></script>
+    <script src="mountain-region-252-115.js?v=252-115"></script>
     <script src="pond-collision-view-252-105.js?v=252-105"></script>
     <script src="regional-nushi-252-98.js?v=252-98"></script>
     <script src="lake-intro.js?v=252-55"></script>
@@ -18911,10 +18911,13 @@
           0,
           Math.min(WORLD_WIDTH - viewportWorldWidth, s.x - viewportWorldWidth / 2),
         );
-        const cameraY = Math.max(
-          0,
-          Math.min(WORLD_HEIGHT - viewportWorldHeight, s.y - viewportWorldHeight / 2),
-        );
+        let viewTop = s.y - viewportWorldHeight / 2;
+        if (s.mapRegion === "wetland") {
+          const hintBottom = $("#hint").getBoundingClientRect().bottom - worldElement.getBoundingClientRect().top;
+          const topMargin = (Math.max(0, hintBottom) + 5) * WORLD_HEIGHT / mapHeight;
+          viewTop = ShuWorldLife.wetlandCameraTop(s.x, s.y, viewportWorldHeight, topMargin);
+        }
+        const cameraY = Math.max(0, Math.min(WORLD_HEIGHT - viewportWorldHeight, viewTop));
         mapElement.style.transform =
           `translate3d(${-cameraX / WORLD_SCALE_X}%, ${-cameraY / WORLD_SCALE_Y}%, 0)`;
         placeFieldFeet($("#player"),mapX,mapY);
@@ -25955,7 +25958,7 @@
       setInterval(advancePetSceneFrame, 60);
       setInterval(advanceDogCareScene, 60);
       if (new URLSearchParams(location.search).get("villageReference") !== "1" && "serviceWorker" in navigator)
-        navigator.serviceWorker.register("./sw.js?v=252-114").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=252-115").catch(() => {});
 
       worldLife=ShuWorldLife.create({map:$('#map'),state:()=>s,environment:gameSceneryEnvironment,
         visible:()=>!villageSaveSuspended&&!document.hidden&&!playerHomeIsActive()&&!battle&&!document.querySelector('.modal.open')&&$('#game').classList.contains('active'),walkable:isWalkableWorld});

@@ -1,6 +1,6 @@
 const currentScripts = require('./fixtures/current-game-scripts.cjs');
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const {boot,seed,read,saveKey}=require('./game-harness.cjs'),M=currentScripts.load('mountain-region'),Life=require('../world-life.js'),F=currentScripts.load('fish-additions');
+const {boot,seed,read,saveKey}=require('./game-harness.cjs'),M=currentScripts.load('mountain-region'),Life=currentScripts.load('world-life'),F=currentScripts.load('fish-additions');
 const regions=['village',...Object.keys(M.regions),'coast'];
 const snapshot=w=>read(w,'({hp:s.hp,money:s.money,time:s.gameMinutes,baits:s.baits,caught:s.caught,equipment:s.equipment,rod:s.selectedRod,bait:s.selectedBait,hook:s.selectedHook,region:s.mapRegion,x:s.x,y:s.y,direction:s.direction})');
 test('growing fish notes page three at a time, wrap, and reset for another place without changing the save',()=>{
@@ -46,5 +46,23 @@ test('keyboard guide selection and Escape return to the same record without walk
   w.document.activeElement.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Home',bubbles:true,cancelable:true}));assert.equal(w.document.activeElement.dataset.guidePlace,'water-stream');
   w.document.activeElement.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));assert.ok(w.document.querySelector('#record.open'));
   assert.deepEqual(snapshot(w),before);assert.equal(read(w,'guideRandomCalls'),0);assert.deepEqual(app.errors,[]);
+ }finally{app.dispose();}
+});
+
+test('the wetland guide shows its wider tracks beneath the buildings and marks the relocated door',()=>{
+ const app=boot({...seed(),mapRegion:'wetland',...M.regions.wetland.entry,soundEnabled:false}),w=app.window;
+ try{
+  const doc=w.document,find=id=>doc.getElementById(id);
+  w.open('record');find('fishdexFieldGuide').click();
+  assert.match(find('fieldGuideMapArt').style.backgroundImage,/wetland-world-v227\.png/);
+  assert.match(find('fieldGuideBuildings').style.backgroundImage,/wetland-trail-edges-252-115\.webp/);
+  assert.equal(find('fieldGuideBuildings').style.backgroundSize,'100% 100%');
+  w.eval('fieldGuideView.select("wetland-house")');
+  const door=Life.buildings.find(b=>b.id==='wetland-house'),ring=find('fieldGuideOverlay').querySelector('.guide-place-ring');
+  assert.deepEqual([Number(ring.getAttribute('cx')),Number(ring.getAttribute('cy'))],[door.x,door.y]);
+  assert.equal(find('fieldGuideBuildings').querySelectorAll('canvas').length,2);
+  find('fieldGuideClose').click();w.eval('s.mapRegion="stream"');find('fishdexFieldGuide').click();
+  assert.equal(find('fieldGuideBuildings').style.backgroundImage,'');
+  assert.deepEqual(app.errors,[]);
  }finally{app.dispose();}
 });
