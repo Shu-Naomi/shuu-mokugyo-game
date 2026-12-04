@@ -1,65 +1,90 @@
-const currentScripts = require('./fixtures/current-game-scripts.cjs');
-const path=require('node:path'),M=currentScripts.load('fish-motion');
-const {runInNewContext}=require('node:vm'),fs=require('node:fs');
-const reference={atob,ShuFishAdditions:currentScripts.load('fish-additions'),ShuFishCorrespondence:currentScripts.load('fish-correspondence'),ShuFishMotion:{
- profile:id=>({...M.profile(id),amplitude:0,fin:0})
-}};
-runInNewContext(fs.readFileSync(path.join(__dirname,'..',currentScripts.file('fish-art')),'utf8'),reference);
+// The same unanimated source drawing is the reference for every phase. This
+// fixture does not reproduce the painter’s wave, perspective or fin equations.
+const assert = require('node:assert/strict');
+const current = require('./fixtures/current-game-scripts.cjs');
+const {readFileSync} = require('node:fs');
+const {join} = require('node:path');
+const {runInNewContext} = require('node:vm');
+const motion = current.load('fish-motion');
+const reference = {
+  atob,
+  ShuFishAdditions: current.load('fish-additions'),
+  ShuFishCorrespondence: current.load('fish-correspondence'),
+  ShuFishMotion: {profile: id => ({...motion.profile(id), amplitude: 0, fin: 0})},
+};
+runInNewContext(readFileSync(join(__dirname, '..', current.file('fish-art')), 'utf8'), reference);
 
-function projectedSilhouette(ctx,image,id,cells,frame,resolve){
- const A=reference.ShuFishArt,p=A.pose(id,cells,frame),target=p.target,heading=p.heading??0;
- A.draw(ctx,image,id,cells,frame,resolve,{swimFrame:0});
- const bytes=ctx.getImageData(0,0,448,224).data,counts=new Uint16Array(448);
- let left=448,right=-1;
- for(let i=0;i<448*224;i++){
-  const alpha=bytes[i*4+3],column=i%448;
-  if(alpha){left=Math.min(left,column);right=Math.max(right,column);}
-  if(alpha>100)counts[column]++;
- }
- // Horizontal yaw changes column multiplicity. Each sampled source column
- // must contribute exactly its original number of occupied pixels.
- const theta=heading*Math.PI/6,cos=Math.cos(theta),headX=target[0]*448;
- const span=Math.max(1,cos>=0?headX-left-.5:right+.5-headX),profile=M.profile(id);
- const species=id==='oomejirozameOrange'?'oomejirozame':id;
- const stroke=M.pelagicStrokes[species];
- const load=stroke?.tankLoad||0;
- const amplitude=Math.min(.035*span,profile.amplitude)+(load?span*stroke.shortening*load*Math.abs(cos):0);
- const shoulder=load?stroke.shoulder:profile.shoulder,wave=load?stroke.wave:profile.wave;
- // Vertical translations of an intact column preserve its area. A paddling
- // fin also remaps a small patch *within* the column. Sample that patch on
- // the original silhouette to include exactly the exposed or hidden texels.
- const blade=({oomejirozame:[.41,56],akame:[.43,2],harisenbon:[.41,-19],
-  minokasago:[0.59,50],matsukasauo:[0.51,-2],kanehira:[0.35,17],hasu:[0.36,25],biwamasu:[0.33,25],biwakoounamazu:[0.37,44],tachiuo:[0.32,5],tobiuo:[0.87,-60]})[species];
- const scullBeats=({harisenbon:2,minokasago:1,matsukasauo:2})[species];
- const sculls=Boolean(scullBeats);
- const bladeWidth=sculls ? .15 : .085;
- const band=sculls ? Math.min(32,Math.max(13,.16*span)) : Math.min(15,Math.max(5,.055*span));
- const centreY=blade?target[1]*224+blade[1]:0;
- const solid=(x,y)=> y>=0 && y<224 && bytes[(448*y+x)*4+3]>100 ? 1 : 0;
-
- return phase=>{
-  const angle=phase*Math.PI/4;
-  const finStroke=sculls?Math.sin(angle*scullBeats)*(5+5*load):Math.sin(angle)*(2.8+3*load);
-  let expectedCount=0,minX=448,maxX=-1;
-  for(let dx=0;dx<448;dx++){
-   const rear=Math.min(1,Math.max(0,(cos>=0?headX-dx-.5:dx+.5-headX)/span));
-   const tail=Math.max(0,(rear-shoulder)/(1-shoulder))**profile.falloff;
-   const beat=Math.sin(angle-rear*wave);
-   const horizontal=amplitude*tail*
-    (cos*(.67*beat**2+.33*beat)+Math.sin(theta)*beat);
-   const sx=Math.round(dx-horizontal);
-   let occupied=counts[sx]||0;
-   if(occupied && blade){
-    const shift=finStroke*cos*cos*Math.max(0,1-Math.abs(rear-blade[0])/bladeWidth);
-    if(Math.abs(shift)>.5)for(let y=Math.ceil(centreY-band);y<=centreY+band;y++){
-     const v=(y-centreY)/band;
-     const from=y-Math.round(shift*(1-v*v)**2);
-     occupied+=solid(sx,from)-solid(sx,y);
-    }
-   }
-   if(occupied){expectedCount+=occupied;minX=Math.min(dx,minX);maxX=Math.max(dx,maxX);}
+function silhouette(ctx) {
+  const {width,height,data} = ctx.getImageData(0,0,448,224);
+  let count=0, left=width, right=-1, edge=0;
+  for (let i=3; i<data.length; i+=4) {
+    if (data[i]<=100) continue;
+    const n=(i-3)/4, x=n%width, y=Math.floor(n/width);
+    count++; left=Math.min(left,x); right=Math.max(right,x);
+    if (x<2 || x>width-3 || y<2 || y>height-3) edge++;
   }
-  return {count:expectedCount,width:maxX-minX+1};
- };
+  return {count,width:right-left+1,left,right,edge,bytes:Buffer.from(data)};
 }
-module.exports={projectedSilhouette,reference};
+
+// Lateral motion changes projected length. The mean painted column height
+// still measures whether the torso or fins have been lost along the way.
+function checkCoverage(painted,neutral,label){
+  const span=painted.width/neutral.width;
+  const area=painted.count/neutral.count;
+  const density=area/span;
+  assert.equal(painted.edge,0,label+' clears the canvas margins');
+  assert.ok(span>.75 && span<1.25,label+' projected span '+span.toFixed(3));
+  assert.ok(area>.75 && area<1.25,label+' painted area '+area.toFixed(3));
+  assert.ok(density>.82 && density<1.18,label+' mean painted column height '+density.toFixed(3));
+}
+
+// Follow the texture of each source column through the stroke. Starting the
+// signature at the first opaque pixel lets us measure both X and Y travel:
+// translating an intact tail up by 10px cannot masquerade as lateral motion.
+function columnMarks(shape) {
+  const width=448, height=224, data=shape.bytes, cols=[];
+  for (let x=shape.left; x<=shape.right; x++) {
+    let top=height, bottom=-1, hash=2166136261, count=0;
+    for (let y=0; y<height; y++) {
+      const at=(y*width+x)*4;
+      if (data[at+3]<=100) continue;
+      top=Math.min(top,y); bottom=y; count++;
+      hash=Math.imul(hash^(y-top),16777619);
+      hash=Math.imul(hash^data.readUInt32LE(at),16777619);
+    }
+    if (count>=4) cols.push({x,top,key:[count,bottom-top,hash>>>0].join('/')});
+  }
+  return cols;
+}
+
+function sourceMarks(shape) {
+  const map=new Map();
+  for(const mark of columnMarks(shape)) {
+    if(!map.has(mark.key)) map.set(mark.key,[]);
+    map.get(mark.key).push(mark);
+  }
+  return map;
+}
+
+function trackColumns(shape,source,head,tail,from,to) {
+  const samples=[];
+  let considered=0;
+  for (const mark of columnMarks(shape)) {
+    const along=(mark.x-head)/(tail-head);
+    if(along<from || along>to) continue;
+    considered++;
+    const options=source.get(mark.key);
+    if(options?.length!==1) continue;
+    const original=options[0];
+    samples.push({x:mark.x-original.x,y:mark.top-original.top,sourceX:original.x});
+  }
+  return {considered,samples};
+}
+
+function quantile(values,fraction) {
+  if(!values.length) return 0;
+  const sorted=[...values].sort((a,b)=>a-b);
+  return sorted[Math.round((sorted.length-1)*fraction)];
+}
+const range=values=>Math.max(...values)-Math.min(...values);
+module.exports={reference,silhouette,checkCoverage,sourceMarks,trackColumns,quantile,range};

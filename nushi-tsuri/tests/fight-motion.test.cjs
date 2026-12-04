@@ -2,6 +2,7 @@ const currentScripts = require('./fixtures/current-game-scripts.cjs');
 const {test}=require('node:test'),assert=require('node:assert/strict'),path=require('node:path');
 const M=currentScripts.load('fish-motion'),A=require('./fixtures/current-fish-art.cjs');
 const {createCanvas,loadImage}=require('@napi-rs/canvas');
+const {reference,silhouette,checkCoverage}=require('./projected-fish-silhouette.cjs');
 const {boot,seed,read}=require('./game-harness.cjs');
 test('fight strokes are species-specific, bounded and monotonic at all presentation rates',()=>{
  assert.ok(M.fightProfile('starNushi').effort>M.fightProfile('nushi').effort);
@@ -18,22 +19,25 @@ test('fight strokes are species-specific, bounded and monotonic at all presentat
   }
  }
 });
-function pixels(ctx){const bytes=ctx.getImageData(0,0,448,224).data;let count=0,edge=0;for(let y=0;y<224;y++)for(let x=0;x<448;x++)if(bytes[(y*448+x)*4+3]){count++;if(x===0||x===447||y===0||y===223)edge++;}return {bytes:Buffer.from(bytes),count,edge};}
 test('maximum fight effort preserves every fish original, pixel volume, lips and raster cache',async()=>{
  const ctx=createCanvas(448,224).getContext('2d'),images=new Map();
  for(const [id,spec]of Object.entries(A.species)){
-  if(!images.has(spec.asset))images.set(spec.asset,await loadImage(path.join(__dirname,'..',spec.asset)));
-  const image=images.get(spec.asset);
-  A.draw(ctx,image,id,8,2,()=>image,{swimFrame:2});const defaultPixels=pixels(ctx).bytes;
-  A.draw(ctx,image,id,8,2,()=>image,{swimFrame:2,swimEffort:1});assert.deepEqual(pixels(ctx).bytes,defaultPixels,id+' default unchanged');
+  for(const src of A.assets(id))if(!images.has(src))images.set(src,await loadImage(path.join(__dirname,'..',src)));
+  const image=images.get(spec.asset),resolve=src=>images.get(src);
+  A.draw(ctx,image,id,8,2,resolve,{swimFrame:2});const defaultPixels=silhouette(ctx).bytes;
+  A.draw(ctx,image,id,8,2,resolve,{swimFrame:2,swimEffort:1});assert.deepEqual(silhouette(ctx).bytes,defaultPixels,id+' default unchanged');
   for(const heading of [0,1.5,3,4.5,6]){
-   const target=A.pose(id,7,heading).target,x=Math.round(target[0]*448)-10,y=Math.round(target[1]*224)-10;
-   A.draw(ctx,image,id,7,heading,()=>image,{swimFrame:1,swimEffort:1});
-   const base=pixels(ctx),lip=Buffer.from(ctx.getImageData(x,y,21,21).data),metrics=A.metrics();
+   const drive={swimDrive:1,swimEffort:2.8},pose=A.pose(id,7,heading,true);
+   reference.ShuFishArt.draw(ctx,image,id,7,heading,resolve,{...drive,swimFrame:0});
+   const neutral=silhouette(ctx),[u,v]=reference.ShuFishArt.fightLip(id,pose);
+   const mouth=()=>Buffer.from(ctx.getImageData(Math.floor(u*448)-4,Math.floor(v*224)-4,9,9).data);
+   const lip=mouth();
+   A.draw(ctx,image,id,7,heading,resolve,{...drive,swimFrame:1});
+   const metrics=A.metrics();
    for(const phase of [0,2,4,6]){
-    A.draw(ctx,image,id,7,heading,()=>image,{swimFrame:phase,swimEffort:2.8});const p=pixels(ctx);
-    assert.ok(Math.abs(p.count/base.count-1)<.10,id+' projected area stays within 10%');assert.equal(p.edge,0,id+' unclipped');
-    assert.deepEqual(Buffer.from(ctx.getImageData(x,y,21,21).data),lip,id+' fixed lip');
+    A.draw(ctx,image,id,7,heading,resolve,{...drive,swimFrame:phase});
+    checkCoverage(silhouette(ctx),neutral,id+'/'+heading);
+    assert.deepEqual(mouth(),lip,id+'/'+heading+' fixed registered lip');
    }
    assert.equal(A.metrics().builds,metrics.builds,'effort never rebuilds base raster');assert.equal(A.metrics().outputs,metrics.outputs);
   }

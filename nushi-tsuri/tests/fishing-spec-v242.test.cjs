@@ -127,10 +127,44 @@ test('lure travel represents equal meters per second at different cast distances
  assert.equal(short.distance,7);
 });
 
+test('a straight underwater run keeps its depth and pitch throughout the tail beats',()=>{
+ const app=fishing(),w=app.window;
+ try{
+  w.eval(`battle.f=fish.find(f=>f.id==="aosame");startFight();clearInterval(timer);stopBattleFishArt();
+    Object.assign(battle,{x:55,startX:55,y:45,startY:45,surfaceY:45,retrieval:0,pitch:0,vx:0,vy:0,
+      targetVx:2,targetVy:0,nushiWindow:null,gillWash:null,facing:1,turning:null,moodTick:0});`);
+  const run=read(w,`Array.from({length:20},()=>{
+    moveBattleFish({motion:"rush",speedX:2,speedY:1});
+    return {x:battle.x,y:battle.y,pitch:battle.pitch,stroke:battle.swimPhase};
+  })`);
+  assert.ok(run.some((p,i)=>i && p.x>run[i-1].x),'the fish travels horizontally');
+  assert.ok(new Set(run.map(p=>p.stroke)).size>12,'the fish keeps beating its tail');
+  for(const p of run){assert.equal(p.y,45);assert.equal(p.pitch,0);}
+ }finally{app.dispose();}
+});
+
+test('lure fish and bystanders swim between simulation ticks',()=>{
+ const app=fishing('gauge','lure'),w=app.window;
+ try{
+  w.eval('stopBattleFishArt(); var artNow=battle.artTickAt, artCallback; Date.now=()=>artNow; requestAnimationFrame=fn=>(artCallback=fn,9021); startBattleFishArt()');
+  const ticks=read(w,'battle.lureMotion.ticks');
+  const frames=ms=>{
+   w.eval(`artNow=battle.artTickAt+${ms};artCallback(${ms})`);
+   const main=w.document.querySelector('#battleFish');
+   return [main.dataset.artSwimFrame,...Array.from(w.document.querySelectorAll('.lure-resident'),el=>el.dataset.aquariumFrame)];
+  };
+  const early=frames(40),late=frames(90);
+  assert.ok(early.length>=2);
+  assert.equal(read(w,'battle.lureMotion.ticks'),ticks);
+  for(let i=0;i<early.length;i++)assert.notEqual(early[i],late[i]);
+  assert.deepEqual(app.errors,[]);
+ }finally{app.dispose();}
+});
+
 test('the hook follows the displayed CSS pose while the fish is moving between ticks',()=>{
  const app=fishing(),w=app.window;
  try{
-  w.eval('startFight();clearInterval(timer);finishHookReveal();Object.assign(battle,{x:60,y:55,facing:1,turning:null,mouthState:"closed",visualOffsetX:0,visualOffsetY:0,renderAngle:0,turnRoll:0});renderBattleFish()');
+  w.eval('battle.f=fish.find(f=>f.id==="tobiuo");startFight();clearInterval(timer);finishHookReveal();Object.assign(battle,{x:60,y:55,facing:1,turning:null,mouthState:"closed",visualOffsetX:0,visualOffsetY:0,renderAngle:0,turnRoll:0});renderBattleFish()');
   const scene=w.document.querySelector('#fishScene'),sprite=w.document.querySelector('#battleFish');
   scene.getBoundingClientRect=()=>({left:20,top:30,width:844,height:326});
   sprite.getBoundingClientRect=()=>({left:20+844*.44-75,top:30+326*.5-37.5,width:150,height:75});
@@ -140,8 +174,11 @@ test('the hook follows the displayed CSS pose while the fish is moving between t
    const rad=degrees*Math.PI/180,cos=Math.cos(rad),sin=Math.sin(rad),a=cos*1.2*facing,b=sin*1.2*facing,c=-sin*.8,d=cos*.8;
    w.DOMMatrix=class{constructor(){Object.assign(this,{a,b,c,d});}};
    const data=read(w,'({actual:battleMouthAndHook(),target:battleMouthAndHook(false),profile:fishMouthProfiles[battle.f.id]})'),p=data.profile;
-   const x=844*.44+a*p.x*150+c*p.y*75-facing*cos*p.inset-sin*p.drop;
-   const y=326*.5+b*p.x*150+d*p.y*75-facing*sin*p.inset+cos*p.drop;
+   const art = w.ShuFishArt;
+   const lip = art.fightLip('tobiuo',art.pose('tobiuo',8,0,true));
+   const dx = lip[0]-.5, dy = lip[1]-.5, outward = facing*dx/art.headOffset;
+   const x=844*.44+a*dx*150+c*dy*75-outward*cos*p.inset-sin*p.drop;
+   const y=326*.5+b*dx*150+d*dy*75-outward*sin*p.inset+cos*p.drop;
    assert.ok(Math.abs(data.actual.rootX*844/1000-x)<1e-6);
    assert.ok(Math.abs(data.actual.rootY*326/500-y)<1e-6);
    assert.ok(Math.abs(data.actual.rootX-data.target.rootX)>100,'displayed position differs from the next simulation target');

@@ -35,44 +35,33 @@ test('inspection and tank turns follow each pelagic gait while the tail continue
   assert.ok(aquarium.gait('shiira').depth<aquarium.gait('binnaga').depth);
 });
 
-test('the fight canvas shows a travelling stroke behind a stable hooked head in all seven pelagics',async()=>{
+test('the seven pelagic fight sprites sweep further laterally under load while the hooked head stays registered',async()=>{
   const path=require('node:path');
   const {createCanvas,loadImage}=require('@napi-rs/canvas');
+  const {reference,silhouette,sourceMarks,trackColumns,quantile,range}=require('./projected-fish-silhouette.cjs');
   const art=current.load('fish-art'),ctx=createCanvas(448,224).getContext('2d');
-  const range=values=>Math.max(...values)-Math.min(...values);
   for(const id of species){
-    const image=await loadImage(path.join(__dirname,'..',art.assets(id)[0]));
-    const lip=art.pose(id,8,0).target;
-    let mouth,cruiseSweep;
+    const image=await loadImage(path.join(__dirname,'..',art.assets(id)[0])),resolve=()=>image;
+    const heading=1.5;
+    reference.ShuFishArt.draw(ctx,image,id,7,heading,resolve,{swimFrame:0,swimDrive:.85});
+    const lip=reference.ShuFishArt.fightLip(id,art.pose(id,7,heading,true));
+    const mouth=()=>Buffer.from(ctx.getImageData(Math.round(lip[0]*448)-7,Math.round(lip[1]*224)-7,15,15).data);
+    const neutral=silhouette(ctx),source=sourceMarks(neutral),originalMouth=mouth(),sweeps=[];
     for(const drive of [.12,.85]){
-      const edges=[],tailHeights=[],trunkHeights=[];
-      for(let frame=0;frame<8;frame++){
-        assert.ok(art.draw(ctx,image,id,8,frame,()=>image,{swimFrame:frame,swimDrive:drive,swimEffort:1.6}));
-        const mouthPixels=Buffer.from(ctx.getImageData(Math.round(lip[0]*448)-7,Math.round(lip[1]*224)-7,15,15).data);
-        if(!mouth)mouth=mouthPixels;
-        assert.deepEqual(mouthPixels,mouth,id+' upper lip stays hooked throughout the stroke');
-        const bytes=ctx.getImageData(0,0,448,224).data;
-        let left=448,right=-1;
-        for(let i=3;i<bytes.length;i+=4){
-          if(bytes[i]<=100)continue;
-          const x=(i>>2)%448;
-          left=Math.min(left,x);right=Math.max(right,x);
-        }
-        const heightAt=fromTail=>{
-          const x=Math.round(left+(right-left)*fromTail);
-          let sum=0,count=0;
-          for(let y=0;y<224;y++)if(bytes[(y*448+x)*4+3]>100){sum+=y;count++;}
-          return sum/count;
-        };
-        edges.push(left);tailHeights.push(heightAt(.17));trunkHeights.push(heightAt(.35));
+      const edges=[],motion=[];
+      for(let frame=0;frame<16;frame++){
+        assert.ok(art.draw(ctx,image,id,7,heading,resolve,{swimFrame:frame/2,swimDrive:drive,swimEffort:1.6}));
+        assert.deepEqual(mouth(),originalMouth,id+' upper lip holds the hook through the stroke');
+        const painted=silhouette(ctx),track=trackColumns(painted,source,lip[0]*448,neutral.left,.62,1.35);
+        assert.ok(track.samples.length>10,id+' same markings found behind the head');
+        assert.ok(track.samples.every(mark=>mark.y===0),id+' caudal marks stay level');
+        edges.push(painted.left);
+        motion.push(quantile(track.samples.map(mark=>mark.x),.5));
       }
-      // These distances are on the unscaled 448px sprite. Only a fraction
-      // reaches the phone display, so a one-pixel change isn't a visible beat.
-      assert.ok(range(edges)>=12 && range(trunkHeights)>=8,id+' body flex and tail foreshortening');
-      const sweep=range(tailHeights);
-      if(drive===.12)cruiseSweep=sweep;
-      else assert.ok(sweep>cruiseSweep*1.25 && sweep>27,id+' accelerates its stroke under load');
+      assert.ok(range(edges)>=12,id+' visible sweep on the 448px sprite');
+      sweeps.push(range(motion));
     }
+    assert.ok(sweeps[1]>=20 && sweeps[1]>sweeps[0]*1.25,id+' tail markings travel further under load '+sweeps);
   }
 });
 

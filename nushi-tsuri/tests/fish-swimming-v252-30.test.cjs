@@ -4,11 +4,12 @@ const {test}=require('node:test'),assert=require('node:assert/strict'),path=requ
 const {createCanvas,loadImage}=require('@napi-rs/canvas');
 const A=require('./fixtures/current-fish-art.cjs'),M=currentScripts.load('fish-motion'),L=currentScripts.load('aquarium-life');
 const all={...A.species,...A.aquarium};
-const {projectedSilhouette,reference}=require('./projected-fish-silhouette.cjs');
-function shape(ctx){
- const px=ctx.getImageData(0,0,448,224).data;let count=0,left=448,right=0,edge=0;
- for(let n=0;n<448*224;n++)if(px[n*4+3]>100){const x=n%448,y=Math.floor(n/448);count++;left=Math.min(left,x);right=Math.max(right,x);if(x<2||x>445||y<2||y>221)edge++;}
- return {count,width:right-left+1,edge,bytes:Buffer.from(px)};
+const {reference,silhouette:shape,checkCoverage,sourceMarks,trackColumns,quantile,range}=require('./projected-fish-silhouette.cjs');
+async function artwork(id,images=new Map()){
+ for(const src of A.assets(id)){
+  if(!images.has(src))images.set(src,await loadImage(path.join(__dirname,'..',src)));
+ }
+ return {image:images.get(all[id].asset),resolve:src=>images.get(src)};
 }
 test('all catalogued species have cosmetic profiles and every aquarium variant inherits its species style',()=>{
  const variants={oomejirozameOrange:'oomejirozame',tanagoGold:'tanago',raigyoAlbino:'raigyo',
@@ -36,30 +37,34 @@ test('continuous individual swimming has equal elapsed poses at 10, 20, 30, 60 a
  const poses=L.layout(fish,[{id:'moroko',max:3000}],720,350,1,()=>2).poses;
  assert.equal(new Set(poses.map(p=>p.swimFrame)).size,6,'individuals do not beat in lockstep');
 });
-test('all originals keep body volume, pixel count, fixed lips and exact projected width throughout swimming and turns',async()=>{
+test('all originals retain the authored silhouette, clear canvas margins and fixed lips through every swimming angle',async()=>{
  const images=new Map(),ctx=createCanvas(448,224).getContext('2d');
- for(const [id,spec]of Object.entries(all)){
-  if(!images.has(spec.asset))images.set(spec.asset,await loadImage(path.join(__dirname,'..',spec.asset)));
-  const image=images.get(spec.asset),resolve=()=>image;
+ for(const id of Object.keys(all)){
+  const {image,resolve}=await artwork(id,images);
   for(const heading of [0,.125,1.25,2.5,3,3.5,4.75,5.875,6]){
-   let first,lip;const target=A.pose(id,7,heading).target,x=Math.round(target[0]*448)-10,y=Math.round(target[1]*224)-10;
-   const projected=projectedSilhouette(ctx,image,id,7,heading,resolve);
-   // The ribbonfish and deep-bodied bitterling turn edge-on. Check their
-   // narrow authored silhouettes against the projected area at the same yaw.
-   const edgeOnBody=id==='tachiuo'||id==='kanehira';
-   const minArea=edgeOnBody?Math.max(2000,projected(0).count*.85):3500;
+   reference.ShuFishArt.draw(ctx,image,id,7,heading,resolve,{swimFrame:0});
+   const neutral=shape(ctx),marks=sourceMarks(neutral),target=A.pose(id,7,heading).target;
+   const x=Math.round(target[0]*448)-10,y=Math.round(target[1]*224)-10;
+   const lip=Buffer.from(ctx.getImageData(x,y,21,21).data),label=id+'/'+heading;
+   const minArea=id==='tachiuo'||id==='kanehira'?2000:3500;
+   assert.ok(neutral.count>minArea,label+' authored base has a complete body');
+   let first,animated=false;
    for(const phase of [0,.1,2,4,6,7.9,8]){
     assert.equal(A.draw(ctx,image,id,7,heading,resolve,{swimFrame:phase}),true);
     const s=shape(ctx),head=Buffer.from(ctx.getImageData(x,y,21,21).data);
-    assert.ok(s.count>minArea,id+'/'+heading+' complete');assert.equal(s.edge,0,id+'/'+heading+' unclipped');
-    const expected=projected(phase);
-    assert.equal(s.count,expected.count,id+'/'+heading+' exact projected pixel count');
-    assert.equal(s.width,expected.width,id+'/'+heading+' exact projected width');
-    if(!first){first=s;lip=head;}else{
-     assert.deepEqual(head,lip,id+'/'+heading+' lip and hook stable');
+    checkCoverage(s,neutral,label);
+    assert.ok(s.count>=minArea,label+' body remains complete');
+    assert.deepEqual(head,lip,label+' lip and hook match the authored pixels');
+    if(phase===2 || phase===6){
+     const {samples}=trackColumns(s,marks,0,448,0,1);
+     assert.ok(samples.length>=8,label+' retains measurable original markings');
+     assert.ok(samples.every((p,i)=>i===0 || p.sourceX>=samples[i-1].sourceX),label+' preserves the order of the original markings');
     }
-    if(phase===8)assert.deepEqual(s.bytes,first.bytes,id+'/'+heading+' wraps without resetting shape');
+    if(phase===0)first=s.bytes;
+    else if(!s.bytes.equals(first))animated=true;
+    if(phase===8)assert.ok(s.bytes.equals(first),label+' wraps without resetting shape');
    }
+   if(id!=='tenagaebi' && id!=='zarigani')assert.ok(animated,label+' continues swimming at this angle');
   }
  }
 });
@@ -92,89 +97,63 @@ test('side swimming and turn endpoints share identical pixels, including the mir
  }
 });
 
-test('side strokes carry intact source columns while the face stays fixed',async()=>{
- const ctx=createCanvas(448,224).getContext('2d');
- function columns(allowLift){
-  const bytes=Buffer.from(ctx.getImageData(0,0,448,224).data);
-  return Array.from({length:448},(_,x)=>{
-   const column=Buffer.alloc(224*4);
-   for(let y=0;y<224;y++)column.writeUInt32LE(bytes.readUInt32LE((448*y+x)*4),y*4);
-   let top=0,bottom=224;
-   if(allowLift){
-    while(top<bottom && !column[4*top+3])top++;
-    while(bottom>top && !column[4*(bottom-1)+3])bottom--;
+test('authored body markings travel horizontally in tank and fight, including through the head-on turn',async()=>{
+ const ctx=createCanvas(448,224).getContext('2d'),images=new Map();
+ for(const id of ['moroko','koi','bass','hirame','starNushi','unagi','utsubo','aosame']){
+  const {image,resolve}=await artwork(id,images);
+  for(const heading of [0,1.5,3,4.5,6])for(const motion of [{},{swimDrive:.85,swimEffort:1.6}]){
+   reference.ShuFishArt.draw(ctx,image,id,7,heading,resolve,{...motion,swimFrame:0});
+   const neutral=shape(ctx),marks=sourceMarks(neutral);
+   const head=A.pose(id,7,heading).target[0]*448,tail=heading<3?neutral.left:neutral.right;
+   const pose=A.pose(id,7,heading),lip=motion.swimDrive?reference.ShuFishArt.fightLip(id,pose):pose.target;
+   const lipX=Math.round(lip[0]*448)-7,lipY=Math.round(lip[1]*224)-7;
+   const face=()=>Buffer.from(ctx.getImageData(lipX,lipY,15,15).data);
+   const authoredFace=face(),shifts=[],edges=[];
+   const label=[id,heading,motion.swimDrive?'fight':'tank'].join('/');
+   for(let frame=0;frame<16;frame++){
+    A.draw(ctx,image,id,7,heading,resolve,{...motion,swimFrame:frame/2});
+    assert.deepEqual(face(),authoredFace,label+' anchors the head to the original artwork');
+    const painted=shape(ctx),{samples,considered}=trackColumns(painted,marks,head,tail,.62,1.35);
+    const ordered=trackColumns(painted,marks,head,tail,-Infinity,Infinity).samples;
+    assert.ok(ordered.every((p,i)=>i===0 || p.sourceX>=ordered[i-1].sourceX),label+' markings retain anatomical order');
+    assert.ok(samples.length>=3 && samples.length>=considered*.3,label+' original rear markings are legible');
+    assert.equal(quantile(samples.map(p=>Math.abs(p.y)),.9),0,label+' body markings stay on the painted row');
+    shifts.push(quantile(samples.map(p=>p.x),.5));
+    edges.push(heading<3?painted.left:painted.right);
    }
-   return column.toString('base64',top*4,bottom*4);
-  });
- }
- for(const id of ['moroko','unagi','hirame','starNushi','maanago','utsubo']){
-  const assets=new Map();
-  for(const src of A.assets(id))assets.set(src,await loadImage(path.join(__dirname,'..',src)));
-  const image=assets.get(all[id].asset),resolve=src=>assets.get(src);
-  reference.ShuFishArt.draw(ctx,image,id,7,0,resolve,{swimFrame:0});
-  const allowLift=id==='maanago'||id==='utsubo';
-  const original=columns(allowLift),head=Math.round(A.pose(id,7,0).target[0]*448);
-  const face=()=>Buffer.from(ctx.getImageData(head-20,0,448-head+20,224).data);
-  const originalFace=face();
-  const limit=Math.ceil(M.profile(id).amplitude*2.8)+1;
-  for(const phase of [0,2,4,6]){
-   A.draw(ctx,image,id,7,0,resolve,{swimFrame:phase,swimEffort:2.8});
-   const projected=columns(allowLift);
-   assert.deepEqual(face(),originalFace,id+' preserves authored head pixels');
-   let moved=0;
-   for(let x=0;x<head-20;x++){
-    if(projected[x]===original[x])continue;
-    assert.ok(original.slice(Math.max(0,x-limit),x+limit+1).includes(projected[x]),id+' exact source column');
-    moved++;
-   }
-   assert.ok(moved>0,id+' visible horizontal tail displacement');
+   assert.ok(range(shifts)>=1 && range(edges)>=3,label+' visible horizontal travel in the source markings and silhouette');
   }
  }
 });
 
-test('long fish carry a visible wave from midbody to tail in both directions and through a turn',async()=>{
- const ctx=createCanvas(448,224).getContext('2d');
- const steps=32;
- // Follow the vertical centre of the actual painted body, including markings
- // and fins, across narrow bands at three distances behind the registered lip.
- function centreY(x){
-  const {data}=ctx.getImageData(x-2,0,5,224);
-  let sum=0,count=0;
-  for(let p=0;p<data.length;p+=4)if(data[p+3]>100){sum+=Math.floor(p/20);count++;}
-  assert.ok(count>0,'sample intersects the fish');
-  return sum/count;
- }
- function stroke(trace){
-  let sine=0,cosine=0;
-  trace.forEach((y,step)=>{
-   const angle=step*2*Math.PI/steps;
-   sine+=y*Math.sin(angle);cosine+=y*Math.cos(angle);
-  });
-  return {range:Math.max(...trace)-Math.min(...trace),lag:Math.atan2(-cosine,sine)};
- }
+test('a lateral wave reaches successive painted bands of long-bodied fish in either direction',async()=>{
+ const ctx=createCanvas(448,224).getContext('2d'),images=new Map();
  for(const id of ['maanago','utsubo','dojo','dojoAlbino','gonzui']){
-  const images=new Map();
-  for(const src of A.assets(id))images.set(src,await loadImage(path.join(__dirname,'..',src)));
-  const resolve=src=>images.get(src),image=resolve(all[id].asset);
-  for(const heading of [0,1.25,4.75,6]){
-   const draw=swimFrame=>A.draw(ctx,image,id,7,heading,resolve,{swimFrame});
-   draw(0);
-   const {bytes}=shape(ctx),lip=A.pose(id,7,heading).target[0]*448;
-   let tail=heading<3?448:0;
-   for(let pixel=0;pixel<448*224;pixel++)if(bytes[pixel*4+3]>100)
-    tail=heading<3?Math.min(tail,pixel%448):Math.max(tail,pixel%448);
-   const probes=[.46,.68,.90].map(portion=>Math.round(lip+(tail-lip)*portion));
-   const traces=probes.map(()=>[]);
-   for(let step=0;step<steps;step++){
-    draw(step*8/steps);
-    probes.forEach((x,i)=>traces[i].push(centreY(x)));
+  const {image,resolve}=await artwork(id,images);
+  for(const heading of [1.25,4.75]){
+   reference.ShuFishArt.draw(ctx,image,id,7,heading,resolve,{swimFrame:0});
+   const neutral=shape(ctx),marks=sourceMarks(neutral),head=A.pose(id,7,heading).target[0]*448;
+   const tail=heading<3?neutral.left:neutral.right,bands=[.5,.7,.9],traces=bands.map(()=>[]);
+   for(let step=0;step<16;step++){
+    A.draw(ctx,image,id,7,heading,resolve,{swimFrame:step/2});
+    const {samples}=trackColumns(shape(ctx),marks,head,tail,.2,1.4);
+    for(const [i,band] of bands.entries()){
+     const marked=samples.filter(p=>Math.abs((p.sourceX-head)/(tail-head)-band)<.065);
+     assert.ok(marked.length>=2,id+' original markings visible at '+band);
+     assert.ok(marked.every(mark=>mark.y===0),id+' spine stays in the horizontal plane at band '+band);
+     traces[i].push(quantile(marked.map(p=>p.x),.5));
+    }
    }
-   const strokes=traces.map(stroke),label=id+' heading '+heading;
-   assert.ok(strokes[0].range>3 && strokes[2].range>18,label+' bends at its centre and tail');
-   for(let i=1;i<strokes.length;i++){
-    assert.ok(strokes[i].range>strokes[i-1].range,label+' stronger toward the tail');
-    const lag=(strokes[i].lag-strokes[i-1].lag+2*Math.PI)%(2*Math.PI);
-    assert.ok(lag>.65 && lag<2.5,label+' crest advances to the next band');
+   const [middle,rear,tip]=traces.map(range),label=id+'/'+heading;
+   assert.ok(middle>=1 && rear>middle && tip>rear,label+' stroke grows down the spine '+[middle,rear,tip]);
+   // Independently recover the beat from the moving markings. Adjacent bands
+   // must peak at successively later phases rather than moving as a rigid tail.
+   const lag=trace=>Math.atan2(trace.reduce((sum,x,i)=>sum+x*Math.sin(i*Math.PI/8),0),
+     trace.reduce((sum,x,i)=>sum+x*Math.cos(i*Math.PI/8),0));
+   const peaks=traces.map(lag);
+   for(let i=1;i<peaks.length;i++){
+    const advance=(peaks[i]-peaks[i-1]+2*Math.PI)%(2*Math.PI);
+    assert.ok(advance>.25 && advance<2.8,label+' crest progresses across band '+i+': '+advance);
    }
   }
  }
