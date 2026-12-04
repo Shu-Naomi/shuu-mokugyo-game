@@ -3,7 +3,8 @@ const currentScripts = require('./fixtures/current-game-scripts.cjs');
 const fs=require('node:fs'),path=require('node:path'),{createHash}=require('node:crypto');
 const base='https://shu-naomi.github.io/shuu-mokugyo-game/nushi-tsuri/',root=path.resolve(__dirname,'..');
 const M=currentScripts.load('mountain-region');
-const files=['index.html',currentScripts.file('mountain-region'),currentScripts.file('world-life'),'sw.js',M.regions.mountainMarsh.asset];
+const files=['index.html',currentScripts.file('mountain-region'),currentScripts.file('world-life'),currentScripts.file('field-guide'),'sw.js',
+ M.regions.mountainMarsh.asset,M.regions.wetland.overlay.asset];
 const sha=data=>createHash('sha256').update(data).digest('hex');
 (async()=>{
  const pending=new Map(files.map(file=>[file,sha(fs.readFileSync(path.join(root,file)))])),deadline=Date.now()+8*60*1000;

@@ -1,7 +1,7 @@
 // Keep this release suffix, the HUD badge, and the index.html registration in sync.
-const CACHE_NAME = "nushi-tsuri-v252-lateral-swimming-252-114";
+const CACHE_NAME = "nushi-tsuri-v252-wetland-paths-252-115";
 
-importScripts("./village-precache-252-114.js");
+importScripts("./village-precache-252-115.js");
 const CORE_ASSETS = [
   ...self.SHU_VILLAGE_PRECACHE,
   "./assets/dan-lane-obstacles-252-104.webp",
@@ -124,9 +124,9 @@ const CORE_ASSETS = [
   "./assets/fish-bluegill-v246.png",
   "./assets/fish-aburahaya-v246.png",
   "./assets/fish-magochi-v246.png",
-  "./field-guide.js?v=252-55",
+  "./field-guide-252-115.js?v=252-115",
   "./field-guide.css?v=248-2",
-  "./world-life-252-101.js?v=252-101",
+  "./world-life-252-115.js?v=252-115",
   "./fish-additions-252-112.js?v=252-112",
   "./assets/fish-kawamutsu-v238.png",
   "./assets/fish-herabuna-v238.png",
@@ -145,7 +145,7 @@ const CORE_ASSETS = [
   "./catch-memories.css?v=229-1",
   "./assets/wetland-cast-v227.png",
   "./assets/wetland-world-v227.png",
-  "./assets/wetland-trail-edges.webp",
+  "./assets/wetland-trail-edges-252-115.webp",
   "./assets/fish-tanago-v227.png",
   "./assets/fish-motsugo-v227.png",
   "./assets/fish-medaka-v227.png",
@@ -189,7 +189,7 @@ const CORE_ASSETS = [
   "./nushi-presentation-252-114.js?v=252-114",
   "./assets/nushi-open-water-v245.webp",
   "./coast-voyage-252-101.js?v=252-101",
-  "./mountain-region-252-106.js?v=252-106",
+  "./mountain-region-252-115.js?v=252-115",
   "./assets/hoshimi-bridge-upstream-252-107.webp",
   "./assets/hoshimi-bridge-downstream-252-107.webp",
   "./regional-nushi-252-98.js?v=252-98",
