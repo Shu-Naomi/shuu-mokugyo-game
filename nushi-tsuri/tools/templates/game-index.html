@@ -6659,7 +6659,7 @@
     </section>
     <section id="game" class="screen game">
       <header class="hud">
-        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-113</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
+        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-114</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
         ><span id="weather" class="hud-weather" role="status" aria-label="今日の天気：晴れ">晴れ</span><span><span class="ui-inline-art" data-ui-art="ui:coin" aria-hidden="true"></span> <b id="money">300</b>円</span
         ><span><i id="hudBaitArt" aria-hidden="true"></i><b id="bait">5</b></span
         ><span id="boatHud" hidden></span><span class="grow"><span class="ui-inline-art" data-ui-art="extra:fishingRod" aria-hidden="true"></span> <b id="rod">竹の竿</b></span
@@ -7612,15 +7612,15 @@
     <script src="pet-notebook.js?v=252-27"></script>
     <script src="pet-life-252-111.js?v=252-111"></script>
     <script src="fish-motion-252-112.js?v=252-112"></script>
-    <script src="aquarium-life-252-113.js?v=252-113"></script>
+    <script src="aquarium-life-252-114.js?v=252-114"></script>
     <script src="compact-ui-252-108.js?v=252-108"></script>
-    <script src="pet-life-ui-252-111.js?v=252-111"></script>
+    <script src="pet-life-ui-252-114.js?v=252-114"></script>
     <script src="village-fish-cards.js?v=252-84"></script>
     <script src="village-fish-race-252-104.js?v=252-104"></script>
     <script src="tackle-balance-252-98.js?v=252-98"></script>
     <script src="fishing-duel-252-112.js?v=252-112"></script>
     <script src="underwater-camera.js?v=246-1"></script>
-    <script src="nushi-presentation.js?v=252-75"></script>
+    <script src="nushi-presentation-252-114.js?v=252-114"></script>
     <script src="catch-memories.js?v=229-1"></script>
     <section id="offshoreFerry" class="modal" role="dialog" aria-modal="true" aria-labelledby="offshoreFerryTitle">
       <div class="ferry-window"><h2 id="offshoreFerryTitle">漁師の渡し船 · 潮風島</h2>
@@ -7652,7 +7652,7 @@
     <script src="nushi-atlas.js?v=202-1"></script>
     <script src="fish-additions-252-112.js?v=252-112"></script>
     <script src="fish-correspondence-252-103.js?v=252-103"></script>
-    <script src="fish-art-252-112.js?v=252-112"></script>
+    <script src="fish-art-252-114.js?v=252-114"></script>
     <script src="tackle-art.js?v=252-82"></script>
     <script src="item-art.js?v=252-28"></script>
     <script src="item-object-art.js?v=252-28"></script>
@@ -17468,7 +17468,7 @@
         const turnEase = turning * turning * (3 - 2 * turning);
         const yaw = Math.PI * (direction > 0 ? turnEase : 1 - turnEase);
         const y = (bottomDweller ? 64 : 46) + swim.depth * 30 +
-          Math.sin(elapsed * Math.PI / 9) * (bottomDweller ? .8 : 1.25) * Math.min(1, swim.bob);
+          100 * ShuAquariumLife.cruiseDepthOffset(swim, x / 100);
         return { x, y, ...ShuAquariumLife.orientation(yaw), width, bottomDweller };
       }
       function prepareAquariumFish(id) {
@@ -21864,6 +21864,9 @@
         // Zoom about the displayed spoon, including its short-viewport depth clamp.
         world.style.transformOrigin = `${spoonX}% ${spoonY}%`;
         world.classList.toggle("lure-focused", focused);
+        drawLureResidents(motion, motion.ticks);
+      }
+      function drawLureResidents(motion, tick) {
         const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
         for (const sprite of $("#lureResidents").children) {
           const index = Number(sprite.dataset.residentIndex);
@@ -21873,9 +21876,9 @@
           const yaw = Math.acos(Math.max(-1, Math.min(1, reduced ? resident.facing : resident.heading)));
           const pose = ShuAquariumLife.orientation(yaw);
           sprite.style.transform = `translate(-50%, -50%) scaleX(${pose.flip})`;
-          const swimFrame = reduced ? 0 : Math.floor(ShuFishMotion.phase(
-            resident.id, motion.ticks * .12, ShuAquariumLife.gait(resident.id).speed, false, index,
-          ));
+          const swimFrame = reduced ? 0 : ShuFishMotion.phase(
+            resident.id, tick * .12, ShuAquariumLife.gait(resident.id).speed, false, index,
+          );
           drawAquariumSprite(sprite, resident.id, swimFrame, pose);
         }
       }
@@ -22743,7 +22746,6 @@
             setFishCourse(mood);
           }
         } else if (mood.motion === "flutter") {
-          if (battle.moodTick % 2 === 0) battle.motionY *= -1;
           if (battle.moodTick % 9 === 0) battle.motionX *= -1;
           if (battle.moodTick % 2 === 0) setFishCourse(mood);
         } else if (mood.motion === "heavy") {
@@ -22773,7 +22775,6 @@
           setFishCourse(mood);
         } else if (mood.motion === "rest") {
           setFishCourse(mood);
-          battle.targetVy += Math.sin(battle.swimTick * 0.42) * 0.08;
         }
         const bounds = fishSwimBounds();
         const turnMarginX = Math.max(3, Math.abs(battle.vx) * 2);
@@ -22812,7 +22813,6 @@
         if(escape){
           battle.escapeSpeed=ShuFishing.escapePace(battle,mood);
           battle.targetVx=mood.motion==="tailflip"?Math.max(0,battle.targetVx):battle.escapeSpeed;battle.motionX=1;
-          battle.targetVy+=Math.sin(battle.moodTick*1.05*rhythm.tempo)*rhythm.shake*.85;
         }else battle.escapeSpeed=0;
         battle.vx += (battle.targetVx - battle.vx) * acceleration;
         battle.vy += (battle.targetVy - battle.vy) * acceleration;
@@ -23645,6 +23645,12 @@
             if(now-battleArtLastPaintAt>=32){
               battleArtLastPaintAt=now;
               if(["fight","escape"].includes(battle.phase))renderBattleFish();
+              if(battle.method==="lure" && ["lure","interest","bite"].includes(battle.phase)
+                && !matchMedia("(prefers-reduced-motion: reduce)").matches){
+                const tickFraction=clampBattle((Date.now()-battle.artTickAt)/120,0,1);
+                drawLureResidents(battle.lureMotion,battle.lureMotion.ticks+tickFraction);
+                renderBattleFish();
+              }
               if (battle.phase === "landing") {
                 if (battle.landingArtStartedAt !== undefined) {
                   const id = battle.f.id;
@@ -25949,7 +25955,7 @@
       setInterval(advancePetSceneFrame, 60);
       setInterval(advanceDogCareScene, 60);
       if (new URLSearchParams(location.search).get("villageReference") !== "1" && "serviceWorker" in navigator)
-        navigator.serviceWorker.register("./sw.js?v=252-113").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=252-114").catch(() => {});
 
       worldLife=ShuWorldLife.create({map:$('#map'),state:()=>s,environment:gameSceneryEnvironment,
         visible:()=>!villageSaveSuspended&&!document.hidden&&!playerHomeIsActive()&&!battle&&!document.querySelector('.modal.open')&&$('#game').classList.contains('active'),walkable:isWalkableWorld});

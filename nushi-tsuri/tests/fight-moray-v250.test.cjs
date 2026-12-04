@@ -46,16 +46,21 @@ for(const id of ['utsubo','hiramasa','kanpachi'])test('giant sea fish can be lan
 test('moray waves travel along the body while the face stays fixed and each projected outline matches the original artwork',async()=>{
  const image=await loadImage(path.join(__dirname,'..',A.species.utsubo.asset)),ctx=createCanvas(448,224).getContext('2d');
  const hashes=new Set(),heads=[];
- const projected=require('./projected-fish-silhouette.cjs').projectedSilhouette(ctx,image,'utsubo',8,0,()=>image);
+ const {reference,silhouette,sourceMarks,trackColumns,quantile,range}=require('./projected-fish-silhouette.cjs');
+ reference.ShuFishArt.draw(ctx,image,'utsubo',8,0,()=>image,{swimFrame:0});
+ const neutral=silhouette(ctx),source=sourceMarks(neutral),lateral=[];
  for(const frame of [0,1,2,3,4,5,6,7]){
   A.draw(ctx,image,'utsubo',8,frame,()=>image,{swimFrame:frame});
   const head=A.pose('utsubo',8,frame).target;
   heads.push(Buffer.from(ctx.getImageData(Math.round(head[0]*448)-10,Math.round(head[1]*224)-10,21,21).data));
-  const px=ctx.getImageData(0,0,448,224).data;let count=0,min=448,max=0;
-  for(let i=0;i<448*224;i++)if(px[i*4+3]>100){count++;min=Math.min(min,i%448);max=Math.max(max,i%448);assert.ok(i%448>=2&&i%448<=445&&i/448>=2&&i/448<222);}
-  assert.deepEqual({count,width:max-min+1},projected(frame));
-  hashes.add(createHash('sha256').update(px).digest('hex'));
+  const painted=silhouette(ctx),track=trackColumns(painted,source,head[0]*448,neutral.left,.62,1.35);
+  assert.equal(painted.edge,0);
+  assert.ok(Math.abs(painted.count/neutral.count-1)<.13,'moray preserves the authored mass through the beat');
+  assert.ok(track.samples.length>20 && track.samples.every(mark=>mark.y===0),'intact tail markings stay level');
+  lateral.push(quantile(track.samples.map(mark=>mark.x),.5));
+  hashes.add(createHash('sha256').update(painted.bytes).digest('hex'));
  }
+ assert.ok(range(lateral)>=7,'visible lateral motion while the head remains fixed');
  assert.equal(hashes.size,8);
  for(const head of heads)assert.deepEqual(head,heads[0],'only the trailing body should undulate');
  for(const jaw of [0,1,2]){

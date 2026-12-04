@@ -1,7 +1,7 @@
 const currentScripts = require('./fixtures/current-game-scripts.cjs');
 const {test}=require('node:test'),assert=require('node:assert/strict'),path=require('node:path');
 const {createCanvas,loadImage}=require('@napi-rs/canvas');
-const P=require('../nushi-presentation.js'),F=currentScripts.load('fishing-duel'),Art=require('./fixtures/current-fish-art.cjs'),Camera=require('../underwater-camera.js');
+const P=currentScripts.load('nushi-presentation'),F=currentScripts.load('fishing-duel'),Art=require('./fixtures/current-fish-art.cjs'),Camera=require('../underwater-camera.js');
 const {boot,seed,read}=require('./game-harness.cjs');
 
 test('open water covers both phone and desktop screens and scrolls in both directions without holes',async()=>{
@@ -47,7 +47,9 @@ test('camera follows an energetic escape for several seconds; delayed ticks cann
  const escape=P.createEscape(1000,{x:91,y:61,facing:-1});let pose=P.advanceEscape(escape,61000);
  assert.equal(pose.elapsed,120);assert.equal(pose.done,false);
  const xs=[],speeds=[];for(let i=1;i<=35;i++){
+  const previousDepth=pose.y;
   pose=P.advanceEscape(escape,61000+i*120);xs.push(pose.x);speeds.push(pose.speed);
+  assert.ok(pose.y<=previousDepth && pose.y>=43,'glides into its escape lane without bobbing');
   if(pose.elapsed>=600&&pose.elapsed<3300){assert.equal(pose.caption,'魚は元気よく泳いで行った');assert.ok(pose.x>60&&pose.x<86);}
  }
  assert.equal(pose.done,true);assert.ok(xs.at(-1)>100);assert.ok(Math.max(...speeds)-Math.min(...speeds)>1);
