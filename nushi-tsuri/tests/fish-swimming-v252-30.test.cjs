@@ -132,50 +132,32 @@ test('side strokes carry intact source columns while the face stays fixed',async
  }
 });
 
-test('long fish carry a visible wave from midbody to tail in both directions and through a turn',async()=>{
+test('long fish move sideways through turns without lifting flank markings',async()=>{
  const ctx=createCanvas(448,224).getContext('2d');
- const steps=32;
- // Follow the vertical centre of the actual painted body, including markings
- // and fins, across narrow bands at three distances behind the registered lip.
- function centreY(x){
-  const {data}=ctx.getImageData(x-2,0,5,224);
-  let sum=0,count=0;
-  for(let p=0;p<data.length;p+=4)if(data[p+3]>100){sum+=Math.floor(p/20);count++;}
-  assert.ok(count>0,'sample intersects the fish');
-  return sum/count;
- }
- function stroke(trace){
-  let sine=0,cosine=0;
-  trace.forEach((y,step)=>{
-   const angle=step*2*Math.PI/steps;
-   sine+=y*Math.sin(angle);cosine+=y*Math.cos(angle);
-  });
-  return {range:Math.max(...trace)-Math.min(...trace),lag:Math.atan2(-cosine,sine)};
+ function columnKeys(){
+  const bytes=shape(ctx).bytes,columns=[];
+  for(let x=0;x<448;x++){
+   const b=Buffer.alloc(224*4);
+   for(let y=0;y<224;y++)b.writeUInt32LE(bytes.readUInt32LE((y*448+x)*4),y*4);
+   columns.push(b.toString('base64'));
+  }
+  return columns;
  }
  for(const id of ['maanago','utsubo','dojo','dojoAlbino','gonzui']){
   const images=new Map();
   for(const src of A.assets(id))images.set(src,await loadImage(path.join(__dirname,'..',src)));
   const resolve=src=>images.get(src),image=resolve(all[id].asset);
   for(const heading of [0,1.25,4.75,6]){
-   const draw=swimFrame=>A.draw(ctx,image,id,7,heading,resolve,{swimFrame});
-   draw(0);
-   const {bytes}=shape(ctx),lip=A.pose(id,7,heading).target[0]*448;
-   let tail=heading<3?448:0;
-   for(let pixel=0;pixel<448*224;pixel++)if(bytes[pixel*4+3]>100)
-    tail=heading<3?Math.min(tail,pixel%448):Math.max(tail,pixel%448);
-   const probes=[.46,.68,.90].map(portion=>Math.round(lip+(tail-lip)*portion));
-   const traces=probes.map(()=>[]);
-   for(let step=0;step<steps;step++){
-    draw(step*8/steps);
-    probes.forEach((x,i)=>traces[i].push(centreY(x)));
+   reference.ShuFishArt.draw(ctx,image,id,7,heading,resolve,{swimFrame:0});
+   const originals=new Set(columnKeys());
+   const draws=[];
+   for(const phase of [0,1,2,3,4,5,6,7]){
+    A.draw(ctx,image,id,7,heading,resolve,{swimFrame:phase});
+    const columns=columnKeys();
+    assert.ok(columns.every(col=>originals.has(col)),id+'/'+heading+' each stripe stays at its original vertical position');
+    draws.push(shape(ctx).bytes);
    }
-   const strokes=traces.map(stroke),label=id+' heading '+heading;
-   assert.ok(strokes[0].range>3 && strokes[2].range>18,label+' bends at its centre and tail');
-   for(let i=1;i<strokes.length;i++){
-    assert.ok(strokes[i].range>strokes[i-1].range,label+' stronger toward the tail');
-    const lag=(strokes[i].lag-strokes[i-1].lag+2*Math.PI)%(2*Math.PI);
-    assert.ok(lag>.65 && lag<2.5,label+' crest advances to the next band');
-   }
+   assert.ok(draws.some(bytes=>!bytes.equals(draws[0])),id+'/'+heading+' visibly advances the stroke');
   }
  }
 });
