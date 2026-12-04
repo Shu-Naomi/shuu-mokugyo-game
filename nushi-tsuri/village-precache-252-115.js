@@ -48,7 +48,7 @@ self.SHU_VILLAGE_PRECACHE = [
   "./coast-voyage-252-101.js?v=252-101&sha256=52ef6a638410e5862e8f6836d818b2d55d2dac11097daeaacab1c1207f986fa0",
   "./shiokakure.js?v=252-78&sha256=103d09c383e77c347a4b55a0fdf46800599a142aff2f726771d7ed42e6667a93",
   "./offshore-island-252-101.js?v=252-101&sha256=3016b62a9105bcf20dd4feea01eef06789413d04f783e7660611ddd6c63bb075",
-  "./world-life-252-115.js?v=252-115&sha256=8d600c04aa626cd7a01ed1a57b6e1f5b569ab488b7640d3b460b8043dc85f71d",
+  "./world-life-252-115.js?v=252-115&sha256=630aad543ae1d76d0646a6b2de1e06d5d711e48faba27c28cea9a0a568b76d8d",
   "./mandy-cat-252-98.js?v=252-98&sha256=638069e0176ebf88b1f48bf852e82cc9419fcad2e283f8cb1830acec0363752c",
   "./field-guide-252-115.js?v=252-115&sha256=5bcc0c116fa078f03e94036d4c9f4e75029b79fccdde213fd2ea8aa9b6bd77e6",
   "./rural-canals-252-101.js?v=252-101&sha256=450f928d02d0cdb04bf760046e031bc0d030a70e9b8f485da76d5b79bd595159",
@@ -87,9 +87,9 @@ self.SHU_VILLAGE_PRECACHE = [
   "./assets/village-reference-254a6ea78adbef4f.png"
 ];
 self.SHU_VILLAGE_ENTRY = "./release-252-115.html";
-self.SHU_VILLAGE_BUILD = "8e438a186bbefcf020968348ea836955cb81667e33c229a98264ebc03749a7fb";
+self.SHU_VILLAGE_BUILD = "dfaaa54612a4e9be94a15f0cbc5a6834ae729a61764a4456940661c84f32ef35";
 self.SHU_VILLAGE_DIGESTS = {
-  "index.html": "bfe17b8c7656ea3765a2e32d15541c537c12b6f5227a4d07c330c2f392586fd8",
+  "index.html": "d0339bd4ea04f19af7ffd0866c4040df637eebee602d1c82cbdb162094f15246",
   "item-categories.css": "11df933b17adb72198f12fa6ff27f68b3cfaba9c2909e8c35584cb43f2f6b89c",
   "pixel-scenes.css": "9257fc29b5175bdd44965c3703c170a9c7e432093f502dff4c6ad7c1ed5587d6",
   "field-guide.css": "2d5b1ac4cfb4135b1d6c3e7af278df5efffabd54e3140e24fa16b07a3190664d",
@@ -137,7 +137,7 @@ self.SHU_VILLAGE_DIGESTS = {
   "coast-voyage-252-101.js": "52ef6a638410e5862e8f6836d818b2d55d2dac11097daeaacab1c1207f986fa0",
   "shiokakure.js": "103d09c383e77c347a4b55a0fdf46800599a142aff2f726771d7ed42e6667a93",
   "offshore-island-252-101.js": "3016b62a9105bcf20dd4feea01eef06789413d04f783e7660611ddd6c63bb075",
-  "world-life-252-115.js": "8d600c04aa626cd7a01ed1a57b6e1f5b569ab488b7640d3b460b8043dc85f71d",
+  "world-life-252-115.js": "630aad543ae1d76d0646a6b2de1e06d5d711e48faba27c28cea9a0a568b76d8d",
   "mandy-cat-252-98.js": "638069e0176ebf88b1f48bf852e82cc9419fcad2e283f8cb1830acec0363752c",
   "field-guide-252-115.js": "5bcc0c116fa078f03e94036d4c9f4e75029b79fccdde213fd2ea8aa9b6bd77e6",
   "rural-canals-252-101.js": "450f928d02d0cdb04bf760046e031bc0d030a70e9b8f485da76d5b79bd595159",

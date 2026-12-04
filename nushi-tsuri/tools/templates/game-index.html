@@ -18911,10 +18911,13 @@
           0,
           Math.min(WORLD_WIDTH - viewportWorldWidth, s.x - viewportWorldWidth / 2),
         );
-        const cameraY = Math.max(
-          0,
-          Math.min(WORLD_HEIGHT - viewportWorldHeight, s.y - viewportWorldHeight / 2),
-        );
+        let viewTop = s.y - viewportWorldHeight / 2;
+        if (s.mapRegion === "wetland") {
+          const hintBottom = $("#hint").getBoundingClientRect().bottom - worldElement.getBoundingClientRect().top;
+          const topMargin = (Math.max(0, hintBottom) + 5) * WORLD_HEIGHT / mapHeight;
+          viewTop = ShuWorldLife.wetlandCameraTop(s.x, s.y, viewportWorldHeight, topMargin);
+        }
+        const cameraY = Math.max(0, Math.min(WORLD_HEIGHT - viewportWorldHeight, viewTop));
         mapElement.style.transform =
           `translate3d(${-cameraX / WORLD_SCALE_X}%, ${-cameraY / WORLD_SCALE_Y}%, 0)`;
         placeFieldFeet($("#player"),mapX,mapY);

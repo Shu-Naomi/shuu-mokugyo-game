@@ -128,6 +128,26 @@ test('both wetland facades stop movement at the wall, and each front door opens 
   }
 });
 
+test('short landscape views frame both wetland doors and ease back to normal centering', () => {
+  // World units on a landscape phone: roughly 40 of the 135 map units fit vertically.
+  const viewHeight = 40, hintMargin = 4, playerHeight = 8;
+  for (const building of Life.buildings.filter(b => b.region === 'wetland')) {
+    const footY = building.y + 2;
+    const cameraAt = x => Life.wetlandCameraTop(x,footY,viewHeight,hintMargin);
+    const farX = building.x + 30;
+    let lastTop = cameraAt(farX);
+    assert.equal(lastTop, footY-viewHeight/2, building.id + ' distant road stays centered');
+    for (let x = farX-.5; x >= building.x; x -= .5) {
+      const top = cameraAt(x);
+      assert.ok(Math.abs(top-lastTop) <= .5, building.id + ' camera jumps near x=' + x);
+      lastTop = top;
+    }
+    const roof = building.y - building.h;
+    assert.ok(roof-lastTop >= hintMargin-.01, building.id + ' sign and roof clear the hint');
+    assert.ok(footY-playerHeight >= lastTop && footY < lastTop+viewHeight, building.id + ' player stays in view');
+  }
+});
+
 for (const [place,oldX,oldY] of [['shop frontage',168,31], ['former house door',64,83]]) {
   test('a wetland save at the ' + place + ' resumes on connected dry ground', () => {
     const {boot,seed,read,saveKey} = require('./game-harness.cjs');

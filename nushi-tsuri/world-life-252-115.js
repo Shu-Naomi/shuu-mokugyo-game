@@ -41,6 +41,21 @@
   return {left:cx-halfWidth,right:cx+halfWidth,top:b.y-depth,bottom:b.y-1.5};
  }
  const solid=(x,y,region)=>buildings.some(b=>b.region===region&&rect(x,y,footprint(b)));
+ // Ease the camera up near the two large facades. Keep the doorway and
+ // player in view even when a short landscape screen cannot fit the roof.
+ function wetlandCameraTop(x,y,viewHeight,topMargin){
+  const centered=y-viewHeight/2;
+  let lift=0;
+  for(const b of buildings){
+   if(b.region!=='wetland')continue;
+   const distanceToDoor=Math.hypot(x-b.x,y-b.y);
+   const t=Math.max(0,Math.min(1,(26-distanceToDoor)/20));
+   const roofTop=b.y-b.h;
+   const needed=Math.max(0,centered+topMargin-roofTop);
+   lift=Math.max(lift,t*t*(3-2*t)*Math.min(needed,viewHeight*.28));
+  }
+  return centered-lift;
+ }
  function distance(x,y,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],length=dx*dx+dy*dy,t=length?Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/length)):0;return Math.hypot(x-a[0]-dx*t,y-a[1]-dy*t);}
  const access=(x,y,region)=>buildings.some(b=>b.region===region&&b.route.slice(1).some((p,i)=>distance(x,y,b.route[i],p)<=(region==='wetland'?3.3:1.8)));
  function nearby(state){if(state.direction!=='up')return null;return buildings.filter(b=>b.region===state.mapRegion&&Math.abs(state.x-b.x)<=3.8&&state.y>footprint(b).bottom&&state.y<=b.y+4.5).sort((a,b)=>Math.hypot(state.x-a.x,state.y-a.y)-Math.hypot(state.x-b.x,state.y-b.y))[0]||null;}
@@ -125,5 +140,5 @@
   }
   return {render,layer,dispose:()=>layer.remove()};
  }
- return {art,buildings,residents,footprint,solid,access,nearby,moveTarget,residentPose,greeting,drawBuilding,drawResident,create};
+ return {art,buildings,residents,footprint,wetlandCameraTop,solid,access,nearby,moveTarget,residentPose,greeting,drawBuilding,drawResident,create};
 });
