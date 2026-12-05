@@ -22,7 +22,17 @@ try{for(const viewport of [{width:844,height:390},{width:740,height:360}]){
  await page.evaluate(()=>{s.x=130;s.y=96;render();});await tap('#action');await page.clock.runFor(100);await page.locator('#offshoreFerry.open').waitFor();await tap('#offshoreFerryCancel');
  await page.evaluate(()=>fishAtlasImage(ShuFishArt.species.shiokakure.asset).decode());
  await tap('#menu');await tap('[data-field-menu-target="record"]');await tap('[data-fishdex-id="shiokakure"]');await page.clock.runFor(200);
- const art=async selector=>{await page.waitForFunction(q=>document.querySelector(q)?.dataset.artPaintKey?.startsWith('assets/shiokakure-fight.png|'),selector);const result=await page.locator(selector).evaluate(c=>({key:c.dataset.artPaintKey,opaque:c.getContext('2d').getImageData(0,0,c.width,c.height).data.filter((v,i)=>i%4===3&&v>100).length}));assert.ok(result.opaque>3500);return result;};
+ const art=async selector=>{
+  await page.waitForFunction(q=>{
+   const canvas=document.querySelector(q);
+   return canvas?.dataset.artSpecies==='shiokakure' && canvas.dataset.artVariant==='shiokakure' &&
+    canvas.dataset.artPaintKey?.split('|').includes('assets/shiokakure-fight.png');
+  },selector);
+  const result=await page.locator(selector).evaluate(c=>({key:c.dataset.artPaintKey,
+   opaque:c.getContext('2d').getImageData(0,0,c.width,c.height).data.filter((v,i)=>i%4===3&&v>100).length}));
+  assert.ok(result.opaque>3500);
+  return result;
+ };
  const dex=await art('#fishdexArt canvas');await shot('dex');await tap('#record [data-close]');
  await page.evaluate(()=>{const r=ShuPetLife.acquire(s,'shiokakure',petCatalog,Math.floor(s.gameMinutes/1440));if(!r.ok)throw Error(r.message);save();});
  await tap('#menu');await tap('[data-field-menu-target="items"]');await tap('#openPetAquarium');await page.clock.runFor(300);
@@ -31,7 +41,7 @@ try{for(const viewport of [{width:844,height:390},{width:740,height:360}]){
  await tap('[data-pet-action="focus-close"]');await tap('[data-pet-action="close"]');
  await page.evaluate(()=>{close();Object.assign(playerHomeState,{area:'interior',transitioning:false,...playerHomeAreaData.interior.spawns.exterior});s.homeAquariumFishId='shiokakure';render();});
  await page.clock.runFor(300);const home=await art('#homeAquariumFish canvas');await shot('home-exhibit');
- const poses=await page.evaluate(()=>{const el=document.querySelector('#homeAquariumFish');return Array.from({length:7},(_,i)=>{drawAquariumSprite(el,'shiokakure',0,{spriteMode:'turn',yaw:i*Math.PI/6,turnFrame:i});return el.querySelector('canvas').dataset.artPaintKey;});});assert.ok(poses.every(k=>k.startsWith('assets/shiokakure-fight.png|')));assert.ok(new Set(poses).size>=7);
+ const poses=await page.evaluate(()=>{const el=document.querySelector('#homeAquariumFish');return Array.from({length:7},(_,i)=>{drawAquariumSprite(el,'shiokakure',0,{spriteMode:'turn',yaw:i*Math.PI/6,turnFrame:i});return el.querySelector('canvas').dataset.artPaintKey;});});assert.ok(poses.every(k=>k?.split('|').includes('assets/shiokakure-fight.png')));assert.ok(new Set(poses).size>=7);
  await page.evaluate(()=>save());const saved=await page.evaluate(()=>JSON.stringify({caught:s.caught,pet:s.petLife}));await page.reload();await start(page,true);await page.clock.runFor(200);assert.equal(await page.evaluate(()=>JSON.stringify({caught:s.caught,pet:s.petLife})),saved);
  assert.ok(!requests.some(u=>u.includes('shiokakure.svg')));assert.deepEqual(errors,[]);assert.deepEqual(bad,[]);
  fs.writeFileSync(path.join(out,viewport.width+'-result.json'),JSON.stringify({viewport,baselineStop:[91,57],roundTrip:true,blockedWater:true,ferry:true,dex,tank,inspect,home,poses,saveReload:true,errors,bad},null,2));console.log('DISPLAY_PATHS_PASS',viewport.width);

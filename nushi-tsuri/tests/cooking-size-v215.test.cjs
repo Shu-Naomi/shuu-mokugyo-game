@@ -14,14 +14,14 @@ test('cooking and eating the big-fish meal moves the real Funa draw from 14 to 2
   assert.deepEqual(app.errors,[]);
  }finally{app.dispose();}
 });
-test('the meal preserves all species size ranges and only the bull shark takes an additional colour draw',()=>{
+test('the meal preserves all species size ranges and only registered sharks take an additional colour draw',()=>{
  const app=boot({...seed(),preparedMeals:{bigFishPlate:1}}),w=app.window;
  try{
   w.eatPreparedMeal('bigFishPlate');
   const result=read(w,`(() => {
     let checked=0;
     for(const f of fish){
-      const expectedDraws=f.id==='oomejirozame'?3:2;
+      const expectedDraws=ShuAquariumMutations.isShark(f.id)?3:2;
       for(let i=0;i<1000;i++){
         let calls=0;
         const p=rollFishSpecimen(f,()=>calls++===0?(i+.5)/1000:.37);
