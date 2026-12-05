@@ -75,10 +75,11 @@ async function run(url,screen){
      const box=a.getBoundingClientRect(),style=getComputedStyle(a);
      if(style.overflowX!=='visible'){left=Math.max(left,box.left+a.clientLeft);right=Math.min(right,box.left+a.clientLeft+a.clientWidth);}
      if(style.overflowY!=='visible'){top=Math.max(top,box.top+a.clientTop);bottom=Math.min(bottom,box.top+a.clientTop+a.clientHeight);}
+     if(style.position==='fixed')break;
     }
     return {text:n.innerText||n.getAttribute('aria-label'),width:rect.width,height:rect.height,
      inside:rect.top>=top-1&&rect.bottom<=bottom+1&&rect.left>=left-1&&rect.right<=right+1,
-     reachable:n.contains(document.elementFromPoint(cx,cy))};
+     reachable:[[cx,cy],[rect.left+2,cy],[rect.right-2,cy],[cx,rect.top+2],[cx,rect.bottom-2]].every(([x,y])=>n.contains(document.elementFromPoint(x,y)))};
    });
    const shelf=el.querySelector('.journal-products').getBoundingClientRect(),dock=el.querySelector('.journal-checkout').getBoundingClientRect();
    return {buttons,productCount:el.querySelectorAll('[data-journal-item]').length,distinctColumns:shelf.right<=dock.left+1,

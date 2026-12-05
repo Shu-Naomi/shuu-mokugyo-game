@@ -6601,6 +6601,7 @@
     <link rel="stylesheet" href="compact-ui.css?v=252-64" />
     <link rel="stylesheet" href="offshore-island.css?v=252-71" />
     <link rel="stylesheet" href="journal-252-117.css?v=252-117" />
+    <link rel="stylesheet" href="journal-equipment-252-117.css?v=252-117" />
   </head>
   <body>
     <div class="landscape-warning">
@@ -7546,6 +7547,7 @@
     <script src="ui-extra-art.js?v=252-28"></script>
     <script src="journal-icons-252-117.js?v=252-117"></script>
     <script src="journal-shop-252-117.js?v=252-117"></script>
+    <script src="journal-equipment-252-117.js?v=252-117"></script>
     <script src="rival-anglers.js?v=252-55"></script>
     <script src="tournament-npcs.js?v=252-55"></script>
     <script src="tournament.js?v=180-1"></script>
@@ -20896,14 +20898,24 @@
         if(d.rodDuplicate)return rodDisplayMarkup("starGazer");
         return "";
       }
+      function releaseBagLayout() {
+        globalThis.ShuJournalEquipment?.releaseBag($("#inventory"));
+        ShuCompactUI.release($("#inventory"));
+      }
       function renderCompactInventory() {
+        globalThis.ShuJournalEquipment?.releaseBag($("#inventory"));
         ShuCompactUI.inventory($("#inventory"),{money:s.money,art:compactItemArt,lureOnly:ShuFishing.rodMethod(s.selectedRod)==="lure",methodDescription:button => {
           const id = button.dataset.pickLure;
           return id ? `${lureData[id].shortName} ×${s.lures[id] || 0} · ${lureData[id].desc}` : "所持している餌とハリを選んで投げる。";
         }});
+        globalThis.ShuJournalEquipment?.decorateBag($("#inventory"), {
+          selectedRod: s.selectedRod, hands: s.equipment.hands, feet: s.equipment.feet,
+          rod: id => ShuFishing.rod(s,id,rodData),
+          isFavorite: (type,id) => globalThis.ShuJournalShop?.isFavorite?.(s,type,id),
+        });
       }
       function renderEquipment() {
-        ShuCompactUI.release($("#inventory"));
+        releaseBagLayout();
         const handName = s.equipment.hands
           ? handEquipmentData[s.equipment.hands]?.name
           : "素手";
@@ -20981,6 +20993,7 @@
         $("#inventoryCategoryTitle").textContent = current.title;
         $("#inventoryCategoryHint").textContent = current.hint;
         $(".inventory-category-content").scrollTop = 0;
+        globalThis.ShuJournalEquipment?.bagLocation($("#inventory"));
       }
       function setLocationCategory(category) {
         const holder = $("#locationGoods"), panels = [...holder.querySelectorAll("[data-location-category-panel]")];
@@ -20994,7 +21007,7 @@
         });
       }
       function renderInventory() {
-        ShuCompactUI.release($("#inventory"));compactInventoryRendering=true;
+        releaseBagLayout();compactInventoryRendering=true;
         const hpPercent = Math.max(0, Math.min(100, s.hp / s.maxHp * 100));
         $("#inventoryHpText").textContent = `${s.hp} / ${s.maxHp}`;
         $("#inventoryHpFill").style.width = `${hpPercent}%`;
@@ -21026,7 +21039,7 @@
           .filter(([, item]) => item.type === "treat")
           .map(([id, item]) => {
             const source = item.crafted ? "手作り" : item.foraged ? "採集" : "犬のおやつ";
-            return `<div class="inventory-card"><i>${item.icon}</i>` +
+            return `<div class="inventory-card" data-bag-dog-item="${id}"><i>${item.icon}</i>` +
             `<span><b>${item.name}</b><br><small>${source}／好感度＋${item.affection}</small></span>` +
             `<strong>×${s.dogTreats[id] || 0}</strong></div>`;
           })
@@ -21056,8 +21069,8 @@
           }).join("");
         const ownedDogToyMarkup = Object.entries(dogCareData)
           .filter(([id, item]) => item.type === "toy" && s.ownedDogToys.includes(id))
-          .map(([, item]) =>
-            `<div class="inventory-card"><i>${item.icon}</i>` +
+          .map(([id, item]) =>
+            `<div class="inventory-card" data-bag-dog-item="${id}"><i>${item.icon}</i>` +
             `<span><b>${item.name}</b><br><small>犬のおもちゃ／犬ごとに毎日1回</small></span>` +
             `<strong>所持</strong></div>`)
           .join("") || `<div class="inventory-card inventory-empty"><i>${ItemObjectArt.get("rubberBall")}</i><span><b>犬のおもちゃはまだない</b><br><small>サムの店や星みくじで手に入る。</small></span></div>`;
@@ -21095,6 +21108,7 @@
         };
         $("#inventoryItems").innerHTML = Object.entries(groups).map(([id, markup]) =>
           `<section id="inventoryCategory-${id}" class="inventory-card-grid" data-inventory-category-panel="${id}" aria-labelledby="inventoryCategoryTitle" hidden>${markup}</section>`).join("");
+        globalThis.ShuJournalEquipment?.sortFood($("#inventoryCategory-food"));
         const ownedTypes = (table, storage, predicate = () => true) => Object.entries(table)
           .filter(([id, item]) => predicate(item) && (storage[id] || 0) > 0).length;
         const counts = {
@@ -21127,6 +21141,7 @@
         document.querySelectorAll("[data-inventory-panel]").forEach((panel) =>
           panel.classList.toggle("active", panel.dataset.inventoryPanel === inventoryTab),
         );
+        globalThis.ShuJournalEquipment?.bagLocation($("#inventory"));
       }
       function openInventory(tab = inventoryTab) {
         if (
@@ -21152,9 +21167,10 @@
           button.onclick = () => setCastTackleCategory(button.dataset.castTackle);
         });
         document.querySelectorAll("[data-cast-tackle-page]").forEach(page => page.hidden = page.dataset.castTacklePage !== category);
+        globalThis.ShuJournalEquipment?.castSetup($("#tackle"));
       }
       function renderTackle() {
-        ShuCompactUI.release($("#inventory"));
+        releaseBagLayout();
         const focused = $("#tackle").contains(document.activeElement) ? document.activeElement : null;
         const focusAttribute = ["data-pick-bait","data-pick-hook","data-pick-rod","data-pick-lure","data-fishing-method","data-fight-mode","data-rod-duplicate"].find(key => focused?.hasAttribute(key));
         const focusValue = focusAttribute ? focused.getAttribute(focusAttribute) : null;
@@ -21173,7 +21189,7 @@
         }).join("");
         const rodMarkup = s.ownedRods.filter(id => rodData[id]).map(id =>
           `<button data-pick-rod="${id}" class="rod-option ${s.selectedRod === id ? "selected" : ""}">` +
-          `${rodDisplayMarkup(id)}<span>${rodData[id].name}${s.rodLevels[id]?` ＋${s.rodLevels[id]}`:""}<small>${ShuFishing.roles[id]} · ${s.rodCopies[id]||1}本</small></span></button>`).join("");
+          `${globalThis.ShuJournalIcons ? '<i class="journal-rod-art">'+ShuJournalIcons.item(id,"rod")+'</i>' : rodDisplayMarkup(id)}<span>${rodData[id].name}${s.rodLevels[id]?` ＋${s.rodLevels[id]}`:""}<small>${ShuFishing.roles[id]} · ${s.rodCopies[id]||1}本</small></span></button>`).join("");
         $("#inventoryBaitOptions").parentElement.hidden = lureOnly;
         $("#inventoryHookOptions").previousElementSibling.hidden = lureOnly;
         $("#inventoryHookOptions").hidden = lureOnly;
@@ -24524,6 +24540,7 @@
         const closingMandy = $("#mandyTalk")?.classList.contains("open");
         if (closingFishGame) stopVillageFishGame();
         const openModals = [...document.querySelectorAll(".modal.open")];
+        if (openModals.includes($("#inventory"))) globalThis.ShuJournalEquipment?.releaseBag($("#inventory"));
         openModals.forEach(modal=>ShuCompactUI.release(modal,false));
         const closingFastTravel = $("#fastTravel").classList.contains("open");
         const closingFieldGuide = $("#fieldGuide").classList.contains("open");

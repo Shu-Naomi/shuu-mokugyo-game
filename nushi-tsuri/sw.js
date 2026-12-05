@@ -145,6 +145,8 @@ const CORE_ASSETS = [
   "./compact-ui-252-108.js?v=252-108",
   "./assets/trail-boots-252-108.svg",
   "./assets/fast-travel-map-252-108.svg",
+  "./journal-equipment-252-117.css?v=252-117",
+  "./journal-equipment-252-117.js?v=252-117",
   "./compact-ui.css?v=252-64",
   "./journal-252-117.css?v=252-117",
   "./journal-icons-252-117.js?v=252-117",

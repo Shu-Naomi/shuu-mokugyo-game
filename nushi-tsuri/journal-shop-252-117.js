@@ -16,6 +16,19 @@
   function icon(kind, id, type) {
     return kind === 'category' ? root.ShuJournalIcons.category(id) : root.ShuJournalIcons.item(id, type);
   }
+  function isFavorite(state,type,id) {
+    const list=state?.journalItemFavorites;
+    return Array.isArray(list) && list.includes(type+':'+id);
+  }
+  function toggleFavorite(state,type,id,save) {
+    const key=type+':'+id;
+    const list=Array.isArray(state.journalItemFavorites)?state.journalItemFavorites:[];
+    state.journalItemFavorites=list.includes(key)?list.filter(value=>value!==key):[...list,key];
+    return save();
+  }
+  function shelfItems(ui) {
+    return ui.ctx.items.filter(p=>p.group===ui.group && (!ui.favoritesOnly || isFavorite(ui.ctx.state,p.type,p.id)));
+  }
   function setup(scope) {
     const panel = scope.querySelector('.shop-panel');
     const book = scope.ownerDocument.createElement('section');
@@ -25,7 +38,7 @@
       '<header class="journal-header"><h2>サムの釣具屋</h2><span class="journal-wallet"></span><button type="button" data-journal-services aria-expanded="false">サムと話す</button></header>' +
       '<nav class="journal-tabs" aria-label="売り場"></nav>' +
       '<div class="journal-workbench"><section class="journal-catalog" aria-label="商品一覧">' +
-      '<div class="journal-shelf-heading"><span class="journal-path"></span><nav class="journal-groups" aria-label="品物の種類"></nav></div>' +
+      '<div class="journal-shelf-heading"><span class="journal-path"></span><nav class="journal-groups" aria-label="品物の種類"></nav><button type="button" class="journal-filter" data-journal-filter aria-label="この売り場のお気に入りだけ表示" aria-pressed="false">しおりのみ</button></div>' +
       '<div class="journal-products" role="group" aria-label="商品を選ぶ"></div><nav class="journal-pager" aria-label="商品のページ"></nav></section>' +
       '<section class="journal-checkout" aria-label="選んだ商品と会計">' +
       '<div class="journal-detail"></div><div class="journal-quantity"><div class="journal-presets" role="group" aria-label="購入数量の候補"></div>' +
@@ -34,6 +47,7 @@
       '<button type="button" data-journal-cancel hidden>やめる</button></div><span class="journal-notice" role="status" aria-live="polite"></span></section></div>' +
       '<section class="journal-services" aria-label="サムに相談" hidden></section>';
     const find = cls => book.querySelector(cls);
+    find('.journal-filter').insertAdjacentHTML('afterbegin',icon('category','favorites'));
     find('.journal-header').append(panel.querySelector('button[data-close]'));
     const extras = find('.journal-services');
     for (const node of panel.querySelectorAll('#shopDialogue,#samWeatherHint,#samStoryLine,#samStoryOffer,.rival-shop-actions,#tournamentOffer,#practiceOffer')) extras.append(node);
@@ -43,7 +57,7 @@
     const shortScreen = root.matchMedia('(orientation: landscape) and (max-height: 345px)');
     const ui = {
       size:shortScreen.matches?4:6, scope, book, find, category:'bait', group:'bait', page:0, selected:null, quantity:'1',
-      locations: new Map(), groups: new Map(), services:false, confirm:false, lockUntil:0, lockKey:'', notice:'',
+      locations: new Map(), groups: new Map(), favoritesOnly:false, services:false, confirm:false, lockUntil:0, lockKey:'', notice:'',
     };
     shortScreen.addEventListener('change',e=>{
       ui.size=e.matches?4:6;
@@ -51,7 +65,7 @@
       showSelectedPage();paint(ui);
     });
     function showSelectedPage() {
-      const index=ui.ctx.items.filter(p=>p.group===ui.group).findIndex(p=>p.id===ui.selected);
+      const index=shelfItems(ui).findIndex(p=>p.id===ui.selected);
       if(index>=0)ui.page=Math.floor(index/ui.size);
     }
     function remember() {
@@ -59,6 +73,7 @@
       ui.locations.set(ui.group,{page:ui.page, selected:ui.selected, quantity:ui.quantity});
     }
     function showGroup(group) {
+      if(group!==ui.group)ui.favoritesOnly=false;
       ui.group=group;
       Object.assign(ui,{page:0,selected:null,quantity:'1'},ui.locations.get(group));
       showSelectedPage();ui.confirm=false;ui.notice='';paint(ui);
@@ -74,11 +89,22 @@
       if (d.journalCategory) {
         remember();ui.category=d.journalCategory;
         showGroup(ui.groups.get(ui.category) || categories.find(c=>c.id===ui.category).groups[0].id);
+      } else if ('journalFilter' in d) {
+        ui.favoritesOnly=!ui.favoritesOnly;ui.confirm=false;ui.notice='';ui.page=0;
+        showSelectedPage();paint(ui);
+      } else if ('journalMark' in d) {
+        const item=ui.ctx.items.find(p=>p.group===ui.group && p.id===ui.selected);
+        if(!item)return;
+        const saved=toggleFavorite(ui.ctx.state,item.type,item.id,ui.ctx.save);
+        ui.confirm=false;
+        ui.notice=isFavorite(ui.ctx.state,item.type,item.id)?'しおりに登録した':'しおりを外した';
+        if(!saved)ui.notice+=' · 保存は再試行待ち';
+        paint(ui);
       } else if (d.journalGroup) { remember();showGroup(d.journalGroup); }
       else if (d.journalItem) pick(d.journalItem);
       else if (d.journalPage) {
         ui.page+=Number(d.journalPage);
-        const item=ui.ctx.items.filter(p=>p.group===ui.group)[ui.page*ui.size];
+        const item=shelfItems(ui)[ui.page*ui.size];
         if(item)pick(item.id);
       } else if (d.journalPreset) {
         ui.quantity=d.journalPreset;ui.confirm=false;ui.notice='';payment(ui);
@@ -97,7 +123,7 @@
       if(e.target.matches('input') && ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' ','Enter'].includes(e.key))e.stopPropagation();
       const row=e.target.closest('[data-journal-item]');
       if(!row)return;
-      const list=ui.ctx.items.filter(p=>p.group===ui.group), n=list.findIndex(p=>p.id===row.dataset.journalItem);
+      const list=shelfItems(ui), n=list.findIndex(p=>p.id===row.dataset.journalItem);
       const cols=getComputedStyle(find('.journal-products')).gridTemplateColumns.split(' ').length;
       const offset={ArrowLeft:-1,ArrowRight:1,ArrowUp:-cols,ArrowDown:cols,PageUp:-ui.size,PageDown:ui.size}[e.key];
       if(offset==null && e.key!=='Home' && e.key!=='End')return;
@@ -116,9 +142,12 @@
   function paint(ui) {
     const {find,ctx}=ui;
     const active=ui.scope.ownerDocument.activeElement;
-    const attr=active && [...active.attributes].find(a=>['data-journal-category','data-journal-group','data-journal-item','data-journal-page'].includes(a.name));
+    const attr=active && [...active.attributes].find(a=>['data-journal-category','data-journal-group','data-journal-item','data-journal-page','data-journal-mark'].includes(a.name));
     const category=categories.find(c=>c.id===ui.category), group=category.groups.find(g=>g.id===ui.group);
-    const items=ctx.items.filter(i=>i.group===ui.group);
+    const items=shelfItems(ui);
+    const filter=find('.journal-filter');
+    filter.hidden=!ui.favoritesOnly && ctx.items.filter(p=>p.group===ui.group).length<5;
+    filter.setAttribute('aria-pressed',String(ui.favoritesOnly));
     const pages=Math.max(1,Math.ceil(items.length/ui.size));
     ui.page=Math.max(0,Math.min(pages-1,ui.page));
     const shown=items.slice(ui.page*ui.size,(ui.page+1)*ui.size);
@@ -139,21 +168,26 @@
     find('.journal-path').textContent=category.name+(category.groups.length>1?' › '+group.name:'');
     const shelf=find('.journal-products');
     shelf.innerHTML=shown.map(p=>'<button type="button" class="journal-product" data-journal-item="'+p.id+'"'+pressed(p.id===ui.selected)+'>'+
-      icon('item',p.id,p.type)+'<span class="journal-product-words"><b>'+escape(p.name)+'</b><small>'+
+      icon('item',p.id,p.type)+(isFavorite(ctx.state,p.type,p.id)?'<span class="journal-shelf-mark" role="img" aria-label="お気に入り">'+icon('category','favorites')+'</span>':'')+'<span class="journal-product-words"><b>'+escape(p.name)+'</b><small>'+
       (p.equipped?'装備中 · ':'')+(p.unique?(p.stock?'所持済み':'未所持'):'所持 '+number(p.stock)+'個')+'</small></span><em>'+yen(p.price)+'</em></button>').join('');
+    if(!shown.length)shelf.innerHTML='<p class="journal-empty">この売り場には、しおりを付けた商品がありません。</p>';
     const pager=find('.journal-pager');
     pager.hidden=pages<=1;
     pager.innerHTML=pages<=1?'':'<button type="button" data-journal-page="-1" aria-label="前のページ"'+(ui.page===0?' disabled':'')+'>前へ</button><span>'+
       (ui.page+1)+' / '+pages+'</span><button type="button" data-journal-page="1" aria-label="次のページ"'+(ui.page===pages-1?' disabled':'')+'>次へ</button>';
     find('.journal-checkout').hidden=!selected;
     if(selected){
+      const marked=isFavorite(ctx.state,selected.type,selected.id);
+      const toggle='<button type="button" class="journal-mark" data-journal-mark=""'+pressed(marked)+' aria-label="'+
+        escape(selected.name)+(marked?'をお気に入りから外す':'をお気に入りに登録')+'">'+icon('category','favorites')+
+        '<span>'+(marked?'登録済':'しおり')+'</span></button>';
       find('.journal-detail').innerHTML=icon('item',selected.id,selected.type)+'<div><h3>'+escape(selected.name)+'</h3><p class="journal-description">'+escape(selected.desc)+
-        '</p></div>';
+        '</p></div>'+toggle;
       payment(ui);
     }
     if(attr && !active.isConnected) {
       const replacement=find('['+attr.name+'="'+attr.value+'"]');
-      (replacement && !replacement.disabled?replacement:find('[data-journal-item][aria-pressed="true"]'))?.focus({preventScroll:true});
+      (replacement && !replacement.disabled && !replacement.closest('[hidden]')?replacement:find('[data-journal-item][aria-pressed="true"]')||filter)?.focus({preventScroll:true});
     }
   }
   function quote(ui) {
@@ -221,5 +255,5 @@
     ui.find(target).focus({preventScroll:true});
     return true;
   }
-  root.ShuJournalShop={render,back};
+  root.ShuJournalShop={render,back,isFavorite,toggleFavorite};
 })(globalThis);
