@@ -27,7 +27,8 @@ module.exports=async function aquariumUI(url,mobile=false,options={}){
    // Production migrates the historical watermill save to a safe home arrival.
    // Walk the shipped village geometry instead of relying on obsolete (199,36).
    const predicate='(x,y,d)=>{const old=[s.x,s.y,s.direction];s.x=x;s.y=y;s.direction=d;const ok=nearbyWorldLandmark(x,y,d)?.id==="watermill"&&!activeLandingDock()&&!nearbyRival()&&!nearbyTournamentNpc();[s.x,s.y,s.direction]=old;return ok;}';
-   const route=await page.evaluate(require('./browser-reference-village-evidence.cjs').planVillageRoute,predicate);
+   const routeOptions=await page.evaluate(()=>{const {x,y}=worldLandmarks.find(place=>place.id==='watermill');return {destination:{x,y},fineFooting:ShuVillageReference.enabled};});
+   const route=await page.evaluate(require('./browser-reference-village-evidence.cjs').planVillageRoute,{predicate,...routeOptions});
    await page.evaluate(()=>{if(window.__aquariumMoveCount===undefined){window.__aquariumMoveCount=0;document.addEventListener('pointerdown',e=>{if(e.target.closest('[data-move]'))window.__aquariumMoveCount++;},true);}});
    const ready=()=>page.waitForFunction(()=>!forageDiscoveryInProgress,null,{timeout:8000});
    for(const d of route){
@@ -36,7 +37,7 @@ module.exports=async function aquariumUI(url,mobile=false,options={}){
     await ready();
     const before=await page.evaluate(()=>({events:window.__aquariumMoveCount,forage:forageDiscoveryInProgress,rescue:rescueInProgress,home:playerHomeIsActive(),transition:playerHomeState.transitioning,battle:!!battle,modals:document.querySelectorAll('.modal.open').length}));
     assert.ok(!before.forage&&!before.rescue&&!before.home&&!before.transition&&!before.battle&&!before.modals,'aquarium approach ready '+JSON.stringify(before));
-    const expected=await page.evaluate(d=>ShuWorldLife.moveTarget(s.x,s.y,d,4,isWalkableWorld),d);
+    const expected=await page.evaluate(d=>ShuWorldLife.moveTarget(s.x,s.y,d,4,isWalkableWorld,s.mapRegion==="village"&&ShuVillageReference.enabled),d);
     await press('[data-move="'+d+'"]');
     const actual=await page.evaluate(()=>({x:s.x,y:s.y}));
     assert.equal(await page.evaluate(()=>window.__aquariumMoveCount),before.events+1,'one pointerdown per aquarium approach tap');

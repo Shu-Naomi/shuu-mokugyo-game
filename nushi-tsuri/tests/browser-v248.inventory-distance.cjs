@@ -28,7 +28,10 @@ module.exports=async function inventoryDistance(url,mobile=false,options={}){
   const buttons=[...root.querySelectorAll('button')].filter(n=>n.getClientRects().length&&getComputedStyle(n).display!=='contents');
   return {inside:r.top>=0&&r.bottom<=innerHeight+1,scroll:root.scrollHeight-root.clientHeight,bodyScroll:visible?visible.scrollHeight-visible.clientHeight:0,rows:rows.length,
    buttons:buttons.every(n=>{const b=n.getBoundingClientRect();return b.width>=44&&b.height>=44&&b.left>=r.left&&b.right<=r.right+1&&b.top>=r.top&&b.bottom<=r.bottom+1;}),
-   unblocked:buttons.filter(n=>!n.disabled).every(n=>{const b=n.getBoundingClientRect(),top=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);return n===top||n.contains(top);})};
+   unblocked:buttons.filter(n=>!n.disabled).every(n=>{
+    const b=n.getBoundingClientRect(),x=b.x+b.width/2,y=b.y+b.height/2;
+    return [[x,y],[b.left+2,y],[b.right-2,y],[x,b.top+2],[x,b.bottom-2]].every(([xx,yy])=>n.contains(document.elementFromPoint(xx,yy)));
+   })};
  });assert.ok(result.inside&&result.buttons&&result.unblocked&&result.scroll<=1&&result.bodyScroll<=1,name+' '+JSON.stringify(result));layouts.push({name,...result});await shot(name);}
  let held=false;
  async function hold(wish){if(held===wish)return;held=wish;const b=await page.locator('#pull').boundingBox();if(!b)throw Error('pull button missing');const x=b.x+b.width/2,y=b.y+b.height/2;if(cdp)await cdp.send('Input.dispatchTouchEvent',{type:wish?'touchStart':'touchEnd',touchPoints:wish?[{x,y,id:1}]:[]});else{if(wish)await page.mouse.move(x,y);await page.mouse[wish?'down':'up']();}}
