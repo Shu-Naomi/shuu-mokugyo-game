@@ -1,7 +1,7 @@
 // Keep this release suffix, the HUD badge, and the index.html registration in sync.
-const CACHE_NAME = "nushi-tsuri-v252-blue-fishdex-252-118";
+const CACHE_NAME = "nushi-tsuri-v252-shark-care-252-119";
 
-importScripts("./village-precache-252-118.js");
+importScripts("./village-precache-252-119.js");
 const CORE_ASSETS = [
   ...self.SHU_VILLAGE_PRECACHE,
   "./assets/dan-lane-obstacles-252-104.webp",
@@ -90,7 +90,7 @@ const CORE_ASSETS = [
   "./village-guide.css?v=252-5",
   "./title-flow.js?v=252-1",
   "./title-flow.css?v=252-1",
-  "./aquarium-mutations-252-111.js?v=252-111",
+  "./aquarium-mutations-252-119.js?v=252-119",
   "./assets/aquarium-funa-gold-v251-8.png",
   "./assets/aquarium-koi-gold-v252-9.png",
   "./assets/aquarium-namazu-albino-v252-12.png",
@@ -152,9 +152,9 @@ const CORE_ASSETS = [
   "./journal-aquarium-252-117.css?v=252-117",
   "./journal-aquarium-252-117.js?v=252-117",
   "./compact-ui.css?v=252-64",
-  "./journal-252-117.css?v=252-117",
+  "./journal-252-119.css?v=252-119",
   "./journal-icons-252-117.js?v=252-117",
-  "./journal-shop-252-117.js?v=252-117",
+  "./journal-shop-252-119.js?v=252-119",
   "./catch-memories.js?v=229-1",
   "./catch-memories.css?v=229-1",
   "./assets/wetland-cast-v227.png",
@@ -190,9 +190,9 @@ const CORE_ASSETS = [
   "./",
   "./index.html",
   "./item-categories.css?v=217-1",
-  "./pet-life-252-111.js?v=252-111",
+  "./pet-life-252-119.js?v=252-119",
   "./pet-notebook.js?v=252-27",
-  "./pet-life-ui-252-117.js?v=252-117",
+  "./pet-life-ui-252-119.js?v=252-119",
   "./assets/aquarium-interior-v214.webp",
   "./assets/aquarium-fresh-v252-25.webp",
   "./assets/aquarium-salt-v252-25.webp",
@@ -215,7 +215,7 @@ const CORE_ASSETS = [
   "./save-slots.css?v=207-1",
   "./nushi-atlas.js?v=202-1",
   "./fish-correspondence-252-103.js?v=252-103",
-  "./fish-art-252-116.js?v=252-116",
+  "./fish-art-252-119.js?v=252-119",
   "./assets/fish-suzuki-v216.png",
   "./assets/fish-kurodai-v216.png",
   "./assets/fish-moroko-v215.png",
@@ -256,8 +256,8 @@ const CORE_ASSETS = [
   "./assets/ui-lantern-v252-28.svg",
   "./assets/ui-paw-v252-28.svg",
   "./assets/ui-heart-v252-28.svg",
-  "./aquarium-life-252-116.js?v=252-116",
-  "./fish-motion-252-116.js?v=252-116",
+  "./aquarium-life-252-119.js?v=252-119",
+  "./fish-motion-252-119.js?v=252-119",
   "./assets/audio/fish-feed-v183.wav",
   "./pet-life.css?v=252-84",
   "./rival-anglers.js?v=252-55",

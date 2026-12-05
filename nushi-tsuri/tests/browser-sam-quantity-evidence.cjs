@@ -82,7 +82,14 @@ async function run(url,screen){
      reachable:[[cx,cy],[rect.left+2,cy],[rect.right-2,cy],[cx,rect.top+2],[cx,rect.bottom-2]].every(([x,y])=>n.contains(document.elementFromPoint(x,y)))};
    });
    const shelf=el.querySelector('.journal-products').getBoundingClientRect(),dock=el.querySelector('.journal-checkout').getBoundingClientRect();
+   const layout=root.querySelector('.shop-layout').getBoundingClientRect(),room=root.querySelector('.shop-interior').getBoundingClientRect();
+   const keeper=root.querySelector('.shopkeeper-sam-svg'),actors=root.querySelector('#shopActors').getScreenCTM();
+   const head=new DOMPoint(keeper.x.baseVal.value,keeper.y.baseVal.value).matrixTransform(actors);
+   const feet=new DOMPoint(keeper.x.baseVal.value+keeper.width.baseVal.value,keeper.y.baseVal.value+keeper.height.baseVal.value).matrixTransform(actors);
+   const counterVisible=head.x>=shelf.right && feet.x<=dock.left &&
+     feet.y>el.querySelector('.journal-tabs').getBoundingClientRect().bottom && head.y<layout.bottom;
    return {buttons,productCount:el.querySelectorAll('[data-journal-item]').length,distinctColumns:shelf.right<=dock.left+1,
+    fullRoom:room.width>=layout.width-1&&room.height>=layout.height-1,counterVisible,
     horizontal:root.scrollWidth-root.clientWidth,vertical:root.scrollHeight-root.clientHeight,
     count:el.querySelector('[data-journal-quantity]').value,pack:el.querySelector('.journal-pack').innerText,
     stock:el.querySelector('.journal-stock').innerText,total:el.querySelector('.journal-total').innerText,balance:el.querySelector('.journal-balance').innerText};
@@ -90,6 +97,7 @@ async function run(url,screen){
   checks.push({name,...metrics});await page.screenshot({path:path.join(directory,`${screen.width}x${screen.height}-${name}.png`)});
   assert.ok(metrics.productCount>=4&&metrics.productCount<=6,name+': four to six products on this bait shelf');
   assert.ok(metrics.distinctColumns,name+': shelf and checkout sit side by side');
+  assert.ok(metrics.fullRoom&&metrics.counterVisible,name+': Sam and the painted room remain visible between the sales panels');
   assert.ok(metrics.horizontal<=1&&metrics.vertical<=1,name+': fits the shop window');
   for(const control of metrics.buttons){
    assert.ok(control.inside&&control.reachable,name+': visible and unobscured control '+control.text);
@@ -104,6 +112,11 @@ async function run(url,screen){
   await book.waitFor();await shot('shelf');
   const original=await state();assert.deepEqual(original,{money:10000,corn:92});
   await choose('corn');assert.deepEqual(await state(),original,'selecting a product never buys it');
+  await press('[data-journal-preset="100"]');
+  const hundred=await shot('100-sets');
+  assert.equal(hundred.count,'100');assert.match(hundred.pack,/100セット\s*→\s*300個/);
+  assert.match(hundred.total,/26,000円/);assert.match(hundred.balance,/16,000円/);
+  assert.ok(await buy.isDisabled());assert.deepEqual(await state(),original);
   await quantity.fill('20');await quantity.press('Tab');
   const twenty=await shot('20-sets');
   assert.equal(twenty.count,'20');assert.match(twenty.pack,/1セット\s*3個/);assert.match(twenty.pack,/20セット\s*→\s*60個/);
@@ -125,12 +138,16 @@ async function run(url,screen){
   assert.deepEqual({money:storedPurchase.money,corn:storedPurchase.baits.corn},{money:4800,corn:152},'purchase persisted in production generation');
   assert.equal(await page.evaluate(key=>localStorage.getItem(key),saveKey),legacyRaw,'original legacy bytes untouched after purchase and reload');
   await page.evaluate(()=>{s.money=100000;renderSamShop();});
+  await choose('corn');await press('[data-journal-preset="100"]');
+  assert.deepEqual(await state(),{money:100000,corn:152});
+  await press('[data-journal-buy]');assert.deepEqual(await state(),{money:74000,corn:452});
   await press('[data-journal-category="tackle"]');await choose('moroko');
   const beforeExpensive=await state();await buy[screen.mobile?'tap':'click']();
   assert.ok(await book.locator('[data-journal-cancel]').isVisible(),'expensive purchase requests confirmation');
   assert.deepEqual(await state(),beforeExpensive,'first high-value tap leaves wallet alone');
   await press('[data-journal-cancel]');assert.deepEqual(await state(),beforeExpensive,'cancel keeps the wallet');
   await choose('youngBamboo');
+  assert.equal(await book.locator('[data-journal-preset="100"]').isVisible(),false,'unique rods are sold singly');
   await buy.focus();await page.keyboard.press('Enter');assert.ok(await buy.isDisabled(),'owned rod cannot be bought twice');
   assert.ok(await page.evaluate(()=>s.ownedRods.includes('youngBamboo')),'selected unique rod is in the bag');
   assert.ok(await item('youngBamboo').evaluate(n=>document.activeElement===n),'keyboard focus returns to the selected owned rod');
