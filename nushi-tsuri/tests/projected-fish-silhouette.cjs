@@ -9,6 +9,7 @@ const motion = current.load('fish-motion');
 const reference = {
   atob,
   ShuFishAdditions: current.load('fish-additions'),
+  ShuAquariumMutations: current.load('aquarium-mutations'),
   ShuFishCorrespondence: current.load('fish-correspondence'),
   ShuFishMotion: {profile: id => ({...motion.profile(id), amplitude: 0, fin: 0})},
 };

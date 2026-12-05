@@ -5,6 +5,10 @@ const {test}=require('node:test'),assert=require('node:assert/strict'),path=requ
 const {createCanvas,loadImage}=require('@napi-rs/canvas');
 const A=require('./fixtures/current-fish-art.cjs'),M=currentScripts.load('fish-motion'),L=currentScripts.load('aquarium-life');
 const all={...A.species,...A.aquarium};
+const sharks={
+ aosameCoral:'aosame',yoshikirizameJade:'yoshikirizame',itachizameAmber:'itachizame',onagazameViolet:'onagazame',
+ torafuzamePearl:'torafuzame',shumokuzameCobalt:'shumokuzame',nishiondenzameSilver:'nishiondenzame',oomejirozameOrange:'oomejirozame',
+};
 const {reference,silhouette:shape,checkCoverage,sourceMarks,trackColumns,quantile,range}=require('./projected-fish-silhouette.cjs');
 async function artwork(id,images=new Map()){
  for(const src of A.assets(id)){
@@ -17,13 +21,29 @@ test('all catalogued species have cosmetic profiles and every aquarium variant i
   kamatsukaAlbino:'kamatsuka',madaiBlue:'madai',dojoAlbino:'dojo',unagiAlbino:'unagi',medakaGold:'medaka',
   namazuAlbino:'namazu',koiGold:'koi',funaGold:'funa',buriMojako:'buri',buriYoung:'buri'};
  assert.equal(Object.keys(A.species).length,roster.total);
- assert.deepEqual(Object.keys(A.aquarium).sort(),Object.keys(variants).sort());
+ assert.deepEqual(Object.keys(A.aquarium).sort(),Object.keys({...variants,...sharks}).sort());
  for(const id of Object.keys(A.species))assert.ok(M.profiles[id],id);
  for(const id of Object.keys(all))for(const key of ['amplitude','shoulder','falloff','wave','fin','pulse'])assert.ok(Number.isFinite(M.profile(id)[key]),id+' '+key);
  for(const [variant,id]of Object.entries(variants))assert.equal(M.profile(variant),M.profile(id));
  assert.equal(new Set(['unagi','buri','kawahagi','hirame','kasago','koi'].map(id=>M.profile(id).family)).size,6);
  assert.notDeepEqual(M.profile('unagi'),M.profile('utsubo'));assert.notDeepEqual(M.profile('buri'),M.profile('hiramasa'));
 });
+test('each coloured shark uses the base species motion profile during the draw',async()=>{
+ const mutations=currentScripts.load('aquarium-mutations'),ctx=createCanvas(448,224).getContext('2d');
+ const normalProfile=reference.ShuFishMotion.profile;
+ let selected;
+ reference.ShuFishMotion.profile=id=>{selected=M.profile(id);return normalProfile(id);};
+ try{
+  for(const [variant,base] of Object.entries(sharks)){
+   assert.equal(mutations.sharkSpeciesForArt(variant),base);
+   const {image,resolve}=await artwork(variant);
+   selected=null;
+   assert.equal(reference.ShuFishArt.draw(ctx,image,variant,8,0,resolve,{swimFrame:2}),true,variant+' painted');
+   assert.equal(selected,M.profiles[base],variant+' renderer chooses the base gait');
+  }
+ }finally{reference.ShuFishMotion.profile=normalProfile;}
+});
+
 test('continuous individual swimming has equal elapsed poses at 10, 20, 30, 60 and 120Hz without integer or wrap pauses',()=>{
  for(const id of Object.keys(A.species)){
   const p=L.inspection(id,.051),q=L.inspection(id,.052);assert.notEqual(p.swimFrame,q.swimFrame,id+' phase advances between integer frames');
@@ -44,12 +64,13 @@ test('all originals retain the authored silhouette, clear canvas margins and fix
  for(const id of Object.keys(all)){
   const {image,resolve}=await artwork(id,images);
   for(const heading of [0,.125,1.25,2.5,3,3.5,4.75,5.875,6]){
-   reference.ShuFishArt.draw(ctx,image,id,7,heading,resolve,{swimFrame:0});
+   assert.equal(reference.ShuFishArt.draw(ctx,image,id,7,heading,resolve,{swimFrame:0}),true,id+'/'+heading+' reference painted');
    const neutral=shape(ctx),marks=sourceMarks(neutral),target=A.pose(id,7,heading).target;
    const x=Math.round(target[0]*448)-10,y=Math.round(target[1]*224)-10;
    const lip=Buffer.from(ctx.getImageData(x,y,21,21).data),label=id+'/'+heading;
-   checkAuthoredArea(id,heading,neutral.count);
-   const minArea=['tachiuo','kanehira','onagazame'].includes(id) ? 2000 : 3500;
+   const base=sharks[id] || id;
+   checkAuthoredArea(base,heading,neutral.count);
+   const minArea=['tachiuo','kanehira','onagazame'].includes(base) ? 2000 : 3500;
    let first,animated=false;
    for(const phase of [0,.1,2,4,6,7.9,8]){
     assert.equal(A.draw(ctx,image,id,7,heading,resolve,{swimFrame:phase}),true);
@@ -133,7 +154,7 @@ test('a lateral wave reaches successive painted bands of long-bodied fish in eit
  for(const id of ['maanago','utsubo','dojo','dojoAlbino','gonzui']){
   const {image,resolve}=await artwork(id,images);
   for(const heading of [1.25,4.75]){
-   reference.ShuFishArt.draw(ctx,image,id,7,heading,resolve,{swimFrame:0});
+   assert.equal(reference.ShuFishArt.draw(ctx,image,id,7,heading,resolve,{swimFrame:0}),true,id+'/'+heading+' reference painted');
    const neutral=shape(ctx),marks=sourceMarks(neutral),head=A.pose(id,7,heading).target[0]*448;
    const tail=heading<3?neutral.left:neutral.right,bands=[.5,.7,.9],traces=bands.map(()=>[]);
    for(let step=0;step<16;step++){

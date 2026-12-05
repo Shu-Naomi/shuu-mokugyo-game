@@ -19,7 +19,26 @@ test('turns and partial-open mouths use one intact original without mixed scales
   Art.draw(ctx,atlas,'bass',7,frame);
   assert.deepEqual([...palette(ctx)],[colors[cell].join(',')],`clean turn ${frame}`);
  }
- Art.draw(ctx,atlas,'bass',3,1,null,{swimFrame:2});assert.deepEqual([...palette(ctx)],[colors[7].join(',')],'partial mouth contains one body');
+ Art.draw(ctx,atlas,'bass',3,1);
+ assert.deepEqual([...palette(ctx)],[colors[7].join(',')],'the static mouth pose uses one authored cell');
+
+ // The live jaw hinges on the same swimming body when a fish bites a lure.
+ const motion={swimFrame:2};
+ Art.draw(ctx,atlas,'bass',8,0,null,motion);
+ assert.deepEqual([...palette(ctx)],[colors[0].join(',')]);
+ const closed=ctx.getImageData(0,0,448,224).data;
+ Art.draw(ctx,atlas,'bass',3,1,null,motion);
+ const opened=ctx.getImageData(0,0,448,224).data;
+ palette(ctx); // Every visible scale must still be opaque.
+ const [lipX,lipY]=Art.fightLip('bass',Art.pose('bass',3,1,true));
+ let jawPixels=0;
+ for(let i=0;i<closed.length;i+=4){
+  if(closed[i]===opened[i]&&closed[i+1]===opened[i+1]&&closed[i+2]===opened[i+2]&&closed[i+3]===opened[i+3])continue;
+  const x=(i/4)%448,y=Math.floor(i/1792);
+  assert.ok(Math.abs(x-lipX*448)<=42 && Math.abs(y-lipY*224)<=36,'only the jaw moves or gains shading');
+  jawPixels++;
+ }
+ assert.ok(jawPixels>0,'the moving mouth is visibly open');
  for(const phase of [1.1,2.4,5.6]){Art.draw(ctx,atlas,'bass',8,phase);assert.deepEqual([...palette(ctx)],[colors[0].join(',')],'tail has no overlapping resampled strips');}
 });
 test('a turn cache never substitutes a frame from another source image',()=>{
