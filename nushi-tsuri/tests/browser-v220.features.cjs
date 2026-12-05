@@ -49,7 +49,7 @@ module.exports=async function waterAndFish(url,mobile=false){
   }
   console.log('V220_WATER_ROUTES_PASS '+JSON.stringify({mobile,routes}));
   {
-  const {context,page,press}=await create(state({mapRegion:'coast',boatActive:true,x:121.5,y:52.5,direction:'right'}));
+  const {context,page,press}=await create(state({mapRegion:'coast',boatActive:true,x:120,y:53,direction:'right'}));
   try{
    assert.equal(await page.evaluate(()=>nearbyFishingSpot()),null);assert.match(await page.locator('#hint').innerText(),/岸や桟橋/);await press('#action');assert.equal(await page.evaluate(()=>battle),null);
    // The same saved boat can turn toward clear water and fish normally.

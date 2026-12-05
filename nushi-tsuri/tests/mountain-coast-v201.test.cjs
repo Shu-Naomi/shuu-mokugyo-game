@@ -90,7 +90,7 @@ test('mountain saves reload in place, clear impossible boarding, and rescue inva
 });
 
 test('stream, pond and marsh keep their populations across preparation, start and distance resolution',()=>{
-  for(const [type,x,y,d] of [['stream',112,72,'down'],['pond',60,56,'up'],['marsh',164,96,'right']]){
+  for(const [type,x,y,d] of [['stream',132,76,'left'],['pond',60,56,'up'],['marsh',164,96,'right']]){
     const app=boot(streamSave({x,y,direction:d}));
     try{
       const w=app.window;w.eval('action();beginFishing()');

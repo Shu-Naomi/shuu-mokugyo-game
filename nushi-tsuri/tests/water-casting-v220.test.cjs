@@ -1,5 +1,5 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
-const {boot,seed,read}=require('./game-harness.cjs'),C=require('../coast-voyage.js');
+const {boot,seed,read}=require('./game-harness.cjs'),C=require('./fixtures/current-game-scripts.cjs').load('coast-voyage');
 const {cases,findRoute}=require('./water-routes-v220.cjs');
 
 test('all water types have an actual walking or rowing route from their entrance and A opens the correct cast',()=>{
@@ -27,12 +27,17 @@ test('all water types have an actual walking or rowing route from their entrance
 });
 
 test('waterborne casts stop at island tips and the harbor pier, while open-water and island-bank casts still work',()=>{
- for(const [x,y,direction]of [[121.5,52.5,'right'],[121,53,'right'],[168,53.5,'left'],[181,63,'down'],[61,71.5,'right'],[82,74,'left'],[147.5,123,'right']]){
+ for(const [x,y,direction]of [[120,53,'right'],[119.5,54,'right'],[169,53,'left'],[181,61,'down'],[58,68,'right'],[83,73.5,'left'],[146.5,123,'right']]){
   assert.ok(C.water(x,y));assert.equal(C.fishingWater(x,y,direction),null,[x,y,direction].join('/'));
  }
- for(const [x,y,direction]of [[145,110,'down'],[95,84,'up'],[115,60,'up'],[88,80,'up']])assert.ok(C.fishingWater(x,y,direction),[x,y,direction].join('/'));
+ for(const [x,y,direction]of [[145,110,'down'],[95,84,'up']]){
+  assert.ok(C.water(x,y));assert.ok(C.fishingWater(x,y,direction));
+ }
+ for(const [x,y,direction]of [[134,50,'up'],[58,70,'left']]){
+  assert.ok(C.shore(x,y));assert.ok(C.fishingWater(x,y,direction));
+ }
  for(const p of [[NaN,77],[100,Infinity],[0,0],[154,123]])assert.equal(C.fishingWater(...p),null,'invalid or pier start');
- const app=boot({...seed(),hp:100,mapRegion:'coast',boatActive:true,x:121.5,y:52.5,direction:'right',ownedVehicles:['canoe'],equipment:{vehicle:'canoe'}});
+ const app=boot({...seed(),hp:100,mapRegion:'coast',boatActive:true,x:120,y:53,direction:'right',ownedVehicles:['canoe'],equipment:{vehicle:'canoe'}});
  try{
   assert.equal(app.window.fishingWaterNearPlayer(),null);assert.match(app.window.document.querySelector('#hint').textContent,/岸や桟橋/);
   app.window.document.querySelector('#action').click();assert.equal(read(app.window,'battle'),null);
