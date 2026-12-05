@@ -168,3 +168,39 @@ test('a storage failure leaves the bookmark in the active slot and the next succ
     assert.deepEqual(app.errors,[]);
   } finally {app.dispose();}
 });
+
+test('a slow reentrant checkout is charged once and accepts an intentional new purchase after cooldown',()=>{
+  const {app,w,find,pick,set}=counter({money:20000});
+  try {
+    pick('corn');set(20);
+    let clock=10000, nested=false;
+    const timers=[], schedule=w.setTimeout.bind(w);
+    w.Date.now=()=>clock;
+    w.setTimeout=(callback,delay,...args)=>{
+      if(delay===450){timers.push(()=>callback(...args));return -1;}
+      return schedule(callback,delay,...args);
+    };
+    const originalRender=w.renderSamShop;
+    w.renderSamShop=()=>{
+      clock+=1500;
+      originalRender();
+      if(!nested){
+        nested=true;
+        // Dispatch a queued activation during the transaction's own redraw.
+        find('[data-journal-buy]').dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+      }
+    };
+    const buy=find('[data-journal-buy]');
+    buy.click();buy.click();
+    assert.equal(nested,true);
+    assert.equal(read(w,'s.money'),14800);assert.equal(read(w,'s.baits.corn'),152);
+    assert.equal(buy.disabled,true);
+    clock+=450;
+    assert.ok(timers.length>0);
+    timers.splice(0).forEach(callback=>callback());
+    assert.equal(buy.disabled,false);
+    buy.click();
+    assert.equal(read(w,'s.money'),9600);assert.equal(read(w,'s.baits.corn'),212);
+    assert.deepEqual(app.errors,[]);
+  } finally {app.dispose();}
+});

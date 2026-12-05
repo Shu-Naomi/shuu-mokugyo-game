@@ -58,7 +58,7 @@
     const narrow = root.matchMedia('(orientation: landscape) and (max-width: 655px)');
     const ui = {
       narrow, size:shortScreen.matches?4:6, scope, book, find, category:'bait', group:'bait', page:0, selected:null, quantity:'1',
-      locations: new Map(), groups: new Map(), favoritesOnly:false, services:false, confirm:false, lockUntil:0, lockKey:'', notice:'',
+      locations: new Map(), groups: new Map(), favoritesOnly:false, services:false, confirm:false, purchasing:false, cooling:new Set(), notice:'',
     };
     narrow.addEventListener('change',()=>{
       if(!ui.ctx)return;
@@ -228,26 +228,37 @@
       '<div class="journal-total"><span>合計</span><strong>'+(valid?yen(total):'—')+'</strong></div>'+
       '<div class="journal-balance"><span>'+(valid&&rest<0?'不足額':'購入後の所持金')+'</span><b>'+(valid?yen(p.unique&&p.stock?ui.ctx.money:Math.abs(rest)):'—')+'</b></div>';
     const buy=find('[data-journal-buy]');
-    const locked=ui.lockKey===q.key && Date.now()<ui.lockUntil;
+    const locked=ui.purchasing || ui.cooling.has(q.key);
     buy.disabled=!q.allowed||locked;
     buy.textContent=p.unique&&p.stock?'所持済み':ui.confirm?'この金額で確定':valid&&rest<0?'所持金不足':'購入する';
     find('[data-journal-cancel]').hidden=!ui.confirm;
     find('.journal-notice').textContent=ui.confirm?'高額購入 · '+p.name+' '+yen(total):ui.notice;
   }
   function purchase(ui,e) {
-    const q=quote(ui), now=Date.now();
+    const q=quote(ui);
     if(!q?.allowed || ui.services || !ui.scope.classList.contains('open') || e.detail>1 ||
-        (ui.lockKey===q.key && now<ui.lockUntil))return;
+        ui.purchasing || ui.cooling.has(q.key))return;
     if(q.total>=expensive && !ui.confirm){
       ui.confirm=true;ui.notice='';payment(ui);return;
     }
-    ui.confirm=false;ui.lockKey=q.key;ui.lockUntil=now+450;
+    ui.confirm=false;
+    ui.purchasing=true;
     ui.find('[data-journal-buy]').disabled=true;
-    const succeeded=ui.ctx.buy(q.p,q.count);
-    ui.notice=succeeded?q.p.name+' '+q.units+'個を購入 · '+yen(q.total):'購入できませんでした';
-    payment(ui);
-    if(e.detail===0)ui.find('[data-journal-item][aria-pressed="true"]')?.focus({preventScroll:true});
-    root.setTimeout(()=>{if(ui.book.isConnected)payment(ui);},460);
+    try {
+      const succeeded=ui.ctx.buy(q.p,q.count);
+      ui.notice=succeeded?q.p.name+' '+q.units+'個を購入 · '+yen(q.total):'購入できませんでした';
+      payment(ui);
+      if(e.detail===0)ui.find('[data-journal-item][aria-pressed="true"]')?.focus({preventScroll:true});
+    } finally {
+      // The game rebuilds the counter synchronously during a purchase. Hold the
+      // transaction lock throughout that rebuild, then suppress its trailing tap.
+      ui.cooling.add(q.key);
+      ui.purchasing=false;
+      root.setTimeout(()=>{
+        ui.cooling.delete(q.key);
+        if(ui.book.isConnected)payment(ui);
+      },450);
+    }
   }
   function render(scope,ctx) {
     const ui=counters.get(scope)||setup(scope);

@@ -50,6 +50,10 @@
       const total = Math.max(1, Math.ceil(visible.length / pageSize));
       page = Math.min(Math.max(page, 0), total - 1);
       const active = selected();
+      // This picker is for individuals of the highlighted species. Keeping the
+      // native values also lets keyboard and restored legacy selections realign the page.
+      const individuals = new Set((active?.options || []).map(option => option.value));
+      for (const option of select.options) option.hidden = !!option.value && !individuals.has(option.value);
       for (const tab of tabs.children) tab.setAttribute("aria-pressed", String(tab.dataset.aqKind === filter));
       count.textContent = visible.length ? (page + 1) + " / " + total + "頁 · " + visible.length + "種" : "0種";
       pager.querySelector('[data-aq-page="prev"]').disabled = page === 0;

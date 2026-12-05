@@ -27,6 +27,13 @@ test('journal pages, fish searches and shelf topics preserve discovery, money an
     const page=el('fishdexPageSelect').selectedIndex;
     assert.equal(doc.querySelectorAll('.dex-sheet[aria-hidden="false"]').length,1);
     assert.ok(doc.querySelectorAll('.dex-sheet')[page].contains(doc.querySelector('.fishdex-entry.selected')));
+    const book=el('book');
+    Object.defineProperty(book,'clientWidth',{value:240});
+    book.scrollLeft=480;book.dispatchEvent(new w.Event('scroll'));
+    const swiped=doc.querySelectorAll('.dex-sheet')[2].firstElementChild;
+    assert.equal(swiped,doc.querySelector('.fishdex-entry.selected'));
+    w.renderRecord();
+    assert.equal(el('fishdexPageSelect').value,'2');assert.equal(book.scrollLeft,480);
     assert.equal(w.localStorage.getItem(saveKey),saved);assert.deepEqual(app.errors,[]);
   } finally { app.dispose(); }
 });

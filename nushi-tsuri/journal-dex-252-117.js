@@ -52,9 +52,13 @@
         }
       }
     }
+    function sheetWidth() {
+      return book.firstElementChild?.getBoundingClientRect().width || book.clientWidth;
+    }
     function revealPage() {
-      if (book.clientWidth && Math.abs(book.scrollLeft - page * book.clientWidth) > 1)
-        book.scrollLeft = page * book.clientWidth;
+      const width = sheetWidth();
+      if (width && Math.abs(book.scrollLeft - page * width) > 1)
+        book.scrollLeft = page * width;
     }
     function chooseTopic(value) {
       topic = value;
@@ -156,9 +160,13 @@
       if (button) selectRow(rows.find(row => row.id === button.dataset.fishdexId));
     });
     book.addEventListener("scroll", () => {
-      if (!book.clientWidth) return;
-      const visible = Math.max(0, Math.min(Math.ceil(rows.length / perPage) - 1, Math.round(book.scrollLeft / book.clientWidth)));
+      const width = sheetWidth();
+      if (!width || !rows.length) return;
+      const visible = Math.max(0, Math.min(Math.ceil(rows.length / perPage) - 1, Math.round(book.scrollLeft / width)));
       if (visible !== page) { page = visible; updatePager(); }
+      // Commit the first entry only when the native swipe reaches its snap point.
+      if (Math.abs(book.scrollLeft - visible * width) <= 1 && Math.floor(rows.indexOf(selected) / perPage) !== visible)
+        gotoPage(visible);
     }, {passive: true});
     topicButtons.forEach(b => { b.onclick = () => { chooseTopic(b.dataset.fishdexTopic); get("fishdexReading").scrollTop = 0; }; });
     get("fishdexPrevious").onclick = () => gotoPage(page - 1);

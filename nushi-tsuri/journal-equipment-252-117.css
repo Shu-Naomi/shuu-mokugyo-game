@@ -174,3 +174,9 @@
 #tackle.journal-cast [data-cast-tackle-page] button > .journal-icon {
   flex:0 0 25px;
 }
+/* The selected detail strip is positioned against the catalog below its rows. */
+#inventory.journal-bag .compact-sam-list .compact-product-grid,
+#inventory.journal-bag .compact-sam-list .compact-product:not([hidden]) {overflow:visible;}
+#inventory.journal-bag .compact-sam-list .compact-selection-panel {
+  border-top:0;box-shadow:inset 0 1px #b79d70;
+}

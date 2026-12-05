@@ -25,6 +25,11 @@
   image-rendering: pixelated;
 }
 .journal-icon .rod-display-art { width: 51%; height: 100%; filter: none; }
+.journal-icon.journal-rod-pair > .rod-display-art { display: none; }
+@media (min-width:1061px) and (min-height:561px) {
+  .journal-detail > .journal-rod-pair:has(.rod-display-art) > svg { display: none; }
+  .journal-detail > .journal-rod-pair > .rod-display-art { display: block; }
+}
 .journal-ui :is(.journal-tabs,.journal-groups,.journal-pager) {
   display: flex; align-items: center; gap: 5px; min-width: 0;
 }

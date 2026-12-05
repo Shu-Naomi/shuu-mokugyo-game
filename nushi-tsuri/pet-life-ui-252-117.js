@@ -149,7 +149,7 @@
         const title=mode==="aquarium"?"持ち歩き飼育水槽":"育成ノート";
         return `<header class="pet-heading aq-journal-heading"><div>${root.ShuJournalIcons?.category(mode==="aquarium"?"aquarium":"record")||""}<h2 id="petLifeTitle">${title}</h2></div>
           <span class="aq-clock">${esc(ctx.clockLabel?.() || ((ctx.day()+1)+"日目"))}</span>
-          ${mode==="aquarium" && N.owned(s)?btn("notebook","育成ノート"):""}${btn("close","閉じる")}</header>`;
+          ${mode==="aquarium" && N.owned(s)?btn("notebook","育成ノート"):""}${btn("close","閉じる")}${mode==="aquarium"?tankToolbar():""}</header>`;
       }
       return `<header class="pet-heading"><div><small>ASUAL'S PET HOUSE</small><h2 id="petLifeTitle">アスアルのペットショップ</h2></div>${N.owned(s)?btn("notebook","育成ノート"):N.canReceive(s,ctx.catalog)?btn("notebook-receive","育成ノートを受け取る"):""}<span class="pet-money">${s.money.toLocaleString("ja-JP")}円</span>${btn("close","閉じる")}</header>`;
     }
@@ -279,6 +279,16 @@
       if(changedSelection)changed();
       render();
     }
+    function tankToolbar(){
+      const p=s.petLife,group=P.residents(s),water=tankWater(),f=P.selected(s);
+      return `<div class="pet-tank-heading pet-tank-toolbar" ${panel?"inert":""}>
+          ${control("tank-prev","前の水槽","left",P.tankIds(s).length<2,'class="pet-square"')}
+          <button class="pet-tank-current" data-pet-action="tanks" aria-label="水槽一覧を開く">${careIcon("tank")}<strong>${P.tankLabel(p.selectedTank)}</strong><span>${water} · ${group.length}/${P.tankCapacity(p.selectedTank)}匹</span></button>
+          ${control("tank-next","次の水槽","right",P.tankIds(s).length<2,'class="pet-square"')}
+          <div class="pet-view-switch" role="group" aria-label="水槽の見方">${control("focus-close","全体","tank",false,`aria-pressed="${!focus}"`)}${control("focus-selected","一匹","fish",!f,`aria-pressed="${focus}"`)}</div>
+          ${control("zoom",zoom?"拡大を戻す":"水槽を拡大","expand",!group.length,'class="pet-square"')}
+        </div>`;
+    }
     function tank(){
       const p=s.petLife,group=P.residents(s),eggs=P.eggsIn(s),f=P.selected(s),today=ctx.day(),hungry=group.filter(a=>a.fedDay!==today);
       const dims=root.ShuAquariumLife.dimensions(group,ctx.catalog),water=tankWater();
@@ -288,13 +298,6 @@
       const grown=p.lastGrowth?.day===today&&group.find(a=>a.uid===p.lastGrowth.uid);
       const growthText=grown?`#${grown.uid.slice(4)} ${P.displayName(grown,ctx.catalog)}に育った！`:"";
       return `<div class="pet-aquarium-view" ${panel?"inert":""}>
-        <div class="pet-tank-heading pet-tank-toolbar">
-          ${control("tank-prev","前の水槽","left",P.tankIds(s).length<2,'class="pet-square"')}
-          <button class="pet-tank-current" data-pet-action="tanks" aria-label="水槽一覧を開く">${careIcon("tank")}<strong>${P.tankLabel(p.selectedTank)}</strong><span>${water} · ${group.length}/${P.tankCapacity(p.selectedTank)}匹</span></button>
-          ${control("tank-next","次の水槽","right",P.tankIds(s).length<2,'class="pet-square"')}
-          <div class="pet-view-switch" role="group" aria-label="水槽の見方">${control("focus-close","全体","tank",false,`aria-pressed="${!focus}"`)}${control("focus-selected","一匹","fish",!f,`aria-pressed="${focus}"`)}</div>
-          ${control("zoom",zoom?"拡大を戻す":"水槽を拡大","expand",!group.length,'class="pet-square"')}
-        </div>
         <div class="pet-tank-layout">
           ${focus&&f?`<div id="petInspectStage" data-water-theme="${waterTheme}" class="aquarium-tank pet-tank-stage pet-inspect-stage" role="group" aria-label="${esc(fishName(f))}を拡大表示。${P.cm(f.length)}cm、${sizeLabel(f)}。魚種ごとの最大体長を基準にした個別表示">
             <div class="pet-aquarium-scenery" aria-hidden="true"></div><div class="pet-water-light"></div><div id="petInspectFish" class="aquarium-fish pet-inspect-fish" aria-hidden="true"></div><div class="pet-glass"></div>

@@ -25,7 +25,7 @@ test('home aquarium pages species and preserves the exact measured specimen sele
     click(document, '[data-aq-kind="fresh"]');
     assert.equal(document.querySelectorAll('[data-aq-species]').length, 4);
     click(document, '[data-aq-page="next"]');
-    assert.equal(document.querySelectorAll('[data-aq-species]').length, 1);
+    assert.equal(document.querySelectorAll('[data-aq-species]').length, 2);
     click(document, '[data-aq-kind="legend"]');
     assert.equal(document.querySelector('[data-aq-species]').dataset.aqSpecies, 'nushi');
     assert.equal(read(window,'s.homeAquariumFishId'), null);
@@ -35,6 +35,7 @@ test('home aquarium pages species and preserves the exact measured specimen sele
     selector.value = measured.value;
     selector.dispatchEvent(new window.Event('change'));
     assert.equal(document.querySelector('[data-aq-species="funa"]').getAttribute('aria-pressed'), 'true');
+    assert.ok([...selector.options].filter(option => !option.hidden).every(option => option.text.startsWith('フナ')));
     click(document, '#aquariumPlaceFish');
     const saved = JSON.parse(window.localStorage.getItem(saveKey));
     assert.equal(saved.homeAquariumSpecimen.length, 4999);

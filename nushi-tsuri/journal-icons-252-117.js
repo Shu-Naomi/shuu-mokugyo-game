@@ -75,6 +75,30 @@
       [trim,'M15 23h3v1h1v3h-1v1h-3v-1h-1v-3h1z'],[light,'M15 23h2v1h-2zm1 2h1v1h-1z']);
     return svg(layers);
   };
+  // At 24–32px the tall world atlas makes a bamboo pole barely a pixel wide.
+  // Draw its catalogue portrait on the diagonal; keep the original full
+  // illustration available for the larger preview alongside the description.
+  const cane = (shaft, binding, knots, tip) => svg([
+    [ink,'M3 26h3v-3h3v-3h3v-4h3v-4h3V9h3V6h4V4h5v3h-4v2h-3v3h-3v3h-2v4h-3v4h-3v3H9v3H6v2H3z'],
+    [shaft,'M4 27h2v-3h3v-3h3v-4h3v-4h3v-3h3V7h4V6h4v1h-4v2h-3v3h-3v3h-2v4h-3v4h-3v3H8v3H4z'],
+    [tan,'M4 27h2v-3h3v-2h2v3H8v3H6v1H4z'],[binding,knots],[light,'M5 27h1v1H5zm10-10h1v1h-1z'],...tip
+  ]);
+  const atlasRods = {
+    bamboo:cane('#a88c50','#785539','M8 22h4v2H8zm5-6h4v2h-4zm6-7h3v2h-3z',[
+      ['#aba493','M28 7h1v5h-1zm-1 5h1v4h-1z']]),
+    youngBamboo:cane('#819957','#466d47','M7 23h5v2H7zm5-6h4v2h-4zm4-5h5v2h-5z',[
+      [ink,'M19 9V4h2v3h2v3zM12 17V9h2v3h2v4z'],
+      ['#72a35a','M13 12h1v3h-1zm7-6h1v3h-1z']]),
+    clearStream:cane('#88a8a5','#428b97','M8 22h5v2H8zm4-4h5v2h-5zm6-7h4v2h-4z',[
+      ['#7caaa9','M28 7h1v8h-1zm-1 8h1v5h-1z'],[ink,'M25 19h1v2h1v-2h1v3h-3z'],
+      [light,'M9 22h3v1H9z']]),
+    starGazer:cane('#69799f','#d2a34e','M7 24h5v2H7zm4-5h5v2h-5zm5-6h4v2h-4z',[
+      [ink,'M23 12h3v3h3v2h-3v3h-3v-3h-3v-2h3z'],
+      [brass,'M24 13h1v3h3v1h-3v2h-1v-2h-2v-1h2z'],[light,'M24 15h1v2h-1z']]),
+    moroko:cane('#b57b60','#a65543','M6 25h5v2H6zm4-5h4v2h-4zm5-6h4v2h-4z',[
+      [ink,'M28 7h1v7h-1v4h1v2h-3v-2h1v-5h1z'],
+      ['#bb6353','M27 16h3v2h-3z'],[light,'M27 15h2v1h-2z']])
+  };
   const rods = {
     shoreReed:rodArt('#82a89a', '#d69a66',false,'M9 22h4v2H9zm4-4h4v2h-4zm6-7h4v1h-4z'),
     tideMaster:rodArt('#65a3ab',brass,false,'M7 24h5v2H7zm1-3h6v2H8zm5-4h5v2h-5zm7-8h3v2h-3z'),
@@ -112,9 +136,12 @@
   }
   function item(id,type){
     if(typeof id!=='string' || !id)return '';
-    if(type==='rod'||type==='rods'||Object.hasOwn(rods,id)){
+    if(type==='rod'||type==='rods'||Object.hasOwn(rods,id)||Object.hasOwn(atlasRods,id)){
       if(Object.hasOwn(rods,id))return wrap(rods[id]);
-      if(typeof root.rodDisplayMarkup==='function')return wrap(root.rodDisplayMarkup(id));
+      if(Object.hasOwn(atlasRods,id)){
+        const tall=typeof root.rodDisplayMarkup==='function' ? root.rodDisplayMarkup(id) : '';
+        return '<span class="journal-icon journal-rod-pair" aria-hidden="true">'+atlasRods[id]+tall+'</span>';
+      }
       return category('rods');
     }
     if(type==='hook'||type==='hooks')return wrap(sprite('ShuTackleArt','hook'+id[0].toUpperCase()+id.slice(1)));

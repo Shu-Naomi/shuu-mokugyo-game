@@ -144,3 +144,24 @@
   #aquariumModal .aq-home-place {padding-top:1px}
   #petLifeModal.journal-ui .pet-aquarium-view {gap:2px}
 }
+#petLifeModal.pet-aquarium .aq-journal-heading {display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:3px 8px}
+#petLifeModal.pet-aquarium .aq-journal-heading .pet-tank-toolbar {grid-column:1/-1;min-width:0}
+#petLifeModal.pet-aquarium .pet-aquarium-view {grid-template-rows:minmax(0,1fr) 46px 48px}
+#petLifeModal.pet-aquarium .pet-aquarium-view:has(.aq-journal-roster:empty),#petLifeModal.journal-ui.pet-zoomed .pet-aquarium-view {grid-template-rows:minmax(0,1fr) 48px}
+@media(min-width:665px) and (orientation:landscape) {
+  #petLifeModal.pet-aquarium .aq-journal-heading {grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-rows:auto auto;grid-template-areas:'title toolbar note close' 'clock toolbar note close';gap:0 5px}
+  #petLifeModal.pet-aquarium .aq-journal-heading>div:first-child {grid-area:title;gap:4px}
+  #petLifeModal.pet-aquarium .aq-clock {grid-area:clock;margin:0;font-size:11px;text-align:center}
+  #petLifeModal.pet-aquarium .aq-journal-heading .pet-tank-toolbar {grid-area:toolbar;display:flex;gap:3px}
+  #petLifeModal.pet-aquarium .aq-journal-heading [data-pet-action=notebook] {grid-area:note}
+  #petLifeModal.pet-aquarium .aq-journal-heading [data-pet-action=close] {grid-area:close}
+  #petLifeModal.pet-aquarium .pet-tank-current {flex:1 1 auto}
+}
+@media(min-width:665px) and (max-width:800px) and (orientation:landscape) {
+  #petLifeModal.pet-aquarium .aq-journal-heading {padding-inline:4px;column-gap:3px}
+  #petLifeModal.pet-aquarium .aq-journal-heading h2 {font-size:14px}
+  #petLifeModal.pet-aquarium .pet-tank-current {display:grid;justify-content:center;align-content:center;gap:1px;padding:2px 4px}
+  #petLifeModal.pet-aquarium .pet-tank-current .journal-icon,#petLifeModal.pet-aquarium .pet-view-switch .journal-icon {display:none}
+  #petLifeModal.pet-aquarium .pet-tank-current span {display:inline}
+  #petLifeModal.pet-aquarium .pet-view-switch button {min-width:44px;padding:2px 4px}
+}
