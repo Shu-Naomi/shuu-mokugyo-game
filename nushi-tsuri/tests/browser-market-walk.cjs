@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{chromium}=require('playwright');
 const {seed,saveKey}=require('./game-harness.cjs');
-const reference=require('../village-reference.js'),{planVillageRoute}=require('./browser-reference-village-evidence.cjs');
+const reference=require('../village-reference.js'),{planVillageRoute,villageStep}=require('./browser-reference-village-evidence.cjs');
 const {createHash}=require('node:crypto'),{marketAsset}=require('./market-walk-assets.cjs');
 module.exports=async function marketWalk(url,screen){
  const {width,height,mobile,dpr}=screen,viewport={width,height},dir=path.join(__dirname,'market-walk-evidence');fs.mkdirSync(dir,{recursive:true});
@@ -29,8 +29,8 @@ module.exports=async function marketWalk(url,screen){
  }
  async function walkTo(target){
   const predicate=`(x,y,d)=>Math.hypot(x-${target.x},y-${target.y})<=2&&d===${JSON.stringify(target.direction)}`;
-  const route=await page.evaluate(planVillageRoute,predicate);
-  for(const d of route){await movementReady();const expected=await page.evaluate(d=>ShuWorldLife.moveTarget(s.x,s.y,d,4,isWalkableWorld),d);await press('[data-move="'+d+'"]');await page.clock.runFor(50);const actual=await state();assert.equal(await value('s.mapRegion'),'village');assert.equal(actual.x,expected.x);assert.equal(actual.y,expected.y);assert.equal(await value('isWalkableWorld(s.x,s.y)'),true);walked++;}
+  const route=await page.evaluate(planVillageRoute,{predicate,destination:target});
+  for(const d of route){await movementReady();const expected=await page.evaluate(villageStep,d);await press('[data-move="'+d+'"]');await page.clock.runFor(50);const actual=await state();assert.equal(await value('s.mapRegion'),'village');assert.equal(actual.x,expected.x);assert.equal(actual.y,expected.y);assert.equal(await value('isWalkableWorld(s.x,s.y)'),true);walked++;}
   const at=await state();assert.ok(Math.hypot(at.x-target.x,at.y-target.y)<=2);visits.push({name:target.name,...at});await page.clock.runFor(700);await page.waitForTimeout(700);
   const feet=await page.evaluate(()=>{const p=document.querySelector('#player').getBoundingClientRect(),m=document.querySelector('#map').getBoundingClientRect();return {dx:Math.abs(p.x+p.width/2-(m.x+m.width*s.x/240)),dy:Math.abs(p.bottom-(m.y+m.height*s.y/135))};});
   assert.ok(feet.dx<1&&feet.dy<1,'visible player feet agree with the actual position '+JSON.stringify(feet));
@@ -56,7 +56,7 @@ module.exports=async function marketWalk(url,screen){
   assert.ok(resources.has(new URL(url).origin+verifiedArt.path),'manifest-selected painting really loaded');
   assert.ok(resources.has(new URL(url).origin+marketAsset(url,'assets/player-girl-front-walk-v252-8.png').pathname),'girl walking sprite really loaded');
   await legacyUnchanged();const before=await progress();
-  await walkTo(point('downward-walk-start',242,260,'down'));const from=await state(),expected=await page.evaluate(()=>ShuWorldLife.moveTarget(s.x,s.y,'down',4,isWalkableWorld));
+  await walkTo(point('downward-walk-start',242,260,'down'));const from=await state(),expected=await page.evaluate(villageStep,'down');
   await movementReady();await press('[data-move="down"]');walked++;const moved=await state();assert.equal(moved.y,expected.y);assert.ok(moved.y>from.y);assert.equal(moved.x,from.x);
   const right=await bootPose('girl-step-right');await shot('girl-down-right');await page.clock.runFor(180);const left=await bootPose('girl-step-left');await shot('girl-down-left');
   assert.equal(right.frame,0);assert.equal(left.frame,2);assert.ok(right.walking&&left.walking);assert.equal(left.direction,'down');
@@ -71,10 +71,15 @@ module.exports=async function marketWalk(url,screen){
   await walkTo(point('delivery-lane',1190,625,'right'));await walkTo(point('sam-from-market',1330,604,'up'));
   await movementReady();await press('#action');await page.locator('#store.open').waitFor();await press('#store [data-close]');
   await walkTo(point('east-quay',1455,625,'down'));await shot('harbor-delivery-route');
+  // The first visit to the ferry pier unlocks the harbor on the travel map.
+  assert.equal(before.story.visited.harbor,undefined);
+  const afterHarbor=structuredClone(before);
+  afterHarbor.story.visited.harbor=true;
+  assert.deepEqual(await progress(),afterHarbor);
   assert.equal(await page.evaluate(()=>[...document.querySelectorAll('#worldLifeLayer .world-life-resident')].filter(n=>n.getClientRects().length).every(n=>isWalkableWorld(parseFloat(n.style.left)*2.4,parseFloat(n.style.top)*1.35))),true,'resident feet stay on land');
-  await walkTo(point('market-before-save',1045,681,'up'));assert.deepEqual(await progress(),before);const savedAt=await state();pointers.push(...await page.evaluate(()=>window.testPointers));
+  await walkTo(point('market-before-save',1045,681,'up'));assert.deepEqual(await progress(),afterHarbor);const savedAt=await state();pointers.push(...await page.evaluate(()=>window.testPointers));
   await page.evaluate(()=>save());const current=await page.evaluate(()=>ShuVillageProductionSession.read(1));assert.equal(current.ok,true);assert.ok(current.raw);const saved=JSON.parse(current.raw);assert.deepEqual({x:saved.x,y:saved.y,direction:saved.direction,avatar:saved.avatar},savedAt);await legacyUnchanged();assert.equal(await page.evaluate(key=>localStorage.getItem(key+'-slot2'),saveKey),other);await page.reload({waitUntil:'domcontentloaded'});await start();
-  assert.deepEqual(await state(),savedAt);assert.deepEqual(await progress(),before);await legacyUnchanged();assert.equal(await page.evaluate(key=>localStorage.getItem(key+'-slot2'),saveKey),other);await shot('market-save-resume');
+  assert.deepEqual(await state(),savedAt);assert.deepEqual(await progress(),afterHarbor);await legacyUnchanged();assert.equal(await page.evaluate(key=>localStorage.getItem(key+'-slot2'),saveKey),other);await shot('market-save-resume');
   await movementReady();await press('#action');await page.locator('#locationInterior.open').waitFor();await press('#locationInterior [data-close]');assert.deepEqual(await state(),savedAt);
   assert.ok(pointers.length&&pointers.every(p=>p===(mobile?'touch':'mouse')));assert.deepEqual(errors,[]);assert.deepEqual(failed,[]);
   const result={screen,verifiedArt,legacyBytesPreserved:true,modernSaveResume:true,walked,visits,boots:{right,left},newArtLoaded:true,marketEntry:true,marketConversation:true,exitFeetPreserved:true,deliveryRoute:true,saveResume:true,slotIsolation:true,progressPreserved:true,controlsFit:true,pointerType:mobile?'touch':'mouse',errors,httpErrors:failed};

@@ -5,7 +5,7 @@ module.exports=async function streamAndCast(url,mobile=false){
  const browser=await chromium.launch({headless:true}),viewport=mobile?{width:844,height:390}:{width:1280,height:720};
  const context=await browser.newContext({viewport,isMobile:mobile,hasTouch:mobile,locale:'ja-JP'}),page=await context.newPage(),errors=[],failed=[];
  await context.addInitScript(({key,state})=>{localStorage.setItem('nushi-inugoya-options-v1',JSON.stringify({textSpeed:'instant'}));if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(state));},
-  {key:saveKey,state:{...seed(),hp:100,gameMinutes:420,mapRegion:'stream',x:128,y:76,direction:'left',ownedRods:['bamboo','clearStream','lureRod'],lures:{silverSpoon:1},baits:{worm:40,river:40},soundEnabled:false}});
+  {key:saveKey,state:{...seed(),hp:100,gameMinutes:420,mapRegion:'stream',x:132,y:76,direction:'left',ownedRods:['bamboo','clearStream','lureRod'],lures:{silverSpoon:1},baits:{worm:40,river:40},soundEnabled:false}});
  page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400&&/v219|scenery-worker|layered-scenery|scene-layers/.test(r.url()))failed.push(r.status()+' '+r.url());});
  const pick=q=>pressCastOption(page,q,mobile);
  const press=q=>page.locator(q)[mobile?'tap':'click']();
@@ -61,7 +61,7 @@ module.exports=async function streamAndCast(url,mobile=false){
   await page.evaluate(()=>{s.gameMinutes=1380;prepareSurfaceCastScene();});await painted('underground');assert.equal(await page.locator('.cast-stars').isVisible(),false,'caves do not acquire an outdoor star overlay');
   for(const id of ['amago','kajika']){
    await page.evaluate(id=>{
-    endBattle();Object.assign(s,{mapRegion:'stream',x:128,y:76,direction:'left',selectedBait:'river',selectedHook:'small',selectedRod:'clearStream',fishingMethod:'bait',gameMinutes:420});
+    endBattle();Object.assign(s,{mapRegion:'stream',x:132,y:76,direction:'left',selectedBait:'river',selectedHook:'small',selectedRod:'clearStream',fishingMethod:'bait',gameMinutes:420});
     action();beginFishing();clearInterval(timer);const random=Math.random;let roll=0;
     for(let n=0;n<1000;n++){Math.random=()=>n/1000;if(pick(50,'mountain-stream-mid').id===id){roll=n/1000;break;}}
     Math.random=()=>roll;resolveSurfaceCast(50);Math.random=random;clearInterval(timer);startFight();clearInterval(timer);finishHookReveal();renderBattleFish();

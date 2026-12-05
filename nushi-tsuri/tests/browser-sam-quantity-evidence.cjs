@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
 const {seed,saveKey}=require('./game-harness.cjs');
-const {planVillageRoute}=require('./browser-reference-village-evidence.cjs');
+const {planVillageRoute,villageStep,villageDestination}=require('./browser-reference-village-evidence.cjs');
 const root=path.resolve(__dirname,'..'),directory=path.join(__dirname,'sam-quantity-evidence');
 const screens=[{width:740,height:320,mobile:true,dpr:1},{width:820,height:366,mobile:true,dpr:1.875},{width:844,height:390,mobile:true,dpr:1},{width:1280,height:720,mobile:false,dpr:1}];
 async function run(url,screen){
@@ -21,8 +21,8 @@ async function run(url,screen){
   // Legacy coordinates are only a migration fixture, not the current shop door.
   // Plan against live collision geometry; execute each step through real controls.
   const goal="(x,y,d)=>inWorldRect(x,y,ShuVillageReference.geometry.samShopInteractionBounds)&&d==='up'";
-  const destination=await page.evaluate(()=>{const b=ShuVillageReference.geometry.samShopInteractionBounds;return {x:(b.left+b.right)/2,y:(b.top+b.bottom)/2};});
-  const route=await page.evaluate(planVillageRoute,{predicate:goal,fineFooting:true,destination});
+  const destination=await page.evaluate(villageDestination,'sam-shop');
+  const route=await page.evaluate(planVillageRoute,{predicate:goal,destination});
   await page.evaluate(()=>{window.__samMoveEvents=[];document.addEventListener('pointerdown',e=>{if(e.target.closest('[data-move]'))window.__samMoveEvents.push({direction:e.target.closest('[data-move]').dataset.move,pointerType:e.pointerType,time:performance.now(),forage:forageDiscoveryInProgress});},true);});
   for(const direction of route){
    // A dog-discovery animation intentionally disables movement. Wait for that
@@ -33,7 +33,7 @@ async function run(url,screen){
    }
    const before=await page.evaluate(()=>({x:s.x,y:s.y,forage:forageDiscoveryInProgress,rescue:rescueInProgress,homeTransition:playerHomeState.transitioning,home:playerHomeIsActive(),battle:!!battle,suspended:ShuVillageSaveRuntime.isSuspended(),modals:[...document.querySelectorAll('.modal.open')].map(n=>n.id),events:window.__samMoveEvents.length}));
    assert.ok(!before.forage&&!before.rescue&&!before.homeTransition&&!before.home&&!before.battle&&!before.suspended&&!before.modals.length,'shop route is input-ready '+JSON.stringify(before));
-   const expected=await page.evaluate(d=>ShuWorldLife.moveTarget(s.x,s.y,d,4,isWalkableWorld,true),direction);
+   const expected=await page.evaluate(villageStep,direction);
    moveDiagnostic={direction,before,expected};
    await press(`[data-move="${direction}"]`);
    const actual=await page.evaluate(()=>({x:s.x,y:s.y,region:s.mapRegion}));

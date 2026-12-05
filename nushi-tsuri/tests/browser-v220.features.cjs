@@ -61,7 +61,7 @@ module.exports=async function waterAndFish(url,mobile=false){
   try{
    for(const [id,region,x,y,direction,bait,hook,spot]of [
     ['wakasagi','village',125,58,'up','river','small','lake-mid'],
-    ['dojo','stream',172,96,'right','worm','small','mountain-marsh-mid'],
+    ['dojo','stream',164,96,'right','worm','small','mountain-marsh-mid'],
     ['isaki','coast',95,84,'up','shrimp','medium','coast-reef-mid']]){
     // Non-village region fixtures are unchanged; village casts walk from the real current position.
     await page.evaluate(({region,x,y,direction,bait,hook})=>{close();Object.assign(s,{mapRegion:region,...(region==='village'?{}:{x,y,direction}),boatActive:region==='coast',selectedBait:bait,selectedHook:hook,fightMode:'nushi',fishingMethod:'bait'});render();},{region,x,y,direction,bait,hook});

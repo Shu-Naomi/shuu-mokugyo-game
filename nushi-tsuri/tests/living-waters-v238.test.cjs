@@ -1,12 +1,17 @@
 const currentScripts = require('./fixtures/current-game-scripts.cjs');
 const roster = require('./fixtures/fish-roster-counts.cjs');
 const {test}=require('node:test'),assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs');
-const {createCanvas,loadImage}=require('@napi-rs/canvas'),{boot,seed,read,saveKey}=require('./game-harness.cjs'),{findRoute}=require('./water-routes-v220.cjs'),{routeTo}=require('./wetland-v227.cjs');
-const I=require('../offshore-island.js'),M=require('./fixtures/current-game-scripts.cjs').load('mountain-region'),L=require('../world-life.js'),F=currentScripts.load('fish-additions'),A=require('./fixtures/current-fish-art.cjs'),Scenery=require('../layered-scenery.js'),Cast=require('../pixel-cast.js');
+const {createCanvas,loadImage}=require('@napi-rs/canvas'),{boot,seed,read,saveKey}=require('./game-harness.cjs'),{findRoute}=require('./water-routes-v220.cjs'),{route}=require('./pond-paths.cjs');
+const I=require('../offshore-island.js'),M=currentScripts.load('mountain-region'),L=currentScripts.load('world-life'),F=currentScripts.load('fish-additions'),A=require('./fixtures/current-fish-art.cjs'),Scenery=require('../layered-scenery.js'),Cast=require('../pixel-cast.js');
 const {fishCases,pondLoop}=require('./living-waters-v238.cjs'),root=path.resolve(__dirname,'..');
 const progress=w=>read(w,'({money:s.money,hp:s.hp,baits:s.baits,caught:s.caught,time:s.gameMinutes,equipment:s.equipment})');
 function touch(w,d){const b=w.document.querySelector('[data-move="'+d+'"]');b.onpointerdown({preventDefault(){},currentTarget:b,pointerId:1});b.onpointerup();}
-function walk(w,region,goal){for(const d of routeTo(w,region,goal))touch(w,d);assert.equal(read(w,'s.mapRegion'),region);assert.ok(goal(read(w,'s.x'),read(w,'s.y')));}
+function walk(w,region,target,tolerance){
+ const start=read(w,'({x:s.x,y:s.y})');
+ for(const direction of route(start,target,region,tolerance))touch(w,direction);
+ const end=read(w,'({x:s.x,y:s.y,region:s.mapRegion})');
+ assert.equal(end.region,region);assert.ok(Math.hypot(end.x-target[0],end.y-target[1])<=tolerance);
+}
 test('six ordinary additions have normal tackle odds, one bait per cast, art, records, dex, tanks and restored saves',()=>{
  for(const [i,[id,region,type,bait,hook,distance]]of fishCases.entries()){
   const app=boot({...seed(),hp:100,gameMinutes:600,soundEnabled:false,mapRegion:region,...(region==='village'?{x:123,y:92}:M.regions[region].entry),ownedRods:['bamboo','starGazer'],selectedRod:'starGazer',selectedBait:bait,selectedHook:hook,fightMode:i%2?'gauge':'nushi',baits:{worm:20,river:20,paste:20,shrimp:20}}),w=app.window;let saved;
@@ -36,10 +41,10 @@ test('six source atlases retain visible, unclipped fish and stable bodies across
 });
 test('touch walks the entire painted pond ring and enters all six houses or shops while preserving resources',()=>{
  const app=boot({...seed(),mapRegion:'mountainPond',...M.regions.mountainPond.entry,hp:100,soundEnabled:false}),w=app.window;
- try{const before=progress(w);for(const [x,y]of pondLoop)walk(w,'mountainPond',(px,py)=>Math.hypot(px-x,py-y)<=1.5);
+ try{const before=progress(w);for(const target of pondLoop)walk(w,'mountainPond',target,1.5);
   for(const region of ['mountainPond','stream','mountainMarsh','wetland']){
    w.eval("Object.assign(s,{mapRegion:'"+region+"',...ShuMountain.regions['"+region+"'].entry});render()");
-   for(const b of L.buildings.filter(b=>b.region===region)){walk(w,region,(x,y)=>Math.hypot(x-b.x,y-b.y)<=1);touch(w,'up');assert.equal(read(w,'ShuWorldLife.nearby(s)?.id ?? null'),b.id);const position=read(w,'[s.x,s.y]');w.document.querySelector('#action').click();
+   for(const b of L.buildings.filter(b=>b.region===region)){walk(w,region,[b.x,b.y],1);touch(w,'up');assert.equal(read(w,'ShuWorldLife.nearby(s)?.id ?? null'),b.id);const position=read(w,'[s.x,s.y]');w.document.querySelector('#action').click();
     assert.ok(w.document.querySelector('#'+(b.kind==='shop'?'store':'worldHouse')).classList.contains('open'),b.id);if(b.kind==='house')assert.equal(w.document.querySelector('#worldHouseTitle').textContent,b.name);
     w.close();assert.deepEqual(read(w,'[s.x,s.y]'),position);assert.equal(M.walkable(b.x,b.y-3,b.region),false,b.id+' wall');
    }

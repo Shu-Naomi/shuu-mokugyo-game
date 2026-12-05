@@ -44,7 +44,7 @@ module.exports=async function optionsAndStream(url,mobile=false){
   // Cast from the real stream bank, selecting a positive Iwana roll without
   // relying on species ordering. No catch record unlock is supplied.
   await page.evaluate(()=>{
-   Object.assign(s,{mapRegion:'stream',x:128,y:76,direction:'left',selectedBait:'worm',selectedHook:'medium'});s.baits.worm=99;render();action();beginFishing();
+   Object.assign(s,{mapRegion:'stream',x:132,y:76,direction:'left',selectedBait:'worm',selectedHook:'medium'});s.baits.worm=99;render();action();beginFishing();
    const random=Math.random;let roll=-1;
    for(let n=0;n<1000;n++){Math.random=()=>n/1000;if(pick(50,'mountain-stream-mid').id==='iwana'){roll=n/1000;break;}}
    if(roll<0)throw Error('Iwana has no catch odds');Math.random=()=>roll;resolveSurfaceCast(50);Math.random=random;clearInterval(timer);startFight();clearInterval(timer);finishHookReveal();renderBattleFish();

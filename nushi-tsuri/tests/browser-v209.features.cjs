@@ -23,7 +23,7 @@ module.exports=async function features(url,mobile){
   const settle=()=>page.waitForFunction(()=>!playerHomeState.transitioning);
   const careIdle=()=>page.waitForFunction(()=>!dogCareIsBusy());
   async function enterHome(){
-    await require('./browser-walk-village-route.cjs')(page,mobile,'(x,y,d)=>!isAtPlayerHomeMapEntrance(x,y)&&((n)=>isAtPlayerHomeMapEntrance(n.x,n.y))(ShuWorldLife.moveTarget(x,y,"left",4,isWalkableWorld))',{label:'current home west approach'});
+    await require('./browser-walk-village-route.cjs')(page,mobile,'(x,y,d)=>!isAtPlayerHomeMapEntrance(x,y)&&((n)=>isAtPlayerHomeMapEntrance(n.x,n.y))(ShuWorldLife.moveTarget(x,y,"left",4,isWalkableWorld,ShuVillageReference.enabled))',{label:'current home west approach'});
     await press('[data-move="left"]');await settle();assert.equal(await page.evaluate(()=>playerHomeState.area),'exterior');
     const route=await page.evaluate(()=>{
       const queue=[{x:playerHomeState.x,y:playerHomeState.y,path:[]}],seen=new Set();

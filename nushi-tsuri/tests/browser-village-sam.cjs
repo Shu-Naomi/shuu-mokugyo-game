@@ -1,3 +1,4 @@
+const {planVillageRoute,villageStep}=require('./browser-reference-village-evidence.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{chromium}=require('playwright');
 const {seed,saveKey}=require('./game-harness.cjs');
 module.exports=async function villageSam(url,mobile=false,options={}){
@@ -14,8 +15,8 @@ module.exports=async function villageSam(url,mobile=false,options={}){
  async function start(){await require('./browser-start-adventure.cjs')(page,mobile);await page.clock.runFor(240);if(await page.locator('#lakeIntroSkip').isVisible()){await press('#lakeIntroSkip');await page.clock.runFor(240);}await page.waitForFunction(()=>document.querySelector('#worldPixels').style.backgroundImage==='none');await page.evaluate(()=>{Math.random=()=>.999999;});}
  async function walkTo(target){
   const predicate=`(x,y,d)=>Math.hypot(x-${target.x},y-${target.y})<=1&&d===${JSON.stringify(target.direction)}`;
-  const route=await page.evaluate(require('./browser-reference-village-evidence.cjs').planVillageRoute,predicate);
-  for(const d of route){const expected=await page.evaluate(d=>ShuWorldLife.moveTarget(s.x,s.y,d,4,isWalkableWorld),d);await press('[data-move="'+d+'"]');await page.clock.runFor(50);const actual=await state();assert.equal(await value('s.mapRegion'),'village');assert.equal(await value('playerHomeIsActive()'),false);assert.equal(actual.x,expected.x);assert.equal(actual.y,expected.y);walked++;}
+  const route=await page.evaluate(planVillageRoute,{predicate,destination:target});
+  for(const d of route){const expected=await page.evaluate(villageStep,d);await press('[data-move="'+d+'"]');await page.clock.runFor(50);const actual=await state();assert.equal(await value('s.mapRegion'),'village');assert.equal(await value('playerHomeIsActive()'),false);assert.equal(actual.x,expected.x);assert.equal(actual.y,expected.y);walked++;}
   const at=await state();assert.ok(Math.hypot(at.x-target.x,at.y-target.y)<=1);visits.push({name:target.name,...at});await page.clock.runFor(700);
   // CSS transitions use the real rendering clock. Let feet and the following
   // dog finish their normal motion before measuring or recording a screen.

@@ -24,7 +24,8 @@ test('the browser and offline cache load the same detailed scene modules',()=>{
   const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
   const offline=require('./release-assets.cjs').releaseAssets();
   assert.doesNotMatch(html,/ShuPixel\.draw(?:World|Surface|Underwater|Interior|HomeExterior)\(/);
-  for(const file of ['pixel-world.js','pixel-cast.js','pixel-scenes.css','scene-layers.js','layered-scenery.js']){
+  const currentScripts=require('./fixtures/current-game-scripts.cjs');
+  for(const file of ['pixel-world.js','pixel-cast.js','pixel-scenes.css',currentScripts.file('scene-layers'),'layered-scenery.js']){
     offline.assertPageAsset(file);
   }
   const scenery=fs.readFileSync(path.join(__dirname,'../layered-scenery.js'),'utf8');

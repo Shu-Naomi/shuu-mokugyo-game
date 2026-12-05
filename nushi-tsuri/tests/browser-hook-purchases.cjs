@@ -6,7 +6,7 @@ const {chromium}=require('playwright');
 const {pressProduct,revealProduct}=require('./compact-ui-helpers.cjs');
 const {assertRelease}=require('./browser-release.cjs');
 const enter=require('./browser-start-adventure.cjs');
-const {planVillageRoute}=require('./browser-reference-village-evidence.cjs');
+const {planVillageRoute,villageStep,villageDestination}=require('./browser-reference-village-evidence.cjs');
 const root=path.resolve(__dirname,'..'),dir=path.resolve(process.env.HOOK_PURCHASES_EVIDENCE_DIR||'/tmp/hook-purchases-evidence');
 const screens=[{width:1280,height:720,mobile:false},{width:844,height:390,mobile:true},{width:820,height:366,mobile:true}];
 async function run(url,screen){
@@ -29,9 +29,10 @@ async function run(url,screen){
   await page.evaluate(()=>{s.dogFollowing=false;s.forageCycle={version:1,dayIndex:0,period:'morning',expiresAt:620,active:{},harvested:[],dogFound:[]};});
   assert.equal(await page.evaluate(()=>ShuVillageReference.enabled&&s.mapRegion==='village'&&isWalkableWorld(s.x,s.y)),true,'production shop route starts on actual village ground');
   const goal="(x,y,d)=>inWorldRect(x,y,ShuVillageReference.geometry.samShopInteractionBounds)&&d==='up'";
-  const route=await page.evaluate(planVillageRoute,{predicate:goal,fineFooting:true});
+  const destination=await page.evaluate(villageDestination,'sam-shop');
+  const route=await page.evaluate(planVillageRoute,{predicate:goal,destination});
   for(const direction of route){
-   const expected=await page.evaluate(d=>ShuWorldLife.moveTarget(s.x,s.y,d,4,isWalkableWorld,true),direction);
+   const expected=await page.evaluate(villageStep,direction);
    await press(`[data-move="${direction}"]`);await page.clock.runFor(50);
    const actual=await page.evaluate(()=>({x:s.x,y:s.y,region:s.mapRegion}));
    assert.equal(actual.region,'village');assert.ok(Math.abs(actual.x-expected.x)<1e-7&&Math.abs(actual.y-expected.y)<1e-7,'actual shop-route controls respect collisions');

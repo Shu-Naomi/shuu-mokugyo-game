@@ -21,12 +21,14 @@ async function revealProduct(page,selector,mobile=false){
  const target=page.locator(selector).first();
  const where=await target.evaluate(n=>({
   scope:n.closest('.compact-window,.modal')?.id,
+  samService:!!n.closest('#store .journal-services'),
   bag:n.closest('[data-inventory-category-panel]')?.dataset.inventoryCategoryPanel,
   tab:n.closest('[data-inventory-panel]')?.dataset.inventoryPanel,
   group:n.closest('[data-compact-group-panel]')?.dataset.compactGroupPanel,
   location:n.closest('[data-location-category-panel]')?.dataset.locationCategoryPanel,
  }));
  if(!await target.isVisible()){
+  if(where.samService)await press(page.locator('#store [data-journal-services]'));
   if(where.tab)await press(page.locator('#inventory [data-inventory-tab="'+where.tab+'"]'));
   if(where.bag)await press(page.locator('#inventory [data-inventory-category="'+where.bag+'"]'));
   if(where.group)await press(page.locator('#inventory [data-compact-group="'+where.group+'"]'));

@@ -54,7 +54,15 @@ module.exports=async function research(url,screen){
   await press('#lakeStoryMemories');assert.equal(await page.locator('#lakeStoryReading').isVisible(),true);
   await press('#lakeStoryResearch');await fits('return from map and memories');await press('#lakeStoryClose');
   await menu('record');await press('#fishdexStoryOffer');await press('#lakeStoryResearch');await page.keyboard.press('Escape');await page.locator('#record.open').waitFor();await page.keyboard.press('Escape');
-  if(!fresh){await require('./browser-walk-village-route.cjs')(page,mobile,"(x,y,d)=>inWorldRect(x,y,ShuVillageReference.geometry.samShopInteractionBounds)&&d==='up'",{frozenClock:true,label:'research Sam source-return approach'});assert.equal(await value('isAtSamShopEntrance()'),true);await press('#action');await page.locator('#store.open').waitFor();if(!await page.locator('#samStoryOffer').isVisible())await press('#store [data-compact-guide]');await press('#samStoryOffer');await press('#lakeStoryResearch');await press('#lakeStoryClose');await page.locator('#store.open').waitFor();await page.keyboard.press('Escape');}
+  if(!fresh){
+   const goal="(x,y,d)=>inWorldRect(x,y,ShuVillageReference.geometry.samShopInteractionBounds)&&d==='up'";
+   await require('./browser-walk-village-route.cjs')(page,mobile,goal,{frozenClock:true,label:'research Sam source-return approach'});
+   assert.equal(await value('isAtSamShopEntrance()'),true);
+   await press('#action');await page.locator('#store.open').waitFor();
+   const offer=await require('./compact-ui-helpers.cjs').revealProduct(page,'#samStoryOffer',mobile);
+   await offer[mobile?'tap':'click']();await press('#lakeStoryResearch');await press('#lakeStoryClose');
+   await page.locator('#store.open').waitFor();await page.keyboard.press('Escape');
+  }
   assert.deepEqual(await value('s.caught'),before.caught);assert.equal(await value('fish.length'),roster.total);
   assert.equal(await page.evaluate(k=>localStorage.getItem(k),other),otherRaw);
   pointers.push(...await value('researchPointers'));assert.ok(pointers.some(p=>p.id==='lakeStoryResearch'&&p.type===(mobile?'touch':'mouse')));
