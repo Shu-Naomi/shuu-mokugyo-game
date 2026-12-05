@@ -122,6 +122,9 @@ test('normal movement still traverses the board lane, both bridge rows and all h
       }
       assert.deepEqual(read(w, '[s.x,s.y]'), route.from, route.name + ' returns without teleporting');
     }
+    // Walking onto the pier for the first time unlocks the harbor on the travel map.
+    assert.equal(expected.lakeStory.visited.harbor, undefined);
+    expected.lakeStory.visited.harbor = true;
     assert.deepEqual(progress(w), expected);
     assert.deepEqual(schema(w), keys);
     assert.deepEqual(app.errors, []);

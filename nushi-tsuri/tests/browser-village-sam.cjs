@@ -1,3 +1,4 @@
+const {planVillageRoute,villageStep}=require('./browser-reference-village-evidence.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{chromium}=require('playwright');
 const {seed,saveKey}=require('./game-harness.cjs');
 module.exports=async function villageSam(url,mobile=false,options={}){
@@ -14,8 +15,8 @@ module.exports=async function villageSam(url,mobile=false,options={}){
  async function start(){await require('./browser-start-adventure.cjs')(page,mobile);await page.clock.runFor(240);if(await page.locator('#lakeIntroSkip').isVisible()){await press('#lakeIntroSkip');await page.clock.runFor(240);}await page.waitForFunction(()=>document.querySelector('#worldPixels').style.backgroundImage==='none');await page.evaluate(()=>{Math.random=()=>.999999;});}
  async function walkTo(target){
   const predicate=`(x,y,d)=>Math.hypot(x-${target.x},y-${target.y})<=1&&d===${JSON.stringify(target.direction)}`;
-  const route=await page.evaluate(require('./browser-reference-village-evidence.cjs').planVillageRoute,predicate);
-  for(const d of route){const expected=await page.evaluate(d=>ShuWorldLife.moveTarget(s.x,s.y,d,4,isWalkableWorld),d);await press('[data-move="'+d+'"]');await page.clock.runFor(50);const actual=await state();assert.equal(await value('s.mapRegion'),'village');assert.equal(await value('playerHomeIsActive()'),false);assert.equal(actual.x,expected.x);assert.equal(actual.y,expected.y);walked++;}
+  const route=await page.evaluate(planVillageRoute,{predicate,destination:target});
+  for(const d of route){const expected=await page.evaluate(villageStep,d);await press('[data-move="'+d+'"]');await page.clock.runFor(50);const actual=await state();assert.equal(await value('s.mapRegion'),'village');assert.equal(await value('playerHomeIsActive()'),false);assert.equal(actual.x,expected.x);assert.equal(actual.y,expected.y);walked++;}
   const at=await state();assert.ok(Math.hypot(at.x-target.x,at.y-target.y)<=1);visits.push({name:target.name,...at});await page.clock.runFor(700);
   // CSS transitions use the real rendering clock. Let feet and the following
   // dog finish their normal motion before measuring or recording a screen.
@@ -42,7 +43,14 @@ module.exports=async function villageSam(url,mobile=false,options={}){
   await walkTo(sam('sam-from-market'));await shot('sam-harbor-path');
   await walkTo({name:'east-quay',x:fronts.quay.x,y:fronts.quay.y,direction:'down'});await shot('east-quay');
   const feet=await page.evaluate(()=>[...document.querySelectorAll('#worldLifeLayer .world-life-resident')].filter(n=>n.getClientRects().length).every(n=>isWalkableWorld(parseFloat(n.style.left)*2.4,parseFloat(n.style.top)*1.35)));assert.ok(feet,'NPC feet stay on walkable land');
-  await walkTo(sam('sam-before-save'));assert.deepEqual(await progress(),bought);const savedAt=await state();assert.equal(await page.evaluate(()=>save()),true);const persisted=await page.evaluate(()=>JSON.parse(ShuVillageProductionSession.read(1).raw));assert.equal(persisted.money,bought.money);assert.deepEqual(persisted.baits,bought.baits);await page.reload({waitUntil:'domcontentloaded'});await start();assert.deepEqual(await state(),savedAt);assert.deepEqual(await progress(),bought);await shot('sam-reloaded');
+  // Visiting the east quay unlocks the harbor on the travel map.
+  const afterHarbor={...bought,story:{...bought.story,visited:{...bought.story.visited,harbor:true}}};
+  await walkTo(sam('sam-before-save'));assert.deepEqual(await progress(),afterHarbor);
+  const savedAt=await state();assert.equal(await page.evaluate(()=>save()),true);
+  const persisted=await page.evaluate(()=>JSON.parse(ShuVillageProductionSession.read(1).raw));
+  assert.equal(persisted.money,bought.money);assert.deepEqual(persisted.baits,bought.baits);
+  await page.reload({waitUntil:'domcontentloaded'});await start();
+  assert.deepEqual(await state(),savedAt);assert.deepEqual(await progress(),afterHarbor);await shot('sam-reloaded');
   await press('#action');await page.locator('#store.open').waitFor();await press('#store [data-close]');assert.deepEqual(await state(),savedAt);assert.equal(await page.evaluate(key=>localStorage.getItem(key),saveKey),JSON.stringify(initial),'old save bytes stay intact after purchase and reload');assert.deepEqual(errors,[]);assert.deepEqual(failed,[]);
   console.log('VILLAGE_SAM_PASS '+JSON.stringify({viewport,mobile,dpr:options.dpr||1,walked,visits,master,newShopArt:true,controlsFit:controlFit,realMovement:true,purchase:true,exitFeetPreserved:true,marketConnection:true,npcFeet:true,saveReload:true,progressPreserved:true,errors:0,httpErrors:0}));
  }catch(error){await shot('failure').catch(()=>{});console.error('VILLAGE_SAM_FAILURE '+JSON.stringify({state:await state().catch(()=>null),errors,failed,resources,visits}));throw error;}finally{await context.close();await browser.close();}

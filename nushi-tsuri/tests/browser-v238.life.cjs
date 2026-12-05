@@ -2,12 +2,9 @@ const {pressCastOption}=require('./browser-cast-option.cjs');
 const roster = require('./fixtures/fish-roster-counts.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{chromium}=require('playwright');
 const {seed,saveKey,boot}=require('./game-harness.cjs'),{findRoute}=require('./water-routes-v220.cjs'),{pressProduct}=require('./compact-ui-helpers.cjs');
-const {fishCases,pondLoop}=require('./living-waters-v238.cjs'),M=require('./fixtures/current-game-scripts.cjs').load('mountain-region'),Life=require('../world-life.js'),directions=['up','right','down','left'];
-function route(region,start,goal){
- const queue=[{...start,path:[]}],seen=new Set([start.x+','+start.y]);
- for(let i=0;i<queue.length;i++){const p=queue[i];if(goal(p.x,p.y))return p.path;for(const d of directions){const n=M.moveTarget(p.x,p.y,d,4,region),key=n.x+','+n.y;if(!seen.has(key)){seen.add(key);queue.push({...n,path:[...p.path,d]});}}}
- throw Error('No route '+region);
-}
+const currentScripts=require('./fixtures/current-game-scripts.cjs');
+const {fishCases,pondLoop}=require('./living-waters-v238.cjs'),M=currentScripts.load('mountain-region'),Life=currentScripts.load('world-life');
+const {route}=require('./pond-paths.cjs');
 module.exports=async function livingWaters(url,mobile=false,options={}){
  const viewport=options.viewport||(mobile?{width:844,height:390}:{width:1280,height:720}),directory=path.join(__dirname,'browser-evidence-v238');fs.mkdirSync(directory,{recursive:true});
  const initial={...seed(),hp:100,money:596209,soundEnabled:false,gameMinutes:190*1440+600,ownedRods:['bamboo','starGazer'],selectedRod:'starGazer',baits:{worm:30,river:30,paste:30,shrimp:30},selectedHook:'small'};
@@ -20,7 +17,7 @@ module.exports=async function livingWaters(url,mobile=false,options={}){
  async function fieldHint(expected){assert.equal(await page.locator('#hint').evaluate(n=>getComputedStyle(n).visibility),expected,'field hint at '+await page.evaluate(()=>battle?.phase||'field'));}
  async function start(){await require('./browser-start-adventure.cjs')(page,mobile);await page.locator('#game.active').waitFor();if(await page.locator('#lakeIntroSkip').isVisible())await press('#lakeIntroSkip');await require('./browser-release.cjs').assertRelease(page);}
  async function shot(name){await page.evaluate(()=>hideFieldMenu());await page.waitForTimeout(250);await page.screenshot({path:path.join(directory,(mobile?'touch':'pc')+'-'+viewport.width+'x'+viewport.height+'-'+name+'.png')});}
- async function walk(region,goal){for(const d of route(region,await state(),goal)){const old=await state(),next=M.moveTarget(old.x,old.y,d,4,region);await step(d);const now=await state();assert.equal(now.region,region);assert.equal(now.x,next.x);assert.equal(now.y,next.y);}const p=await state();assert.ok(goal(p.x,p.y));}
+ async function walk(region,target,tolerance){for(const d of route(await state(),target,region,tolerance)){const old=await state(),next=M.moveTarget(old.x,old.y,d,4,region);await step(d);const now=await state();assert.equal(now.region,region);assert.equal(now.x,next.x);assert.equal(now.y,next.y);}const p=await state();assert.ok(Math.hypot(p.x-target[0],p.y-target[1])<=tolerance);}
  async function go(region){await page.evaluate(region=>{Object.assign(s,{mapRegion:region,boatActive:false,...ShuMountain.regions[region].entry});render();},region);}
  async function readyMap(region){await page.waitForFunction(region=>{
   worldLife.render(performance.now(),true);const layer=document.querySelector('#worldLifeLayer'),map=document.querySelector(region==='village'?'#worldPixels':'#mountainPixels'),pixels=map.getContext('2d').getImageData(0,0,map.width,map.height).data,colors=new Set();
@@ -80,11 +77,11 @@ module.exports=async function livingWaters(url,mobile=false,options={}){
   await shot('home-village-arrival');for(let i=0;i<9;i++)await step('left');for(let i=0;i<3;i++)await step('up');await press('#action');await page.waitForFunction(()=>!playerHomeState.transitioning);assert.equal(await page.evaluate(()=>playerHomeState.area),'interior');
   await press('#action');await page.waitForFunction(()=>!playerHomeState.transitioning);assert.equal(await page.evaluate(()=>playerHomeState.area),'exterior');
   for(let i=0;i<2;i++)await step('down');for(let i=0;i<11;i++)await step('right');assert.equal(await page.evaluate(()=>nearbyPlayerHomeEvent()?.id),'map-exit');await press('#action');await page.waitForFunction(()=>!playerHomeState.transitioning);assert.equal(await page.evaluate(()=>playerHomeState.area),null);assert.deepEqual(await state(),{region:'village',x:10,y:79,direction:'right'});assert.deepEqual(await snapshot(),beforeHome);
-  await go('mountainPond');for(const [x,y]of pondLoop)await walk('mountainPond',(px,py)=>Math.hypot(px-x,py-y)<=1.5);const worldBefore=await snapshot();
+  await go('mountainPond');for(const target of pondLoop)await walk('mountainPond',target,1.5);const worldBefore=await snapshot();
   for(const region of ['stream','mountainPond','mountainMarsh','wetland']){
    await go(region);await readyMap(region);await shot(region+'-settlement');const left=await page.locator('.world-life-resident').first().evaluate(n=>n.style.left);await page.waitForFunction(left=>document.querySelector('.world-life-resident').style.left!==left,left,{timeout:15000});
    for(const b of Life.buildings.filter(b=>b.region===region)){
-    await walk(region,(x,y)=>Math.hypot(x-b.x,y-b.y)<=1);await step('up');assert.equal(await page.evaluate(()=>ShuWorldLife.nearby(s)?.id),b.id);const at=await state();await press('#action');const selector=b.kind==='shop'?'#store':'#worldHouse';await page.locator(selector+'.open').waitFor();
+    await walk(region,[b.x,b.y],1);await step('up');assert.equal(await page.evaluate(()=>ShuWorldLife.nearby(s)?.id),b.id);const at=await state();await press('#action');const selector=b.kind==='shop'?'#store':'#worldHouse';await page.locator(selector+'.open').waitFor();
     if(b.kind==='house'){await page.waitForFunction(()=>document.querySelector('#worldHousePixels').style.backgroundImage==='none');assert.equal(await page.locator('#worldHouseTitle').innerText(),b.name);assert.ok(await page.locator(selector).evaluate(n=>{const r=n.getBoundingClientRect(),b=n.querySelector('button').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+1&&n.scrollHeight<=n.clientHeight+1&&b.height>=44&&b.width>=44;}),'house fits');if(b.id==='pond-house')await shot('pond-house-interior');}
     else{const old=await page.evaluate(()=>({money:s.money,worm:s.baits.worm}));await pressProduct(page,'#store [data-buy-bait="worm"]',mobile);assert.equal(await page.evaluate(()=>s.money),old.money-120);assert.equal(await page.evaluate(()=>s.baits.worm),old.worm+3);}
     await press(selector+' [data-close]');assert.deepEqual(await state(),at);

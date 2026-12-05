@@ -32,7 +32,7 @@ test('new fish have practical ungated bait odds in their own waters and do not s
 
 test('actual casts catch all three once, grant ingredients, render fight/catch/dex/tank, and reload the records',()=>{
  const cases=[['wakasagi','village',125,58,'up','lake-mid','river','small'],
-  ['dojo','stream',172,96,'right','mountain-marsh-mid','worm','small'],
+  ['dojo','stream',164,96,'right','mountain-marsh-mid','worm','small'],
   ['isaki','coast',95,84,'up','coast-reef-mid','shrimp','medium']];
  for(const [id,region,x,y,direction,spotId,bait,hook]of cases){
   let snapshot;const app=boot({...seed(),hp:100,mapRegion:region,x,y,direction,boatActive:region==='coast',ownedVehicles:['canoe'],equipment:{vehicle:'canoe'},

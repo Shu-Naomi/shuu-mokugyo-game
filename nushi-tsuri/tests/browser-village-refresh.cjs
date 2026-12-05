@@ -1,37 +1,9 @@
-// LOCAL-ONLY browser regression draft. Syntax-checked, not browser-validated.
-// Run through browser-village-refresh-evidence.cjs only after browser approval.
+const {planVillageRoute,villageStep}=require('./browser-reference-village-evidence.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {chromium}=require('playwright'),{seed,saveKey}=require('./game-harness.cjs');
 const startAdventure=require('./browser-start-adventure.cjs');
-const {planRuralRoute}=require('./rural-canals-route.cjs');
 const reference=require('../village-reference.js');
 const {createHash}=require('node:crypto');
-
-// Read-only planning: every returned direction is subsequently pressed on the
-// real D-pad. No route, reload or assertion assigns player coordinates.
-function planVillageRoute(target){
- const queue=[{x:s.x,y:s.y,direction:s.direction,parent:-1}],seen=new Set([s.x+','+s.y+','+s.direction]);
- const goal=p=>Math.hypot(p.x-target.x,p.y-target.y)<=(target.radius||1.5)&&
-  (!target.direction||p.direction===target.direction)&&
-  (!target.landmark||nearbyWorldLandmark(p.x,p.y,p.direction)?.id===target.landmark);
- for(let i=0;i<queue.length;i++){
-  const p=queue[i];if(goal(p)){
-   const route=[];for(let j=i;queue[j].parent>=0;j=queue[j].parent)route.push(queue[j].direction);
-   return route.reverse();
-  }
-  for(const direction of ['up','right','down','left']){
-   // Do not plan through automatic exits while walking within the village.
-   if(direction==='left'&&inWorldRect(p.x,p.y,PLAYER_HOME_MAP_ENTRY)||
-      direction==='right'&&ShuRural.atVillageGate(p.x,p.y)||
-      direction==='up'&&p.y<=6&&ShuMountain.atVillageGate(p.x,p.y))continue;
-   const n=ShuWorldLife.moveTarget(p.x,p.y,direction,4,isWalkableWorld),key=n.x+','+n.y+','+direction;
-   if(!seen.has(key)&&isWalkableWorldSegment(p.x,p.y,n.x,n.y)){
-    seen.add(key);queue.push({...n,direction,parent:i});
-   }
-  }
- }
- throw Error('No button-walking route to '+JSON.stringify(target));
-}
 
 module.exports=async function villageRefresh(url,screen){
  const parsed=new URL(url);
@@ -97,14 +69,19 @@ module.exports=async function villageRefresh(url,screen){
  }
  async function step(direction){
   const before=await state();assert.equal(before.region,'village');
-  const expected=await page.evaluate(direction=>ShuWorldLife.moveTarget(s.x,s.y,direction,4,isWalkableWorld),direction);
+  const expected=await page.evaluate(villageStep,direction);
   await press('[data-move="'+direction+'"]');buttonPresses++;
   const actual=await state();assert.equal(actual.region,'village');assert.equal(actual.x,expected.x);assert.equal(actual.y,expected.y);assert.equal(actual.direction,direction);
   if(actual.x!==before.x||actual.y!==before.y)walked++;
   assert.equal(await value('isWalkableWorld(s.x,s.y)'),true);return {before,actual};
  }
  async function walkTo(target){
-  await fieldReady();const route=await page.evaluate(planVillageRoute,target);
+  await fieldReady();
+  const conditions=[`Math.hypot(x-${target.x},y-${target.y})<=${target.radius||1.5}`];
+  if(target.direction)conditions.push(`d===${JSON.stringify(target.direction)}`);
+  if(target.landmark)conditions.push(`nearbyWorldLandmark(x,y,d)?.id===${JSON.stringify(target.landmark)}`);
+  const predicate='(x,y,d)=>'+conditions.join('&&');
+  const route=await page.evaluate(planVillageRoute,{predicate,destination:target});
   for(const direction of route)await step(direction);
   const at=await state();assert.ok(Math.hypot(at.x-target.x,at.y-target.y)<=(target.radius||1.5));
   if(target.direction)assert.equal(at.direction,target.direction);
@@ -375,7 +352,9 @@ module.exports=async function villageRefresh(url,screen){
    assert.match(await page.locator('#questBoard').textContent(),/依頼掲示板/);
   });
   assert.deepEqual(await economy(),initial,'only the claimed samples, chosen 60-yen pack and one individual treat change resources');
-  const ruralRoute=await page.evaluate(planRuralRoute,'villageGate');for(const direction of ruralRoute)await step(direction);
+  const destination=await page.evaluate(()=>ShuVillageReference.routes.rural.guide);
+  const ruralRoute=await page.evaluate(planVillageRoute,{predicate:'(x,y)=>ShuRural.atVillageGate(x,y)',destination});
+  for(const direction of ruralRoute)await step(direction);
   assert.equal(await value('ShuRural.atVillageGate(s.x,s.y)'),true);visits.push({name:'rural-gate',steps:ruralRoute.length,...await state()});
   await feetAt('rural-gate');await shot('rural-gate');const beforeRural=await economy();
   await press('#action');assert.equal(await value('s.mapRegion'),'ruralCanals');await fieldReady();

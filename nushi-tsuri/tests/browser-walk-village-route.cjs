@@ -1,6 +1,6 @@
 // Native UI approach to a live village predicate, not position injection.
 const assert=require('node:assert/strict');
-const {planVillageRoute}=require('./browser-reference-village-evidence.cjs');
+const {planVillageRoute,villageStep}=require('./browser-reference-village-evidence.cjs');
 module.exports=async function walkVillage(page,mobile,predicate,{frozenClock=false,label='village approach'}={}){
  const press=q=>page.locator(q)[mobile?'tap':'click']();
  async function ready(){
@@ -14,7 +14,7 @@ module.exports=async function walkVillage(page,mobile,predicate,{frozenClock=fal
   await ready();
   const before=await page.evaluate(()=>({x:s.x,y:s.y,events:window.__villageRoutePointers,forage:forageDiscoveryInProgress,rescue:rescueInProgress,home:playerHomeIsActive(),transition:playerHomeState.transitioning,battle:!!battle,modals:document.querySelectorAll('.modal.open').length,suspended:ShuVillageSaveRuntime.isSuspended()}));
   assert.ok(!before.forage&&!before.rescue&&!before.home&&!before.transition&&!before.battle&&!before.modals&&!before.suspended,label+': input ready '+JSON.stringify(before));
-  const expected=await page.evaluate(d=>ShuWorldLife.moveTarget(s.x,s.y,d,4,isWalkableWorld),direction);
+  const expected=await page.evaluate(villageStep,direction);
   await press('[data-move="'+direction+'"]');
   const actual=await page.evaluate(()=>({x:s.x,y:s.y,region:s.mapRegion,events:window.__villageRoutePointers,forage:forageDiscoveryInProgress}));
   const detail=JSON.stringify({direction,before,expected,actual});

@@ -49,7 +49,7 @@ module.exports=async function waterAndFish(url,mobile=false){
   }
   console.log('V220_WATER_ROUTES_PASS '+JSON.stringify({mobile,routes}));
   {
-  const {context,page,press}=await create(state({mapRegion:'coast',boatActive:true,x:121.5,y:52.5,direction:'right'}));
+  const {context,page,press}=await create(state({mapRegion:'coast',boatActive:true,x:120,y:53,direction:'right'}));
   try{
    assert.equal(await page.evaluate(()=>nearbyFishingSpot()),null);assert.match(await page.locator('#hint').innerText(),/岸や桟橋/);await press('#action');assert.equal(await page.evaluate(()=>battle),null);
    // The same saved boat can turn toward clear water and fish normally.
@@ -61,7 +61,7 @@ module.exports=async function waterAndFish(url,mobile=false){
   try{
    for(const [id,region,x,y,direction,bait,hook,spot]of [
     ['wakasagi','village',125,58,'up','river','small','lake-mid'],
-    ['dojo','stream',172,96,'right','worm','small','mountain-marsh-mid'],
+    ['dojo','stream',164,96,'right','worm','small','mountain-marsh-mid'],
     ['isaki','coast',95,84,'up','shrimp','medium','coast-reef-mid']]){
     // Non-village region fixtures are unchanged; village casts walk from the real current position.
     await page.evaluate(({region,x,y,direction,bait,hook})=>{close();Object.assign(s,{mapRegion:region,...(region==='village'?{}:{x,y,direction}),boatActive:region==='coast',selectedBait:bait,selectedHook:hook,fightMode:'nushi',fishingMethod:'bait'});render();},{region,x,y,direction,bait,hook});

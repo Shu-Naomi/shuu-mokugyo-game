@@ -1,12 +1,13 @@
 // Actual production entrance regression helper. Plans read-only, executes each
 // direction and the final interaction using real pointer inputs. No relocation.
 const assert=require('node:assert/strict');
-const {planVillageRoute}=require('./browser-reference-village-evidence.cjs');
+const {planVillageRoute,villageStep}=require('./browser-reference-village-evidence.cjs');
 module.exports=async function enterProductionFacility(page,{id,modal,mobile=false,legacyKey,legacyRaw}={}){
  await page.waitForFunction(()=>globalThis.ShuVillageReleaseGate?.started===true,null,{timeout:45000});
  assert.equal(await page.evaluate(()=>!!ShuVillageReleaseCandidate&&ShuVillageReference.enabled&&s.mapRegion==='village'),true,'live generated production village');
  const predicate=`(x,y,d)=>d==='up'&&nearbyWorldLandmark(x,y,d)?.id===${JSON.stringify(id)}`;
- const route=await page.evaluate(planVillageRoute,predicate);
+ const destination=await page.evaluate(id=>ShuVillageReference.landmarks[id],id);
+ const route=await page.evaluate(planVillageRoute,{predicate,destination});
  async function idle(){
   await page.waitForFunction(()=>!forageDiscoveryInProgress&&!rescueInProgress&&!playerHomeState.transitioning,null,{timeout:10000});
   assert.equal(await page.evaluate(()=>playerHomeIsActive()||!!battle||ShuVillageSaveRuntime.isSuspended()||!!document.querySelector('.modal.open')),false,'facility route accepts input');
@@ -29,7 +30,7 @@ module.exports=async function enterProductionFacility(page,{id,modal,mobile=fals
  };
  for(const direction of route){
   await idle();
-  const expected=await page.evaluate(d=>ShuWorldLife.moveTarget(s.x,s.y,d,4,isWalkableWorld),direction);
+  const expected=await page.evaluate(villageStep,direction);
   await press(`[data-move="${direction}"]`,direction);
   const actual=await page.evaluate(()=>({x:s.x,y:s.y,direction:s.direction,region:s.mapRegion,walkable:isWalkableWorld(s.x,s.y)}));
   assert.equal(actual.region,'village');assert.equal(actual.walkable,true);

@@ -2,6 +2,7 @@ const currentScripts = require('./fixtures/current-game-scripts.cjs');
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const M=currentScripts.load('mountain-region'),R=currentScripts.load('regional-nushi');
 const {boot,seed,read,saveKey}=require('./game-harness.cjs');
+const {route}=require('./pond-paths.cjs');
 const finished=region=>Object.fromEntries(R.ordinary[region].map(id=>[id,1]));
 const mountainSave=(region,extra={})=>({...seed(),hp:100,mapRegion:region,...M.regions[region].entry,...extra});
 function reachable(region){
@@ -19,7 +20,11 @@ test('new mountain maps have connected real walking routes to every exit and fis
     }
     assert.deepEqual([...types],Object.keys(data.waters));
     assert.ok(queue.some(([x,y])=>M.atReturnGate(x,y,region)));
-    for(const p of data.landmarks)assert.ok(queue.some(([x,y])=>Math.hypot(x-p.x,y-p.y)<6),p.id);
+    for(const landmark of data.landmarks){
+      const steps=route(data.entry,[landmark.x,landmark.y],region,1.5);
+      const arrival=steps.reduce((p,d)=>M.moveTarget(p.x,p.y,d,4,region),data.entry);
+      assert.equal(M.landmarkAt(arrival.x,arrival.y,region)?.id,landmark.id);
+    }
     // The rebuilt marsh has a bridge at its former center-water probe.
     assert.equal(M.walkable(120,region==='mountainMarsh'?45:65,region),false);assert.equal(M.walkable(5,5,region),false);
   }
@@ -63,11 +68,11 @@ test('only explicit previous regional catches migrate; unrelated village catches
   R.recordCatch(state,'funa',{spot:'mountain-highPond-deep'});assert.equal(state.regionalCaught.stream.funa,undefined);
 });
 test('actual catches accumulate once in their region, silently complete the stream and persist across reload',()=>{
-  const app=boot(mountainSave('stream',{x:128,y:76,direction:'left'})),w=app.window;let saved;
+  const app=boot(mountainSave('stream',{x:132,y:76,direction:'left'})),w=app.window;let saved;
   try{
     for(const id of R.ordinary.stream){
       const pond=['funa','koi','bass'].includes(id);
-      w.eval(`Object.assign(s,{x:${pond?60:128},y:${pond?56:76},direction:'${pond?'up':'left'}'});action();beginFishing();battle.f=fish.find(f=>f.id==='${id}');battle.specimen=null;caught();caught();hideCatchCard()`);
+      w.eval(`Object.assign(s,{x:${pond?60:132},y:${pond?56:76},direction:'${pond?'up':'left'}'});action();beginFishing();battle.f=fish.find(f=>f.id==='${id}');battle.specimen=null;caught();caught();hideCatchCard()`);
       assert.equal(read(w,`s.regionalCaught.stream.${id}`),1);
     }
     assert.equal(w.eval('ShuRegional.complete(s,"stream")'),true);assert.equal(read(w,'s.caught.streamNushi||0'),0);

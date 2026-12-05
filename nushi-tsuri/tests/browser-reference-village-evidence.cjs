@@ -35,36 +35,78 @@ const out=path.join(__dirname,'browser-evidence-reference-village',`${width}x${h
 const report={status:'running',head:null,frozen:FROZEN,viewport:{width,height},mobileEmulation:mobile,dpr,physicalDevice:false,entry:'Generated production index.html without preview flag; normal diner comparison explicitly serves tools/templates/game-index.html as source baseline.',uiWalkSteps:0,uiVisits:[],injectedFixtures:[],errors:[],httpErrors:[],requestErrors:[],screens:[]};
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.mp3':'audio/mpeg','.wav':'audio/wav'};
 function server(){return http.createServer((req,res)=>{try{const name=decodeURIComponent(new URL(req.url,'http://localhost').pathname).replace(/^\/nushi-tsuri\//,'')||'index.html',file=path.resolve(ROOT,name==='__source_baseline__.html'?'tools/templates/game-index.html':name);if(!file.startsWith(ROOT+path.sep)||!fs.statSync(file).isFile())throw Error('path');res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream','Cache-Control':'no-store'});fs.createReadStream(file).pipe(res);}catch{res.writeHead(404);res.end();}});}
-function planVillageRoute(route){
-   const predicate=typeof route==='string'?route:route.predicate;
-   const fineFooting=typeof route==='object'&&route.fineFooting;
-   const goal=eval('('+predicate+')'),start={x:s.x,y:s.y,d:s.direction,parent:-1,move:null},q=[start],seen=new Set();
-   const key=p=>p.x.toFixed(6)+','+p.y.toFixed(6)+','+p.d;seen.add(key(start));
-   const moves=new Map(),ground=new Map();
-   const walkable=(x,y)=>{const k=x.toFixed(8)+','+y.toFixed(8);if(!ground.has(k))ground.set(k,isWalkableWorld(x,y));return ground.get(k);};
-   // Fine collision checks can produce many quarter-tile positions. A known
-   // destination lets us explore promising positions first on that same map.
-   const priority=route.destination?[]:null;
-   const enqueue=i=>{if(priority){const p=q[i],d=route.destination,bucket=Math.floor((Math.abs(p.x-d.x)+Math.abs(p.y-d.y))/4);(priority[bucket]??=[]).push(i);}};
-   enqueue(0);
-   for(let cursor=0;cursor<q.length&&cursor<160000;cursor++){
-    const i=priority?priority.find(bucket=>bucket?.length).pop():cursor;
-    const p=q[i];if(goal(p.x,p.y,p.d)){const result=[];for(let j=i;q[j].parent>=0;j=q[j].parent)result.push(q[j].move);return result.reverse();}
-    for(const d of ['up','right','down','left']){
-     if(d==='left'&&isAtPlayerHomeMapEntrance(p.x,p.y)||
-        d==='right'&&ShuRural.atVillageGate(p.x,p.y)||
-        d==='up'&&p.y<=6&&ShuMountain.atVillageGate(p.x,p.y))continue;
-     const moveKey=key({...p,d});
-     if(!moves.has(moveKey)){
-      const next=ShuWorldLife.moveTarget(p.x,p.y,d,4,walkable,fineFooting);
-      moves.set(moveKey,{next,safe:isWalkableWorldSegment(p.x,p.y,next.x,next.y)});
-     }
-     const cached=moves.get(moveKey),n={...cached.next,d,parent:i,move:d},k=key(n);
-     // The real move target handles blocked turns and final one-unit approaches.
-     if(!seen.has(k)&&!isAtPlayerHomeMapEntrance(n.x,n.y)&&cached.safe){seen.add(k);q.push(n);enqueue(q.length-1);}
-    }
-   }throw Error('No actual-control route: '+predicate+'; states='+q.length+'; start='+JSON.stringify(start));
+// A native village input faces the requested direction even when a final
+// collision check rejects its movement. Kept self-contained for page.evaluate.
+function villageStep(direction) {
+  const next = ShuWorldLife.moveTarget(s.x, s.y, direction, 4, isWalkableWorld, ShuVillageReference.enabled);
+  return isWalkableWorldSegment(s.x, s.y, next.x, next.y) ? next : {x:s.x, y:s.y};
+}
+function villageDestination(id) {
+  const {landmarks, routes, exits} = ShuVillageReference;
+  switch (id) {
+    case 'north-exit': return routes.mountain.guide;
+    case 'east-exit': return routes.rural.guide;
+    case 'boat-landing': return routes.boat.land;
+    case 'ferry': return routes.offshore.harbor;
+    case 'home-west-approach': return exits.home.return;
+    default: return landmarks[id];
+  }
+}
+function planVillageRoute(route) {
+  const predicate = typeof route === 'string' ? route : route.predicate;
+  const goal = eval('(' + predicate + ')');
+  const start = {x:s.x, y:s.y, parent:-1, direction:s.direction};
+  if (goal(start.x, start.y, start.direction)) return [];
 
+  // All positions in a run share the starting point's quarter-unit offset.
+  // Outgoing moves depend only on the position. Facing still matters to the
+  // goal, including when a tap turns the player in front of a blocked door.
+  const directions = ['up','right','down','left'];
+  const key = (x,y) => Math.round(y*4) * (WORLD_WIDTH*4+1) + Math.round(x*4);
+  const visited = new Map([[key(start.x,start.y), 1 << directions.indexOf(start.direction)]]);
+  const ground = new Map(), queue = [start];
+  function walkable(x,y) {
+    const point = key(x,y);
+    if (!ground.has(point)) ground.set(point,isWalkableWorld(x,y));
+    return ground.get(point);
+  }
+
+  // Prioritize cells near a known destination, falling back to breadth-first
+  // order when the caller only knows a predicate (for example any lake shore).
+  const buckets = [];
+  function enqueue(index) {
+    if (!route.destination) return;
+    const p = queue[index], d = route.destination;
+    const distance = Math.floor((Math.abs(p.x-d.x) + Math.abs(p.y-d.y))/4);
+    (buckets[distance] ??= []).push(index);
+  }
+  enqueue(0);
+  for (let cursor=0; cursor<queue.length; cursor++) {
+    const index = route.destination ? buckets.find(bucket => bucket?.length).pop() : cursor;
+    const p = queue[index];
+    for (const [i,d] of directions.entries()) {
+      if ((d==='left' && isAtPlayerHomeMapEntrance(p.x,p.y)) ||
+          (d==='right' && ShuRural.atVillageGate(p.x,p.y)) ||
+          (d==='up' && p.y<=6 && ShuMountain.atVillageGate(p.x,p.y))) continue;
+
+      let n = ShuWorldLife.moveTarget(p.x,p.y,d,4,walkable,ShuVillageReference.enabled);
+      if (!isWalkableWorldSegment(p.x,p.y,n.x,n.y)) n = p;
+      if (isAtPlayerHomeMapEntrance(n.x,n.y)) continue;
+      const point = key(n.x,n.y), seen = visited.get(point) || 0, facing = 1 << i;
+      if (seen & facing) continue;
+      visited.set(point, seen | facing);
+      if (goal(n.x,n.y,d)) {
+        const path = [d];
+        for (let j=index; queue[j].parent>=0; j=queue[j].parent) path.push(queue[j].direction);
+        return path.reverse();
+      }
+      if (!seen) {
+        queue.push({x:n.x,y:n.y,parent:index,direction:d});
+        enqueue(queue.length-1);
+      }
+    }
+  }
+  throw Error('No actual-control route: '+predicate+'; positions='+queue.length+'; start='+JSON.stringify(start));
 }
 function dinerLayersReady(){
  const base=document.querySelector('#locationPixels'),front=document.querySelector('.scenery-foreground[data-for="locationPixels"]'),motion=document.querySelector('.scenery-motion[data-for="locationPixels"]');
@@ -121,9 +163,10 @@ async function run(){
  }
  async function originalUnchanged(){assert.equal(await page.evaluate(key=>localStorage.getItem(key),saveKey),raw,'normal save bytes unchanged');}
  async function walk(label,predicate){
-  const route=await page.evaluate(planVillageRoute,predicate);
+  const destination=await page.evaluate(villageDestination,label);
+  const route=await page.evaluate(planVillageRoute,{predicate,destination});
   for(const direction of route){
-   const expected=await page.evaluate(d=>ShuWorldLife.moveTarget(s.x,s.y,d,4,isWalkableWorld),direction);
+   const expected=await page.evaluate(villageStep,direction);
    await press(`[data-move="${direction}"]`);await advance(50);const actual=await state();
    assert.equal(actual.mapRegion,'village',label+' stays in village during directional route');
    assert.equal(await evaluate('playerHomeIsActive()'),false,label+' does not auto-enter home');
@@ -184,11 +227,11 @@ async function run(){
   await walk('boat-landing','(x,y,d)=>Math.hypot(x-ShuVillageReference.routes.boat.land.x,y-ShuVillageReference.routes.boat.land.y)<6');
   await fixture('canoe ownership only, no position change',"s.ownedVehicles=['canoe'];s.equipment.vehicle='canoe';render()");await press('#action');await advance(200);assert.equal(await evaluate('s.mapRegion'),'coast');assert.equal(await evaluate('s.boatActive'),true);await screenshot('boat-coast-arrival');await press('#action');await advance(200);assert.equal(await evaluate('s.mapRegion'),'village');
   await fixture('offshore paid-return path, no outbound fare claimed',"s.mapRegion='offshore';s.x=130;s.y=96;s.direction='up';render()");await press('#action');await page.locator('#offshoreFerry.open').waitFor();await press('#offshoreFerryGo');await advance(400);assert.equal(await evaluate('s.mapRegion'),'village');const ferry=await evaluate('ShuVillageReference.routes.offshore.harbor');assert.deepEqual(await evaluate('[s.x,s.y]'),[ferry.x,ferry.y]);
-  await walk('home-west-approach','(x,y,d)=>!isAtPlayerHomeMapEntrance(x,y)&&((n)=>isAtPlayerHomeMapEntrance(n.x,n.y))(ShuWorldLife.moveTarget(x,y,"left",4,isWalkableWorld))');await press('[data-move="left"]');await advance(800);assert.equal(await evaluate('playerHomeState.area'),'exterior');await screenshot('home-arrival');await press('#action');await advance(800);assert.equal(await evaluate('playerHomeIsActive()'),false);
+  await walk('home-west-approach','(x,y,d)=>!isAtPlayerHomeMapEntrance(x,y)&&((n)=>isAtPlayerHomeMapEntrance(n.x,n.y))(ShuWorldLife.moveTarget(x,y,"left",4,isWalkableWorld,ShuVillageReference.enabled))');await press('[data-move="left"]');await advance(800);assert.equal(await evaluate('playerHomeState.area'),'exterior');await screenshot('home-arrival');await press('#action');await advance(800);assert.equal(await evaluate('playerHomeIsActive()'),false);
   await page.evaluate(()=>save());await originalUnchanged();const savedAt=await state();const currentRaw=await evaluate('ShuVillageProductionSession.read(1).raw');assert.ok(currentRaw);assert.equal(JSON.parse(currentRaw).villageLayoutVersion,'reference-11016-v1');await page.reload({waitUntil:'domcontentloaded'});await productionReady(page);await require('./browser-start-adventure.cjs')(page,mobile);await advance(400);assert.deepEqual(await state(),savedAt);assert.equal(await evaluate('s.petLife.mutationSeed'),STORED_MUTATION_SEED);await originalUnchanged();await screenshot('production-reloaded');
   assert.deepEqual(report.errors,[]);assert.deepEqual(report.httpErrors,[]);assert.deepEqual(report.requestErrors,[]);report.status='passed';report.saveReload={productionPositionPreserved:true,normalBytesUnchanged:true};
  }catch(error){report.status='failed';report.failure={message:error.message,stack:error.stack,state:page?await state().catch(()=>null):null};if(page)await screenshot('failure').catch(()=>{});throw error;}
  finally{fs.mkdirSync(out,{recursive:true});fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2));if(context)await context.close();if(browser)await browser.close();await new Promise(resolve=>host.close(resolve));}
 }
 if(require.main===module)run().catch(error=>{console.error(error);process.exitCode=1;});
-module.exports={server,run,FROZEN,RUNTIME_TREE_SHA256,runtimeTreeDigest,planVillageRoute,legacyFixture,STORED_MUTATION_SEED,RESOURCE_EXPRESSION,dinerLayersReady,dinerVisualMetrics,compareDinerDiagnostics};
+module.exports={server,run,FROZEN,RUNTIME_TREE_SHA256,runtimeTreeDigest,planVillageRoute,villageStep,villageDestination,legacyFixture,STORED_MUTATION_SEED,RESOURCE_EXPRESSION,dinerLayersReady,dinerVisualMetrics,compareDinerDiagnostics};

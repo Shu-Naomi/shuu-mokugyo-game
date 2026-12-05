@@ -1,3 +1,4 @@
+const {planVillageRoute,villageStep}=require('./browser-reference-village-evidence.cjs');
 const currentScripts = require('./fixtures/current-game-scripts.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http');
 const {chromium}=require('playwright'),{seed,saveKey}=require('./game-harness.cjs');
@@ -29,12 +30,15 @@ async function run(url,screen){
  async function start(){await require('./browser-start-adventure.cjs')(page,mobile);if(await page.locator('#lakeIntroSkip').isVisible())await press('#lakeIntroSkip');}
  async function walk(target){
   const village=target==='villageGate';
-  const route=village?await page.evaluate(require('./browser-reference-village-evidence.cjs').planVillageRoute,'(x,y)=>ShuRural.atVillageGate(x,y)'):await page.evaluate(planRuralRoute,target);
+  const route=village?await page.evaluate(planVillageRoute,{
+   predicate:'(x,y)=>ShuRural.atVillageGate(x,y)',
+   destination:await page.evaluate(()=>ShuVillageReference.routes.rural.guide),
+  }):await page.evaluate(planRuralRoute,target);
   const ready=()=>page.waitForFunction(()=>!forageDiscoveryInProgress,null,{timeout:8000});
   if(village)await page.evaluate(()=>{if(window.__ruralMoveCount===undefined){window.__ruralMoveCount=0;document.addEventListener('pointerdown',e=>{if(e.target.closest('[data-move]'))window.__ruralMoveCount++;},true);}});
   for(const d of route){
    if(village)await ready();
-   const expected=village?await page.evaluate(d=>ShuWorldLife.moveTarget(s.x,s.y,d,4,isWalkableWorld),d):null;
+   const expected=village?await page.evaluate(villageStep,d):null;
    const before=village?await page.evaluate(()=>({events:window.__ruralMoveCount,forage:forageDiscoveryInProgress,rescue:rescueInProgress,home:playerHomeIsActive(),transition:playerHomeState.transitioning,battle:!!battle,modals:document.querySelectorAll('.modal.open').length})):null;
    if(village)assert.ok(!before.forage&&!before.rescue&&!before.home&&!before.transition&&!before.battle&&!before.modals,'rural approach ready '+JSON.stringify(before));
    if(mobile||village)await press('[data-move="'+d+'"]');else await page.keyboard.press('Arrow'+d[0].toUpperCase()+d.slice(1));

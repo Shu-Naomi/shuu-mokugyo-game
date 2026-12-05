@@ -46,7 +46,8 @@ const verges=[
  {id:'eastern-trees',x:180,y:60,direction:'up',axis:'y',min:57,blocked:[180,55]},
  {id:'eastern-cliff',x:190,y:63,direction:'down',axis:'y',max:64,blocked:[190,65]},
  {id:'western-forest',x:88,y:54,direction:'down',axis:'y',max:59.25,blocked:[88,60]},
- {id:'lighthouse-rock',x:157,y:44,direction:'left',axis:'x',min:156,blocked:[151,44]},
+ // Start on the approach reachable from the ferry. A left tap stops at x=156.
+ {id:'lighthouse-rock',x:159,y:44,direction:'left',axis:'x',min:156,blocked:[151,44]},
  // The user's 10596.png foot anchor is now inside the widened dirt bend.
  // The neighboring southern bushes remain beyond the walking boundary.
  {id:'wide-west-forest-edge',x:77,y:60,direction:'down',axis:'y',max:62.5,blocked:[78,64]},

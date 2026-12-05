@@ -2,7 +2,7 @@ const currentScripts = require('./fixtures/current-game-scripts.cjs');
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const {boot,seed,read,saveKey}=require('./game-harness.cjs');
 const R=currentScripts.load('regional-nushi'),M=currentScripts.load('mountain-region');
-const saved=()=>({...seed(),hp:100,mapRegion:'stream',x:128,y:76,direction:'left',selectedBait:'worm',selectedHook:'medium'});
+const saved=()=>({...seed(),hp:100,mapRegion:'stream',x:132,y:76,direction:'left',selectedBait:'worm',selectedHook:'medium'});
 test('stream casts reach the new fish in every depth with normal bait and spoon, without any completion gate',()=>{
  const app=boot(saved()),w=app.window;
  try{

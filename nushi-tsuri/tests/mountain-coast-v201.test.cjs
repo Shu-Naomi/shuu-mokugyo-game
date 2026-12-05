@@ -7,7 +7,7 @@ const vm=require('node:vm');
 const {createCanvas,Image}=require('@napi-rs/canvas');
 const {boot,seed,read,saveKey}=require('./game-harness.cjs');
 const Mountain=currentScripts.load('mountain-region');
-const Coast=require('../coast-voyage.js');
+const Coast=currentScripts.load('coast-voyage');
 
 function streamSave(extra={}) {
   return {...seed(),mapRegion:'stream',x:148,y:128,hp:100,
@@ -58,7 +58,7 @@ test('A and directional exits travel between the same north village gate and mou
 });
 
 test('mountain saves reload in place, clear impossible boarding, and rescue invalid terrain onto the mountain road',()=>{
-  const app=boot(streamSave({x:128,y:76,boatActive:true}));let saved;
+  const app=boot(streamSave({x:112,y:72,boatActive:true}));let saved;
   try{
     const w=app.window;
     assert.equal(read(w,'s.boatActive'),false);
@@ -80,7 +80,7 @@ test('mountain saves reload in place, clear impossible boarding, and rescue inva
     assert.deepEqual(app.errors,[]);
   }finally{app.dispose();}
   const restored=boot(saved);
-  try{assert.deepEqual(read(restored.window,'({region:s.mapRegion,x:s.x,y:s.y,boat:s.boatActive})'),{region:'stream',x:128,y:76,boat:false});}
+  try{assert.deepEqual(read(restored.window,'({region:s.mapRegion,x:s.x,y:s.y,boat:s.boatActive})'),{region:'stream',x:112,y:72,boat:false});}
   finally{restored.dispose();}
   const invalid=boot(streamSave({x:10,y:10}));
   try{
@@ -90,7 +90,7 @@ test('mountain saves reload in place, clear impossible boarding, and rescue inva
 });
 
 test('stream, pond and marsh keep their populations across preparation, start and distance resolution',()=>{
-  for(const [type,x,y,d] of [['stream',128,76,'left'],['pond',60,56,'up'],['marsh',172,96,'right']]){
+  for(const [type,x,y,d] of [['stream',132,76,'left'],['pond',60,56,'up'],['marsh',164,96,'right']]){
     const app=boot(streamSave({x,y,direction:d}));
     try{
       const w=app.window;w.eval('action();beginFishing()');
