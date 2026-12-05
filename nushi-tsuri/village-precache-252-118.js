@@ -24,7 +24,7 @@ self.SHU_VILLAGE_PRECACHE = [
   "./offshore-island.css?v=252-71&sha256=0d09c178e93ded1d236e908c1cdad8fb6776b6af25c4e13792ae3d1568548f50",
   "./journal-252-117.css?v=252-117&sha256=5014d47fc15f52d149e203d3a5e9fa7691b483e6e2d461b0b0bfd9a50246d498",
   "./journal-equipment-252-117.css?v=252-117&sha256=0e3eff26219d6d9d7aa6a2a973ada7c5a849805d680158a4c0becbc22547b0c8",
-  "./journal-dex-252-118.css?v=252-118&sha256=ef6e22b75d333aad750126fee4b9814e19b23a6c301e5ba8870e3953c5689728",
+  "./journal-dex-252-118.css?v=252-118&sha256=9eed88bcabcea59e713379c912d0a298b97ddc43105491eaf51d205dc90133b2",
   "./journal-aquarium-252-117.css?v=252-117&sha256=1fe56a18d09fee7e5090bef581cc13cd44c2ef504ebcb30664d94fb341e6446d",
   "./village-reference-252-101.js?v=252-101&sha256=afb064e65ce4c39938dca0d6d16a9a46c5eaf7050f7c3c4fbe9b1ba18f3055b5",
   "./player-options.js?v=251-9&sha256=b88b04471e0a166a665be2aa34850cebd0894ad54e7a7ff91028803aea318203",
@@ -79,7 +79,7 @@ self.SHU_VILLAGE_PRECACHE = [
   "./journal-icons-252-117.js?v=252-117&sha256=26a1080a8593cd2d53190a1a9ce6ca1bd82b33c5d29314bb98f4a2bcd0306fe1",
   "./journal-shop-252-117.js?v=252-117&sha256=a5d7b6ee6d10f0dce402754c7fbb4145c8f91c3682b8cee4ac7f8cf5236b54a0",
   "./journal-equipment-252-117.js?v=252-117&sha256=0cb9d916c2c5ac180a8b8f3cfdd76e1f75917b91567fb79c3f2bb9c0c60a857a",
-  "./journal-dex-252-118.js?v=252-118&sha256=52e28be78f4349951cb0285ae21383e04bdb35af720c84383d325acae4b23f55",
+  "./journal-dex-252-118.js?v=252-118&sha256=a12eae3c2eb3bae0301ae8263c6be5c06f0ac6beb6d215f00cfb8d1a5956ca97",
   "./journal-aquarium-252-117.js?v=252-117&sha256=a9f34a812e093c5c61fc5fde61648d19406b99964a6b6d192187dec14854cf39",
   "./rival-anglers.js?v=252-55&sha256=e3927cf9c78c007f07b22a66aa44eb989c1e5023d95ad6a8feb3c97405e2c5ba",
   "./tournament-npcs.js?v=252-55&sha256=fa1e09fe4945904ced961f4d655e8dc77b6b6c65684b89b8c532d00de6e520ed",
@@ -96,9 +96,9 @@ self.SHU_VILLAGE_PRECACHE = [
   "./assets/village-reference-254a6ea78adbef4f.png"
 ];
 self.SHU_VILLAGE_ENTRY = "./release-252-118.html";
-self.SHU_VILLAGE_BUILD = "e63904db8ad895351bf57fa6871edc82b24205101d91641411340cf7787b4356";
+self.SHU_VILLAGE_BUILD = "a0da392d7a28c4ddf13c6c38a1c2a2a909e3bed99dc183e909bb0dec9e6d425c";
 self.SHU_VILLAGE_DIGESTS = {
-  "index.html": "6fb54e6bf9b8b4e0801b2c088ed84af1b8cef992787ead83223fc523fc2b4118",
+  "index.html": "4c28a662aa82a353cb10c8ad7e20eaf0dbb1c0f71f84a90ccaf0ef0ea35dcc62",
   "item-categories.css": "11df933b17adb72198f12fa6ff27f68b3cfaba9c2909e8c35584cb43f2f6b89c",
   "pixel-scenes.css": "9257fc29b5175bdd44965c3703c170a9c7e432093f502dff4c6ad7c1ed5587d6",
   "field-guide.css": "2d5b1ac4cfb4135b1d6c3e7af278df5efffabd54e3140e24fa16b07a3190664d",
@@ -122,7 +122,7 @@ self.SHU_VILLAGE_DIGESTS = {
   "offshore-island.css": "0d09c178e93ded1d236e908c1cdad8fb6776b6af25c4e13792ae3d1568548f50",
   "journal-252-117.css": "5014d47fc15f52d149e203d3a5e9fa7691b483e6e2d461b0b0bfd9a50246d498",
   "journal-equipment-252-117.css": "0e3eff26219d6d9d7aa6a2a973ada7c5a849805d680158a4c0becbc22547b0c8",
-  "journal-dex-252-118.css": "ef6e22b75d333aad750126fee4b9814e19b23a6c301e5ba8870e3953c5689728",
+  "journal-dex-252-118.css": "9eed88bcabcea59e713379c912d0a298b97ddc43105491eaf51d205dc90133b2",
   "journal-aquarium-252-117.css": "1fe56a18d09fee7e5090bef581cc13cd44c2ef504ebcb30664d94fb341e6446d",
   "village-reference-252-101.js": "afb064e65ce4c39938dca0d6d16a9a46c5eaf7050f7c3c4fbe9b1ba18f3055b5",
   "player-options.js": "b88b04471e0a166a665be2aa34850cebd0894ad54e7a7ff91028803aea318203",
@@ -177,7 +177,7 @@ self.SHU_VILLAGE_DIGESTS = {
   "journal-icons-252-117.js": "26a1080a8593cd2d53190a1a9ce6ca1bd82b33c5d29314bb98f4a2bcd0306fe1",
   "journal-shop-252-117.js": "a5d7b6ee6d10f0dce402754c7fbb4145c8f91c3682b8cee4ac7f8cf5236b54a0",
   "journal-equipment-252-117.js": "0cb9d916c2c5ac180a8b8f3cfdd76e1f75917b91567fb79c3f2bb9c0c60a857a",
-  "journal-dex-252-118.js": "52e28be78f4349951cb0285ae21383e04bdb35af720c84383d325acae4b23f55",
+  "journal-dex-252-118.js": "a12eae3c2eb3bae0301ae8263c6be5c06f0ac6beb6d215f00cfb8d1a5956ca97",
   "journal-aquarium-252-117.js": "a9f34a812e093c5c61fc5fde61648d19406b99964a6b6d192187dec14854cf39",
   "rival-anglers.js": "e3927cf9c78c007f07b22a66aa44eb989c1e5023d95ad6a8feb3c97405e2c5ba",
   "tournament-npcs.js": "fa1e09fe4945904ced961f4d655e8dc77b6b6c65684b89b8c532d00de6e520ed",

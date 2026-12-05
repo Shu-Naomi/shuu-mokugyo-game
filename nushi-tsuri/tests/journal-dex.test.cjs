@@ -42,8 +42,22 @@ test('the complete fish list and the reading pane keep independent positions and
 
     doc.querySelector('[data-fishdex-topic="shelf"]').click();
     assert.equal(doc.getElementById('fishdexArchive').hidden,false);
-    doc.querySelector('[data-fishdex-topic="profile"]').click();
+    shark.click();
     assert.equal(reading.scrollTop,371);assert.equal(book.scrollTop,420);
+    for (const [topic,label] of [['tackle','釣り方'],['catches','釣果']]) {
+      const jump=doc.querySelector('[data-fishdex-topic="'+topic+'"]');
+      const heading=doc.getElementById('fishdex-'+topic);
+      assert.equal(jump.textContent,label);assert.equal(heading.textContent,label);
+      assert.match(heading.parentElement.textContent,/オナガザメ/);
+      if (topic==='catches') assert.match(heading.parentElement.textContent,/1匹/);
+      heading.getBoundingClientRect=()=>({top:75});
+      const before=reading.scrollTop;
+      jump.click();
+      assert.equal(reading.scrollTop,before+75);assert.equal(book.scrollTop,420);
+      assert.ok(chapters.every(section=>!section.closest('[hidden]')));
+    }
+    doc.querySelector('[data-fishdex-topic="profile"]').click();
+    assert.equal(reading.scrollTop,0);
     book.querySelector('[data-fishdex-id="funa"]').click();
     assert.equal(reading.scrollTop,0);assert.equal(book.scrollTop,420);
     assert.equal(reading.querySelector('#fishdexArt canvas').dataset.artSpecies,'funa');
@@ -72,6 +86,10 @@ test('habitat, discovery and normalized searches keep unrecorded species anonymo
     assert.equal(el('book').querySelectorAll('[data-fishdex-id]').length,1);
     assert.equal(el('fishdexDetail').querySelector('.fishdex-name').textContent,'？？？？');
     assert.equal(el('fishdexDetail').querySelector('.fishdex-shuu-note, .fishdex-memories'),null);
+    for (const topic of ['tackle','catches']) {
+      assert.equal(doc.querySelector('[data-fishdex-topic="'+topic+'"]').disabled,true);
+      assert.equal(el('fishdex-'+topic),null);
+    }
     assert.equal(el('fishdexFavorite').hidden || el('fishdexFavorite').disabled,true);
     assert.equal(w.localStorage.getItem(saveKey),saved);assert.deepEqual(app.errors,[]);
   } finally { app.dispose(); }

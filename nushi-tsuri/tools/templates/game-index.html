@@ -7081,7 +7081,12 @@
               </aside>
               <section class="fishdex-detail-column" aria-label="魚の詳細">
                 <div class="dex-topic-bar">
-                  <nav class="dex-topics" aria-label="図鑑の内容"><button type="button" data-fishdex-topic="profile" aria-controls="fishdexDetail">魚の記録</button><button type="button" data-fishdex-topic="shelf" aria-controls="fishdexArchive">収集棚</button></nav>
+                  <nav class="dex-topics" aria-label="図鑑の内容">
+                    <button type="button" data-fishdex-topic="profile" aria-controls="fishdexDetail">生態</button>
+                    <button type="button" data-fishdex-topic="tackle" aria-controls="fishdexDetail">釣り方</button>
+                    <button type="button" data-fishdex-topic="catches" aria-controls="fishdexDetail">釣果</button>
+                    <button type="button" data-fishdex-topic="shelf" aria-controls="fishdexArchive">収集棚</button>
+                  </nav>
                   <button type="button" id="fishdexFavorite" hidden><span class="dex-mark-text">お気に入り</span></button>
                 </div>
                 <div id="fishdexReading" tabindex="0" role="region" aria-label="図鑑の読み物">
@@ -24868,6 +24873,7 @@
             <h3>現実の生態</h3>
             <p>${data.ecology}</p>
           </section>
+          <div class="dex-chapter-heading"><h3 id="fishdex-tackle">釣り方</h3><span>${f.name}</span></div>
           <section class="fishdex-panel" data-dex-sections="tackle">
             <h3>この世界で釣れる条件</h3>
             <dl class="fishdex-facts"><dt>場所</dt><dd>${data.locations}</dd><dt>時間</dt><dd>${data.time}</dd></dl>
@@ -24881,6 +24887,7 @@
             <h3>${UiExtraArt.get("dogShuu")} ${ShuLakeStory.escape(dogName("shuu"))}の釣りメモ</h3>
             <p>${data.tip}</p>
           </section>
+          <div class="dex-chapter-heading"><h3 id="fishdex-catches">釣果</h3><span>${f.name} · ${count}匹 · ${sizeRecord}</span></div>
           <section class="fishdex-panel" data-dex-sections="catches">
             <h3>金の王冠</h3>
             ${fishdexCrownsMarkup(f)}

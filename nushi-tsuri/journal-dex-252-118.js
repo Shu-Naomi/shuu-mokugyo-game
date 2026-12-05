@@ -7,6 +7,7 @@
     const book = get("book"), reading = get("fishdexReading"), detail = get("fishdexDetail");
     const scope = get("fishdexScope"), search = get("fishdexSearch"), mark = get("fishdexFavorite");
     const topics = [...element.querySelectorAll("[data-fishdex-topic]")];
+    const chapters = ["tackle", "catches"];
     const habitats = [...element.querySelectorAll("[data-fishdex-filter]")];
     const icons = root.ShuJournalIcons, buttons = new Map();
     const number = row => String(row.number).padStart(3, "0");
@@ -55,13 +56,28 @@
       return button;
     }
 
+    function highlightTopic() {
+      let current = view;
+      if (view === "profile" && selected?.known && reading.scrollTop > 0) {
+        const top = reading.getBoundingClientRect().top;
+        for (const chapter of chapters) {
+          const heading = get("fishdex-" + chapter);
+          if (heading && heading.getBoundingClientRect().top <= top + 2) current = chapter;
+        }
+        if (reading.scrollTop + reading.clientHeight >= reading.scrollHeight - 1) current = "catches";
+      }
+      for (const button of topics) {
+        if (button.dataset.fishdexTopic === current) button.setAttribute("aria-current", "location");
+        else button.removeAttribute("aria-current");
+      }
+    }
     function showView(next) {
       const changed = next !== view;
       if (changed) positions[view] = reading.scrollTop;
       view = next;
       detail.hidden = view === "shelf";
       get("fishdexArchive").hidden = view !== "shelf";
-      for (const b of topics) b.setAttribute("aria-pressed", String(b.dataset.fishdexTopic === view));
+      for (const b of topics) b.disabled = chapters.includes(b.dataset.fishdexTopic) && !selected?.known;
       const hideMark = !selected?.known || view === "shelf";
       if (hideMark && mark === doc.activeElement) scope.focus({preventScroll: true});
       mark.hidden = hideMark;
@@ -71,6 +87,7 @@
         mark.setAttribute("aria-label", selected.name + (selected.marked ? "をお気に入りから外す" : "をお気に入りに登録"));
       }
       if (changed) reading.scrollTop = positions[view];
+      highlightTopic();
     }
     function render(catalog, habitat, selectedId) {
       const query = normalize(search.value), selection = scope.value;
@@ -142,7 +159,15 @@
       actions.select(button.dataset.fishdexId);
       actions.refresh();
     });
-    for (const b of topics) b.onclick = () => showView(b.dataset.fishdexTopic);
+    for (const b of topics) b.onclick = () => {
+      const topic = b.dataset.fishdexTopic;
+      showView(topic === "shelf" ? "shelf" : "profile");
+      if (topic === "profile") reading.scrollTop = 0;
+      const heading = get("fishdex-" + topic);
+      if (heading) reading.scrollTop += heading.getBoundingClientRect().top - reading.getBoundingClientRect().top;
+      highlightTopic();
+    };
+    reading.addEventListener("scroll", highlightTopic, {passive: true});
     scope.onchange = search.oninput = () => actions.refresh();
     return {render};
   }
