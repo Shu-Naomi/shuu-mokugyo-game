@@ -6602,7 +6602,7 @@
     <link rel="stylesheet" href="offshore-island.css?v=252-71" />
     <link rel="stylesheet" href="journal-252-117.css?v=252-117" />
     <link rel="stylesheet" href="journal-equipment-252-117.css?v=252-117" />
-    <link rel="stylesheet" href="journal-dex-252-117.css?v=252-117" />
+    <link rel="stylesheet" href="journal-dex-252-118.css?v=252-118" />
     <link rel="stylesheet" href="journal-aquarium-252-117.css?v=252-117" />
   </head>
   <body>
@@ -6663,7 +6663,7 @@
     </section>
     <section id="game" class="screen game">
       <header class="hud">
-        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-117</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
+        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-118</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
         ><span id="weather" class="hud-weather" role="status" aria-label="今日の天気：晴れ">晴れ</span><span><span class="ui-inline-art" data-ui-art="ui:coin" aria-hidden="true"></span> <b id="money">300</b>円</span
         ><span><i id="hudBaitArt" aria-hidden="true"></i><b id="bait">5</b></span
         ><span id="boatHud" hidden></span><span class="grow"><span class="ui-inline-art" data-ui-art="extra:fishingRod" aria-hidden="true"></span> <b id="rod">竹の竿</b></span
@@ -7051,7 +7051,7 @@
             <button id="catchStoryButton" hidden>湖の手帳に記す</button>
           </div>
         </div>
-        <div class="modal fishdex-modal journal-ui journal-dex" id="record" aria-label="魚図鑑">
+        <div class="modal fishdex-modal journal-dex fishdex-blue" id="record" aria-label="魚図鑑">
           <div class="fishdex-shell">
             <header class="fishdex-heading">
               <div class="fishdex-title">
@@ -7077,17 +7077,19 @@
             </nav>
             <div class="fishdex-body">
               <aside class="dex-catalog" aria-label="魚種一覧">
-                <div class="fishdex-index" id="book"></div>
-                <nav class="dex-pager" aria-label="魚種一覧のページ"><button type="button" id="fishdexPrevious" aria-label="前のページ">前へ</button>
-                  <select id="fishdexPageSelect" aria-label="図鑑番号からページへ移動"></select><button type="button" id="fishdexNext" aria-label="次のページ">次へ</button></nav>
+                <div class="fishdex-index" id="book" tabindex="0" role="region" aria-label="魚種一覧"></div>
               </aside>
               <section class="fishdex-detail-column" aria-label="魚の詳細">
                 <div class="dex-topic-bar">
-                  <nav class="dex-topics" aria-label="図鑑の内容"><button type="button" data-fishdex-topic="profile">生態</button><button type="button" data-fishdex-topic="tackle">釣り方</button>
-                    <button type="button" data-fishdex-topic="catches">釣果</button><button type="button" data-fishdex-topic="shelf">収集棚</button></nav>
+                  <nav class="dex-topics" aria-label="図鑑の内容">
+                    <button type="button" data-fishdex-topic="profile" aria-controls="fishdexDetail">生態</button>
+                    <button type="button" data-fishdex-topic="tackle" aria-controls="fishdexDetail">釣り方</button>
+                    <button type="button" data-fishdex-topic="catches" aria-controls="fishdexDetail">釣果</button>
+                    <button type="button" data-fishdex-topic="shelf" aria-controls="fishdexArchive">収集棚</button>
+                  </nav>
                   <button type="button" id="fishdexFavorite" hidden><span class="dex-mark-text">お気に入り</span></button>
                 </div>
-                <div id="fishdexReading">
+                <div id="fishdexReading" tabindex="0" role="region" aria-label="図鑑の読み物">
                   <div class="fishdex-detail" id="fishdexDetail" aria-live="polite"></div>
                   <div id="fishdexArchive" hidden>
                     <section class="fishdex-collection"><h3>星降る湖の収集棚</h3><div class="fishdex-collection-grid" id="fishdexCollection"></div></section>
@@ -7567,7 +7569,7 @@
     <script src="journal-icons-252-117.js?v=252-117"></script>
     <script src="journal-shop-252-117.js?v=252-117"></script>
     <script src="journal-equipment-252-117.js?v=252-117"></script>
-    <script src="journal-dex-252-117.js?v=252-117"></script>
+    <script src="journal-dex-252-118.js?v=252-118"></script>
     <script src="journal-aquarium-252-117.js?v=252-117"></script>
     <script src="rival-anglers.js?v=252-55"></script>
     <script src="tournament-npcs.js?v=252-55"></script>
@@ -24857,7 +24859,7 @@
         const alternativeHooks=ShuTackle.alternatives(f.id).map(id =>
           `<span class="fishdex-chip">${ShuTackleArt.icon(`hook${id[0].toUpperCase()+id.slice(1)}`)} ${ShuTackle.hooks[id].name}（狙い分け）</span>`).join("");
         return `<div class="fishdex-hero">
-          <div class="fishdex-art-card"><div class="fishdex-art" id="fishdexArt"></div></div>
+          <div class="fishdex-art-card"><div class="fishdex-art" id="fishdexArt" role="img" aria-label="${f.name}の姿"></div></div>
           <div class="fishdex-identity">
             <span class="fishdex-number">No. ${fishdexNumber(f)}</span>
             <h3 class="fishdex-name">${f.name}</h3>
@@ -24867,37 +24869,39 @@
           </div>
         </div>
         <div class="fishdex-sections">
-          ${fishdexMemoriesMarkup(f)}
           <section class="fishdex-panel wide" data-dex-sections="profile">
             <h3>現実の生態</h3>
             <p>${data.ecology}</p>
           </section>
+          <div class="dex-chapter-heading"><h3 id="fishdex-tackle">釣り方</h3><span>${f.name}</span></div>
           <section class="fishdex-panel" data-dex-sections="tackle">
             <h3>この世界で釣れる条件</h3>
             <dl class="fishdex-facts"><dt>場所</dt><dd>${data.locations}</dd><dt>時間</dt><dd>${data.time}</dd></dl>
-          </section>
-          <section class="fishdex-panel" data-dex-sections="catches">
-            <h3>金の王冠</h3>
-            ${fishdexCrownsMarkup(f)}
           </section>
           <section class="fishdex-panel" data-dex-sections="tackle">
             <h3>基本タックル（おすすめ）</h3>
             <div class="fishdex-chip-row">${rods}${baits}<span class="fishdex-chip">${ShuTackleArt.icon(`hook${recommendedHook[0].toUpperCase()+recommendedHook.slice(1)}`)} ${hookName}</span>${alternativeHooks}</div>
             <details class="dex-gear-explainer"><summary>ハリの選び方</summary><p>魚種の基本サイズ帯は${{small:"小型",medium:"標準",large:"大型"}[band]}。個体の極小〜巨大とは別。ハリ小は大型魚、小魚針は大きな個体が苦手。専用針でも外道は来るので、エサ・深さ・距離も合わせよう。</p></details>
           </section>
-          <section class="fishdex-panel" data-dex-sections="catches">
-            <h3>自分が使ったタックル</h3>
-            ${fishdexTackleHistory(f)}
-          </section>
           <section class="fishdex-panel wide fishdex-shuu-note" data-dex-sections="tackle">
             <h3>${UiExtraArt.get("dogShuu")} ${ShuLakeStory.escape(dogName("shuu"))}の釣りメモ</h3>
             <p>${data.tip}</p>
           </section>
+          <div class="dex-chapter-heading"><h3 id="fishdex-catches">釣果</h3><span>${f.name} · ${count}匹 · ${sizeRecord}</span></div>
+          <section class="fishdex-panel" data-dex-sections="catches">
+            <h3>金の王冠</h3>
+            ${fishdexCrownsMarkup(f)}
+          </section>
+          <section class="fishdex-panel" data-dex-sections="catches">
+            <h3>自分が使ったタックル</h3>
+            ${fishdexTackleHistory(f)}
+          </section>
+          ${fishdexMemoriesMarkup(f)}
         </div>`;
       }
       function fishdexUnknownDetail(f) {
         return `<div class="fishdex-hero">
-          <div class="fishdex-art-card"><div class="fishdex-art unknown" id="fishdexArt"></div></div>
+          <div class="fishdex-art-card"><div class="fishdex-art unknown" id="fishdexArt" role="img" aria-label="未発見の魚影"></div></div>
           <div class="fishdex-identity">
             <span class="fishdex-number">No. ${fishdexNumber(f)}</span>
             <h3 class="fishdex-name">？？？？</h3>
@@ -25724,7 +25728,7 @@
       setInterval(advancePetSceneFrame, 60);
       setInterval(advanceDogCareScene, 60);
       if (new URLSearchParams(location.search).get("villageReference") !== "1" && "serviceWorker" in navigator)
-        navigator.serviceWorker.register("./sw.js?v=252-117").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=252-118").catch(() => {});
 
       worldLife=ShuWorldLife.create({map:$('#map'),state:()=>s,environment:gameSceneryEnvironment,
         visible:()=>!villageSaveSuspended&&!document.hidden&&!playerHomeIsActive()&&!battle&&!document.querySelector('.modal.open')&&$('#game').classList.contains('active'),walkable:isWalkableWorld});
