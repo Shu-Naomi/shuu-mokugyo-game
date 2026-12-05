@@ -1,7 +1,7 @@
 // Keep this release suffix, the HUD badge, and the index.html registration in sync.
-const CACHE_NAME = "nushi-tsuri-v252-shark-care-252-119";
+const CACHE_NAME = "nushi-tsuri-v252-shark-care-252-120";
 
-importScripts("./village-precache-252-119.js");
+importScripts("./village-precache-252-120.js");
 const CORE_ASSETS = [
   ...self.SHU_VILLAGE_PRECACHE,
   "./assets/dan-lane-obstacles-252-104.webp",
@@ -152,7 +152,7 @@ const CORE_ASSETS = [
   "./journal-aquarium-252-117.css?v=252-117",
   "./journal-aquarium-252-117.js?v=252-117",
   "./compact-ui.css?v=252-64",
-  "./journal-252-119.css?v=252-119",
+  "./journal-252-120.css?v=252-120",
   "./journal-icons-252-117.js?v=252-117",
   "./journal-shop-252-119.js?v=252-119",
   "./catch-memories.js?v=229-1",
