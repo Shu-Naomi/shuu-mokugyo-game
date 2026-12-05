@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {boot, seed, read, saveKey} = require('./game-harness.cjs');
 const {runFight} = require('./nushi-playability-v228.cjs');
+const roster = require('./fixtures/fish-roster-counts.cjs');
 const scripts = require('./fixtures/current-game-scripts.cjs');
 const rural = scripts.load('rural-canals');
 const island = scripts.load('offshore-island');
@@ -28,7 +29,7 @@ test('the catalogue keeps previous records and eight independent undiscovered sp
   try{
     const w=app.window;
     const numbers=read(w,'fish.map(f=>fishEncyclopediaData[f.id].number).sort((a,b)=>a-b)');
-    assert.deepEqual(numbers,Array.from({length:100},(_,i)=>i+1));
+    assert.deepEqual(numbers,Array.from({length:roster.total},(_,i)=>i+1));
     assert.equal(read(w,'s.caught.akame'),2);
     const assets=new Set();
     for(const trip of trips){
