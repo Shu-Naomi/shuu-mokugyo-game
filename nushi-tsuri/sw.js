@@ -1,7 +1,7 @@
 // Keep this release suffix, the HUD badge, and the index.html registration in sync.
-const CACHE_NAME = "nushi-tsuri-v252-wetland-paths-252-115";
+const CACHE_NAME = "nushi-tsuri-v252-five-sharks-252-116";
 
-importScripts("./village-precache-252-115.js");
+importScripts("./village-precache-252-116.js");
 const CORE_ASSETS = [
   ...self.SHU_VILLAGE_PRECACHE,
   "./assets/dan-lane-obstacles-252-104.webp",
@@ -31,6 +31,11 @@ const CORE_ASSETS = [
   "./assets/fish-tachiuo-252-112.webp",
   "./assets/fish-minokasago-252-112.webp",
   "./assets/fish-matsukasauo-252-112.webp",
+  "./assets/fish-itachizame-252-116.webp",
+  "./assets/fish-onagazame-252-116.webp",
+  "./assets/fish-torafuzame-252-116.webp",
+  "./assets/fish-shumokuzame-252-116.webp",
+  "./assets/fish-nishiondenzame-252-116.webp",
   "./assets/fish-sougyo.png",
   "./assets/fish-maanago.png",
   "./assets/fish-gonzui.png",
@@ -127,7 +132,7 @@ const CORE_ASSETS = [
   "./field-guide-252-115.js?v=252-115",
   "./field-guide.css?v=248-2",
   "./world-life-252-115.js?v=252-115",
-  "./fish-additions-252-112.js?v=252-112",
+  "./fish-additions-252-116.js?v=252-116",
   "./assets/fish-kawamutsu-v238.png",
   "./assets/fish-herabuna-v238.png",
   "./assets/fish-himemasu-v238.png",
@@ -183,7 +188,7 @@ const CORE_ASSETS = [
   "./assets/aquarium-fresh-v252-25.webp",
   "./assets/aquarium-salt-v252-25.webp",
   "./tackle-balance-252-98.js?v=252-98",
-  "./fishing-duel-252-112.js?v=252-112",
+  "./fishing-duel-252-116.js?v=252-116",
   "./fishing-duel.css?v=252-82",
   "./underwater-camera.js?v=246-1",
   "./nushi-presentation-252-114.js?v=252-114",
@@ -201,7 +206,7 @@ const CORE_ASSETS = [
   "./save-slots.css?v=207-1",
   "./nushi-atlas.js?v=202-1",
   "./fish-correspondence-252-103.js?v=252-103",
-  "./fish-art-252-114.js?v=252-114",
+  "./fish-art-252-116.js?v=252-116",
   "./assets/fish-suzuki-v216.png",
   "./assets/fish-kurodai-v216.png",
   "./assets/fish-moroko-v215.png",
@@ -242,8 +247,8 @@ const CORE_ASSETS = [
   "./assets/ui-lantern-v252-28.svg",
   "./assets/ui-paw-v252-28.svg",
   "./assets/ui-heart-v252-28.svg",
-  "./aquarium-life-252-114.js?v=252-114",
-  "./fish-motion-252-112.js?v=252-112",
+  "./aquarium-life-252-116.js?v=252-116",
+  "./fish-motion-252-116.js?v=252-116",
   "./assets/audio/fish-feed-v183.wav",
   "./pet-life.css?v=252-84",
   "./rival-anglers.js?v=252-55",

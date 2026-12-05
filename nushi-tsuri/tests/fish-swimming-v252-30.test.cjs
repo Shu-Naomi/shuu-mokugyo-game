@@ -1,5 +1,6 @@
 const currentScripts = require('./fixtures/current-game-scripts.cjs');
 const roster = require('./fixtures/fish-roster-counts.cjs');
+const {loadTurnCoverage} = require('./fixtures/turn-coverage.cjs');
 const {test}=require('node:test'),assert=require('node:assert/strict'),path=require('node:path');
 const {createCanvas,loadImage}=require('@napi-rs/canvas');
 const A=require('./fixtures/current-fish-art.cjs'),M=currentScripts.load('fish-motion'),L=currentScripts.load('aquarium-life');
@@ -39,6 +40,7 @@ test('continuous individual swimming has equal elapsed poses at 10, 20, 30, 60 a
 });
 test('all originals retain the authored silhouette, clear canvas margins and fixed lips through every swimming angle',async()=>{
  const images=new Map(),ctx=createCanvas(448,224).getContext('2d');
+ const checkAuthoredArea=await loadTurnCoverage();
  for(const id of Object.keys(all)){
   const {image,resolve}=await artwork(id,images);
   for(const heading of [0,.125,1.25,2.5,3,3.5,4.75,5.875,6]){
@@ -46,8 +48,8 @@ test('all originals retain the authored silhouette, clear canvas margins and fix
    const neutral=shape(ctx),marks=sourceMarks(neutral),target=A.pose(id,7,heading).target;
    const x=Math.round(target[0]*448)-10,y=Math.round(target[1]*224)-10;
    const lip=Buffer.from(ctx.getImageData(x,y,21,21).data),label=id+'/'+heading;
-   const minArea=id==='tachiuo'||id==='kanehira'?2000:3500;
-   assert.ok(neutral.count>minArea,label+' authored base has a complete body');
+   checkAuthoredArea(id,heading,neutral.count);
+   const minArea=['tachiuo','kanehira','onagazame'].includes(id) ? 2000 : 3500;
    let first,animated=false;
    for(const phase of [0,.1,2,4,6,7.9,8]){
     assert.equal(A.draw(ctx,image,id,7,heading,resolve,{swimFrame:phase}),true);

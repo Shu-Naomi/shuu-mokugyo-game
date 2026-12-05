@@ -6,7 +6,7 @@ const additions = require('./current-game-scripts.cjs').load('fish-additions');
 
 async function loadTurnCoverage() {
   const areas = new Map();
-  for (const id of ['kanehira', 'tachiuo']) {
+  for (const id of ['kanehira', 'tachiuo', 'onagazame']) {
     const image = await loadImage(path.resolve(__dirname, '../..', Art.species[id].asset));
     const areasAtHeading = new Map();
     for (const heading of [2, 3, 4]) {
@@ -26,7 +26,7 @@ async function loadTurnCoverage() {
       assert.ok(visible > 3500, note);
       return;
     }
-    // These two fish present their narrow edge near head-on. Compare their
+    // These fish have a small frontal silhouette. Compare their
     // painted area against the original atlas at the same angle. Intermediate
     // articulated views can foreshorten beyond a straight area interpolation.
     const samples = areas.get(id);
