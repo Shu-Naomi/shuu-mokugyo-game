@@ -37,12 +37,20 @@ module.exports=async function categories(url,mobile=false){
   await press('#inventory [data-close]');await bag();await selected('inventory','ingredients');await press('#inventory [data-close]');
   // Scene setup is independent of the category UI: buy through actual buttons.
   await page.evaluate(()=>{renderSamShop();open('store');});
-  await press('[data-sam-category="bait"]');await page.evaluate(()=>setSamBaitPurchaseCount(5));await press('[data-buy-bait="worm"]');assert.equal(await page.evaluate(()=>s.baits.worm),22);
-  await press('[data-sam-category="rods"]');assert.equal(await page.locator('#samCategory-bait').isVisible(),false);assert.equal(await page.locator('#samCategory-rods').isVisible(),true);
-  await press('[data-sam-category="lures"]');await press('[data-buy-lure="silverSpoon"]');assert.equal(await page.evaluate(()=>s.lures.silverSpoon),1);
-  await press('[data-sam-shop-tab="goods"]');await press('[data-sam-category="dogTreats"]');assert.equal(await page.locator('[data-buy-dog-good="rubberBall"]').isVisible(),false);await press('[data-buy-dog-good="samBiscuit"]');
-  await press('[data-sam-category="dogToys"]');await press('[data-buy-dog-good="rubberBall"]');assert.equal(await page.locator('[data-buy-dog-good="rubberBall"]').isDisabled(),true);await screenshot('sam-dog-toys');
-  await press('[data-sam-category="hands"]');await press('[data-buy-hand="gloves"]');assert.equal(await page.evaluate(()=>s.money),196400);await press('#store [data-close]');
+  const shop = page.locator('#store .journal-sam');
+  const tapShop = (key,id) => shop.locator('[data-journal-'+key+'="'+id+'"]')[mobile?'tap':'click']();
+  const buy = () => shop.locator('[data-journal-buy]')[mobile?'tap':'click']();
+  await tapShop('category','bait');await tapShop('item','worm');await tapShop('preset','5');await buy();
+  assert.equal(await page.evaluate(()=>s.baits.worm),22);
+  await tapShop('category','tackle');await tapShop('group','rods');
+  assert.equal(await shop.locator('[data-journal-item="worm"]').count(),0);
+  await tapShop('group','lures');await tapShop('item','silverSpoon');await buy();
+  assert.equal(await page.evaluate(()=>s.lures.silverSpoon),1);
+  await tapShop('category','dog');await tapShop('group','dogTreats');assert.equal(await shop.locator('[data-journal-item="rubberBall"]').count(),0);
+  await tapShop('item','samBiscuit');await buy();await tapShop('group','dogToys');await tapShop('item','rubberBall');await buy();
+  assert.equal(await shop.locator('[data-journal-buy]').isDisabled(),true);await screenshot('sam-dog-toys');
+  await tapShop('category','wear');await tapShop('group','hands');await tapShop('item','gloves');await buy();
+  assert.equal(await page.evaluate(()=>s.money),196400);await press('#store [data-close]');
   await page.evaluate(()=>openLocationInterior('yaoya'));await selected('location','food');await press('[data-location-count="10"]');await press('[data-buy-location-item="tomato"]');
   await press('[data-location-category="offerings"]');await selected('location','offerings');assert.equal(await page.locator('[data-buy-location-item="tomato"]').isVisible(),false);await press('[data-buy-location-item="offeringDaikon"]');
   assert.equal(await page.evaluate(()=>s.items.offeringDaikon),10);assert.equal(await page.evaluate(()=>s.items.tomato),11);assert.equal(await page.evaluate(()=>s.money),194600);await screenshot('yaoya-offerings');

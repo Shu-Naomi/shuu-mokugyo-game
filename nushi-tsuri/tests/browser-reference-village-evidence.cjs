@@ -35,12 +35,20 @@ const out=path.join(__dirname,'browser-evidence-reference-village',`${width}x${h
 const report={status:'running',head:null,frozen:FROZEN,viewport:{width,height},mobileEmulation:mobile,dpr,physicalDevice:false,entry:'Generated production index.html without preview flag; normal diner comparison explicitly serves tools/templates/game-index.html as source baseline.',uiWalkSteps:0,uiVisits:[],injectedFixtures:[],errors:[],httpErrors:[],requestErrors:[],screens:[]};
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.mp3':'audio/mpeg','.wav':'audio/wav'};
 function server(){return http.createServer((req,res)=>{try{const name=decodeURIComponent(new URL(req.url,'http://localhost').pathname).replace(/^\/nushi-tsuri\//,'')||'index.html',file=path.resolve(ROOT,name==='__source_baseline__.html'?'tools/templates/game-index.html':name);if(!file.startsWith(ROOT+path.sep)||!fs.statSync(file).isFile())throw Error('path');res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream','Cache-Control':'no-store'});fs.createReadStream(file).pipe(res);}catch{res.writeHead(404);res.end();}});}
-function planVillageRoute(predicate){
+function planVillageRoute(route){
+   const predicate=typeof route==='string'?route:route.predicate;
+   const fineFooting=typeof route==='object'&&route.fineFooting;
    const goal=eval('('+predicate+')'),start={x:s.x,y:s.y,d:s.direction,parent:-1,move:null},q=[start],seen=new Set();
    const key=p=>p.x.toFixed(6)+','+p.y.toFixed(6)+','+p.d;seen.add(key(start));
    const moves=new Map(),ground=new Map();
    const walkable=(x,y)=>{const k=x.toFixed(8)+','+y.toFixed(8);if(!ground.has(k))ground.set(k,isWalkableWorld(x,y));return ground.get(k);};
-   for(let i=0;i<q.length&&i<160000;i++){
+   // Fine collision checks can produce many quarter-tile positions. A known
+   // destination lets us explore promising positions first on that same map.
+   const priority=route.destination?[]:null;
+   const enqueue=i=>{if(priority){const p=q[i],d=route.destination,bucket=Math.floor((Math.abs(p.x-d.x)+Math.abs(p.y-d.y))/4);(priority[bucket]??=[]).push(i);}};
+   enqueue(0);
+   for(let cursor=0;cursor<q.length&&cursor<160000;cursor++){
+    const i=priority?priority.find(bucket=>bucket?.length).pop():cursor;
     const p=q[i];if(goal(p.x,p.y,p.d)){const result=[];for(let j=i;q[j].parent>=0;j=q[j].parent)result.push(q[j].move);return result.reverse();}
     for(const d of ['up','right','down','left']){
      if(d==='left'&&isAtPlayerHomeMapEntrance(p.x,p.y)||
@@ -48,12 +56,12 @@ function planVillageRoute(predicate){
         d==='up'&&p.y<=6&&ShuMountain.atVillageGate(p.x,p.y))continue;
      const moveKey=key({...p,d});
      if(!moves.has(moveKey)){
-      const next=ShuWorldLife.moveTarget(p.x,p.y,d,4,walkable);
+      const next=ShuWorldLife.moveTarget(p.x,p.y,d,4,walkable,fineFooting);
       moves.set(moveKey,{next,safe:isWalkableWorldSegment(p.x,p.y,next.x,next.y)});
      }
      const cached=moves.get(moveKey),n={...cached.next,d,parent:i,move:d},k=key(n);
      // The real move target handles blocked turns and final one-unit approaches.
-     if(!seen.has(k)&&!isAtPlayerHomeMapEntrance(n.x,n.y)&&cached.safe){seen.add(k);q.push(n);}
+     if(!seen.has(k)&&!isAtPlayerHomeMapEntrance(n.x,n.y)&&cached.safe){seen.add(k);q.push(n);enqueue(q.length-1);}
     }
    }throw Error('No actual-control route: '+predicate+'; states='+q.length+'; start='+JSON.stringify(start));
 

@@ -1,0 +1,374 @@
+/* The journal uses the existing game typeface. A single paper/ink palette
+   carries from shelves to the bag, field guide and specimen records. */
+.journal-ui, #store.journal-store {
+  --jn-ink: #302d25;
+  --jn-quiet: #5b5645;
+  --jn-paper: #f3e6c4;
+  --jn-page: #fff5dd;
+  --jn-green: #234d42;
+  --jn-lake: #3e7373;
+  --jn-brass: #b49354;
+  --jn-rule: #bba57c;
+  --jn-wood: #5c412b;
+  --jn-paper-fill: linear-gradient(110deg, #fff6df, #f1e2bb);
+  color: var(--jn-ink);
+  font-family: system-ui, "Yu Gothic", sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.journal-ui [hidden], #store.journal-store .journal-sam [hidden] { display: none !important; }
+.journal-icon {
+  flex: none; display: inline-grid; place-items: center; vertical-align: middle;
+  width: 32px; height: 32px; line-height: 0; pointer-events: none;
+}
+.journal-icon :is(svg,img) {
+  display: block; width: 100%; height: 100%; object-fit: contain;
+  image-rendering: pixelated;
+}
+.journal-icon .rod-display-art { width: 51%; height: 100%; filter: none; }
+.journal-ui :is(.journal-tabs,.journal-groups,.journal-pager) {
+  display: flex; align-items: center; gap: 5px; min-width: 0;
+}
+.journal-ui :is(.journal-tabs,.journal-groups,.journal-pager) button,
+#store.journal-store :where(.journal-sam) button {
+  min-width: 44px; min-height: 44px; margin: 0; padding: 4px 8px;
+  border: 1px solid var(--jn-rule); border-radius: 4px;
+  background: var(--jn-paper-fill); color: var(--jn-ink);
+  font-weight: 700; font-family: inherit; font-size: 14px; line-height: 1.2;
+  box-shadow: inset 0 1px #fff9e7, inset 0 -2px #baa78555;
+  touch-action: manipulation;
+}
+.journal-ui :is(.journal-tabs,.journal-groups,.journal-pager) button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+}
+.journal-ui :is(.journal-tabs,.journal-groups) button[aria-pressed="true"],
+.journal-ui :is(.journal-tabs,.journal-groups) button[aria-selected="true"] {
+  background: var(--jn-green); color: #fff5d6; border-color: #163c35;
+  box-shadow: inset 0 -3px var(--jn-brass);
+}
+.journal-ui button:disabled { opacity: .6; }
+.journal-ui :is(button,input,select,summary):focus-visible {
+  outline: 3px solid #16766e; outline-offset: -3px;
+}
+.journal-ui button:active:not(:disabled) { transform: none; filter: brightness(.95); }
+.journal-ui .journal-pager { justify-content: center; font-size: 14px; font-weight: 700; }
+.journal-ui .journal-pager .journal-icon { width: 16px; height: 16px; }
+
+/* Sam keeps the same painted room and actor canvas. On a wide display the
+   room lives beside the journal. On a phone it becomes the header vignette. */
+#store.journal-store {
+  inset: 2% max(2%, calc((100% - 1600px)/2)); padding: 0;
+  border: 3px double #ba9e66; border-radius: 5px; overflow: hidden;
+  background: #32291e; box-shadow: 0 4px 0 #34281d, 0 7px 24px #091a1c8a;
+}
+#store.journal-store .shop-layout {
+  position: relative; display: grid; grid-template-columns: minmax(155px, .78fr) minmax(0, 3.22fr);
+  width: 100%; height: 100%;
+}
+#store.journal-store .shop-interior {
+  position: relative; min-width: 0; overflow: hidden; border: 0;
+  border-right: 3px double var(--jn-brass);
+  background: repeating-linear-gradient(0deg,#453426 0 2px,#523e2c 2px 6px,#513b28 6px 8px);
+}
+#store.journal-store .shop-interior :is(#shopPixels,.shop-actors) {
+  position: absolute; display: block; inset: 50% auto auto 50%;
+  width: max(100%, 640px); height: auto; aspect-ratio: 4/3;
+  max-width: none; max-height: none; transform: translate(-47%, -42%);
+  object-fit: contain; image-rendering: pixelated;
+}
+#store.journal-store .shop-panel {
+  min-width: 0; min-height: 0; overflow: hidden; padding: 0;
+  background: var(--jn-paper);
+}
+#store.journal-store .shop-panel > :not(.journal-sam) { display: none; }
+#store.journal-store .journal-sam {
+  display: grid; grid-template-rows: auto auto minmax(0,1fr);
+  height: 100%; min-height: 0; min-width: 0;
+  background: linear-gradient(110deg,#f9edcf,#f0e0bd);
+}
+#store.journal-store .journal-header {
+  display: flex; align-items: center; gap: 10px; min-height: 58px;
+  padding: 5px 13px; border-bottom: 3px double var(--jn-brass);
+  color: #fff4d0; background: linear-gradient(100deg,#1f473c,#30594a 70%,#2b5144);
+}
+#store.journal-store .journal-header h2 {
+  flex: 1 1 auto; margin: 0; color: #fff0c4; font-family: inherit;
+  font-size: clamp(18px,2vw,26px); line-height: 1.15; letter-spacing: .035em;
+}
+#store.journal-store .journal-header button {
+  flex: none; min-height: 44px; border-color: #ad985f; padding: 5px 12px;
+  color: #fff2cf; background: #2b4c40; box-shadow: inset 0 -2px #173a31, inset 0 1px #63755b;
+}
+#store.journal-store .journal-header .close { position: static; float: none; margin: 0; }
+#store.journal-store .journal-header button[aria-expanded="true"] { background: #49614b; }
+#store.journal-store .journal-wallet {
+  flex: none; padding: 5px 11px; border-left: 1px solid #8a976c;
+  color: #fae6ac; font-weight: 750; font-size: 14px; white-space: nowrap;
+}
+#store.journal-store .journal-tabs {
+  display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 6px;
+  padding: 7px 12px; border-bottom: 1px solid #a58d64;
+  background: linear-gradient(180deg,#d9c296,#cbb285);
+}
+#store.journal-store .journal-tabs button {
+  position: relative; gap: 8px; min-height: 46px; background: #f9edcf; color: #403724;
+  border-color: #a18c60; font-size: 15px;
+}
+#store.journal-store .journal-tabs button[aria-pressed="true"] {
+  border-color: #1e4b44; color: #fff2ce; background: var(--jn-green);
+  box-shadow: inset 0 1px #578078, inset 0 -3px #c39d57;
+}
+#store.journal-store .journal-tabs .journal-icon {
+  width: 30px; height: 30px; padding: 1px; border-radius: 3px;
+}
+#store.journal-store .journal-tabs [aria-pressed="true"] .journal-icon,
+#store.journal-store .journal-groups [aria-pressed="true"] .journal-icon {
+  background: #e9d9af;
+}
+#store.journal-store .journal-workbench {
+  display: grid; grid-template-columns: minmax(0,1.22fr) minmax(285px,1fr);
+  gap: 12px; min-height: 0; min-width: 0; padding: 12px;
+}
+#store.journal-store .journal-catalog {
+  display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0;
+}
+#store.journal-store .journal-shelf-heading {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 3px 7px; min-width: 0; border-bottom: 1px solid #b7a071;
+}
+#store.journal-store .journal-path {
+  display: inline-block; padding: 5px 1px; color: #365c50; font-size: 13px;
+  font-weight: 800; white-space: nowrap;
+}
+#store.journal-store .journal-groups { gap: 3px; }
+#store.journal-store .journal-groups button {
+  display: flex; align-items: center; gap: 3px; background: transparent;
+  border-color: transparent; box-shadow: none; color: #494632;
+}
+#store.journal-store .journal-groups button[aria-pressed="true"] {
+  background: #e1d5b4; border-color: #ad9569; box-shadow: inset 0 -2px #3d736a;
+  color: #173e35;
+}
+#store.journal-store .journal-groups .journal-icon { width: 22px; height: 22px; }
+#store.journal-store .journal-products {
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px;
+  align-content: start; min-height: 0;
+}
+#store.journal-store .journal-product {
+  position: relative; display: grid;
+  grid-template: "icon title title" auto "icon stock price" auto / 36px minmax(0, 1fr) auto;
+  min-width: 0; min-height: 68px; gap: 2px 4px; align-content: center; align-items: center;
+  padding: 6px; text-align: left; background: #fcf1d8; border-color: #b9a478;
+}
+#store.journal-store .journal-product[aria-pressed="true"] {
+  color: #193f38; background: #e3eddb; border-color: #4f8072;
+  box-shadow: inset 3px 0 #397265,inset 0 1px #fffae9;
+}
+#store.journal-store .journal-product .journal-icon { grid-area: icon; justify-self: center; }
+#store.journal-store .journal-product-words { display: contents; }
+#store.journal-store .journal-product b {
+  grid-area: title; min-width: 0; font-size: 15px; line-height: 1.16; overflow-wrap: anywhere;
+}
+#store.journal-store .journal-product small {
+  grid-area: stock; color: #4c584b; font-size: 12px; line-height: 1.15; overflow-wrap: anywhere;
+}
+#store.journal-store .journal-product em {
+  grid-area: price; justify-self: end; white-space: nowrap;
+  color: #6f4b24; font-size: 13px; line-height: 1.2; font-style: normal; font-weight: 760;
+}
+#store.journal-store .journal-pager { margin-top: auto; flex: none; gap: 10px; }
+#store.journal-store .journal-pager button { min-width: 60px; }
+#store.journal-store .journal-checkout {
+  display: flex; flex-direction: column; gap: 10px; align-self: start;
+  min-width: 0; max-height: 100%; padding: 11px; border: 1px solid #a48e68;
+  border-top: 3px solid #719d94; border-radius: 4px;
+  background: #fff6df; box-shadow: 2px 2px 0 #ad916342;
+}
+#store.journal-store .journal-detail { display: flex; gap: 9px; align-items: center; min-width: 0; }
+#store.journal-store .journal-detail > .journal-icon {
+  width: 54px; height: 54px; padding: 4px; flex: 0 0 auto;
+  border: 1px solid #bba67e; background: #e9e0c3; border-radius: 3px;
+}
+#store.journal-store .journal-detail h3 {
+  margin: 0; color: #244c41; font-size: 18px; line-height: 1.2;
+}
+#store.journal-store .journal-description {
+  color: #5d5644; margin: 3px 0 0; font-size: 13px; line-height: 1.35;
+}
+#store.journal-store .journal-quantity {
+  display: flex; gap: 7px; align-items: center; flex-wrap: wrap;
+}
+#store.journal-store .journal-presets {
+  display: grid; flex: 1 1 165px; grid-template-columns: repeat(4,minmax(44px,1fr)); gap: 3px;
+}
+#store.journal-store .journal-presets button { padding: 4px; font-size: 15px; }
+#store.journal-store .journal-presets [aria-pressed="true"] {
+  background: #32625a; border-color: #224f46; color: #fff5cf;
+  box-shadow: inset 0 -2px #c39d57;
+}
+#store.journal-store .journal-custom-quantity {
+  display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 650; color: #4d5547;
+}
+#store.journal-store .journal-input {
+  width: 62px; min-height: 44px; padding: 2px 4px; border-radius: 3px;
+  border: 1px solid #928564; outline-offset: -2px; font: 700 17px/1.1 system-ui,sans-serif;
+  color: #2b402f; background: #fffdf1; text-align: center;
+  appearance: textfield; user-select: text; -webkit-user-select: text;
+}
+#store.journal-store .journal-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+#store.journal-store .journal-input[aria-invalid="true"] { border-color: #a24738; }
+#store.journal-store .journal-receipt {
+  display: grid; gap: 4px 8px; grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  padding-block: 7px; border-block: 1px solid #c4ad7f;
+}
+#store.journal-store .journal-receipt > div {
+  display: grid; align-content: start; gap: 2px; min-width: 0;
+  font-size: 14px; line-height: 1.2; overflow-wrap: anywhere;
+}
+#store.journal-store .journal-receipt span { font-size: 12px; color: #625c49; }
+#store.journal-store .journal-total strong { color: #624423; font-size: 17px; }
+#store.journal-store .journal-balance b { color: #285349; }
+#store.journal-store .journal-payment { display: flex; gap: 5px; }
+#store.journal-store .journal-payment button { flex: 1; }
+#store.journal-store .journal-payment .journal-buy {
+  color: #fff5d5; background: var(--jn-green); border-color: #203e36;
+  font-size: 16px; box-shadow: inset 0 1px #689180, inset 0 -3px #173b32;
+}
+#store.journal-store .journal-buy:disabled { color: #534f40; background: #e1d8ba; border-color: #ae9e78; opacity: 1; box-shadow: none; }
+#store.journal-store .journal-notice { color: #345b4b; font-weight: 700; font-size: 12px; line-height: 1.2; }
+#store.journal-store .journal-notice:empty { display: none; }
+#store.journal-store .journal-services {
+  grid-row: 2/4; overflow: auto; min-height: 0; padding: 12px;
+}
+#store.journal-store .journal-services .shop-dialogue {
+  color: #f4ebc7; background: #284f43; border-color: var(--jn-brass); font-size: 14px;
+}
+#store.journal-store .journal-services :is(.sam-weather-hint,.lake-story-offer) { color: #3e493a; background: #eddfbd; font-size: 14px; }
+#store.journal-store .journal-services button { margin-block: 3px; }
+
+/* The portrait and room use identical cropping coordinates so the keeper
+   still stands behind the original counter when the header becomes shallow. */
+@media (max-width:1060px), (max-height:560px) {
+  #store.journal-store { inset: 1%; }
+  #store.journal-store .shop-layout { display: block; }
+  #store.journal-store .shop-panel { height: 100%; }
+  #store.journal-store .shop-interior {
+    position: absolute; top: 0; left: 0; z-index: 1;
+    width: 96px; height: 55px; border-right: 2px solid #9b885c; border-bottom: 0;
+    pointer-events: none;
+  }
+  #store.journal-store .shop-interior :is(#shopPixels,.shop-actors) {
+    width: 255px; height: 191.25px; transform: translate(-46%, -28%);
+  }
+  #store.journal-store .journal-header { padding-left: 105px; }
+  #store.journal-store .journal-workbench { grid-template-columns: minmax(0,1.14fr) minmax(280px,1fr); }
+}
+@media (orientation:landscape) and (max-height:560px) {
+  #store.journal-store {
+    position: fixed; z-index: 80; inset: env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
+    border-width: 2px; border-radius: 3px;
+  }
+  #store.journal-store .shop-interior { width: 80px; height: 47px; }
+  #store.journal-store .journal-header { gap: 6px; min-height: 49px; padding: 1px 6px 1px 88px; }
+  #store.journal-store .journal-header h2 { font-size: 18px; }
+  #store.journal-store .journal-header button { padding-inline: 8px; font-size: 13px; }
+  #store.journal-store .journal-wallet { padding-inline: 7px; font-size: 13px; }
+  #store.journal-store .journal-tabs { padding: 3px 6px; gap: 4px; }
+  #store.journal-store .journal-tabs button { min-height: 44px; padding: 3px; }
+  #store.journal-store .journal-workbench { gap: 7px; padding: 5px 6px; }
+  #store.journal-store .journal-catalog { gap: 4px; }
+  #store.journal-store .journal-shelf-heading { flex-wrap: nowrap; gap: 2px; }
+  #store.journal-store .journal-groups button { padding: 1px 3px; font-size: 13px; }
+  #store.journal-store .journal-groups .journal-icon { width: 19px; height: 19px; }
+  #store.journal-store .journal-path { font-size: 12px; padding: 4px 0; }
+  #store.journal-store .journal-products { gap: 4px; }
+  #store.journal-store .journal-product {
+    min-height: 50px; padding: 4px; grid-template-columns: 29px minmax(0,1fr) auto; gap: 2px 3px;
+  }
+  #store.journal-store .journal-product b { font-size: 14px; }
+  #store.journal-store .journal-product em { font-size: 12px; }
+  #store.journal-store .journal-product .journal-icon { width: 27px; height: 27px; }
+  #store.journal-store .journal-pager { gap: 7px; }
+  #store.journal-store .journal-checkout { gap: 6px; padding: 6px; }
+  #store.journal-store .journal-detail { gap: 6px; }
+  #store.journal-store .journal-detail > .journal-icon { width: 42px; height: 42px; }
+  #store.journal-store .journal-detail h3 { font-size: 16px; }
+  #store.journal-store .journal-quantity { gap: 4px; flex-wrap: nowrap; }
+  #store.journal-store .journal-custom-quantity { flex-direction: column; gap: 0; font-size: 11px; }
+  #store.journal-store .journal-input { width: 56px; }
+  #store.journal-store .journal-receipt { padding-block: 4px; gap: 4px 6px; }
+  #store.journal-store .journal-receipt > div { font-size: 13px; }
+  #store.journal-store .journal-total strong { font-size: 15px; }
+}
+@media (orientation:landscape) and (max-width:720px) {
+  #store.journal-store .journal-workbench { grid-template-columns: minmax(0,1.12fr) minmax(252px,1fr); gap: 5px; }
+  #store.journal-store .journal-product { grid-template-columns: 24px minmax(0,1fr) auto; padding: 3px 4px; }
+  #store.journal-store .journal-product .journal-icon { width: 24px; height: 24px; }
+  #store.journal-store .journal-product b { font-size: 13px; }
+  #store.journal-store .journal-product small { font-size: 11px; }
+  #store.journal-store .journal-groups button { gap: 1px; }
+}
+@media (max-height:335px) and (orientation:landscape) {
+  #store.journal-store .journal-product { min-height: 44px; }
+  #store.journal-store .journal-checkout { gap: 3px; }
+  #store.journal-store .journal-detail > .journal-icon { width: 32px; height: 32px; }
+  #store.journal-store .journal-custom-quantity { flex-direction: row; }
+  #store.journal-store .journal-checkout { overflow-y: auto; }
+}
+@media (orientation:portrait) and (max-width:700px) {
+  #store.journal-store { inset: 1%; }
+  #store.journal-store .journal-sam { overflow: auto; display: flex; flex-direction: column; }
+  #store.journal-store .shop-interior { width: 55px; }
+  #store.journal-store .journal-header { padding-left: 60px; flex-wrap: wrap; gap: 3px; }
+  #store.journal-store .journal-header h2 { font-size: 16px; }
+  #store.journal-store .journal-header button { padding: 3px 5px; }
+  #store.journal-store .journal-wallet { padding: 2px; border: 0; }
+  #store.journal-store .journal-tabs { grid-template-columns: repeat(2,minmax(0,1fr)); padding: 4px; }
+  #store.journal-store .journal-workbench { display: flex; flex-direction: column; overflow: visible; }
+  #store.journal-store .journal-checkout { align-self: stretch; max-height: none; }
+}
+
+@media (min-width:1061px) and (min-height:561px) {
+  #store.journal-store .journal-workbench { padding: 16px; gap: 16px; }
+  #store.journal-store .journal-product {
+    padding: 8px; grid-template-columns: 44px minmax(0,1fr) auto;
+    min-height: clamp(70px,12vh,108px); gap: 4px 7px;
+  }
+  #store.journal-store .journal-product .journal-icon { width: 42px; height: 42px; }
+  #store.journal-store .journal-detail > .journal-icon { width: 64px; height: 64px; }
+  #store.journal-store .journal-product b { font-size: 16px; }
+  #store.journal-store .journal-product small { font-size: 13px; }
+  #store.journal-store .journal-product em { font-size: 15px; }
+  #store.journal-store .journal-receipt { padding-block: 10px; gap: 10px; }
+}
+@media (max-height:400px) and (orientation:landscape) {
+  #store.journal-store .journal-custom-quantity { position: relative; flex: none; }
+  #store.journal-store .journal-custom-quantity span {
+    position: absolute; inset: 2px 1px auto; z-index: 1; pointer-events: none;
+    font-size: 11px; line-height: 13px; text-align: center; white-space: nowrap;
+  }
+  #store.journal-store .journal-input { padding: 12px 2px 0; width: 55px; }
+}
+@media (max-height:370px) and (orientation:landscape) {
+  #store.journal-store .journal-checkout {
+    display: grid; grid-template-columns: minmax(0,1fr) minmax(66px,.42fr); align-content: start;
+    gap: 4px 6px; padding: 5px; overflow: auto;
+  }
+  #store.journal-store .journal-detail,
+  #store.journal-store .journal-quantity,
+  #store.journal-store .journal-notice { grid-column: 1/-1; }
+  #store.journal-store .journal-detail > .journal-icon { width: 34px; height: 34px; }
+  #store.journal-store .journal-quantity { display: grid; grid-template-columns: minmax(0,1fr) 49px; gap: 3px; }
+  #store.journal-store .journal-presets { grid-template-columns: repeat(4,minmax(44px,1fr)); gap: 2px; }
+  #store.journal-store .journal-input { width: 49px; }
+  #store.journal-store .journal-receipt {
+    grid-column: 1; grid-template-columns: 1fr; gap: 2px; padding-block: 3px;
+  }
+  #store.journal-store .journal-receipt > div {
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 4px;
+    font-size: 12px; line-height: 1.2;
+  }
+  #store.journal-store .journal-receipt span { font-size: 11px; }
+  #store.journal-store .journal-total strong { font-size: 15px; }
+  #store.journal-store .journal-payment { grid-column: 2; flex-direction: column; }
+  #store.journal-store .journal-payment button { padding: 3px; font-size: 14px; }
+}

@@ -110,13 +110,18 @@ test('21 unique pixel icons appear for all bait, hooks, small tackle, collectibl
   }
   assert.equal(variants.size,ids.length);
   const app=boot({...seed(),fishdexCollectibles:{ancientFloat:1,glassHook:1}}),w=app.window;
-  const originals=selector=>[...w.document.querySelectorAll(selector)].filter(n=>!n.closest('.compact-row-art,.sam-category-icon')).length;
   try{w.eval('openInventory("items")');
     for(const selector of ['#inventory [data-pick-bait]','#inventory [data-pick-hook]','#inventory [data-fishing-method="lure"]'])for(const button of w.document.querySelectorAll(selector))assert.ok(button.closest('.compact-product').querySelector('.compact-row-art .tackle-pixel-icon'),selector);
     assert.equal(w.document.querySelectorAll('#inventoryCategory-parts .compact-row-art .pixel-item-icon').length,2);
     assert.equal(w.document.querySelectorAll('#inventoryCategory-collection .compact-row-art .item-object-pixel-icon').length,2);
     for(const id of ['bait','lures','tackle'])assert.equal(w.document.querySelector('#inventoryCategory-'+id),null,'the old duplicate shelf is gone');
-    w.eval('renderSamShop()');assert.equal(originals('#samTackleWindow .shop-item-art svg'),12);
+    w.close();w.eval('renderSamShop();open("store")');
+    for(const [category,group,expected] of [['bait',null,6],['tackle','hooks',4],['tackle','lures',2]]){
+      w.document.querySelector('[data-journal-category="'+category+'"]').click();
+      if(group)w.document.querySelector('[data-journal-group="'+group+'"]').click();
+      const items=[...w.document.querySelectorAll('#store [data-journal-item]')];
+      assert.equal(items.length,expected);for(const item of items)assert.ok(item.querySelector('.journal-icon svg path'),item.textContent);
+    }
     w.eval('renderFishdexCollection()');assert.equal(w.document.querySelectorAll('#fishdexCollection .item-object-pixel-icon').length,2);
     assert.deepEqual(app.errors,[]);
   }finally{app.dispose();}

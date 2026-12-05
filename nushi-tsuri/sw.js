@@ -1,7 +1,7 @@
 // Keep this release suffix, the HUD badge, and the index.html registration in sync.
-const CACHE_NAME = "nushi-tsuri-v252-five-sharks-252-116";
+const CACHE_NAME = "nushi-tsuri-v252-anglers-journal-252-117";
 
-importScripts("./village-precache-252-116.js");
+importScripts("./village-precache-252-117.js");
 const CORE_ASSETS = [
   ...self.SHU_VILLAGE_PRECACHE,
   "./assets/dan-lane-obstacles-252-104.webp",
@@ -146,6 +146,9 @@ const CORE_ASSETS = [
   "./assets/trail-boots-252-108.svg",
   "./assets/fast-travel-map-252-108.svg",
   "./compact-ui.css?v=252-64",
+  "./journal-252-117.css?v=252-117",
+  "./journal-icons-252-117.js?v=252-117",
+  "./journal-shop-252-117.js?v=252-117",
   "./catch-memories.js?v=229-1",
   "./catch-memories.css?v=229-1",
   "./assets/wetland-cast-v227.png",

@@ -53,8 +53,8 @@ async function run(browser,url,viewport) {
     assert.equal((await page.evaluate(gear)).lure,'silverSpoon');
     await page.evaluate(()=>{renderSamShop();open('store');});
     const purchase=await revealProduct(page,'#store [data-buy-lure="softWorm"]',true);
-    await fits(purchase);await purchase.tap();await fits(page.locator('[data-sam-confirm-buy]'));
-    await shot('worm-price');await tap('[data-sam-confirm-buy]');await tap('#store [data-close]');
+    await fits(purchase);
+    await shot('worm-price');await purchase.tap();await tap('#store [data-close]');
     await menu('items');await tap('[data-inventory-tab="tackle"]');
     await pressProduct(page,'#inventory [data-pick-lure="silverSpoon"]',true);
     const select=await revealProduct(page,'#inventory [data-pick-lure="softWorm"]',true);

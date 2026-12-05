@@ -48,7 +48,10 @@ test('the stronger rod is purchasable once, retains its own stats when changing 
   let saved;
   try {
     w.eval('renderSamShop();open("store")');
-    click(w,'#store [data-buy-rod="kuroshioLure"]');
+    click(w,'#store [data-journal-category="tackle"]');
+    if(!w.document.querySelector('[data-journal-item="kuroshioLure"]'))click(w,'[data-journal-page="1"]');
+    click(w,'[data-journal-item="kuroshioLure"]');
+    click(w,'[data-journal-buy]');click(w,'[data-journal-buy]');
     assert.deepEqual(read(w,'[s.selectedRod,s.fishingMethod,s.money,s.rodCopies.kuroshioLure]'), ['kuroshioLure','lure',0,1]);
     assert.equal(w.buySamRod('kuroshioLure'), false);
     w.close();
