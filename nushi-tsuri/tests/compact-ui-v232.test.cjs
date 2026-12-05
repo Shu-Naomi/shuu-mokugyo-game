@@ -111,12 +111,19 @@ test('Sam’s dialogue and item-specific advice can be read without changing the
   assert.deepEqual(snapshot(w),before);assert.equal(w.localStorage.getItem(saveKey),saved);assert.deepEqual(a.errors,[]);
  }finally{a.dispose();}
 });
-test('one, five and ten sets cost the native amount and insufficient funds disable checkout',()=>{
+test('one, five and ten sets cost the native amount and insufficient funds disable checkout',{timeout:20000},async()=>{
  const a=boot(fixture()),w=a.window;
  try{
-  let now=w.Date.now();w.Date.now=()=>now;w.eval('renderSamShop();open("store")');click(w,'[data-journal-item="worm"]');
+  w.eval('renderSamShop();open("store")');click(w,'[data-journal-item="worm"]');
   for(const n of [1,5,10]){
-   now+=1000;const before=snapshot(w);click(w,`[data-journal-preset="${n}"]`);assert.deepEqual(snapshot(w),before);
+   const buy=w.document.querySelector('[data-journal-buy]');
+   if(buy.disabled) await new Promise(resolve=>{
+    const observer=new w.MutationObserver(()=>{
+     if(!buy.disabled){observer.disconnect();resolve();}
+    });
+    observer.observe(buy,{attributes:true,attributeFilter:['disabled']});
+   });
+   const before=snapshot(w);click(w,`[data-journal-preset="${n}"]`);assert.deepEqual(snapshot(w),before);
    click(w,'[data-journal-buy]');assert.equal(read(w,'s.money'),before.money-120*n);assert.equal(read(w,'s.baits.worm'),before.baits.worm+3*n);
   }
   w.eval('s.money=0;renderSamShop();save()');const before=snapshot(w),saved=w.localStorage.getItem(saveKey),buy=w.document.querySelector('[data-journal-buy]');
