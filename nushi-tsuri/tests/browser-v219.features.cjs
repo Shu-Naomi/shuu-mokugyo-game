@@ -1,3 +1,4 @@
+const {pressCastOption}=require('./browser-cast-option.cjs');
 const assert=require('node:assert/strict'),{chromium}=require('playwright');
 const {seed,saveKey}=require('./game-harness.cjs');
 module.exports=async function streamAndCast(url,mobile=false){
@@ -6,6 +7,7 @@ module.exports=async function streamAndCast(url,mobile=false){
  await context.addInitScript(({key,state})=>{localStorage.setItem('nushi-inugoya-options-v1',JSON.stringify({textSpeed:'instant'}));if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(state));},
   {key:saveKey,state:{...seed(),hp:100,gameMinutes:420,mapRegion:'stream',x:128,y:76,direction:'left',ownedRods:['bamboo','clearStream','lureRod'],lures:{silverSpoon:1},baits:{worm:40,river:40},soundEnabled:false}});
  page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400&&/v219|scenery-worker|layered-scenery|scene-layers/.test(r.url()))failed.push(r.status()+' '+r.url());});
+ const pick=q=>pressCastOption(page,q,mobile);
  const press=q=>page.locator(q)[mobile?'tap':'click']();
  const screenshot=async screen=>console.log('V219_CAST_SCREENSHOT '+JSON.stringify({mobile,screen,base64:(await page.screenshot({type:'jpeg',quality:76})).toString('base64')}));
  const stock=()=>page.evaluate(()=>JSON.stringify({baits:s.baits,money:s.money,hp:s.hp,clock:s.gameMinutes}));
@@ -34,14 +36,14 @@ module.exports=async function streamAndCast(url,mobile=false){
    assert.deepEqual(await page.locator('[data-cast-tackle-page]').evaluateAll(nodes=>nodes.filter(n=>getComputedStyle(n).display!=='none').map(n=>n.dataset.castTacklePage)),[category]);
    assert.equal(await stock(),before);await layout();
   }
-  await press('[data-cast-tackle="bait"]');await press('#baitOptions [data-pick-bait="river"]');
-  await press('[data-cast-tackle="hook"]');await press('#hookOptions [data-pick-hook="small"]');
-  await press('[data-cast-tackle="rod"]');await press('#rodOptions [data-pick-rod="clearStream"]');
-  await press('[data-cast-tackle="fight"]');await press('#castFightOptions [data-fight-mode="nushi"]');
+  await press('[data-cast-tackle="bait"]');await pick('#baitOptions [data-pick-bait="river"]');
+  await press('[data-cast-tackle="hook"]');await pick('#hookOptions [data-pick-hook="small"]');
+  await press('[data-cast-tackle="rod"]');await pick('#rodOptions [data-pick-rod="clearStream"]');
+  await press('[data-cast-tackle="fight"]');await pick('#castFightOptions [data-fight-mode="nushi"]');
   assert.equal(await page.locator('#castFightOptions [data-fight-mode="gauge"]').innerText(),'テンション方式');assert.equal(await page.locator('#castFightOptions [data-fight-mode="nushi"]').innerText(),'クラシック方式');await layout();await screenshot('tackle-fight-names');
   assert.deepEqual(await page.evaluate(()=>[s.selectedBait,s.selectedHook,s.selectedRod,s.fightMode]),['river','small','clearStream','nushi']);assert.equal(await stock(),before);
   await press('[data-cast-tackle="bait"]');await layout();await screenshot('tackle-bait');
-  if(!mobile){await page.locator('[data-cast-tackle="hook"]').focus();await page.keyboard.press('Enter');await page.locator('#hookOptions [data-pick-hook="medium"]').focus();await page.keyboard.press('Enter');assert.equal(await page.evaluate(()=>document.activeElement.dataset.pickHook),'medium');await press('#hookOptions [data-pick-hook="small"]');}
+  if(!mobile){await page.locator('[data-cast-tackle="hook"]').focus();await page.keyboard.press('Enter');await page.locator('#hookOptions [data-pick-hook="medium"]').focus();await page.keyboard.press('Enter');assert.equal(await page.evaluate(()=>document.activeElement.dataset.pickHook),'medium');await pick('#hookOptions [data-pick-hook="small"]');}
   await press('#tackle [data-close]');await press('#wait');assert.equal(await page.locator('[data-cast-tackle="'+(mobile?'bait':'hook')+'"]').getAttribute('aria-pressed'),'true');
   await press('#beginCast');assert.equal(await page.evaluate(()=>battle.phase),'cast');assert.equal(await stock(),before);await page.evaluate(()=>{clearInterval(timer);endBattle();});
   const signatures={};

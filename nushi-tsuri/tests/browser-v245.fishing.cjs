@@ -1,3 +1,4 @@
+const {pressCastOption}=require('./browser-cast-option.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{chromium}=require('playwright');
 const {seed,saveKey}=require('./game-harness.cjs');
 
@@ -12,6 +13,7 @@ module.exports=async function fishingSpec(url,mobile=false,options={}){
   await context.addInitScript(({key,state})=>{localStorage.setItem('nushi-inugoya-options-v1',JSON.stringify({textSpeed:'instant'}));if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(state));},{key:saveKey,state:initial});
   const page=await context.newPage(),errors=[],failed=[],cdp=mobile?await context.newCDPSession(page):null;
   page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)failed.push(r.status()+' '+new URL(r.url()).pathname);});
+  const pick=q=>pressCastOption(page,q,mobile);
   const press=q=>page.locator(q)[mobile?'tap':'click'](),value=expression=>page.evaluate(expression);
   const snapshot=()=>page.evaluate(()=>JSON.parse(JSON.stringify({baits:s.baits,lures:s.lures,time:s.gameMinutes,caught:s.caught,money:s.money})));
   const shot=async name=>{await page.evaluate(()=>hideFieldMenu());await page.screenshot({path:path.join(directory,(mobile?'touch':'pc')+'-'+viewport.width+'x'+viewport.height+'-'+mode+'-'+name+'.png')});};
@@ -31,8 +33,8 @@ module.exports=async function fishingSpec(url,mobile=false,options={}){
     await page.evaluate(()=>hideFieldMenu());
    }
    const before=await snapshot();await openTackle();
-   await press('#tackle [data-cast-tackle="method"]');await press('#tackle [data-pick-lure="silverSpoon"]');
-   await press('#tackle [data-cast-tackle="fight"]');await press('#tackle [data-fight-mode="'+mode+'"]');await press('#beginCast');
+   await press('#tackle [data-cast-tackle="method"]');await pick('#tackle [data-pick-lure="silverSpoon"]');
+   await press('#tackle [data-cast-tackle="fight"]');await pick('#tackle [data-fight-mode="'+mode+'"]');await press('#beginCast');
    assert.equal(await value('battle.fightMode'),mode);assert.equal(await value('battle.method'),'lure');
    await page.evaluate(()=>{battle.cast=50;const spot='mountain-'+battle.mountainType+'-mid';window.v242Random=Math.random;
     for(let i=0;i<10000;i++){const roll=(i+.5)/10000;Math.random=()=>roll;if(pick(50,spot)?.id==='himemasu')return;}
