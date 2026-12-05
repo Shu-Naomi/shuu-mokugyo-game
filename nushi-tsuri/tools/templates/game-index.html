@@ -6602,6 +6602,8 @@
     <link rel="stylesheet" href="offshore-island.css?v=252-71" />
     <link rel="stylesheet" href="journal-252-117.css?v=252-117" />
     <link rel="stylesheet" href="journal-equipment-252-117.css?v=252-117" />
+    <link rel="stylesheet" href="journal-dex-252-117.css?v=252-117" />
+    <link rel="stylesheet" href="journal-aquarium-252-117.css?v=252-117" />
   </head>
   <body>
     <div class="landscape-warning">
@@ -6785,24 +6787,31 @@
           <div id="homePlayer" class="player home-player"><canvas class="player-sprite" id="homePlayerSprite" width="92" height="116" aria-hidden="true"></canvas></div>
           </div>
         </section>
-        <div id="aquariumModal" class="modal aquarium-modal" role="dialog" aria-modal="true" aria-labelledby="aquariumTitle">
+        <div id="aquariumModal" class="modal aquarium-modal journal-ui" role="dialog" aria-modal="true" aria-labelledby="aquariumTitle">
           <header class="aquarium-heading">
             <h2 id="aquariumTitle">自宅の水槽</h2>
+            <button id="homePetAquarium" type="button">飼育水槽を開く</button>
             <button class="close" data-close>閉じる</button>
           </header>
           <div class="aquarium-layout">
-            <div id="aquariumPreview" class="aquarium-tank aquarium-preview" role="img" aria-label="空の水槽">
-              <div id="aquariumPreviewFish" class="aquarium-fish" hidden></div>
-            </div>
-            <div class="aquarium-panel">
-              <p id="aquariumStatus" role="status">まだ魚は入っていない。</p>
-              <label for="aquariumFishSelect">これまでに釣った魚から1匹</label>
-              <select id="aquariumFishSelect"></select>
-              <button id="aquariumPlaceFish" disabled>水槽に入れる</button>
-              <button id="aquariumZoom" aria-pressed="false">ズーム</button>
-              <button id="homePetAquarium">飼育水槽を開く</button>
-              <small>ここは釣った魚1匹の展示用。エサやり・水換え・成長は持ち歩き飼育水槽でできるよ。</small>
-            </div>
+            <section class="aq-home-tank" aria-label="展示中の魚">
+              <div id="aquariumPreview" class="aquarium-tank aquarium-preview" role="img" aria-label="空の水槽">
+                <div id="aquariumPreviewFish" class="aquarium-fish" hidden></div>
+              </div>
+              <div class="aq-home-status"><p id="aquariumStatus" role="status">まだ魚は入っていない。</p>
+                <button id="aquariumZoom" type="button" aria-pressed="false">ズーム</button>
+              </div>
+            </section>
+            <section class="aquarium-panel" aria-label="釣果から展示する魚を選ぶ">
+              <nav class="aq-home-tabs" aria-label="釣果の分類"></nav>
+              <div class="aq-home-list" role="group" aria-label="魚種を選ぶ"></div>
+              <nav class="aq-home-pager" aria-label="魚種のページ">
+                <button type="button" data-aq-page="prev">前へ</button><span class="aq-home-page" aria-live="polite"></span><button type="button" data-aq-page="next">次へ</button>
+              </nav>
+              <div class="aq-home-place"><label for="aquariumFishSelect">展示する個体<select id="aquariumFishSelect"></select></label>
+                <button id="aquariumPlaceFish" type="button" disabled>水槽に入れる</button>
+              </div>
+            </section>
           </div>
         </div>
         <div id="areaFade" class="area-fade" aria-hidden="true"></div>
@@ -7042,11 +7051,10 @@
             <button id="catchStoryButton" hidden>湖の手帳に記す</button>
           </div>
         </div>
-        <div class="modal fishdex-modal" id="record" aria-label="魚図鑑">
+        <div class="modal fishdex-modal journal-ui journal-dex" id="record" aria-label="魚図鑑">
           <div class="fishdex-shell">
             <header class="fishdex-heading">
               <div class="fishdex-title">
-                <small>HOSHIFURU LAKE FISH ARCHIVE</small>
                 <h2>魚図鑑</h2>
               </div>
               <div class="fishdex-progress" aria-live="polite">
@@ -7054,27 +7062,38 @@
                 <span>金の王冠<b id="fishdexCrownTotal">0 / 34</b></span>
                 <span>収集品<b id="fishdexCollectibleTotal">0 / 6</b></span>
               </div>
-              <button class="fishdex-close" data-close>閉じる</button>
+              <div class="fishdex-guide-actions"><button id="fishdexStoryOffer" class="lake-story-return" type="button">湖の手帳</button><button id="fishdexFieldGuide" class="lake-story-return" type="button">水辺の案内</button></div>
+              <button class="fishdex-close" type="button" data-close>閉じる</button>
             </header>
-            <nav class="fishdex-filters" id="fishdexFilters" aria-label="生息地で絞り込む">
-              <button class="active" data-fishdex-filter="all">すべて</button>
-              <button data-fishdex-filter="lake">湖</button>
-              <button data-fishdex-filter="river">川</button>
-              <button data-fishdex-filter="sea">海</button>
-            <div class="fishdex-guide-actions"><button id="fishdexStoryOffer" class="lake-story-return">湖の手帳を読む</button><button id="fishdexFieldGuide" class="lake-story-return" type="button">水辺の案内</button></div>
+            <nav class="fishdex-filters" id="fishdexFilters" aria-label="魚図鑑の絞り込み">
+              <div class="dex-habitats" role="group" aria-label="生息地">
+                <button type="button" data-fishdex-filter="all">すべて</button><button type="button" data-fishdex-filter="lake">湖</button>
+                <button type="button" data-fishdex-filter="river">川</button><button type="button" data-fishdex-filter="sea">海</button>
+              </div>
+              <select id="fishdexScope" aria-label="発見とお気に入りで絞り込み">
+                <option value="all">全記録</option><option value="known">発見済み</option><option value="unknown">未発見</option><option value="favorites">お気に入り</option>
+              </select>
+              <input id="fishdexSearch" type="search" aria-label="魚名か図鑑番号で検索" placeholder="魚名・番号" autocomplete="off">
             </nav>
             <div class="fishdex-body">
-              <aside class="fishdex-index" id="book" aria-label="魚種一覧"></aside>
-              <section class="fishdex-detail-column" aria-live="polite">
-                <div class="fishdex-detail" id="fishdexDetail"></div>
-                <details class="fishdex-collection" open>
-                  <summary>星降る湖の収集棚</summary>
-                  <div class="fishdex-collection-grid" id="fishdexCollection"></div>
-                </details>
-                <details class="fishdex-log">
-                  <summary>最近の出来事</summary>
-                  <div id="log"></div>
-                </details>
+              <aside class="dex-catalog" aria-label="魚種一覧">
+                <div class="fishdex-index" id="book"></div>
+                <nav class="dex-pager" aria-label="魚種一覧のページ"><button type="button" id="fishdexPrevious" aria-label="前のページ">前へ</button>
+                  <select id="fishdexPageSelect" aria-label="図鑑番号からページへ移動"></select><button type="button" id="fishdexNext" aria-label="次のページ">次へ</button></nav>
+              </aside>
+              <section class="fishdex-detail-column" aria-label="魚の詳細">
+                <div class="dex-topic-bar">
+                  <nav class="dex-topics" aria-label="図鑑の内容"><button type="button" data-fishdex-topic="profile">生態</button><button type="button" data-fishdex-topic="tackle">釣り方</button>
+                    <button type="button" data-fishdex-topic="catches">釣果</button><button type="button" data-fishdex-topic="shelf">収集棚</button></nav>
+                  <button type="button" id="fishdexFavorite" hidden><span class="dex-mark-text">お気に入り</span></button>
+                </div>
+                <div id="fishdexReading">
+                  <div class="fishdex-detail" id="fishdexDetail" aria-live="polite"></div>
+                  <div id="fishdexArchive" hidden>
+                    <section class="fishdex-collection"><h3>星降る湖の収集棚</h3><div class="fishdex-collection-grid" id="fishdexCollection"></div></section>
+                    <details class="fishdex-log"><summary>最近の出来事</summary><div id="log"></div></details>
+                  </div>
+                </div>
               </section>
             </div>
           </div>
@@ -7501,7 +7520,7 @@
     <script src="fish-motion-252-116.js?v=252-116"></script>
     <script src="aquarium-life-252-116.js?v=252-116"></script>
     <script src="compact-ui-252-108.js?v=252-108"></script>
-    <script src="pet-life-ui-252-114.js?v=252-114"></script>
+    <script src="pet-life-ui-252-117.js?v=252-117"></script>
     <script src="village-fish-cards.js?v=252-84"></script>
     <script src="village-fish-race-252-104.js?v=252-104"></script>
     <script src="tackle-balance-252-98.js?v=252-98"></script>
@@ -7548,6 +7567,8 @@
     <script src="journal-icons-252-117.js?v=252-117"></script>
     <script src="journal-shop-252-117.js?v=252-117"></script>
     <script src="journal-equipment-252-117.js?v=252-117"></script>
+    <script src="journal-dex-252-117.js?v=252-117"></script>
+    <script src="journal-aquarium-252-117.js?v=252-117"></script>
     <script src="rival-anglers.js?v=252-55"></script>
     <script src="tournament-npcs.js?v=252-55"></script>
     <script src="tournament.js?v=180-1"></script>
@@ -12640,6 +12661,7 @@
           frame: 0,
         },
         dogCatchGame = null,
+        fishdexJournal = null,
         fishdexSelectedId = null,
         fishdexFilter = "all",
         waterFxState = {
@@ -17243,6 +17265,10 @@
         select.disabled = !choices.length;
         select.value = choices.find(row => row.fish.uid === current?.uid)?.value || choices[0]?.value || "";
         updateAquariumPlaceButton();
+        ShuAquariumJournal.updateHome($("#aquariumModal"),{
+          choices, displayedUid:current?.uid, catalog:new Map(petCatalog.map(f=>[f.id,f])),
+          paint:(element,id)=>drawAquariumSprite(element,id,0),updatePlace:updateAquariumPlaceButton
+        });
       }
       function openHomeAquarium() {
         if (battle || playerHomeState.transitioning ||
@@ -17506,7 +17532,7 @@
         list("dogToys","dog",dogCareData,(id,item)=>item.samShop && item.type==="toy" &&
           {desc:item.desc,stock:Number(s.ownedDogToys.includes(id))});
         const transactions={bait:buySamBait,rod:buySamRod,hook:buySamHook,lure:buySamLure,hand:buySamHand,feet:buyTrailBoots,dog:buySamDogGood};
-        ShuJournalShop.render($("#store"),{items:products,money:s.money,buy:(item,count)=>transactions[item.type](item.id,count)});
+        ShuJournalShop.render($("#store"),{state:s,save,items:products,money:s.money,buy:(item,count)=>transactions[item.type](item.id,count)});
       }
       function buySamLure(id, count = 1) {
         const item = lureData[id];
@@ -20614,6 +20640,20 @@
         renderDogCare();
         return true;
       }
+      function dogItemUnavailable(dogId, id) {
+        const item = dogCareData[id];
+        if (!dogProfileData[dogId] || !item) return "相棒不在";
+        if (dogCareIsBusy()) return "お世話中";
+        if (item.type === "treat") {
+          if (!(s.dogTreats[id] > 0)) return "未所持";
+          if (dogTreatGivenToday(dogId)) return "今日は済み";
+          if (s.dogAffinity[dogId] >= ShuPetLife.DOG_MAX) return "好感度満タン";
+        } else {
+          if (!s.ownedDogToys.includes(id)) return "未所持";
+          if (dogPlayedToday(dogId)) return "今日は済み";
+        }
+        return "";
+      }
       function renderDogCare() {
         const dogId = dogProfileData[dogCareSelectedId]
           ? dogCareSelectedId
@@ -20654,7 +20694,7 @@
               : item.samShop ? "サムの店"
               : item.crafted ? "手作り" : "星みくじ限定";
             const status = treated ? "今日はおやつ済み" : `×${count}`;
-            return `<button class="dog-care-card ${treated ? "played" : ""}" data-give-dog-treat="${id}" ${busy || treated || count < 1 || affinity >= ShuPetLife.DOG_MAX ? "disabled" : ""}>` +
+            return `<button class="dog-care-card ${treated ? "played" : ""}" data-give-dog-treat="${id}" ${dogItemUnavailable(dogId,id) ? "disabled" : ""}>` +
               `<i>${item.icon}</i><span><b>${item.name}</b><small>${source}／好感度＋${item.affection}</small></span><strong>${status}</strong></button>`;
           }).join("");
         const playedToday = dogPlayedToday(dogId);
@@ -20669,7 +20709,7 @@
               : played ? "今日は遊んだ"
               : playedToday ? "今日は別のおもちゃ" : item.action;
             const bonus = item.motion === "catch" ? "／2成功＋2・全成功＋4" : "";
-            return `<button class="dog-care-card ${playedToday ? "played" : ""}" data-play-dog-toy="${id}" ${busy || !owned || playedToday ? "disabled" : ""}>` +
+            return `<button class="dog-care-card ${playedToday ? "played" : ""}" data-play-dog-toy="${id}" ${dogItemUnavailable(dogId,id) ? "disabled" : ""}>` +
               `<i>${item.icon}</i><span><b>${item.name}</b><small>${source}／好感度＋${item.affection}／芸＋10${bonus}</small></span><strong>${status}</strong></button>`;
           }).join("");
         $("#dogCarePet").disabled = busy;
@@ -20911,6 +20951,7 @@
         globalThis.ShuJournalEquipment?.decorateBag($("#inventory"), {
           selectedRod: s.selectedRod, hands: s.equipment.hands, feet: s.equipment.feet,
           rod: id => ShuFishing.rod(s,id,rodData),
+          dogName: dogProfileData[s.dog] ? dogName() : "",
           isFavorite: (type,id) => globalThis.ShuJournalShop?.isFavorite?.(s,type,id),
         });
       }
@@ -21035,13 +21076,17 @@
               `${action}</div></div>`;
           })
           .join("");
+        const bagCareAction = (id, label) => {
+          const reason = dogItemUnavailable(s.dog,id);
+          return `<button class="inventory-use" data-bag-care="${id}" ${reason ? "disabled" : ""}>${reason || label}</button>`;
+        };
         const dogTreatMarkup = Object.entries(dogCareData)
           .filter(([, item]) => item.type === "treat")
           .map(([id, item]) => {
             const source = item.crafted ? "手作り" : item.foraged ? "採集" : "犬のおやつ";
             return `<div class="inventory-card" data-bag-dog-item="${id}"><i>${item.icon}</i>` +
             `<span><b>${item.name}</b><br><small>${source}／好感度＋${item.affection}</small></span>` +
-            `<strong>×${s.dogTreats[id] || 0}</strong></div>`;
+            `<div class="inventory-card-actions"><strong>×${s.dogTreats[id] || 0}</strong>${bagCareAction(id,"あげる")}</div></div>`;
           })
           .join("");
         const cookingMaterialMarkup = Object.entries(cookingIngredientData)
@@ -21072,7 +21117,7 @@
           .map(([id, item]) =>
             `<div class="inventory-card" data-bag-dog-item="${id}"><i>${item.icon}</i>` +
             `<span><b>${item.name}</b><br><small>犬のおもちゃ／犬ごとに毎日1回</small></span>` +
-            `<strong>所持</strong></div>`)
+            `<div class="inventory-card-actions"><strong>所持</strong>${bagCareAction(id,"遊ぶ")}</div></div>`)
           .join("") || `<div class="inventory-card inventory-empty"><i>${ItemObjectArt.get("rubberBall")}</i><span><b>犬のおもちゃはまだない</b><br><small>サムの店や星みくじで手に入る。</small></span></div>`;
         const storedLureMarkup = Object.entries(lureData)
           .filter(([id]) => !usableLureIds.includes(id))
@@ -21121,6 +21166,16 @@
         };
         renderItemCategories($("#inventoryCategories"), inventoryCategories, inventoryCategory, counts, "inventory", setInventoryCategory, "所持");
         setInventoryCategory(inventoryCategory);
+        $("#inventory").querySelectorAll("[data-bag-care]").forEach(button => {
+          button.onclick = () => {
+            const id = button.dataset.bagCare;
+            if (dogItemUnavailable(s.dog,id)) return;
+            close();
+            openDogCare(s.dog);
+            const selector = dogCareData[id].type === "treat" ? "data-give-dog-treat" : "data-play-dog-toy";
+            $("#dogCare").querySelector(`[${selector}="${id}"]`)?.click();
+          };
+        });
         document.querySelectorAll("[data-use-item]").forEach((button) =>
           button.onclick = () => useFieldItem(button.dataset.useItem),
         );
@@ -24780,7 +24835,7 @@
               <dt>相棒</dt><dd>${e(dogProfileData[memory.dogId]?.name || "記録なし")}</dd></dl>
           </article>`;
         };
-        return `<details class="fishdex-memories"><summary>釣りの思い出<small>初釣果・自己最大</small></summary>
+        return `<details class="fishdex-memories" data-dex-sections="profile catches"><summary>釣りの思い出<small>初釣果・自己最大</small></summary>
           <div class="fishdex-memory-pages">${page("first","はじめての一匹")}${page("best","自己最大の一匹")}</div></details>`;
       }
       function fishdexKnownDetail(f) {
@@ -24813,28 +24868,28 @@
         </div>
         <div class="fishdex-sections">
           ${fishdexMemoriesMarkup(f)}
-          <section class="fishdex-panel wide">
+          <section class="fishdex-panel wide" data-dex-sections="profile">
             <h3>現実の生態</h3>
             <p>${data.ecology}</p>
           </section>
-          <section class="fishdex-panel">
+          <section class="fishdex-panel" data-dex-sections="tackle">
             <h3>この世界で釣れる条件</h3>
             <dl class="fishdex-facts"><dt>場所</dt><dd>${data.locations}</dd><dt>時間</dt><dd>${data.time}</dd></dl>
           </section>
-          <section class="fishdex-panel">
+          <section class="fishdex-panel" data-dex-sections="catches">
             <h3>金の王冠</h3>
             ${fishdexCrownsMarkup(f)}
           </section>
-          <section class="fishdex-panel">
+          <section class="fishdex-panel" data-dex-sections="tackle">
             <h3>基本タックル（おすすめ）</h3>
             <div class="fishdex-chip-row">${rods}${baits}<span class="fishdex-chip">${ShuTackleArt.icon(`hook${recommendedHook[0].toUpperCase()+recommendedHook.slice(1)}`)} ${hookName}</span>${alternativeHooks}</div>
-            <small class="fishdex-tackle-note">魚種の基本サイズ帯は${{small:"小型",medium:"標準",large:"大型"}[band]}。個体の極小〜巨大とは別。ハリ小は大型魚、小魚針は大きな個体が苦手。専用針でも外道は来るので、エサ・深さ・距離も合わせよう。</small>
+            <details class="dex-gear-explainer"><summary>ハリの選び方</summary><p>魚種の基本サイズ帯は${{small:"小型",medium:"標準",large:"大型"}[band]}。個体の極小〜巨大とは別。ハリ小は大型魚、小魚針は大きな個体が苦手。専用針でも外道は来るので、エサ・深さ・距離も合わせよう。</p></details>
           </section>
-          <section class="fishdex-panel">
+          <section class="fishdex-panel" data-dex-sections="catches">
             <h3>自分が使ったタックル</h3>
             ${fishdexTackleHistory(f)}
           </section>
-          <section class="fishdex-panel wide fishdex-shuu-note">
+          <section class="fishdex-panel wide fishdex-shuu-note" data-dex-sections="tackle">
             <h3>${UiExtraArt.get("dogShuu")} ${ShuLakeStory.escape(dogName("shuu"))}の釣りメモ</h3>
             <p>${data.tip}</p>
           </section>
@@ -24909,51 +24964,30 @@
         renderVillageGuideMap();open("fieldGuide");$("#fieldGuideClose").focus({preventScroll:true});return true;
       }
       function renderRecord() {
-        const filteredFish = fish.filter((f) => fishdexFilter === "all" ||
-          fishEncyclopediaData[f.id]?.habitats.includes(fishdexFilter));
-        if (!filteredFish.some((f) => f.id === fishdexSelectedId)) {
-          fishdexSelectedId = filteredFish.find(fishdexIsKnown)?.id ||
-            filteredFish[0]?.id || fish[0].id;
-        }
-        const selected = fish.find((f) => f.id === fishdexSelectedId) || fish[0];
-        $("#fishdexDiscovered").textContent =
-          `${fish.filter(fishdexIsKnown).length} / ${fish.length}`;
-        $("#fishdexCrownTotal").textContent = `${fishdexCrownCount()} / ${fish.length * 2}`;
+        fishdexJournal ||= ShuJournalDex.create($("#record"),{
+          select:id=>{fishdexSelectedId=id;}, setHabitat:id=>{fishdexFilter=id;}, refresh:renderRecord,
+          mark:id=>{
+            const favorites=new Set(Array.isArray(s.fishdexFavorites)?s.fishdexFavorites:[]);
+            if(favorites.has(id))favorites.delete(id);else favorites.add(id);
+            s.fishdexFavorites=[...favorites];save();
+          },
+          crown:()=>UiExtraArt.get("crown"),
+          detail:(id,known)=>{
+            const species=fish.find(f=>f.id===id);
+            return known?fishdexKnownDetail(species):fishdexUnknownDetail(species);
+          },
+          paint:(element,id)=>drawFishAtlasFrame(element,fishAssets[id],fishSwimFrameCounts[id]||8,0,id)
+        });
+        const marked=new Set(Array.isArray(s.fishdexFavorites)?s.fishdexFavorites:[]);
+        const rows=fish.map(f=>{
+          const data=fishEncyclopediaData[f.id],crowns=s.fishCrowns?.[f.id];
+          return {id:f.id,name:f.name,number:data.number,habitats:data.habitats,known:fishdexIsKnown(f),
+            count:Number(s.caught?.[f.id])||0,crowns:Number(!!crowns?.tiny)+Number(!!crowns?.giant),marked:marked.has(f.id)};
+        });
+        $("#fishdexDiscovered").textContent = rows.filter(f=>f.known).length+" / "+rows.length;
+        $("#fishdexCrownTotal").textContent = fishdexCrownCount()+" / "+fish.length*2;
         renderFishdexCollection();
-        document.querySelectorAll("[data-fishdex-filter]").forEach((button) => {
-          button.classList.toggle("active", button.dataset.fishdexFilter === fishdexFilter);
-          button.onclick = () => {
-            fishdexFilter = button.dataset.fishdexFilter;
-            renderRecord();
-          };
-        });
-        $("#book").innerHTML = filteredFish.map((f) => {
-          const known = fishdexIsKnown(f);
-          const crowns = s.fishCrowns?.[f.id] || {};
-          return `<button class="fishdex-entry ${known ? "known" : "unknown"} ${f.id === selected.id ? "selected" : ""}" data-fishdex-id="${f.id}" aria-pressed="${f.id === selected.id}">
-            <span class="fishdex-entry-no">${fishdexNumber(f)}</span>
-            <span class="fishdex-entry-name">${known ? f.name : "？？？？"}</span>
-            <span class="fishdex-entry-meta">${known ? `${s.caught[f.id]}匹` : "未発見"}<i class="fishdex-mini-crown ${crowns.tiny ? "earned" : ""}">♛</i><i class="fishdex-mini-crown ${crowns.giant ? "earned" : ""}">♛</i></span>
-          </button>`;
-        }).join("");
-        document.querySelectorAll("[data-fishdex-id]").forEach((button) => {
-          button.onclick = () => {
-            fishdexSelectedId = button.dataset.fishdexId;
-            renderRecord();
-          };
-        });
-        $("#fishdexDetail").innerHTML = fishdexIsKnown(selected)
-          ? fishdexKnownDetail(selected)
-          : fishdexUnknownDetail(selected);
-        const artwork = $("#fishdexArt");
-        if (artwork)
-          drawFishAtlasFrame(
-            artwork,
-            fishAssets[selected.id],
-            fishSwimFrameCounts[selected.id] || 8,
-            0,
-            selected.id,
-          );
+        fishdexJournal.render(rows,fishdexFilter,fishdexSelectedId);
         $("#log").innerHTML =
           s.log.map((x) => `<div class="item">${ShuLakeStory.escape(x)}</div>`).join("") ||
           "まだ記録はない。";
@@ -25018,7 +25052,7 @@
         clock: () => gameClockAt(sceneGameMinutes()),
       });
       petUi = ShuPetUI.create({state:s,initialFish:[loadedSaveSlot.data?.petLife?.fish,loadedSaveSlot.data?.petLife?.boarded].flatMap(rows=>Array.isArray(rows)?rows:[]),identityStorageKey:saveSlots.keyFor(activeSaveSlot),catalog:petCatalog,get dogs(){return dogIds.map(id=>({id,name:dogName(id)}));},playerName:()=>s.playerName,
-        parent:$("#world"),day:()=>gameClockAt(s.gameMinutes).dayIndex,open,close,
+        parent:$("#world"),day:()=>gameClockAt(s.gameMinutes).dayIndex,clockLabel:()=>gameClockLabel(s.gameMinutes),open,close,
         canOpen:()=>!battle&&!playerHomeState.transitioning&&!$("#catchCard").classList.contains("show")&&!s.tournament?.pending&&s.tournament?.phase!=="result",
         persist:save,refreshHud:render,changed:()=>{const saved=save();render();return saved;},paintRivals:paintRivalGuide,paintVillagers:paintTournamentPortraits,drawContestDog,pose:aquariumFishPose,
         presentationChanged:()=>{eventCeremonies?.sync();syncSceneSound();},

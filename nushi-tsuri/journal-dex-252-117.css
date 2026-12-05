@@ -1,0 +1,129 @@
+/* Fish journal. The list turns in full pages; only optional long reading scrolls. */
+#record.journal-dex {
+  color:var(--jn-ink,#302e22); background:var(--jn-paper,#f3e7c6);
+  border:2px solid var(--jn-brass,#bc9859); border-radius:7px;
+  box-shadow:inset 0 0 0 2px #6d5733,0 6px 22px #1119;
+}
+#record.journal-dex [hidden] {display:none!important}
+#record.journal-dex .fishdex-shell {grid-template-rows:auto auto minmax(0,1fr)}
+#record .fishdex-heading {grid-template-columns:minmax(70px,1fr) auto auto auto;gap:8px;min-height:44px;padding:2px 8px;
+  color:#fff2cd;background:var(--jn-green,#1c4941);border-bottom:2px solid var(--jn-brass,#bc9859)}
+#record .fishdex-title h2 {color:#fff0bc;font-size:clamp(18px,2.6vw,28px);margin:0;white-space:nowrap}
+#record .fishdex-progress {gap:8px;align-items:center}
+#record .fishdex-progress span {min-width:0;display:flex;align-items:center;gap:4px;background:transparent;border:0;padding:0;font-size:12px;line-height:1.2;color:#f5ead0}
+#record .fishdex-progress b {color:#fff2bf;font-size:14px;font-variant-numeric:tabular-nums}
+#record .fishdex-guide-actions {margin:0;display:flex;gap:4px}
+#record.journal-dex button,#record.journal-dex select,#record.journal-dex input {
+  box-sizing:border-box;min-height:44px;color:var(--jn-ink,#302e22);font:inherit;font-size:14px;line-height:1.2;
+  border:1px solid #a38854;border-radius:4px;background:#fff4d8;box-shadow:inset 0 -2px #a1834424;text-shadow:none;
+}
+#record.journal-dex button {min-width:44px;padding:3px 8px;font-weight:700}
+#record.journal-dex button:focus-visible,#record.journal-dex select:focus-visible,#record.journal-dex input:focus-visible {outline:3px solid #207e94;outline-offset:-3px}
+#record.journal-dex button[aria-pressed="true"] {background:var(--jn-green,#225448);color:#fff4cf;border-color:#877136;box-shadow:inset 0 -3px var(--jn-brass,#c49d4e)}
+#record.journal-dex button:disabled {opacity:.6}
+#record .fishdex-close {background:#edd49c}
+#record .fishdex-filters {display:flex;align-items:center;gap:6px;padding:2px 8px;background:#dfd5b1;border-bottom:1px solid #a68952}
+#record .dex-habitats {display:flex;gap:3px}
+#record .dex-habitats button {display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:55px}
+#record .dex-habitats .journal-icon {width:22px;height:22px;flex:0 0 22px}
+#record .fishdex-filters select {padding:0 4px;margin-left:auto}
+#record .fishdex-filters input {min-width:90px;width:clamp(100px,18vw,240px);padding:0 7px;background:#fff9e9}
+#record .fishdex-body {grid-template-columns:minmax(196px,34%) minmax(0,1fr);min-height:0}
+#record .dex-catalog {display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0;min-width:0;border-right:2px solid #a3864d;background:#e6d8b5}
+#record .fishdex-index {display:grid;grid-auto-flow:column;grid-auto-columns:100%;grid-template-rows:minmax(0,1fr);align-items:start;
+  min-width:0;padding:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;background:none;border:0}
+#record .fishdex-index::-webkit-scrollbar {display:none}
+#record .dex-sheet {display:grid;grid-template-columns:repeat(var(--dex-columns,1),minmax(0,1fr));grid-auto-rows:44px;align-content:start;gap:2px;padding:2px;scroll-snap-align:start;box-sizing:border-box}
+#record button.fishdex-entry {display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:4px;align-items:center;padding:0 5px;margin:0;height:44px;
+  background:#fff5d9;border-color:#ac9569;color:var(--jn-ink,#302e22);text-align:left}
+#record .dex-row-copy {display:grid;gap:1px;min-width:0}
+#record .dex-row-copy small {font:600 11px/1.1 monospace;color:#65573c}
+#record .fishdex-entry-name {font-size:14px;line-height:1.2}
+#record .fishdex-entry-meta {display:flex;gap:3px;align-items:center;flex-wrap:wrap;justify-content:flex-end;margin:0;max-width:70px;font-size:12px;color:#43594d}
+#record .fishdex-entry.selected .dex-row-copy small,#record .fishdex-entry.selected .fishdex-entry-meta {color:#f9eaba}
+#record .fishdex-entry-meta .journal-icon,#record .fishdex-mini-crown .ui-inline-art {width:14px;height:14px}
+#record .fishdex-mini-crown {display:inline-flex;align-items:center;gap:1px;font:600 11px/1 sans-serif;color:inherit;filter:none}
+#record .dex-thumb,#record .dex-unknown {display:grid;place-items:center;width:32px;height:29px;position:relative;margin:0}
+#record .dex-thumb canvas,#record .dex-thumb img {position:static;inset:auto;max-width:100%;max-height:100%;width:100%;height:auto;image-rendering:pixelated}
+#record .dex-unknown .journal-icon {width:22px;height:22px;opacity:.7}
+#record .dex-pager {display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:3px;padding:2px 3px;border-top:1px solid #ab935d}
+#record .dex-pager select {width:100%;font-size:13px;text-align:center;background:#fff4db}
+#record .fishdex-detail-column {display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0;overflow:hidden;background:var(--jn-paper,#f3e7c6)}
+#record .dex-topic-bar {display:flex;align-items:center;justify-content:space-between;gap:3px;padding:2px 5px;border-bottom:1px solid #b5a477;background:#eae1c1}
+#record .dex-topics {display:flex;gap:3px}
+#record #fishdexFavorite {display:inline-flex;align-items:center;justify-content:center;gap:3px;font-size:13px}
+#record #fishdexFavorite .journal-icon {width:17px;height:17px}
+#fishdexReading {min-height:0;overflow:auto;scrollbar-color:#a38c59 #e8dcc0;overscroll-behavior:contain}
+#record .fishdex-detail {padding:5px 8px;min-height:0}
+#record .fishdex-hero {grid-template-columns:minmax(90px,37%) minmax(0,1fr);gap:8px;align-items:center}
+#record .fishdex-art-card {height:clamp(76px,15vh,150px);min-height:0;grid-template:minmax(0,1fr)/minmax(0,1fr);overflow:hidden;border:1px solid #839c8c;border-radius:4px;box-shadow:inset 0 0 10px #35666b2b;
+  background:linear-gradient(140deg,#d8e3cf,#a2c3bd 65%,#84aeb0)}
+#record .fishdex-art {display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);width:96%;height:96%;min-width:0;min-height:0}
+#record .fishdex-art .fish-frame-canvas {max-width:100%;max-height:100%;width:auto;height:100%;object-fit:contain;filter:drop-shadow(1px 2px 1px #344e5238)}
+#record .fishdex-art.unknown .fish-frame-canvas {filter:brightness(0);opacity:.55}
+#record .fishdex-identity {color:var(--jn-ink,#302e22)}
+#record .fishdex-number {color:#476451;font-size:12px}
+#record .fishdex-name {font-size:clamp(17px,2vw,26px);color:#243b32;margin:1px 0}
+#record .fishdex-scientific {color:#44594b;font-size:13px;margin:2px 0}
+#record .fishdex-stars {color:#805514}
+#record .fishdex-rarity,#record .fishdex-counts span {font-size:12px;color:#4f5844}
+#record .fishdex-counts {margin-top:3px;gap:4px}
+#record .fishdex-counts span {padding:1px 4px;background:#f7eccf;border:1px solid #baa977}
+#record .fishdex-sections {display:grid;grid-template-columns:1fr;margin-top:4px;gap:4px}
+#record .fishdex-panel,#record .fishdex-memories,#record .fishdex-collection,#record .fishdex-log {
+  border:1px solid #c4b48e;border-radius:4px;color:#343e31;background:#fff6df;padding:5px 8px;box-shadow:none}
+#record .fishdex-panel h3,#record .fishdex-memories summary,#record .fishdex-collection h3,#record .fishdex-log summary {color:#284c3f;font-size:14px;margin:0 0 3px}
+#record .fishdex-panel p,#record .fishdex-facts,#record .fishdex-tackle-note,#record .fishdex-collection-grid,#record .fishdex-log #log {color:#364536;font-size:14px;line-height:1.45}
+#record .fishdex-panel p {margin:0}
+#record .fishdex-facts dt,#record .fishdex-facts dd,#record .fishdex-name,#record .fishdex-collectible b {color:#263f34}
+#record .fishdex-chip,#record .fishdex-crown,#record .fishdex-collectible {color:#2c4636;background:#f4e7bf;border-color:#bfaf80;font-size:13px}
+#record .fishdex-collectible small,#record .fishdex-collectible strong {color:#465341;font-size:13px}
+#record .fishdex-memory-page {color:#2d392a;background:#f4e8c9}
+#record .fishdex-memory-page h3,#record .fishdex-memory-page strong,#record .fishdex-memory-page small,#record .fishdex-memory-page p,#record .fishdex-memory-page dt,#record .fishdex-memory-page dd {color:#304334;font-size:14px}
+#record .fishdex-memories {order:2;padding:0}
+#record .fishdex-memories summary,#record .fishdex-log summary,#record .dex-gear-explainer summary {min-height:44px;box-sizing:border-box;align-content:center;padding:5px 8px;cursor:pointer}
+#record .fishdex-memories summary {margin:0} #record .fishdex-memories summary small {color:#536854}
+#record .fishdex-unknown-message,#record .dex-empty {padding:8px;background:transparent;color:#475444;font-size:14px;line-height:1.45}
+#record #fishdexArchive {padding:6px}
+#record .fishdex-collection-grid {margin-top:3px}
+#record .fishdex-collection,#record .fishdex-log {margin:4px 0}
+#record[data-dex-topic="tackle"] .fishdex-art-card,#record[data-dex-topic="catches"] .fishdex-art-card {height:54px}
+#record[data-dex-topic="tackle"] .fishdex-hero,#record[data-dex-topic="catches"] .fishdex-hero {grid-template-columns:80px 1fr}
+#record[data-dex-topic="tackle"] .fishdex-identity,#record[data-dex-topic="catches"] .fishdex-identity {display:grid;grid-template-columns:auto 1fr;align-items:center;gap:2px 6px}
+#record[data-dex-topic="tackle"] .fishdex-rarity,#record[data-dex-topic="catches"] .fishdex-rarity,#record[data-dex-topic="tackle"] .fishdex-scientific,#record[data-dex-topic="catches"] .fishdex-scientific {display:none}
+#record[data-dex-topic="tackle"] .fishdex-counts,#record[data-dex-topic="catches"] .fishdex-counts {grid-column:1/-1}
+@media (max-width:920px) {
+  #record .fishdex-progress span {display:grid;gap:1px;font-size:11px}
+  #record .fishdex-progress b {font-size:12px}
+  #record .fishdex-body {grid-template-columns:minmax(188px,34%) minmax(0,1fr)}
+  #record .fishdex-heading {gap:5px}
+  #record .fishdex-detail {padding:4px 6px}
+}
+@media (max-width:610px) {
+  #record .fishdex-heading {gap:2px;padding:2px}
+  #record .fishdex-progress {gap:2px}
+  #record.journal-dex .fishdex-guide-actions button {font-size:12px;padding:2px}
+  #record .fishdex-filters {flex-wrap:wrap;gap:2px;padding:2px}
+  #record .fishdex-filters input {width:120px}
+  #record .fishdex-progress span:nth-child(2) {display:none}
+  #record .dex-topic-bar {flex-wrap:wrap}
+  #record .dex-habitats button {min-width:44px;padding:1px}
+}
+
+#record .fishdex-facts {margin:0;grid-template-columns:34px minmax(0,1fr);gap:2px 5px}
+#record[data-dex-topic="tackle"] .fishdex-sections {grid-template-columns:minmax(0, .95fr) minmax(0,1.05fr);align-items:start}
+#record[data-dex-topic="tackle"] .fishdex-chip-row {gap:3px;margin:1px 0}
+#record[data-dex-topic="tackle"] .fishdex-chip {padding:2px 4px;line-height:1.15}
+@media (min-width:620px) and (max-height:420px) {
+  #record .fishdex-shell {grid-template-columns:minmax(188px,34%) minmax(0,1fr)}
+  #record .fishdex-heading {grid-area:1 / 1 / 2 / -1}
+  #record .fishdex-filters {grid-area:2 / 1 / 3 / -1;padding-right:186px;gap:3px}
+  #record .fishdex-body,#record .dex-catalog {display:contents}
+  #record .fishdex-index {grid-area:3 / 1 / 4 / 2;background:#e6d8b5;border-right:2px solid #a3864d}
+  #record .fishdex-detail-column {grid-area:3 / 2 / 4 / -1}
+  #record .dex-pager {grid-area:2 / 2 / 3 / -1;justify-self:end;align-self:center;width:182px;max-width:100%;border:0;box-sizing:border-box;z-index:1}
+  #record .dex-pager button {padding-inline:3px}
+  #record .dex-pager select {font-size:12px}
+  #record .fishdex-filters input {width:clamp(101px,15vw,160px)}
+  #record .dex-habitats button {min-width:44px;padding-inline:5px}
+}

@@ -55,10 +55,16 @@
     scope.classList.add('journal-store');
     find('.journal-presets').innerHTML=[1,5,10,50].map(v=>'<button type="button" data-journal-preset="'+v+'">'+v+'</button>').join('');
     const shortScreen = root.matchMedia('(orientation: landscape) and (max-height: 345px)');
+    const narrow = root.matchMedia('(orientation: landscape) and (max-width: 655px)');
     const ui = {
-      size:shortScreen.matches?4:6, scope, book, find, category:'bait', group:'bait', page:0, selected:null, quantity:'1',
+      narrow, size:shortScreen.matches?4:6, scope, book, find, category:'bait', group:'bait', page:0, selected:null, quantity:'1',
       locations: new Map(), groups: new Map(), favoritesOnly:false, services:false, confirm:false, lockUntil:0, lockKey:'', notice:'',
     };
+    narrow.addEventListener('change',()=>{
+      if(!ui.ctx)return;
+      if(narrow.matches && ui.category!=='bait')ui.favoritesOnly=false;
+      showSelectedPage();paint(ui);
+    });
     shortScreen.addEventListener('change',e=>{
       ui.size=e.matches?4:6;
       if(!ui.ctx)return;
@@ -146,7 +152,9 @@
     const category=categories.find(c=>c.id===ui.category), group=category.groups.find(g=>g.id===ui.group);
     const items=shelfItems(ui);
     const filter=find('.journal-filter');
-    filter.hidden=!ui.favoritesOnly && ctx.items.filter(p=>p.group===ui.group).length<5;
+    // Leave the category labels and their full targets on one row on compact phones.
+    filter.hidden=(ui.narrow.matches && category.groups.length>1) ||
+      (!ui.favoritesOnly && ctx.items.filter(p=>p.group===ui.group).length<5);
     filter.setAttribute('aria-pressed',String(ui.favoritesOnly));
     const pages=Math.max(1,Math.ceil(items.length/ui.size));
     ui.page=Math.max(0,Math.min(pages-1,ui.page));

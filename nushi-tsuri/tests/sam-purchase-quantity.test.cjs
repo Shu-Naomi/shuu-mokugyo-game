@@ -121,3 +121,50 @@ test('stackable dog treats and lures support batch purchase and unique toys rema
     assert.deepEqual(app.errors,[]);
   } finally {app.dispose();}
 });
+
+test('item bookmarks survive reload and an empty filtered shelf can always return to all items',()=>{
+  const {app,w,find,click,pick}=counter();
+  let saved;
+  try {
+    const initial=w.localStorage.getItem(saveKey);
+    assert.equal(read(w,'s.journalItemFavorites ?? null'),null);
+    click('[data-journal-filter]');
+    assert.ok(find('.journal-empty'));
+    assert.equal(find('.journal-checkout').hidden,true);
+    click('[data-journal-filter]');pick('corn');
+    assert.equal(w.localStorage.getItem(saveKey),initial);
+    click('[data-journal-mark]');
+    assert.equal(find('[data-journal-mark]').getAttribute('aria-pressed'),'true');
+    assert.equal(find('[data-journal-item="corn"] .journal-shelf-mark').getAttribute('aria-label'),'お気に入り');
+    assert.deepEqual(read(w,'s.journalItemFavorites'),['bait:corn']);
+    saved=JSON.parse(w.localStorage.getItem(saveKey));
+    click('[data-journal-filter]');
+    assert.equal(w.document.querySelectorAll('#store [data-journal-item]').length,1);
+    click('[data-journal-mark]');assert.ok(find('.journal-empty'));
+    click('[data-journal-filter]');
+    assert.equal(w.document.querySelectorAll('#store [data-journal-item]').length,6);
+    assert.equal(read(w,'s.money'),100000);assert.deepEqual(app.errors,[]);
+  } finally {app.dispose();}
+  const next=counter(saved);
+  try {
+    next.pick('corn');
+    assert.equal(next.find('[data-journal-mark]').getAttribute('aria-pressed'),'true');
+    assert.ok(next.w.ShuJournalShop.isFavorite(next.w.eval('s'),'bait','corn'));
+    assert.deepEqual(next.app.errors,[]);
+  } finally {next.app.dispose();}
+});
+
+test('a storage failure leaves the bookmark in the active slot and the next successful save includes it',()=>{
+  const {app,w,click,pick}=counter();
+  try {
+    pick('river');
+    const original=w.Storage.prototype.setItem;
+    w.Storage.prototype.setItem=function(){ throw Error('storage unavailable'); };
+    try{click('[data-journal-mark]');}finally{w.Storage.prototype.setItem=original;}
+    assert.equal(w.document.querySelector('#saveStatus').hidden,false);
+    assert.deepEqual(read(w,'s.journalItemFavorites'),['bait:river']);
+    assert.equal(read(w,'save()'),true);
+    assert.deepEqual(JSON.parse(w.localStorage.getItem(saveKey)).journalItemFavorites,['bait:river']);
+    assert.deepEqual(app.errors,[]);
+  } finally {app.dispose();}
+});

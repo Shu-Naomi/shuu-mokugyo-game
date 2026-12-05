@@ -170,3 +170,7 @@
   flex:0 0 auto;background:#b3924d;color:#30251c;border-bottom:2px solid #765d33;
   padding:1px 3px;font:700 11px/14px sans-serif;
 }
+
+#tackle.journal-cast [data-cast-tackle-page] button > .journal-icon {
+  flex:0 0 25px;
+}

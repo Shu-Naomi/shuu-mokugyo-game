@@ -32,7 +32,7 @@
     if (mealStatus && !mealStatus.classList.contains("cooking-ready")) panel.append(mealStatus);
   }
 
-  const quickAction = "[data-equip-hand],[data-equip-feet],[data-equip-vehicle],[data-use-item],[data-eat-prepared-meal],[data-fight-mode],[data-fishing-method],[data-pick-bait],[data-pick-hook],[data-pick-rod]";
+  const quickAction = "[data-bag-care],[data-equip-hand],[data-equip-feet],[data-equip-vehicle],[data-use-item],[data-eat-prepared-meal],[data-fight-mode],[data-fishing-method],[data-pick-bait],[data-pick-hook],[data-pick-rod]";
   const trim = value => Number(Number(value).toFixed(2));
   function comparison(data, ctx) {
     if (data.pickRod) {
@@ -48,7 +48,7 @@
 
   function markFavorite(row, data, ctx) {
     const options = {bait:data.pickBait, rod:data.pickRod, hook:data.pickHook, lure:data.pickLure,
-      hand:data.equipHand, feet:data.equipFeet, dog:data.bagDogItem};
+      hand:data.equipHand, feet:data.equipFeet, dog:data.bagDogItem || data.bagCare};
     if (!Object.entries(options).some(([type,id]) => id && ctx.isFavorite(type,id))) return;
     const pick = row.querySelector("[data-compact-select]");
     const ribbon = element("small", "journal-bookmark", "お気に入り");
@@ -72,6 +72,7 @@
     releaseBag(scope);
     const moves = [];
     bagMoves.set(scope,moves);
+    scope.dataset.journalDog = ctx.dogName;
     scope.classList.add("journal-ui", "journal-bag");
     for (const b of scope.querySelectorAll("[data-inventory-tab],[data-compact-group]")) {
       categoryArt(b, b.dataset.inventoryTab || b.dataset.compactGroup);
@@ -87,8 +88,8 @@
       const equipped = native.matches(".selected,[aria-pressed=true]");
       const edible = native.matches("[data-use-item],[data-eat-prepared-meal]");
       const unownedFood = edible && Number(original.querySelector("strong")?.textContent.match(/×\s*(\d+)/)?.[1]) === 0;
-      const label = edible ? (unownedFood ? "未所持" : "食べる") :
-        native.disabled && native.dataset.hookOwned === "false" ? "未購入" : equipped ? "選択中" :
+      const label = native.dataset.bagCare ? native.textContent : edible ? (unownedFood ? "未所持" : native.disabled ? "体力満タン" : "食べる") :
+        native.disabled ? (native.dataset.hookOwned === "false" ? "未購入" : native.hasAttribute("data-pick-hook") ? "不適合" : "使用不可") : equipped ? "選択中" :
         native.matches("[data-equip-hand],[data-equip-feet],[data-equip-vehicle],[data-pick-rod]") ? "装備" : "セット";
       const pick = row.querySelector("[data-compact-select]");
       // Keep the actual bound control, including its purchase/ownership checks.
@@ -123,7 +124,9 @@
     if (!heading) return;
     const tab = scope.querySelector("[data-inventory-tab].active");
     const group = scope.querySelector(".inventory-panel.active [data-compact-group][aria-pressed=true],.inventory-panel.active [data-inventory-category][aria-pressed=true] span");
-    const name = [tab?.textContent.trim(), group?.textContent.trim()].filter(Boolean).join(" › ");
+    const dogGroup = group?.closest("[data-inventory-category]")?.dataset.inventoryCategory;
+    const target = ["dogTreats","dogToys"].includes(dogGroup) ? scope.dataset.journalDog : "";
+    const name = [tab?.textContent.trim(), group?.textContent.trim(), target].filter(Boolean).join(" › ");
     heading.textContent = "道具袋";
     if (name) {
       const crumb = element("small","journal-bag-path",name);
@@ -135,6 +138,12 @@
     if (!scope) return;
     scope.classList.add("journal-ui", "journal-cast");
     for (const b of scope.querySelectorAll("[data-cast-tackle]")) categoryArt(b,b.dataset.castTackle);
+    for (const button of scope.querySelectorAll("#castTackleMethods button,#castFightOptions button")) {
+      if (button.querySelector(".journal-icon")) continue;
+      const art = button.dataset.pickLure ? root.ShuJournalIcons?.item(button.dataset.pickLure,"lure") :
+        root.ShuJournalIcons?.category(button.dataset.fightMode ? "fight" : "method");
+      if (art) button.insertAdjacentHTML("afterbegin",art);
+    }
     if (scope !== castScope) {
       castScope = scope;
       castObserver?.disconnect();
