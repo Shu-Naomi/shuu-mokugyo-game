@@ -7,6 +7,7 @@ const {compileFunction} = require('node:vm');
 // species definitions and motion profiles that the current page loads.
 const runtime = {
   ShuFishAdditions: currentScripts.load('fish-additions'),
+  ShuAquariumMutations: currentScripts.load('aquarium-mutations'),
   ShuFishMotion: currentScripts.load('fish-motion'),
   ShuFishCorrespondence: currentScripts.load('fish-correspondence'),
 };

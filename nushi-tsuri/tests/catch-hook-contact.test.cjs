@@ -57,6 +57,29 @@ test('fight breathing moves the jaw while the upper lip and flank stay registere
   }
 });
 
+test('opening the jaw at a lure keeps the pre-hook swimmer on the same body pose', async () => {
+  const ctx=createCanvas(448,224).getContext('2d');
+  for(const id of ['aji','funa','onagazame','tachiuo','raigyo']){
+    const image=await loadImage(path.join(__dirname,'..',Art.assets(id)[0]));
+    const swim={swimFrame:2.5}; // The lure approach has no fight drive.
+    const draw=(cells,frame)=>{
+      Art.draw(ctx,image,id,cells,frame,()=>image,swim);
+      return ctx.getImageData(0,0,448,224).data;
+    };
+    const closed=draw(8,0),opened=draw(3,2);
+    const lip=Art.fightLip(id,Art.pose(id,3,2,true));
+    const x=Math.floor(lip[0]*448),y=Math.floor(lip[1]*224);
+    let changed=0,bodyChanges=0;
+    for(let i=0;i<closed.length;i+=4){
+      if(closed[i]===opened[i]&&closed[i+1]===opened[i+1]&&closed[i+2]===opened[i+2]&&closed[i+3]===opened[i+3])continue;
+      changed++;
+      if(Math.abs((i/4)%448-x)>42 || Math.abs(Math.floor(i/1792)-y)>36)bodyChanges++;
+    }
+    assert.ok(changed>0,id+' opens its jaw at the lure');
+    assert.equal(bodyChanges,0,id+' keeps its flank, dorsal fin and tail in place');
+  }
+});
+
 test('the hanging hook is seated in the painted jaw for every catch sprite and jaw state', async () => {
   const app = boot(), w = app.window;
   const sprite = w.document.querySelector('#catchFish');
@@ -76,8 +99,9 @@ test('the hanging hook is seated in the painted jaw for every catch sprite and j
           ctx.drawImage(image, frame * 224, 0, 224, 124, 0, 0, 224, 124);
         } else {
           ctx.canvas.width = 448; ctx.canvas.height = 224;
-          Art.draw(ctx, image, id, cells, frame, () => image);
-          w.paintedCatchLip(ctx, id, cells, frame);
+          const motion=w.landingPose(id,step*130);
+          Art.draw(ctx, image, id, cells, frame, () => image, motion);
+          w.paintedCatchLip(ctx, id, cells, frame, Boolean(motion));
         }
         w.renderCatchFishLife({id}, step);
         const x = parseFloat(sprite.style.getPropertyValue('--lip-x')) * ctx.canvas.width / 100;
@@ -91,51 +115,43 @@ test('the hanging hook is seated in the painted jaw for every catch sprite and j
   } finally { app.dispose(); }
 });
 
-test('landed pelagic fish kick across the screen while the lip remains planted', async () => {
-  const app = boot(), w = app.window;
-  const ctx = createCanvas(448, 224).getContext('2d');
+test('landed fish shorten their projected tails in depth and keep their dorsal outlines level', async () => {
+  const {silhouette,sourceMarks,trackColumns,range}=require('./projected-fish-silhouette.cjs');
+  const app=boot(), w=app.window, ctx=createCanvas(448,224).getContext('2d');
   let painted;
-  w.ShuFishArt = {...w.ShuFishArt, draw(canvas, image, id, cells, frame, resolveImage, motion) {
-    painted = {id, cells, frame, motion};
-    return true;
+  w.ShuFishArt={...w.ShuFishArt,draw(canvas,image,id,cells,frame,resolveImage,motion){
+    painted={id,cells,frame,motion};return true;
   }};
   try {
-    for (const id of ['katsuo','suma','kihada','binnaga','aosame','yoshikirizame','shiira','oomejirozame','akame','harisenbon',
-      'kanehira','hasu','biwamasu','biwakoounamazu','tobiuo','tachiuo','minokasago','matsukasauo']) {
-      const image = await loadImage(path.join(__dirname, '..', Art.assets(id)[0]));
-      const tailCentres = [];
-      let previousHead, tailStart;
-      for (let ms = 0; ms <= 600; ms += 50) {
-        painted = null;
-        w.renderCatchFishLife({id}, 0, ms); // Hold the jaw closed to isolate the body stroke.
-        assert.equal(painted?.id, id, id + ' redraws even between jaw frames');
-        const {cells, frame, motion} = painted;
-        Art.draw(ctx, image, id, cells, frame, () => image, motion);
-        const head = ctx.getImageData(330, 117, 55, 47).data;
-        if (previousHead) assert.deepEqual(head, previousHead, id + ' fixed head and lip');
-        previousHead = head;
-        const data = ctx.getImageData(0, 0, 448, 224).data;
-        if (tailStart === undefined) {
-          for (let x = 0; x < 448 && tailStart === undefined; x++) {
-            for (let y = 0; y < 224; y++) {
-              if (data[(y * 448 + x) * 4 + 3] > 150) { tailStart = x; break; }
-            }
-          }
+    for(const id of ['funa','unagi','hirame','minokasago','tachiuo','katsuo','binnaga','aosame',
+      'onagazame','torafuzame','shumokuzame','nishiondenzame','harisenbon']){
+      const image=await loadImage(path.join(__dirname,'..',Art.assets(id)[0]));
+      const tipPositions=[];
+      let marks,tail,head,firstHead,tracked=0;
+      for(let ms=0;ms<=1000;ms+=80){
+        painted=null;
+        w.renderCatchFishLife({id},0,ms); // Fixed jaw isolates one continuous tail stroke.
+        assert.equal(painted?.id,id,id+' redraws on the catch clock');
+        const {cells,frame,motion}=painted;
+        Art.draw(ctx,image,id,cells,frame,()=>image,motion);
+        const pixels=silhouette(ctx);
+        tipPositions.push(pixels.left);
+        if(!marks){
+          marks=sourceMarks(pixels);tail=pixels.left;head=Art.pose(id,8,0,true).target[0]*448;
+          firstHead=ctx.getImageData(Math.floor(head)-10,110,20,48).data;
         }
-        let mass = 0, sum = 0;
-        for (let x = tailStart; x < tailStart + 40; x++) for (let y = 0; y < 224; y++) {
-          if (data[(y * 448 + x) * 4 + 3] > 150) { mass++; sum += y; }
-        }
-        assert.ok(mass, id + ' tail remains visible');
-        tailCentres.push(sum / mass);
+        const {samples}=trackColumns(pixels,marks,head,tail,.60,1);
+        for(const sample of samples)assert.equal(sample.y,0,id+' does not flap the dorsal edge up or down');
+        tracked+=samples.length;
+        assert.deepEqual(ctx.getImageData(Math.floor(head)-10,110,20,48).data,firstHead,id+' holds the jaw at the hook');
       }
-      const excursion = Math.max(...tailCentres) - Math.min(...tailCentres);
-      assert.ok(excursion >= 24, id + ' tail excursion in rendered pixels: ' + excursion);
+      assert.ok(tracked>20,id+' visible identifiable tail markings');
+      assert.ok(range(tipPositions)>=6,id+' lateral stroke is visible in the side projection');
     }
-    w.matchMedia = () => ({matches:true});
-    assert.equal(w.pelagicLandingPose('aosame', 250).landingBend, 0);
-    assert.deepEqual(app.errors, []);
-  } finally { app.dispose(); }
+    w.matchMedia=()=>({matches:true});
+    assert.deepEqual({...w.landingPose('aosame',250)},{swimFrame:0,landingLoad:0});
+    assert.deepEqual(app.errors,[]);
+  } finally {app.dispose();}
 });
 
 test('the line and tackle follow the displayed fish throughout its landing transition', () => {

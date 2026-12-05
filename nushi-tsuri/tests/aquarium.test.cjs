@@ -153,6 +153,30 @@ function choose(window, id) {
   window.document.querySelector("#aquariumPlaceFish").click();
 }
 
+test("home shark display requires Asual's special tank and preserves a legacy display", async () => {
+  const stock = {...seed(), money: 25000, caught: {itachizame: 1, funa: 2}};
+  const app = boot(stock);
+  let legacy;
+  try {
+    const {window} = app;
+    await enterHome(window);
+    const button = window.document.querySelector("#aquariumPlaceFish");
+    choose(window, "itachizame");
+    assert.equal(button.disabled, true);
+    assert.match(button.textContent, /アスアル.*サメ専用水槽/);
+    assert.equal(window.eval('placeAquariumFish("itachizame")'), false);
+    assert.equal(window.eval("s.homeAquariumFishId"), null);
+    assert.equal(window.eval("ShuPetLife.buySharkTank(s, save).ok"), true);
+    choose(window, "itachizame");
+    assert.equal(window.eval("s.homeAquariumFishId"), "itachizame");
+
+    legacy = boot({...stock, homeAquariumFishId: "itachizame"});
+    await enterHome(legacy.window);
+    assert.equal(legacy.window.eval("s.homeAquariumFishId"), "itachizame");
+    assert.match(legacy.window.document.querySelector("#aquariumStatus").textContent, /イタチザメ/);
+  } finally { app.dispose(); legacy?.dispose(); }
+});
+
 test("A → select one → replace → swim → leave/return → save/reload; existing systems preserved", async () => {
   const app = boot();
   const { window } = app;
@@ -243,11 +267,12 @@ test("empty catch history and malformed aquarium IDs are safe", async () => {
 });
 
 test("all existing fish use one reused sprite; hidden pages stop/resume animation", async () => {
-  const app = boot();
+  const app = boot({...seed(), money: 20000});
   const { window } = app;
   try {
     // A test-only complete catch history, not a player-facing unlock feature.
     window.eval("for (const f of fish) s.caught[f.id] = 1");
+    assert.equal(window.eval("ShuPetLife.buySharkTank(s, save).ok"), true);
     await enterHome(window);
     assert.equal(window.getComputedStyle(window.document.querySelector("#aquariumModal")).display, "flex");
     for (const id of read(window, "fish.map(f => f.id)")) {

@@ -11,7 +11,7 @@ const shark={id,name:'オオメジロザメ',price:5000,min:6000,start:9000,max:
 const orange={checked:true,kind:'orange',ruleVersion:1};
 const catalog=[shark];
 
-test('only wild bull sharks draw a colour; eggs use the established saved one-in-a-thousand draw',()=>{
+test('wild bull sharks draw orange and their eggs use the established saved one-in-a-thousand draw',()=>{
   let rolls=0;
   const roll=()=>{rolls++;return 0;};
   assert.equal(M.wildMutation('funa',roll),null);assert.equal(rolls,0);
@@ -30,23 +30,29 @@ test('rare individual is claimed once at its caught length; ordinary sales, boar
   const row={ordinal:2,kind:'orange',hundredths:17235,spotId:'coast-sand-deep',gameMinutes:720,claimed:false};
   const s={money:40000,caught:{[id]:3},fishCatchRecords:{[id]:{wildCatches:[row]}}};
   P.normalize(s,catalog,['shuu'],0);
-  const claim=persist=>P.acquireWild(s,id,2,catalog,0,0,persist);
+  const claim=persist=>P.acquireWild(s,id,2,catalog,0,P.SHARK_TANK,persist);
+  assert.equal(claim(()=>true).ok,false);
+  assert.equal(row.claimed,false);
+  assert.equal(P.buySharkTank(s,()=>true).ok,true);
+  const afterTank=40000-P.SHARK_TANK_PRICE;
   assert.equal(claim(()=>false).ok,false);
-  assert.equal(row.claimed,false);assert.equal(s.money,40000);assert.equal(s.petLife.fish.length,0);
+  assert.equal(row.claimed,false);assert.equal(s.money,afterTank);assert.equal(s.petLife.fish.length,0);
   const wild=claim(()=>true).fish;assert.ok(wild);
-  assert.equal(row.claimed,true);assert.equal(s.money,35000);
+  assert.equal(row.claimed,true);assert.equal(s.money,afterTank-shark.price);
   assert.equal(wild.species,id);assert.deepEqual(wild.mutation,orange);
   assert.equal(wild.catchOrdinal,2);assert.equal(wild.length,17235);assert.equal(wild.origin,'wild');
   assert.equal(A.appearance(wild,catalog).artId,'oomejirozameOrange');
   assert.equal(claim(()=>true).ok,false);
-  const ordinary=P.acquire(s,id,catalog,0,0).fish;
+  const ordinary=P.acquire(s,id,catalog,0).fish;
+  assert.equal(ordinary.tank,P.SHARK_TANK);
   assert.equal(ordinary.mutation.kind,'normal');
   assert.equal(P.boardFish(s,wild.uid,catalog,0,()=>true).ok,true);
   const restored=JSON.parse(JSON.stringify(s));P.normalize(restored,catalog,['shuu'],0);
   const boarded=restored.petLife.boarded[0];
   assert.deepEqual([boarded.uid,boarded.catchOrdinal,boarded.length,boarded.mutation],[wild.uid,2,17235,orange]);
-  assert.equal(P.withdrawFish(restored,wild.uid,0,catalog,0,()=>true).ok,true);
-  assert.equal(P.acquireWild(restored,id,2,catalog,0,0,()=>true).ok,false);
+  assert.equal(P.withdrawFish(restored,wild.uid,0,catalog,0,()=>true).ok,false);
+  assert.equal(P.withdrawFish(restored,wild.uid,P.SHARK_TANK,catalog,0,()=>true).ok,true);
+  assert.equal(P.acquireWild(restored,id,2,catalog,0,P.SHARK_TANK,()=>true).ok,false);
   assert.equal(restored.petLife.mutationDiscoveries[0].kind,'orange');
 });
 
