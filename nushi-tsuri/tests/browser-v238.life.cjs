@@ -1,3 +1,4 @@
+const {pressCastOption}=require('./browser-cast-option.cjs');
 const roster = require('./fixtures/fish-roster-counts.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{chromium}=require('playwright');
 const {seed,saveKey,boot}=require('./game-harness.cjs'),{findRoute}=require('./water-routes-v220.cjs'),{pressProduct}=require('./compact-ui-helpers.cjs');
@@ -13,6 +14,7 @@ module.exports=async function livingWaters(url,mobile=false,options={}){
  const browser=await chromium.launch({headless:true}),context=await browser.newContext({viewport,deviceScaleFactor:options.dpr||1,isMobile:mobile,hasTouch:mobile,locale:'ja-JP',serviceWorkers:'block'}),page=await context.newPage(),errors=[],failed=[];
  page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)failed.push(r.status()+' '+new URL(r.url()).pathname);});
  await context.addInitScript(({key,state})=>{localStorage.setItem('nushi-inugoya-options-v1',JSON.stringify({textSpeed:'instant'}));if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(state));},{key:saveKey,state:initial});
+ const pick=q=>pressCastOption(page,q,mobile);
  const press=q=>page.locator(q)[mobile?'tap':'click'](),step=d=>mobile?press('[data-move="'+d+'"]'):page.keyboard.press('Arrow'+d[0].toUpperCase()+d.slice(1));
  const state=()=>page.evaluate(()=>({region:s.mapRegion,x:s.x,y:s.y,direction:s.direction})),snapshot=()=>page.evaluate(()=>JSON.parse(JSON.stringify({hp:s.hp,money:s.money,time:s.gameMinutes,baits:s.baits,caught:s.caught,equipment:s.equipment})));
  async function fieldHint(expected){assert.equal(await page.locator('#hint').evaluate(n=>getComputedStyle(n).visibility),expected,'field hint at '+await page.evaluate(()=>battle?.phase||'field'));}
@@ -37,8 +39,8 @@ module.exports=async function livingWaters(url,mobile=false,options={}){
     if(['herabuna','mahaze'].includes(id))await groundShot('cast-'+id);
     await press('#wait');await page.locator('#tackle.open').waitFor();
     await fieldHint('hidden');
-    await press('#tackle [data-cast-tackle="bait"]');await press('#tackle [data-pick-bait="'+bait+'"]');
-    await press('#tackle [data-cast-tackle="hook"]');await press('#tackle [data-pick-hook="'+hook+'"]');
+    await press('#tackle [data-cast-tackle="bait"]');await pick('#tackle [data-pick-bait="'+bait+'"]');
+    await press('#tackle [data-cast-tackle="hook"]');await pick('#tackle [data-pick-hook="'+hook+'"]');
     const old=await page.evaluate(({id,bait})=>({count:s.caught[id]||0,bait:s.baits[bait]}),{id,bait});
     await press('#beginCast');assert.equal(await page.evaluate(()=>battle.phase),'cast');
     await fieldHint('hidden');

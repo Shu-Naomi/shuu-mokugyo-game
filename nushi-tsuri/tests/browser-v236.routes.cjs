@@ -1,3 +1,4 @@
+const {pressCastOption}=require('./browser-cast-option.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{chromium}=require('playwright');
 const {seed,saveKey}=require('./game-harness.cjs'),M=require('./fixtures/current-game-scripts.cjs').load('mountain-region');
 const {paintedLoop,decks,banks:marshBanks,fishCases}=require('./marsh-v237.cjs');
@@ -42,6 +43,7 @@ module.exports=async function mountainPaths(url,mobile=false,options={}){
     const n=await state();assert.ok(goal(n.x,n.y),'arrived '+region);
   }
   async function action(region){if(mobile)await page.locator('#action').tap();else await page.locator('#action').click();assert.equal((await state()).region,region);}
+  const pick=q=>pressCastOption(page,q,mobile);
   const press=q=>page.locator(q)[mobile?'tap':'click']();
   async function catchMarshFish(id,bait,hook,distance){
     const p=await state(),face=directions.find(d=>M.fishingWater(p.x,p.y,d,'mountainMarsh')?.type==='highMarsh');
@@ -49,8 +51,8 @@ module.exports=async function mountainPaths(url,mobile=false,options={}){
     assert.equal(await page.evaluate(()=>nearbyFishingSpot()?.mountainType),'highMarsh');
     await press('#action');assert.equal(await page.evaluate(()=>battle.phase),'prep');
     await press('#wait');await page.locator('#tackle.open').waitFor();
-    await press('#tackle [data-cast-tackle="bait"]');await press('#tackle [data-pick-bait="'+bait+'"]');
-    await press('#tackle [data-cast-tackle="hook"]');await press('#tackle [data-pick-hook="'+hook+'"]');
+    await press('#tackle [data-cast-tackle="bait"]');await pick('#tackle [data-pick-bait="'+bait+'"]');
+    await press('#tackle [data-cast-tackle="hook"]');await pick('#tackle [data-pick-hook="'+hook+'"]');
     const old=await page.evaluate(({id,bait})=>({count:s.caught[id]||0,bait:s.baits[bait]}),{id,bait});
     await press('#beginCast');assert.equal(await page.evaluate(()=>battle.phase),'cast');
     // Fix only timing and the random roll; use the game's real population and controls.

@@ -1,3 +1,4 @@
+const {pressCastOption}=require('./browser-cast-option.cjs');
 const roster = require('./fixtures/fish-roster-counts.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{chromium}=require('playwright');
 const {seed,saveKey}=require('./game-harness.cjs'),I=require('../offshore-island.js'),collision=require('./offshore-collision-fixture.cjs');
@@ -8,6 +9,7 @@ module.exports=async function offshore(url,mobile=false,options={}){
  await context.addInitScript(({key,state})=>{if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(state));localStorage.setItem('nushi-inugoya-options-v1',JSON.stringify({textSpeed:'instant'}));},{key:saveKey,state:initial});
  const page=await context.newPage(),cdp=mobile?await context.newCDPSession(page):null,errors=[],failed=[],results=[];
  page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)failed.push(r.status()+' '+new URL(r.url()).pathname);});
+ const pick=q=>pressCastOption(page,q,mobile);
  const press=q=>page.locator(q)[mobile?'tap':'click'](),value=q=>page.evaluate(q=>{const v=eval(q);return v===undefined?null:JSON.parse(JSON.stringify(v));},q);
  const shot=async name=>{
   // The virtual gameplay clock does not finish CSS movement transitions.
@@ -64,7 +66,7 @@ module.exports=async function offshore(url,mobile=false,options={}){
   await walkTo(I.rest);await shot('rest-shelter');await walkTo(I.lighthouse);await shot('lighthouse');
   for(const [id,area,bait,hook,distance,mode]of [['akahata','cove','smallShrimp','medium',20,'nushi'],['ishigakidai','west','shell','large',50,'gauge'],['shimaaji','east','shrimp','large',50,'nushi']]){
    const point=I.fishingPoints.find(p=>p.id===area);await walkTo(point);await shot(area+'-fishing-platform');await press('#action');assert.equal(await value('battle.offshoreType'),area);
-   await press('#wait');await press('#tackle [data-cast-tackle="bait"]');await press('#tackle [data-pick-bait="'+bait+'"]');await press('#tackle [data-cast-tackle="hook"]');await press('#tackle [data-pick-hook="'+hook+'"]');await press('#tackle [data-cast-tackle="fight"]');await press('#tackle [data-fight-mode="'+mode+'"]');await press('#beginCast');
+   await press('#wait');await press('#tackle [data-cast-tackle="bait"]');await pick('#tackle [data-pick-bait="'+bait+'"]');await press('#tackle [data-cast-tackle="hook"]');await pick('#tackle [data-pick-hook="'+hook+'"]');await press('#tackle [data-cast-tackle="fight"]');await pick('#tackle [data-fight-mode="'+mode+'"]');await press('#beginCast');
    const baitBefore=await value('s.baits.'+bait),caughtBefore=await value('s.caught.'+id+'||0'),spot='offshore-'+area+'-'+(distance<34?'shallow':'mid');
    await page.evaluate(({id,distance,spot})=>{clearInterval(timer);timer=0;battle.cast=distance;window.v251OriginalRandom=Math.random;for(let n=0;n<10000;n++){Math.random=()=>(n+.5)/10000;if(pick(distance,spot)?.id===id)return;}throw Error('No ordinary island encounter '+id);},{id,distance,spot});
    await press('#pull');await page.evaluate(()=>battleTick());for(let n=0;n<60&&await value('battle.phase')==='cast-flight';n++)await page.clock.runFor(40);assert.equal(await value('battle.f.id'),id);assert.equal(await value('battle.spot'),spot);

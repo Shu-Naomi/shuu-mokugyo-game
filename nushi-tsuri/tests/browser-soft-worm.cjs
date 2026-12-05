@@ -1,3 +1,4 @@
+const {revealCastOption}=require('./browser-cast-option.cjs');
 // Production entry and touch controls with a private legacy save. The five
 // known entries are a portrait fixture; the worm catch is earned in play.
 const assert = require('node:assert/strict');
@@ -65,7 +66,7 @@ async function run(browser,url,viewport) {
     // Fixed lake fixture; the cast distance, pause/twitch, hook and fight all
     // use the normal controls. Sampling selects an ordinary funa from the pool.
     await page.evaluate(()=>cast({id:'lake-shallow',zone:'lake',waterZone:'lake',waterX:s.x,waterY:s.y+4}));
-    await tap('#wait');await tap('[data-cast-tackle="method"]');await fits(page.locator('#tackle [data-pick-lure="softWorm"]'));
+    await tap('#wait');await tap('[data-cast-tackle="method"]');await fits(await revealCastOption(page,'#tackle [data-pick-lure="softWorm"]',true));
     await tap('#beginCast');
     for(let i=0;i<90&&await page.evaluate(()=>battle.cast)<45;i++)await page.clock.runFor(120);
     await page.evaluate(()=>{
