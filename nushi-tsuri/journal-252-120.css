@@ -343,6 +343,7 @@
   #store.journal-store .journal-receipt { padding-block: 10px; gap: 10px; }
 }
 @media (max-height:400px) and (orientation:landscape) {
+  #store.journal-store .journal-checkout { gap: 4px; }
   #store.journal-store .journal-custom-quantity { position: relative; flex: none; }
   #store.journal-store .journal-custom-quantity span {
     position: absolute; inset: 2px 1px auto; z-index: 1; pointer-events: none;

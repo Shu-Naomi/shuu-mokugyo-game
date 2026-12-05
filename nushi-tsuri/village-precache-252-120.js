@@ -22,7 +22,7 @@ self.SHU_VILLAGE_PRECACHE = [
   "./catch-memories.css?v=229-1&sha256=be0e1fd7a7638904923c41431ad5914370d44c7ba08d131a9b0ed40c4ba05402",
   "./compact-ui.css?v=252-64&sha256=beed293a6fc27bebea769f128707696f79a2848b5e8dec15f0a7fe9f046253cb",
   "./offshore-island.css?v=252-71&sha256=0d09c178e93ded1d236e908c1cdad8fb6776b6af25c4e13792ae3d1568548f50",
-  "./journal-252-120.css?v=252-120&sha256=8dc33a171df450612c3287978248b0a4e44b0623a0fbe9ef18e6fdf16c8d1033",
+  "./journal-252-120.css?v=252-120&sha256=c6a8d534bda019ac64fe7a51c0f793de40e1d61d2277cd629b641a33e9bb3fe8",
   "./journal-equipment-252-117.css?v=252-117&sha256=0e3eff26219d6d9d7aa6a2a973ada7c5a849805d680158a4c0becbc22547b0c8",
   "./journal-dex-252-118.css?v=252-118&sha256=9eed88bcabcea59e713379c912d0a298b97ddc43105491eaf51d205dc90133b2",
   "./journal-aquarium-252-117.css?v=252-117&sha256=1fe56a18d09fee7e5090bef581cc13cd44c2ef504ebcb30664d94fb341e6446d",
@@ -96,9 +96,9 @@ self.SHU_VILLAGE_PRECACHE = [
   "./assets/village-reference-254a6ea78adbef4f.png"
 ];
 self.SHU_VILLAGE_ENTRY = "./release-252-120.html";
-self.SHU_VILLAGE_BUILD = "1c0586a4ec9e8171343581b0f9f76c93ef8d224d182b501f48309e4e38bdeaa9";
+self.SHU_VILLAGE_BUILD = "3b3029b4ed33f226764f1c1bf7494a7586d0f84f7df65be1422e5a939ef05b8b";
 self.SHU_VILLAGE_DIGESTS = {
-  "index.html": "5003e05fff9ab9281069c8457c338adec68e97a122ed460552661d4e4bec1c11",
+  "index.html": "db420bbdc65eb455a6e56bd2f5aca24b50334983f9da3b45a58781bbfa20ba9f",
   "item-categories.css": "11df933b17adb72198f12fa6ff27f68b3cfaba9c2909e8c35584cb43f2f6b89c",
   "pixel-scenes.css": "9257fc29b5175bdd44965c3703c170a9c7e432093f502dff4c6ad7c1ed5587d6",
   "field-guide.css": "2d5b1ac4cfb4135b1d6c3e7af278df5efffabd54e3140e24fa16b07a3190664d",
@@ -120,7 +120,7 @@ self.SHU_VILLAGE_DIGESTS = {
   "catch-memories.css": "be0e1fd7a7638904923c41431ad5914370d44c7ba08d131a9b0ed40c4ba05402",
   "compact-ui.css": "beed293a6fc27bebea769f128707696f79a2848b5e8dec15f0a7fe9f046253cb",
   "offshore-island.css": "0d09c178e93ded1d236e908c1cdad8fb6776b6af25c4e13792ae3d1568548f50",
-  "journal-252-120.css": "8dc33a171df450612c3287978248b0a4e44b0623a0fbe9ef18e6fdf16c8d1033",
+  "journal-252-120.css": "c6a8d534bda019ac64fe7a51c0f793de40e1d61d2277cd629b641a33e9bb3fe8",
   "journal-equipment-252-117.css": "0e3eff26219d6d9d7aa6a2a973ada7c5a849805d680158a4c0becbc22547b0c8",
   "journal-dex-252-118.css": "9eed88bcabcea59e713379c912d0a298b97ddc43105491eaf51d205dc90133b2",
   "journal-aquarium-252-117.css": "1fe56a18d09fee7e5090bef581cc13cd44c2ef504ebcb30664d94fb341e6446d",
