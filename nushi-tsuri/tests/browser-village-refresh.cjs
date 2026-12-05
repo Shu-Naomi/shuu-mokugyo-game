@@ -1,6 +1,4 @@
 const {planVillageRoute,villageStep}=require('./browser-reference-village-evidence.cjs');
-// LOCAL-ONLY browser regression draft. Syntax-checked, not browser-validated.
-// Run through browser-village-refresh-evidence.cjs only after browser approval.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {chromium}=require('playwright'),{seed,saveKey}=require('./game-harness.cjs');
 const startAdventure=require('./browser-start-adventure.cjs');

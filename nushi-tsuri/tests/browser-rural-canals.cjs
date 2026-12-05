@@ -30,7 +30,10 @@ async function run(url,screen){
  async function start(){await require('./browser-start-adventure.cjs')(page,mobile);if(await page.locator('#lakeIntroSkip').isVisible())await press('#lakeIntroSkip');}
  async function walk(target){
   const village=target==='villageGate';
-  const route=village?await page.evaluate(planVillageRoute,'(x,y)=>ShuRural.atVillageGate(x,y)'):await page.evaluate(planRuralRoute,target);
+  const route=village?await page.evaluate(planVillageRoute,{
+   predicate:'(x,y)=>ShuRural.atVillageGate(x,y)',
+   destination:await page.evaluate(()=>ShuVillageReference.routes.rural.guide),
+  }):await page.evaluate(planRuralRoute,target);
   const ready=()=>page.waitForFunction(()=>!forageDiscoveryInProgress,null,{timeout:8000});
   if(village)await page.evaluate(()=>{if(window.__ruralMoveCount===undefined){window.__ruralMoveCount=0;document.addEventListener('pointerdown',e=>{if(e.target.closest('[data-move]'))window.__ruralMoveCount++;},true);}});
   for(const d of route){
