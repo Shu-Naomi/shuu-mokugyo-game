@@ -2,7 +2,6 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
 const {seed,saveKey}=require('./game-harness.cjs');
-const {revealProduct}=require('./compact-ui-helpers.cjs');
 const {planVillageRoute}=require('./browser-reference-village-evidence.cjs');
 const root=path.resolve(__dirname,'..'),directory=path.join(__dirname,'sam-quantity-evidence');
 const screens=[{width:740,height:320,mobile:true,dpr:1},{width:820,height:366,mobile:true,dpr:1.875},{width:844,height:390,mobile:true,dpr:1},{width:1280,height:720,mobile:false,dpr:1}];
@@ -22,7 +21,8 @@ async function run(url,screen){
   // Legacy coordinates are only a migration fixture, not the current shop door.
   // Plan against live collision geometry; execute each step through real controls.
   const goal="(x,y,d)=>inWorldRect(x,y,ShuVillageReference.geometry.samShopInteractionBounds)&&d==='up'";
-  const route=await page.evaluate(planVillageRoute,goal);
+  const destination=await page.evaluate(()=>{const b=ShuVillageReference.geometry.samShopInteractionBounds;return {x:(b.left+b.right)/2,y:(b.top+b.bottom)/2};});
+  const route=await page.evaluate(planVillageRoute,{predicate:goal,fineFooting:true,destination});
   await page.evaluate(()=>{window.__samMoveEvents=[];document.addEventListener('pointerdown',e=>{if(e.target.closest('[data-move]'))window.__samMoveEvents.push({direction:e.target.closest('[data-move]').dataset.move,pointerType:e.pointerType,time:performance.now(),forage:forageDiscoveryInProgress});},true);});
   for(const direction of route){
    // A dog-discovery animation intentionally disables movement. Wait for that
@@ -33,7 +33,7 @@ async function run(url,screen){
    }
    const before=await page.evaluate(()=>({x:s.x,y:s.y,forage:forageDiscoveryInProgress,rescue:rescueInProgress,homeTransition:playerHomeState.transitioning,home:playerHomeIsActive(),battle:!!battle,suspended:ShuVillageSaveRuntime.isSuspended(),modals:[...document.querySelectorAll('.modal.open')].map(n=>n.id),events:window.__samMoveEvents.length}));
    assert.ok(!before.forage&&!before.rescue&&!before.homeTransition&&!before.home&&!before.battle&&!before.suspended&&!before.modals.length,'shop route is input-ready '+JSON.stringify(before));
-   const expected=await page.evaluate(d=>ShuWorldLife.moveTarget(s.x,s.y,d,4,isWalkableWorld),direction);
+   const expected=await page.evaluate(d=>ShuWorldLife.moveTarget(s.x,s.y,d,4,isWalkableWorld,true),direction);
    moveDiagnostic={direction,before,expected};
    await press(`[data-move="${direction}"]`);
    const actual=await page.evaluate(()=>({x:s.x,y:s.y,region:s.mapRegion}));
@@ -48,49 +48,92 @@ async function run(url,screen){
   if(await page.evaluate(()=>forageDiscoveryInProgress))await page.waitForFunction(()=>!forageDiscoveryInProgress,null,{timeout:8000});
   await press('#action');await page.locator('#store.open').waitFor();
  };
+ const book=page.locator('#store .journal-sam');
+ const item=id=>book.locator('[data-journal-item="'+id+'"]');
+ const quantity=book.locator('[data-journal-quantity]');
+ const buy=book.locator('[data-journal-buy]');
+ const choose=async id=>{
+  if(!await item(id).isVisible()){
+   const previous=book.locator('[data-journal-page="-1"]');
+   while(await previous.isVisible()&&await previous.isEnabled())await previous[screen.mobile?'tap':'click']();
+  }
+  while(!await item(id).isVisible()){
+   const next=book.locator('[data-journal-page="1"]');
+   assert.ok(await next.isVisible()&&await next.isEnabled(),'product is on a reachable page: '+id);
+   await next[screen.mobile?'tap':'click']();
+  }
+  await item(id)[screen.mobile?'tap':'click']();
+ };
  async function shot(name){
-  const metrics=await page.locator('.sam-purchase-layer').evaluate(layer=>{
-   const body=layer.querySelector('.compact-sheet-body'),m=body.getBoundingClientRect();
-   const nodes=[...layer.querySelectorAll('[data-bait-count-step], [data-bait-digit], .sam-purchase-name, .sam-purchase-pack, .sam-purchase-units, .sam-purchase-total, .sam-purchase-wallet, .sam-purchase-actions button')];
-   const summary=layer.querySelector('.sam-purchase-summary').getBoundingClientRect(),picker=layer.querySelector('.bait-quantity-picker').getBoundingClientRect(),label=layer.querySelector('.bait-quantity-label').getBoundingClientRect(),digits=layer.querySelector('.bait-digit-picker').getBoundingClientRect();
-   return {notOverlapping:summary.bottom<=picker.top+1&&label.bottom<=digits.top+1,bodyFits:body.scrollHeight<=body.clientHeight+1&&body.scrollWidth<=body.clientWidth+1,count:document.querySelector('#samBaitPurchaseCount').textContent,units:layer.querySelector('.sam-purchase-units').textContent,total:layer.querySelector('.sam-purchase-total').textContent,nodes:nodes.map(n=>{const r=n.getBoundingClientRect();return {text:n.textContent,width:r.width,height:r.height,button:n.tagName==='BUTTON',fits:n.scrollWidth<=n.clientWidth+1&&n.scrollHeight<=n.clientHeight+1,inside:r.top>=m.top-1&&r.bottom<=m.bottom+1&&r.left>=m.left-1&&r.right<=m.right+1};})};
+  const metrics=await book.evaluate(el=>{
+   const root=el.closest('#store');
+   const visible=n=>n.getClientRects().length>0;
+   const buttons=[...el.querySelectorAll('button,input')].filter(visible).map(n=>{
+    const rect=n.getBoundingClientRect(),cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;
+    let left=0,top=0,right=innerWidth,bottom=innerHeight;
+    for(let a=n.parentElement;a;a=a.parentElement){
+     const box=a.getBoundingClientRect(),style=getComputedStyle(a);
+     if(style.overflowX!=='visible'){left=Math.max(left,box.left+a.clientLeft);right=Math.min(right,box.left+a.clientLeft+a.clientWidth);}
+     if(style.overflowY!=='visible'){top=Math.max(top,box.top+a.clientTop);bottom=Math.min(bottom,box.top+a.clientTop+a.clientHeight);}
+     if(style.position==='fixed')break;
+    }
+    return {text:n.innerText||n.getAttribute('aria-label'),width:rect.width,height:rect.height,
+     inside:rect.top>=top-1&&rect.bottom<=bottom+1&&rect.left>=left-1&&rect.right<=right+1,
+     reachable:[[cx,cy],[rect.left+2,cy],[rect.right-2,cy],[cx,rect.top+2],[cx,rect.bottom-2]].every(([x,y])=>n.contains(document.elementFromPoint(x,y)))};
+   });
+   const shelf=el.querySelector('.journal-products').getBoundingClientRect(),dock=el.querySelector('.journal-checkout').getBoundingClientRect();
+   return {buttons,productCount:el.querySelectorAll('[data-journal-item]').length,distinctColumns:shelf.right<=dock.left+1,
+    horizontal:root.scrollWidth-root.clientWidth,vertical:root.scrollHeight-root.clientHeight,
+    count:el.querySelector('[data-journal-quantity]').value,pack:el.querySelector('.journal-pack').innerText,
+    stock:el.querySelector('.journal-stock').innerText,total:el.querySelector('.journal-total').innerText,balance:el.querySelector('.journal-balance').innerText};
   });
   checks.push({name,...metrics});await page.screenshot({path:path.join(directory,`${screen.width}x${screen.height}-${name}.png`)});
-  assert.ok(metrics.notOverlapping,name+': summary and quantity rows do not overlap');assert.ok(metrics.bodyFits,name+': no scrolling');for(const n of metrics.nodes){assert.ok(n.fits&&n.inside,name+': fully visible '+n.text);if(n.button)assert.ok(n.width>=44&&n.height>=44,name+': touch target '+n.text);}
+  assert.ok(metrics.productCount>=4&&metrics.productCount<=6,name+': four to six products on this bait shelf');
+  assert.ok(metrics.distinctColumns,name+': shelf and checkout sit side by side');
+  assert.ok(metrics.horizontal<=1&&metrics.vertical<=1,name+': fits the shop window');
+  for(const control of metrics.buttons){
+   assert.ok(control.inside&&control.reachable,name+': visible and unobscured control '+control.text);
+   assert.ok(control.width>=43.99&&control.height>=43.99,name+': at least 44px '+control.text);
+  }
   return metrics;
  }
  const legacyRaw=JSON.stringify({...seed(),money:10000,baits:{corn:92},x:197,y:91,direction:'up',soundEnabled:false});
  try{
   await context.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);localStorage.setItem('nushi-inugoya-options-v1',JSON.stringify({textSpeed:'instant'}));},{key:saveKey,raw:legacyRaw});
   await page.goto(url,{waitUntil:'load'});await enter();
-  assert.equal(await page.locator('.bait-quantity-picker').isVisible(),false,'no quantity editor on shelf');
-  const shelfStock=await page.locator('#samCategory-bait .compact-product:not([hidden])').evaluateAll(rows=>rows.map(row=>{
-   const name=row.querySelector('.compact-product-name'),owned=row.querySelector('.sam-shelf-owned'),caption=row.querySelector('.compact-row-caption'),a=name.getBoundingClientRect(),b=owned.getBoundingClientRect(),c=caption.getBoundingClientRect();
-   return {text:owned.textContent,inside:b.right<=c.right+1&&b.left>=c.left-1,notOverlapping:a.right<=b.left+1,fits:owned.scrollWidth<=owned.clientWidth+1};
-  }));
-  assert.ok(shelfStock.length>0);for(const item of shelfStock)assert.ok(item.inside&&item.notOverlapping&&item.fits,'owned bait visible without overlap '+item.text);
-  checks.push({name:'shelf-stock',rows:shelfStock});
-  await page.screenshot({path:path.join(directory,`${screen.width}x${screen.height}-shelf.png`)});
-  const open=async()=>{const target=await revealProduct(page,'[data-buy-bait="corn"]',screen.mobile);await target[screen.mobile?'tap':'click']();};
-  await open();await press('[data-bait-count-step="10"]');await press('[data-bait-count-step="10"]');await press('[data-bait-count-step="-1"]');
-  const m=await shot('20-sets');assert.equal(m.count,'020セット');assert.equal(m.units,'受け取る数：60個（20セット）');assert.equal(m.total,'合計：5,200円');
-  await press('[data-sam-confirm-cancel]');assert.deepEqual(await state(),{money:10000,corn:92});
-  await open();await page.locator('[data-sam-confirm-buy]').focus();await page.keyboard.press('Enter');assert.deepEqual(await state(),{money:4800,corn:152});
-  assert.equal(await page.locator('[data-buy-bait="corn"]').evaluate(b=>b.closest('.compact-product').querySelector('.sam-shelf-owned').textContent),'所持 152個');
-  assert.equal(await page.evaluate(()=>document.activeElement===document.querySelector('[data-buy-bait="corn"]').closest('.compact-product').querySelector('[data-sam-confirm-open]')),true,'keyboard purchase restores rebuilt opener');
-  await open();assert.equal(await page.locator('[data-sam-confirm-buy]').isDisabled(),true);await shot('insufficient');assert.deepEqual(await state(),{money:4800,corn:152});
-  await press('[data-bait-count-step="-100"]');for(let i=0;i<4;i++)await press('[data-bait-count-step="1"]');const five=await shot('5-sets');assert.equal(five.count,'005セット');
-  await page.keyboard.press('Escape');assert.equal(await page.locator('.sam-purchase-layer').count(),0);
-  await press('#store [data-close]');await press('#action');await page.locator('#store.open').waitFor();assert.equal(await page.locator('.bait-quantity-picker').count(),1);
+  await book.waitFor();await shot('shelf');
+  const original=await state();assert.deepEqual(original,{money:10000,corn:92});
+  await choose('corn');assert.deepEqual(await state(),original,'selecting a product never buys it');
+  await quantity.fill('20');await quantity.press('Tab');
+  const twenty=await shot('20-sets');
+  assert.equal(twenty.count,'20');assert.match(twenty.pack,/1セット\s*3個/);assert.match(twenty.pack,/20セット\s*→\s*60個/);
+  assert.match(twenty.total,/5,200円/);assert.match(twenty.stock,/92\s*→\s*152個/);assert.match(twenty.balance,/4,800円/);
+  await press('[data-journal-category="dog"]');assert.deepEqual(await state(),original,'leaving an unconfirmed quote does not buy');
+  await press('[data-journal-category="bait"]');assert.equal(await item('corn').getAttribute('aria-pressed'),'true');
+  assert.equal(await quantity.inputValue(),'20','the retained quantity is shown on the counter');
+  await buy.focus();await page.keyboard.press('Enter');await page.keyboard.press('Enter');
+  assert.deepEqual(await state(),{money:4800,corn:152},'keyboard purchase debits once');
+  assert.match(await item('corn').innerText(),/所持\s*152個/);
+  assert.ok(await buy.isDisabled(),'cannot purchase without enough money');const poor=await shot('insufficient');
+  assert.match(poor.balance,/400円/);assert.deepEqual(await state(),{money:4800,corn:152});
+  await press('[data-journal-preset="5"]');const five=await shot('5-sets');assert.equal(five.count,'5');
+  assert.match(five.pack,/5セット\s*→\s*15個/);assert.match(five.total,/1,300円/);
+  await press('#store [data-close]');await press('#action');await page.locator('#store.open .journal-sam').waitFor();
+  assert.equal(await quantity.count(),1,'reopening the shop keeps a single checkout');
   await page.reload({waitUntil:'load'});await enter();assert.deepEqual(await state(),{money:4800,corn:152},'purchase survives reload');
   const storedPurchase=await page.evaluate(()=>JSON.parse(ShuVillageProductionSession.read(1).raw));
   assert.deepEqual({money:storedPurchase.money,corn:storedPurchase.baits.corn},{money:4800,corn:152},'purchase persisted in production generation');
   assert.equal(await page.evaluate(key=>localStorage.getItem(key),saveKey),legacyRaw,'original legacy bytes untouched after purchase and reload');
   await page.evaluate(()=>{s.money=100000;renderSamShop();});
-  await press('[data-sam-category="rods"]');
-  const rod=await revealProduct(page,'[data-buy-rod="youngBamboo"]',screen.mobile);await rod[screen.mobile?'tap':'click']();
-  await page.locator('[data-sam-confirm-buy]').focus();await page.keyboard.press('Enter');
-  assert.equal(await page.evaluate(()=>{const row=document.querySelector('[data-buy-rod="youngBamboo"]').closest('.compact-product');return row.querySelector('[data-sam-confirm-open]').disabled&&document.activeElement===row.querySelector('[data-compact-select]');}),true,'owned rod restores selection focus');
+  await press('[data-journal-category="tackle"]');await choose('moroko');
+  const beforeExpensive=await state();await buy[screen.mobile?'tap':'click']();
+  assert.ok(await book.locator('[data-journal-cancel]').isVisible(),'expensive purchase requests confirmation');
+  assert.deepEqual(await state(),beforeExpensive,'first high-value tap leaves wallet alone');
+  await press('[data-journal-cancel]');assert.deepEqual(await state(),beforeExpensive,'cancel keeps the wallet');
+  await choose('youngBamboo');
+  await buy.focus();await page.keyboard.press('Enter');assert.ok(await buy.isDisabled(),'owned rod cannot be bought twice');
+  assert.ok(await page.evaluate(()=>s.ownedRods.includes('youngBamboo')),'selected unique rod is in the bag');
+  assert.ok(await item('youngBamboo').evaluate(n=>document.activeElement===n),'keyboard focus returns to the selected owned rod');
   assert.equal(await page.evaluate(key=>localStorage.getItem(key),saveKey),legacyRaw,'legacy fixture stays immutable through equipment purchase');
   assert.deepEqual(errors,[]);assert.deepEqual(httpErrors,[]);
   fs.writeFileSync(path.join(directory,`${screen.width}x${screen.height}-result.json`),JSON.stringify({screen,passed:true,checks,errors,httpErrors},null,2));

@@ -78,7 +78,14 @@ test('all inventory, kitchen and dog product cards keep artwork separate from na
     cleanLabels(doc.querySelector('#locationInterior'), 'kitchen');
     w.close();
     w.renderSamShop();
-    for (const button of doc.querySelectorAll('#samDogGoods [data-buy-dog-good]')) product(button, 'dog shop ' + button.dataset.buyDogGood);
+    w.open('store');
+    doc.querySelector('[data-journal-category="dog"]').click();
+    for(const group of ['dogTreats','dogToys']){
+      doc.querySelector('[data-journal-group="'+group+'"]').click();
+      const products=doc.querySelectorAll('[data-journal-item]');
+      assert.ok(products.length,group);
+      for(const button of products)art(button, 'dog shop '+button.dataset.journalItem);
+    }
     w.openDogCare('shuu');
     for (const button of doc.querySelectorAll('#dogCareTreats .dog-care-card,#dogCareToys .dog-care-card')) art(button, 'dog care ' + button.textContent);
     w.close();

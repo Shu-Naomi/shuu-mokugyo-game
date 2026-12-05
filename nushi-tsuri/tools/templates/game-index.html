@@ -6600,6 +6600,10 @@
     <link rel="stylesheet" href="catch-memories.css?v=229-1" />
     <link rel="stylesheet" href="compact-ui.css?v=252-64" />
     <link rel="stylesheet" href="offshore-island.css?v=252-71" />
+    <link rel="stylesheet" href="journal-252-117.css?v=252-117" />
+    <link rel="stylesheet" href="journal-equipment-252-117.css?v=252-117" />
+    <link rel="stylesheet" href="journal-dex-252-117.css?v=252-117" />
+    <link rel="stylesheet" href="journal-aquarium-252-117.css?v=252-117" />
   </head>
   <body>
     <div class="landscape-warning">
@@ -6659,7 +6663,7 @@
     </section>
     <section id="game" class="screen game">
       <header class="hud">
-        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-116</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
+        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-117</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
         ><span id="weather" class="hud-weather" role="status" aria-label="今日の天気：晴れ">晴れ</span><span><span class="ui-inline-art" data-ui-art="ui:coin" aria-hidden="true"></span> <b id="money">300</b>円</span
         ><span><i id="hudBaitArt" aria-hidden="true"></i><b id="bait">5</b></span
         ><span id="boatHud" hidden></span><span class="grow"><span class="ui-inline-art" data-ui-art="extra:fishingRod" aria-hidden="true"></span> <b id="rod">竹の竿</b></span
@@ -6783,24 +6787,31 @@
           <div id="homePlayer" class="player home-player"><canvas class="player-sprite" id="homePlayerSprite" width="92" height="116" aria-hidden="true"></canvas></div>
           </div>
         </section>
-        <div id="aquariumModal" class="modal aquarium-modal" role="dialog" aria-modal="true" aria-labelledby="aquariumTitle">
+        <div id="aquariumModal" class="modal aquarium-modal journal-ui" role="dialog" aria-modal="true" aria-labelledby="aquariumTitle">
           <header class="aquarium-heading">
             <h2 id="aquariumTitle">自宅の水槽</h2>
+            <button id="homePetAquarium" type="button">飼育水槽を開く</button>
             <button class="close" data-close>閉じる</button>
           </header>
           <div class="aquarium-layout">
-            <div id="aquariumPreview" class="aquarium-tank aquarium-preview" role="img" aria-label="空の水槽">
-              <div id="aquariumPreviewFish" class="aquarium-fish" hidden></div>
-            </div>
-            <div class="aquarium-panel">
-              <p id="aquariumStatus" role="status">まだ魚は入っていない。</p>
-              <label for="aquariumFishSelect">これまでに釣った魚から1匹</label>
-              <select id="aquariumFishSelect"></select>
-              <button id="aquariumPlaceFish" disabled>水槽に入れる</button>
-              <button id="aquariumZoom" aria-pressed="false">ズーム</button>
-              <button id="homePetAquarium">飼育水槽を開く</button>
-              <small>ここは釣った魚1匹の展示用。エサやり・水換え・成長は持ち歩き飼育水槽でできるよ。</small>
-            </div>
+            <section class="aq-home-tank" aria-label="展示中の魚">
+              <div id="aquariumPreview" class="aquarium-tank aquarium-preview" role="img" aria-label="空の水槽">
+                <div id="aquariumPreviewFish" class="aquarium-fish" hidden></div>
+              </div>
+              <div class="aq-home-status"><p id="aquariumStatus" role="status">まだ魚は入っていない。</p>
+                <button id="aquariumZoom" type="button" aria-pressed="false">ズーム</button>
+              </div>
+            </section>
+            <section class="aquarium-panel" aria-label="釣果から展示する魚を選ぶ">
+              <nav class="aq-home-tabs" aria-label="釣果の分類"></nav>
+              <div class="aq-home-list" role="group" aria-label="魚種を選ぶ"></div>
+              <nav class="aq-home-pager" aria-label="魚種のページ">
+                <button type="button" data-aq-page="prev">前へ</button><span class="aq-home-page" aria-live="polite"></span><button type="button" data-aq-page="next">次へ</button>
+              </nav>
+              <div class="aq-home-place"><label for="aquariumFishSelect">展示する個体<select id="aquariumFishSelect"></select></label>
+                <button id="aquariumPlaceFish" type="button" disabled>水槽に入れる</button>
+              </div>
+            </section>
           </div>
         </div>
         <div id="areaFade" class="area-fade" aria-hidden="true"></div>
@@ -7040,11 +7051,10 @@
             <button id="catchStoryButton" hidden>湖の手帳に記す</button>
           </div>
         </div>
-        <div class="modal fishdex-modal" id="record" aria-label="魚図鑑">
+        <div class="modal fishdex-modal journal-ui journal-dex" id="record" aria-label="魚図鑑">
           <div class="fishdex-shell">
             <header class="fishdex-heading">
               <div class="fishdex-title">
-                <small>HOSHIFURU LAKE FISH ARCHIVE</small>
                 <h2>魚図鑑</h2>
               </div>
               <div class="fishdex-progress" aria-live="polite">
@@ -7052,27 +7062,38 @@
                 <span>金の王冠<b id="fishdexCrownTotal">0 / 34</b></span>
                 <span>収集品<b id="fishdexCollectibleTotal">0 / 6</b></span>
               </div>
-              <button class="fishdex-close" data-close>閉じる</button>
+              <div class="fishdex-guide-actions"><button id="fishdexStoryOffer" class="lake-story-return" type="button">湖の手帳</button><button id="fishdexFieldGuide" class="lake-story-return" type="button">水辺の案内</button></div>
+              <button class="fishdex-close" type="button" data-close>閉じる</button>
             </header>
-            <nav class="fishdex-filters" id="fishdexFilters" aria-label="生息地で絞り込む">
-              <button class="active" data-fishdex-filter="all">すべて</button>
-              <button data-fishdex-filter="lake">湖</button>
-              <button data-fishdex-filter="river">川</button>
-              <button data-fishdex-filter="sea">海</button>
-            <div class="fishdex-guide-actions"><button id="fishdexStoryOffer" class="lake-story-return">湖の手帳を読む</button><button id="fishdexFieldGuide" class="lake-story-return" type="button">水辺の案内</button></div>
+            <nav class="fishdex-filters" id="fishdexFilters" aria-label="魚図鑑の絞り込み">
+              <div class="dex-habitats" role="group" aria-label="生息地">
+                <button type="button" data-fishdex-filter="all">すべて</button><button type="button" data-fishdex-filter="lake">湖</button>
+                <button type="button" data-fishdex-filter="river">川</button><button type="button" data-fishdex-filter="sea">海</button>
+              </div>
+              <select id="fishdexScope" aria-label="発見とお気に入りで絞り込み">
+                <option value="all">全記録</option><option value="known">発見済み</option><option value="unknown">未発見</option><option value="favorites">お気に入り</option>
+              </select>
+              <input id="fishdexSearch" type="search" aria-label="魚名か図鑑番号で検索" placeholder="魚名・番号" autocomplete="off">
             </nav>
             <div class="fishdex-body">
-              <aside class="fishdex-index" id="book" aria-label="魚種一覧"></aside>
-              <section class="fishdex-detail-column" aria-live="polite">
-                <div class="fishdex-detail" id="fishdexDetail"></div>
-                <details class="fishdex-collection" open>
-                  <summary>星降る湖の収集棚</summary>
-                  <div class="fishdex-collection-grid" id="fishdexCollection"></div>
-                </details>
-                <details class="fishdex-log">
-                  <summary>最近の出来事</summary>
-                  <div id="log"></div>
-                </details>
+              <aside class="dex-catalog" aria-label="魚種一覧">
+                <div class="fishdex-index" id="book"></div>
+                <nav class="dex-pager" aria-label="魚種一覧のページ"><button type="button" id="fishdexPrevious" aria-label="前のページ">前へ</button>
+                  <select id="fishdexPageSelect" aria-label="図鑑番号からページへ移動"></select><button type="button" id="fishdexNext" aria-label="次のページ">次へ</button></nav>
+              </aside>
+              <section class="fishdex-detail-column" aria-label="魚の詳細">
+                <div class="dex-topic-bar">
+                  <nav class="dex-topics" aria-label="図鑑の内容"><button type="button" data-fishdex-topic="profile">生態</button><button type="button" data-fishdex-topic="tackle">釣り方</button>
+                    <button type="button" data-fishdex-topic="catches">釣果</button><button type="button" data-fishdex-topic="shelf">収集棚</button></nav>
+                  <button type="button" id="fishdexFavorite" hidden><span class="dex-mark-text">お気に入り</span></button>
+                </div>
+                <div id="fishdexReading">
+                  <div class="fishdex-detail" id="fishdexDetail" aria-live="polite"></div>
+                  <div id="fishdexArchive" hidden>
+                    <section class="fishdex-collection"><h3>星降る湖の収集棚</h3><div class="fishdex-collection-grid" id="fishdexCollection"></div></section>
+                    <details class="fishdex-log"><summary>最近の出来事</summary><div id="log"></div></details>
+                  </div>
+                </div>
               </section>
             </div>
           </div>
@@ -7157,121 +7178,6 @@
               <button class="shop-practice" id="tournamentOffer">
                 <span><span class="ui-inline-art" data-ui-art="extra:fishingRod" aria-hidden="true"></span> サムの釣り大会</span><small id="tournamentOfferStatus">フナ大会 受付中</small>
               </button>
-              <div class="shop-tabs" role="tablist" aria-label="サムの店の売り場">
-                <button class="active" data-sam-shop-tab="tackle" role="tab" aria-controls="samTackleWindow" aria-selected="true"><span class="ui-inline-art" data-ui-art="extra:fishingRod" aria-hidden="true"></span> 釣具</button>
-                <button data-sam-shop-tab="goods" role="tab" aria-controls="samGoodsWindow" aria-selected="false"><span class="ui-inline-art" data-ui-art="object:gloves" aria-hidden="true"></span> 装備・雑貨</button>
-              </div>
-              <div class="sam-shop-window active" id="samTackleWindow" data-sam-shop-panel="tackle" role="tabpanel">
-                <nav class="item-category-strip sam-category-strip" id="samTackleCategories" aria-label="釣具の種類"></nav>
-                <section class="shop-category" id="samCategory-bait" data-sam-category-panel="bait" aria-labelledby="samBaitHeading">
-                  <div class="shop-category-heading">
-                    <b id="samBaitHeading">エサ・消耗品</b><small>何度でも購入可</small>
-                  </div>
-                  <div class="bait-quantity-picker" role="group" aria-labelledby="samBaitQuantityHeading">
-                    <span class="bait-quantity-label">
-                      <b id="samBaitQuantityHeading">購入セット数</b>
-                      <small>矢印で変更 · 001〜100</small>
-                    </span>
-                    <div class="bait-digit-picker" aria-label="購入セット数を桁ごとに変更">
-                      <div class="bait-digit-column">
-                        <button type="button" data-bait-count-step="100" aria-label="購入セット数を100増やす">▲</button>
-                        <span data-bait-digit="0" aria-hidden="true">0</span>
-                        <button type="button" data-bait-count-step="-100" aria-label="購入セット数を100減らす">▼</button>
-                      </div>
-                      <div class="bait-digit-column">
-                        <button type="button" data-bait-count-step="10" aria-label="購入セット数を10増やす">▲</button>
-                        <span data-bait-digit="1" aria-hidden="true">0</span>
-                        <button type="button" data-bait-count-step="-10" aria-label="購入セット数を10減らす">▼</button>
-                      </div>
-                      <div class="bait-digit-column">
-                        <button type="button" data-bait-count-step="1" aria-label="購入セット数を1増やす">▲</button>
-                        <span data-bait-digit="2" aria-hidden="true">1</span>
-                        <button type="button" data-bait-count-step="-1" aria-label="購入セット数を1減らす">▼</button>
-                      </div>
-                    </div>
-                    <output class="bait-purchase-count" id="samBaitPurchaseCount" aria-live="polite">001セット</output>
-                  </div>
-                  <div class="grid shop-goods">
-                    <button data-buy-bait="worm">
-                      <span><b><i class="shop-item-art" data-tackle-icon="worm"></i>ミミズ ×3</b><small>万能・小〜中型魚向け</small></span>
-                      <strong><em data-sam-total>120円</em><small data-sam-bundle>1セット → 3個</small><small data-sam-stock>所持 ×0</small></strong>
-                    </button>
-                    <button data-buy-bait="river">
-                      <span><b><i class="shop-item-art" data-tackle-icon="river"></i>川虫 ×2</b><small>川の小魚・渓流魚向け</small></span>
-                      <strong><em data-sam-total>180円</em><small data-sam-bundle>1セット → 2個</small><small data-sam-stock>所持 ×0</small></strong>
-                    </button>
-                    <button data-buy-bait="paste">
-                      <span><b><i class="shop-item-art" data-tackle-icon="paste"></i>練りエサ ×2</b><small>フナなど雑食魚向け</small></span>
-                      <strong><em data-sam-total>240円</em><small data-sam-bundle>1セット → 2個</small><small data-sam-stock>所持 ×0</small></strong>
-                    </button>
-                    <button data-buy-bait="corn">
-                      <span><b><i class="shop-item-art" data-tackle-icon="corn"></i>トウモロコシ ×3</b><small>コイ科向け・ハリ小でフナを狙う</small></span>
-                      <strong><em data-sam-total>260円</em><small data-sam-bundle>1セット → 3個</small><small data-sam-stock>所持 ×0</small></strong>
-                    </button>
-                    <button data-buy-bait="shrimp">
-                      <span><b><i class="shop-item-art" data-tackle-icon="shrimp"></i>オキアミ ×3</b><small>海の回遊魚・根魚向け</small></span>
-                      <strong><em data-sam-total>360円</em><small data-sam-bundle>1セット → 3個</small><small data-sam-stock>所持 ×0</small></strong>
-                    </button>
-                    <button data-buy-bait="liveMinnow">
-                      <span><b><i class="shop-item-art" data-tackle-icon="liveMinnow"></i>活き小魚 ×2</b><small>スズキなど肉食魚向け</small></span>
-                      <strong><em data-sam-total>480円</em><small data-sam-bundle>1セット → 2個</small><small data-sam-stock>所持 ×0</small></strong>
-                    </button>
-                  </div>
-                </section>
-                <section class="shop-category" id="samCategory-hooks" data-sam-category-panel="hooks" aria-labelledby="samHookHeading" hidden>
-                  <div class="shop-category-heading"><b id="samHookHeading">ハリ</b><small>一度買えば繰り返し使える</small></div>
-                  <div id="samHookGoods" class="grid shop-goods"></div>
-                  <p class="sam-window-note">ハリ中は最初から所持。購入したハリは道具袋や釣る前の仕掛け変更で選べるよ。消耗なし。</p>
-                </section>
-                <section class="shop-category" id="samCategory-rods" data-sam-category-panel="rods" aria-labelledby="samRodHeading" hidden>
-                  <div class="shop-category-heading">
-                    <b id="samRodHeading">釣り竿</b><small>役割を選ぼう</small>
-                  </div>
-                  <div class="grid shop-goods">
-                    <button data-buy-rod="youngBamboo">
-                      <span><b><span class="ui-inline-art" data-ui-art="extra:fishingRod" aria-hidden="true"></span> 若竹の竿</b><small>力18・制御1.08</small></span>
-                      <strong><em data-sam-price>5000円</em><small data-sam-stock>未購入</small></strong>
-                    </button>
-                    <button data-buy-rod="clearStream">
-                      <span><b><span class="ui-inline-art" data-ui-art="extra:fishingRod" aria-hidden="true"></span> 清流の竿</b><small>力22・制御1.2</small></span>
-                      <strong><em data-sam-price>15000円</em><small data-sam-stock>未購入</small></strong>
-                    </button>
-                    <button data-buy-rod="moroko">
-                      <span><b><span class="ui-inline-art" data-ui-art="extra:fishingRod" aria-hidden="true"></span> ホンモロコ竿</b><small>力30・制御1.35</small></span>
-                      <strong><em data-sam-price>50000円</em><small data-sam-stock>未購入</small></strong>
-                    </button>
-                  </div>
-                  <div id="samNewTackle" class="grid shop-goods"></div>
-                  <p class="sam-window-note">星見の竿は星みくじ限定。重なった竿は道具袋で保管・売却・強化を選べるよ。</p>
-                </section>
-                <section class="shop-category" id="samCategory-lures" data-sam-category-panel="lures" aria-labelledby="samLureHeading" hidden>
-                  <div class="shop-category-heading"><b id="samLureHeading">ルアー</b><small>繰り返し使える釣具</small></div>
-                  <div id="samLureGoods" class="grid shop-goods"></div>
-                </section>
-              </div>
-              <div class="sam-shop-window" id="samGoodsWindow" data-sam-shop-panel="goods" role="tabpanel" hidden>
-                <nav class="item-category-strip sam-category-strip" id="samGoodsCategories" aria-label="装備・犬用品の種類"></nav>
-                <section class="shop-category" id="samCategory-hands" data-sam-category-panel="hands" aria-labelledby="samHandHeading">
-                  <div class="shop-category-heading">
-                    <b id="samHandHeading">手装備</b><small>道具袋で装備変更</small>
-                  </div>
-                  <div class="grid shop-goods">
-                    <button data-buy-hand="gloves">
-                      <span><b><span class="ui-inline-art" data-ui-art="object:gloves" aria-hidden="true"></span> 釣り手袋</b><small>危険魚の棘を防ぐ</small></span>
-                      <strong><em>900円</em><small data-sam-stock>未購入</small></strong>
-                    </button>
-                  </div>
-                </section>
-                <section class="shop-category" id="samCategory-feet" data-sam-category-panel="feet" aria-labelledby="samFootHeading" hidden>
-                  <div class="shop-category-heading"><b id="samFootHeading">靴</b><small>道具袋で履き替え</small></div>
-                  <div class="grid shop-goods">
-                    <button data-buy-feet="trailBoots"><span><b></b><small>方向キーを押し続けると、いつもの2倍の速さで歩ける</small></span>
-                      <strong><em data-sam-price></em><small data-sam-stock></small></strong></button>
-                  </div>
-                </section>
-                <div id="samDogGoods"></div>
-                <p class="sam-window-note">特別なおやつとおもちゃは星みくじ限定。好感度が上がるのは、ワンコ一匹につきゲーム内一日「おやつ一個＋遊び一回」まで。</p>
-              </div>
               <button class="shop-practice" id="practiceOffer">
                 <span id="practiceOfferTitle"><span class="ui-inline-art" data-ui-art="extra:graduation" aria-hidden="true"></span> サムの試し釣り</span>
                 <small id="practiceOfferStatus">初回講習</small>
@@ -7614,7 +7520,7 @@
     <script src="fish-motion-252-116.js?v=252-116"></script>
     <script src="aquarium-life-252-116.js?v=252-116"></script>
     <script src="compact-ui-252-108.js?v=252-108"></script>
-    <script src="pet-life-ui-252-114.js?v=252-114"></script>
+    <script src="pet-life-ui-252-117.js?v=252-117"></script>
     <script src="village-fish-cards.js?v=252-84"></script>
     <script src="village-fish-race-252-104.js?v=252-104"></script>
     <script src="tackle-balance-252-98.js?v=252-98"></script>
@@ -7658,6 +7564,11 @@
     <script src="item-object-art.js?v=252-28"></script>
     <script src="ui-pixel-art.js?v=252-28"></script>
     <script src="ui-extra-art.js?v=252-28"></script>
+    <script src="journal-icons-252-117.js?v=252-117"></script>
+    <script src="journal-shop-252-117.js?v=252-117"></script>
+    <script src="journal-equipment-252-117.js?v=252-117"></script>
+    <script src="journal-dex-252-117.js?v=252-117"></script>
+    <script src="journal-aquarium-252-117.js?v=252-117"></script>
     <script src="rival-anglers.js?v=252-55"></script>
     <script src="tournament-npcs.js?v=252-55"></script>
     <script src="tournament.js?v=180-1"></script>
@@ -12716,10 +12627,7 @@
         compactInventoryRendering = false,
         inventoryTab = "items",
         inventoryCategory = "food",
-        samShopTab = "tackle",
-        samShopCategories = { tackle: "bait", goods: "hands" },
         locationCategory = "food",
-        samBaitPurchaseCount = 1,
         locationPurchaseCount = 1,
         petUi = null,
         eventCeremonies = null,
@@ -12753,6 +12661,7 @@
           frame: 0,
         },
         dogCatchGame = null,
+        fishdexJournal = null,
         fishdexSelectedId = null,
         fishdexFilter = "all",
         waterFxState = {
@@ -17356,6 +17265,10 @@
         select.disabled = !choices.length;
         select.value = choices.find(row => row.fish.uid === current?.uid)?.value || choices[0]?.value || "";
         updateAquariumPlaceButton();
+        ShuAquariumJournal.updateHome($("#aquariumModal"),{
+          choices, displayedUid:current?.uid, catalog:new Map(petCatalog.map(f=>[f.id,f])),
+          paint:(element,id)=>drawAquariumSprite(element,id,0),updatePlace:updateAquariumPlaceButton
+        });
       }
       function openHomeAquarium() {
         if (battle || playerHomeState.transitioning ||
@@ -17591,194 +17504,63 @@
         markPurchaseButton(document.querySelector(`[data-buy-location-item="${id}"]`));
         log(`${item.source}で${item.name}を${amount}個（${price}円）買った。`);save();return true;
       }
-      function describeSamShopItem(name, description, button) {
-        const feature = (button.querySelector("small")?.textContent || description).replace(/\s+/g," ").replace(/ · 所持.*$/,"").trim();
-        const comments = {
-          worm:"迷ったら、まずはこいつじゃ。", river:"川釣りのお供にしておくれ。",
-          paste:"今日はどの魚と出会えるか、楽しみじゃな。", corn:"黄色い一粒も、立派な釣りの相棒じゃ。",
-          shrimp:"海へ行くなら、忘れずにな。", liveMinnow:"活きのいい小魚を揃えておいたぞ。",
-        };
-        const comment = comments[button.dataset.buyBait] || (button.dataset.buyRod ? "竿選びも、釣りの楽しみじゃな。" : button.dataset.buyHook ? "一度買えば何度でも使える。魚に合うハリを選ぶんじゃ。" : button.dataset.buyLure ? "釣りの帰りに、また話を聞かせておくれ。" : button.dataset.buyFeet ? "遠くの釣り場にも、ひょいと行けるぞ。" : button.dataset.buyHand ? "手をいたわって、長く釣りを楽しもうぞ。" : "相棒にも、よい一日をな。");
-        setSamShopDialogue(`「${feature}。${comment}」`);
-      }
       function renderSamShop() {
-        ShuCompactUI.release($("#store"));
         renderWeather();
         setDialogue($("#samStoryLine"),ShuLakeStory.dialogue(s,"sam"));
-        $("#samNewTackle").innerHTML=["lureRod","shoreReed","kuroshioLure","tideMaster"].map(id=>`<button data-buy-rod="${id}"><span><b>${rodData[id].name}</b><small>${ShuFishing.roles[id]}</small></span><strong><em data-sam-price>${rodData[id].price}円</em><small data-sam-stock></small></strong></button>`).join("");
-        $("#samHookGoods").innerHTML = Object.entries(ShuTackle.hooks).filter(([, hook]) => hook.price > 0).map(([id, hook]) => {
-          const owned = s.ownedHooks.includes(id);
-          return `<button data-buy-hook="${id}" class="${owned ? "owned" : ""}" ${owned ? "disabled" : ""} aria-label="${hook.name}、${hook.price}円、${owned ? "購入済み" : "未購入"}">` +
-            `<span><b><i class="shop-item-art">${ShuTackleArt.icon(`hook${id[0].toUpperCase()+id.slice(1)}`)}</i>${hook.name}</b><small>${hook.role} · 消耗なし</small></span>` +
-            `<strong><em data-sam-price>${hook.price}円</em><small data-sam-stock>${owned ? "✓ 購入済み" : "未購入"}</small></strong></button>`;
-        }).join("");
-        $("#samHookGoods").querySelectorAll("[data-buy-hook]").forEach(button => button.onclick = () => buySamHook(button.dataset.buyHook));
-        $("#samLureGoods").innerHTML = usableLureIds.map(id => {
-          const lure = lureData[id];
-          return `<button data-buy-lure="${id}"><span class="shop-item-art">${ShuTackleArt.icon(id)}</span><span><b>${lure.name}</b><small>${lure.desc} 繰り返し使用</small></span><strong><em data-sam-price>${lure.price}円</em><small data-sam-stock>所持 ${s.lures[id] || 0}個</small></strong></button>`;
-        }).join("");
-        $("#samNewTackle").querySelectorAll("[data-buy-rod]").forEach(b=>b.onclick=()=>buySamRod(b.dataset.buyRod));
-        $("#samLureGoods").querySelectorAll("[data-buy-lure]").forEach(button => button.onclick = () => {
-          const id = button.dataset.buyLure, lure = lureData[id];
-          if (s.money < lure.price) { setSamShopDialogue(`「${lure.name}は${lure.price}円じゃ。もう少し貯めておいで」`); return; }
-          s.money -= lure.price;
-          s.lures[id] = (s.lures[id] || 0) + 1;
-          if (!(s.lures[s.selectedLure] > 0)) s.selectedLure = id;
-          renderSamShop(); render(); save();
-          setSamShopDialogue(`「${lure.name}を1個、${lure.price}円じゃ。魚が食いついたらAを押し直して合わせるんじゃ」`);
-        });
-        document.querySelectorAll("#samTackleWindow [data-tackle-icon]").forEach((node) => {
-          node.innerHTML = ShuTackleArt.icon(node.dataset.tackleIcon);
-        });
-        const purchaseCount = samBaitPurchaseCount;
-        const purchaseCountOutput = $("#samBaitPurchaseCount");
-        if (purchaseCountOutput)
-          purchaseCountOutput.textContent = `${String(purchaseCount).padStart(3,"0")}セット`;
-        document.querySelectorAll("[data-bait-digit]").forEach(n => n.textContent = String(purchaseCount).padStart(3,"0")[Number(n.dataset.baitDigit)]);
-        document.querySelectorAll("[data-bait-count]").forEach((button) =>
-          button.classList.toggle(
-            "active",
-            Number(button.dataset.baitCount) === purchaseCount,
-          ),
-        );
-        document.querySelectorAll("[data-bait-count-step]").forEach((button) => {
-          const step = Number(button.dataset.baitCountStep);
-          button.disabled = step < 0
-            ? purchaseCount <= 1
-            : purchaseCount >= 100;
-          const next = Math.max(1,Math.min(100,purchaseCount+step));
-          button.setAttribute("aria-label",`購入セット数を${Math.abs(next-purchaseCount)}${step<0?"減らす":"増やす"}`);
-          button.textContent = step<0?"▼":"▲";
-        });
-        document.querySelectorAll("[data-buy-bait]").forEach((button) => {
-          const id = button.dataset.buyBait;
-          const item = baitData[id];
-          const stock = button.querySelector("[data-sam-stock]");
-          const total = button.querySelector("[data-sam-total]");
-          const bundle = button.querySelector("[data-sam-bundle]");
-          if (!item || !stock) return;
-          const totalAmount = item.amount * purchaseCount;
-          const totalPrice = item.price * purchaseCount;
-          if (total) total.textContent = `${totalPrice}円`;
-          if (bundle)
-            bundle.textContent = `${purchaseCount}セット → ${totalAmount}個`;
-          stock.textContent = `所持 ×${s.baits[id] || 0}`;
-          button.classList.remove("owned");
-          button.disabled = false;
-          button.setAttribute(
-            "aria-label",
-            `${item.name}${purchaseCount}セット、合計${totalAmount}個、${totalPrice}円、現在${s.baits[id] || 0}個所持`,
-          );
-        });
-        document.querySelectorAll("[data-buy-rod]").forEach((button) => {
-          const id = button.dataset.buyRod;
-          const item = rodData[id];
-          const stock = button.querySelector("[data-sam-stock]");
-          const price = button.querySelector("[data-sam-price]");
-          if (!item?.samShop || !stock) return;
-          const owned = s.ownedRods.includes(id);
-          if (price) price.textContent = `${item.price}円`;
-          stock.textContent = owned ? "✓ 購入済み" : "未購入";
-          button.classList.toggle("owned", owned);
-          button.disabled = owned;
-          button.setAttribute(
-            "aria-label",
-            `${item.name}、${item.price}円、${owned ? "購入済み" : "未購入"}`,
-          );
-        });
-        document.querySelectorAll("[data-buy-hand]").forEach((button) => {
-          const id = button.dataset.buyHand;
-          const item = handEquipmentData[id];
-          const stock = button.querySelector("[data-sam-stock]");
-          if (!item || !stock) return;
-          const owned = s.ownedHands.includes(id);
-          stock.textContent = owned ? "✓ 購入済み" : "未購入";
-          button.classList.toggle("owned", owned);
-          button.disabled = owned;
-          button.setAttribute(
-            "aria-label",
-            `${item.name}、${owned ? "購入済み" : "未購入"}`,
-          );
-        });
-        const bootsButton = document.querySelector("[data-buy-feet]");
-        bootsButton.querySelector("b").innerHTML = trailBoots.icon + " " + trailBoots.name;
-        bootsButton.querySelector("[data-sam-price]").textContent = trailBoots.price + "円";
-        bootsButton.querySelector("[data-sam-stock]").textContent = s.ownedTrailBoots ? "✓ 購入済み" : "未購入";
-        bootsButton.classList.toggle("owned", s.ownedTrailBoots);
-        bootsButton.disabled = s.ownedTrailBoots;
-        renderSamDogGoods();
-        for (const tab of ["tackle", "goods"]) {
-          const holder = $(tab === "tackle" ? "#samTackleCategories" : "#samGoodsCategories");
-          const counts = Object.fromEntries(samCategories[tab].map(({id}) => [id, document.querySelectorAll(`#samCategory-${id} [data-buy-bait], #samCategory-${id} [data-buy-rod], #samCategory-${id} [data-buy-hook], #samCategory-${id} [data-buy-lure], #samCategory-${id} [data-buy-hand], #samCategory-${id} [data-buy-feet], #samCategory-${id} [data-buy-dog-good]`).length]));
-          renderItemCategories(holder, samCategories[tab], samShopCategories[tab], counts, "sam", setSamShopCategory);
+        const products = [];
+        const list = (group, type, catalogue, stats) => {
+          for (const [id, item] of Object.entries(catalogue)) {
+            if (!(item.price > 0)) continue;
+            const details = stats(id, item);
+            if (details) products.push({group,type,id,name:item.name,price:item.price,units:1,unique:true,...details});
+          }
+        };
+        list("bait","bait",baitData,(id,item)=>({desc:item.role,units:item.amount,unique:false,stock:s.baits[id]||0,
+          equipped:s.selectedBait===id && ShuFishing.rodMethod(s.selectedRod)==="bait"}));
+        list("rods","rod",rodData,(id,item)=>item.samShop && {desc:`${ShuFishing.roles[id] || "餌釣り用の竿"} · 力${item.power}・制御${item.control}`,
+          stock:s.rodCopies[id] || Number(s.ownedRods.includes(id)),equipped:s.selectedRod===id});
+        list("hooks","hook",ShuTackle.hooks,(id,item)=>({desc:item.role+" · 消耗なし",stock:Number(s.ownedHooks.includes(id)),
+          equipped:s.selectedHook===id && ShuFishing.rodMethod(s.selectedRod)==="bait"}));
+        list("lures","lure",lureData,(id,item)=>({desc:item.desc+" 繰り返し使える。",unique:false,stock:s.lures[id]||0,
+          equipped:s.selectedLure===id && ShuFishing.rodMethod(s.selectedRod)==="lure"}));
+        list("hands","hand",handEquipmentData,(id,item)=>({desc:"危険魚の棘を防ぐ · 保護力 "+item.protection,
+          stock:Number(s.ownedHands.includes(id)),equipped:s.equipment.hands===id}));
+        list("feet","feet",{trailBoots},id=>({desc:"方向キーを押し続けると、いつもの2倍の速さで歩ける",
+          stock:Number(s.ownedTrailBoots),equipped:s.equipment.feet===id}));
+        list("dogTreats","dog",dogCareData,(id,item)=>item.samShop && item.type==="treat" &&
+          {desc:item.desc+" 好感度＋"+item.affection,unique:false,stock:s.dogTreats[id]||0});
+        list("dogToys","dog",dogCareData,(id,item)=>item.samShop && item.type==="toy" &&
+          {desc:item.desc,stock:Number(s.ownedDogToys.includes(id))});
+        const transactions={bait:buySamBait,rod:buySamRod,hook:buySamHook,lure:buySamLure,hand:buySamHand,feet:buyTrailBoots,dog:buySamDogGood};
+        ShuJournalShop.render($("#store"),{state:s,save,items:products,money:s.money,buy:(item,count)=>transactions[item.type](item.id,count)});
+      }
+      function buySamLure(id, count = 1) {
+        const item = lureData[id];
+        if (!item?.price || !validSamQuantity(count)) return false;
+        const price=item.price*count;
+        if (!Number.isFinite(s.money) || s.money<price) {
+          setSamShopDialogue(`「${item.name}は${price}円じゃ。もう少し貯めておいで」`);
+          return false;
         }
-        setSamShopTab(samShopTab);
-        ShuCompactUI.sam($("#store"),{
-          money:s.money,categories:samCategories,tab:samShopTab,selected:samShopCategories,
-          select:(tab,id)=>{setSamShopTab(tab);setSamShopCategory(id);},art:compactItemArt,
-          describe:describeSamShopItem,
-          greet:()=>setSamShopDialogue("「いらっしゃい。釣具は未来を引き寄せるんじゃよ」"),
-        });
-      }
-      function renderSamDogGoods() {
-        const holder = $("#samDogGoods");
-        if (!holder) return;
-        const markup = (type) => Object.entries(dogCareData)
-          .filter(([, item]) => item.samShop && item.type === type)
-          .map(([id, item]) => {
-            const toy = item.type === "toy";
-            const owned = toy && s.ownedDogToys.includes(id);
-            const stock = toy
-              ? owned ? "✓ 購入済み" : "何度でも遊べる"
-              : `所持 ×${s.dogTreats[id] || 0}`;
-            return `<button data-buy-dog-good="${id}" class="${owned ? "owned" : ""}" ${owned ? "disabled" : ""}>` +
-              `<span class="shop-item-art">${item.icon}</span><span><b>${item.name}</b><small>${item.desc}</small></span>` +
-              `<strong><em>${item.price}円</em><small data-sam-stock>${stock}</small></strong></button>`;
-          }).join("");
-        holder.innerHTML = [["dogTreats", "treat", "犬のおやつ"], ["dogToys", "toy", "犬のおもちゃ"]].map(([id, type, title]) =>
-          `<section class="shop-category" id="samCategory-${id}" data-sam-category-panel="${id}" hidden><div class="shop-category-heading"><b>${title}</b><small>${type === "toy" ? "何度でも遊べる" : "一匹につき一日一個"}</small></div><div class="grid shop-goods">${markup(type)}</div></section>`).join("");
-        document.querySelectorAll("[data-buy-dog-good]").forEach((button) =>
-          button.onclick = () => buySamDogGood(button.dataset.buyDogGood),
-        );
-      }
-      function setSamShopTab(tab = "tackle") {
-        samShopTab = ["tackle", "goods"].includes(tab) ? tab : "tackle";
-        document.querySelectorAll("[data-sam-shop-tab]").forEach((button) => {
-          const active = button.dataset.samShopTab === samShopTab;
-          button.classList.toggle("active", active);
-          button.setAttribute("aria-selected", String(active));
-        });
-        document.querySelectorAll("[data-sam-shop-panel]").forEach((panel) => {
-          const active = panel.dataset.samShopPanel === samShopTab;
-          panel.classList.toggle("active", active);
-          panel.hidden = !active;
-        });
-        setSamShopCategory(samShopCategories[samShopTab]);
-      }
-      function setSamShopDialogue(message) {
-        ShuCompactUI.toast($("#store"),message);
-        setDialogue($("#shopDialogue"),message,true);
-      }
-      function setSamBaitPurchaseCount(value) {
-        const parsed = Math.trunc(Number(value));
-        const next = Number.isFinite(parsed)
-          ? Math.max(1, Math.min(100, parsed))
-          : 1;
-        if (next === samBaitPurchaseCount) return false;
-        samBaitPurchaseCount = next;
-        const purchase = ShuCompactUI.samPurchaseSelection();
-        renderSamShop();
-        ShuCompactUI.resumeSamPurchase(purchase);
-        vibrate(10);
+        s.money-=price;
+        s.lures[id]=(s.lures[id]||0)+count;
+        if (!(s.lures[s.selectedLure]>0)) s.selectedLure=id;
+        renderSamShop();render();save();
+        setSamShopDialogue(`「${item.name}を${count}個、${price}円じゃ。魚が食いついたらAを押し直して合わせるんじゃ」`);
         return true;
       }
-      function buySamBait(id) {
+      function validSamQuantity(count) {
+        return Number.isInteger(count) && count>=1 && count<=100;
+      }
+      function setSamShopDialogue(message) {
+        setDialogue($("#shopDialogue"),message,true);
+      }
+      function buySamBait(id, purchaseCount = 1) {
         const item = baitData[id];
-        if (!item) return false;
-        const purchaseCount = samBaitPurchaseCount;
+        if (!item?.price || !validSamQuantity(purchaseCount)) return false;
         const totalAmount = item.amount * purchaseCount;
         const totalPrice = item.price * purchaseCount;
-        if (s.money < totalPrice) {
+        if (!Number.isFinite(s.money) || s.money < totalPrice) {
           setSamShopDialogue(
             `「${item.name}${purchaseCount}セットは${totalPrice}円じゃ。今は少し足りんようじゃな」`,
           );
@@ -17793,7 +17575,6 @@
         setSamShopDialogue(
           `「${item.name}を${purchaseCount}セット、${totalAmount}個じゃ。${totalPrice}円で、所持は${s.baits[id]}個になったぞ」`,
         );
-        markPurchaseButton(document.querySelector(`[data-buy-bait="${id}"]`));
         save();
         return true;
       }
@@ -17815,7 +17596,6 @@
         renderSamShop();
         render();
         setSamShopDialogue(`「${hook.name}を買ったぞ。道具袋や釣る前の仕掛け変更で選べる。何度でも使っておくれ」`);
-        markPurchaseButton(document.querySelector(`[data-buy-hook="${id}"]`));
         save();
         return true;
       }
@@ -17840,7 +17620,6 @@
         render();
         renderSamShop();
         setSamShopDialogue(`「${item.name}は購入済みじゃ。そのまま装備しておいたぞ」`);
-        markPurchaseButton(document.querySelector(`[data-buy-rod="${id}"]`));
         save();
         return true;
       }
@@ -17855,7 +17634,6 @@
         equipFootwear("trailBoots");
         renderSamShop();
         setSamShopDialogue("「さっそく履いてみたな。方向キーを押し続けてごらん！」");
-        markPurchaseButton(document.querySelector("[data-buy-feet]"));
         return true;
       }
       function buySamHand(id) {
@@ -17873,33 +17651,33 @@
         }
         renderSamShop();
         setSamShopDialogue(`「${item.name}は購入済みじゃ。危険魚の棘から手を守ってくれるぞ」`);
-        markPurchaseButton(document.querySelector(`[data-buy-hand="${id}"]`));
         return true;
       }
-      function buySamDogGood(id) {
+      function buySamDogGood(id, count = 1) {
         const item = dogCareData[id];
-        if (!item?.samShop || !Number.isFinite(item.price)) return false;
+        if (!item?.samShop || !Number.isFinite(item.price) || !validSamQuantity(count)) return false;
         const toy = item.type === "toy";
+        if (toy && count!==1) return false;
+        const price=item.price*count;
         if (toy && s.ownedDogToys.includes(id)) {
           setSamShopDialogue(`「${item.name}はもう持っておる。毎日ワンコずと遊んでやるんじゃぞ」`);
           renderSamShop();
           return false;
         }
-        if (s.money < item.price) {
-          setSamShopDialogue(`「${item.name}は${item.price}円じゃ。今は少し足りんようじゃな」`);
-          log(`${item.name}は${item.price}円。今はお金が足りない。`);
+        if (!Number.isFinite(s.money) || s.money < price) {
+          setSamShopDialogue(`「${item.name}は${price}円じゃ。今は少し足りんようじゃな」`);
+          log(`${item.name}は${price}円。今はお金が足りない。`);
           return false;
         }
-        s.money -= item.price;
+        s.money -= price;
         if (toy) s.ownedDogToys.push(id);
-        else s.dogTreats[id] = (s.dogTreats[id] || 0) + 1;
-        log(`${item.name}を買った。犬と遊ぶメニューで使える。`);
+        else s.dogTreats[id] = (s.dogTreats[id] || 0) + count;
+        log(`${item.name}を${count}個買った。犬と遊ぶメニューで使える。`);
         render();
         renderSamShop();
         setSamShopDialogue(toy
           ? `「${item.name}は丈夫じゃから、ワンコずみんなと毎日遊べるぞ」`
-          : `「${item.name}を一つじゃ。好きな子へあげておいで」`);
-        markPurchaseButton(document.querySelector(`[data-buy-dog-good="${id}"]`));
+          : `「${item.name}を${count}個じゃ。好きな子へあげておいで」`);
         save();
         return true;
       }
@@ -20862,6 +20640,20 @@
         renderDogCare();
         return true;
       }
+      function dogItemUnavailable(dogId, id) {
+        const item = dogCareData[id];
+        if (!dogProfileData[dogId] || !item) return "相棒不在";
+        if (dogCareIsBusy()) return "お世話中";
+        if (item.type === "treat") {
+          if (!(s.dogTreats[id] > 0)) return "未所持";
+          if (dogTreatGivenToday(dogId)) return "今日は済み";
+          if (s.dogAffinity[dogId] >= ShuPetLife.DOG_MAX) return "好感度満タン";
+        } else {
+          if (!s.ownedDogToys.includes(id)) return "未所持";
+          if (dogPlayedToday(dogId)) return "今日は済み";
+        }
+        return "";
+      }
       function renderDogCare() {
         const dogId = dogProfileData[dogCareSelectedId]
           ? dogCareSelectedId
@@ -20902,7 +20694,7 @@
               : item.samShop ? "サムの店"
               : item.crafted ? "手作り" : "星みくじ限定";
             const status = treated ? "今日はおやつ済み" : `×${count}`;
-            return `<button class="dog-care-card ${treated ? "played" : ""}" data-give-dog-treat="${id}" ${busy || treated || count < 1 || affinity >= ShuPetLife.DOG_MAX ? "disabled" : ""}>` +
+            return `<button class="dog-care-card ${treated ? "played" : ""}" data-give-dog-treat="${id}" ${dogItemUnavailable(dogId,id) ? "disabled" : ""}>` +
               `<i>${item.icon}</i><span><b>${item.name}</b><small>${source}／好感度＋${item.affection}</small></span><strong>${status}</strong></button>`;
           }).join("");
         const playedToday = dogPlayedToday(dogId);
@@ -20917,7 +20709,7 @@
               : played ? "今日は遊んだ"
               : playedToday ? "今日は別のおもちゃ" : item.action;
             const bonus = item.motion === "catch" ? "／2成功＋2・全成功＋4" : "";
-            return `<button class="dog-care-card ${playedToday ? "played" : ""}" data-play-dog-toy="${id}" ${busy || !owned || playedToday ? "disabled" : ""}>` +
+            return `<button class="dog-care-card ${playedToday ? "played" : ""}" data-play-dog-toy="${id}" ${dogItemUnavailable(dogId,id) ? "disabled" : ""}>` +
               `<i>${item.icon}</i><span><b>${item.name}</b><small>${source}／好感度＋${item.affection}／芸＋10${bonus}</small></span><strong>${status}</strong></button>`;
           }).join("");
         $("#dogCarePet").disabled = busy;
@@ -21146,14 +20938,25 @@
         if(d.rodDuplicate)return rodDisplayMarkup("starGazer");
         return "";
       }
+      function releaseBagLayout() {
+        globalThis.ShuJournalEquipment?.releaseBag($("#inventory"));
+        ShuCompactUI.release($("#inventory"));
+      }
       function renderCompactInventory() {
+        globalThis.ShuJournalEquipment?.releaseBag($("#inventory"));
         ShuCompactUI.inventory($("#inventory"),{money:s.money,art:compactItemArt,lureOnly:ShuFishing.rodMethod(s.selectedRod)==="lure",methodDescription:button => {
           const id = button.dataset.pickLure;
           return id ? `${lureData[id].shortName} ×${s.lures[id] || 0} · ${lureData[id].desc}` : "所持している餌とハリを選んで投げる。";
         }});
+        globalThis.ShuJournalEquipment?.decorateBag($("#inventory"), {
+          selectedRod: s.selectedRod, hands: s.equipment.hands, feet: s.equipment.feet,
+          rod: id => ShuFishing.rod(s,id,rodData),
+          dogName: dogProfileData[s.dog] ? dogName() : "",
+          isFavorite: (type,id) => globalThis.ShuJournalShop?.isFavorite?.(s,type,id),
+        });
       }
       function renderEquipment() {
-        ShuCompactUI.release($("#inventory"));
+        releaseBagLayout();
         const handName = s.equipment.hands
           ? handEquipmentData[s.equipment.hands]?.name
           : "素手";
@@ -21202,10 +21005,6 @@
         { id: "collection", label: "コレクション", icon: ItemObjectArt.get("tideCoin"), title: "収集品・トロフィー", hint: "星みくじで見つけた品と、大会で獲得したトロフィー。" },
         { id: "offerings", label: "奉納品", icon: ItemArt.get("offeringDaikon"), title: "星みくじの奉納品", hint: "星占い神社で供える品。食べ物とは別に保管している。" },
       ];
-      const samCategories = {
-        tackle: [{id:"bait",label:"餌"},{id:"hooks",label:"ハリ"},{id:"rods",label:"釣り竿"},{id:"lures",label:"ルアー"}],
-        goods: [{id:"hands",label:"手装備"},{id:"feet",label:"靴",icon:trailBoots.icon},{id:"dogTreats",label:"犬のおやつ"},{id:"dogToys",label:"犬のおもちゃ"}],
-      };
       function renderItemCategories(holder, categories, selected, counts, scope, select, countLabel = "販売") {
         holder.innerHTML = categories.map(({id, label, icon = ""}) => {
           const count = counts?.[id];
@@ -21235,19 +21034,7 @@
         $("#inventoryCategoryTitle").textContent = current.title;
         $("#inventoryCategoryHint").textContent = current.hint;
         $(".inventory-category-content").scrollTop = 0;
-      }
-      function setSamShopCategory(category) {
-        const categories = samCategories[samShopTab];
-        const selected = categories.some(item => item.id === category) ? category : categories[0].id;
-        samShopCategories[samShopTab] = selected;
-        const window = $(samShopTab === "tackle" ? "#samTackleWindow" : "#samGoodsWindow");
-        window.querySelectorAll("[data-sam-category]").forEach(button => {
-          const active = button.dataset.samCategory === selected;
-          button.classList.toggle("active", active);
-          button.setAttribute("aria-pressed", String(active));
-        });
-        window.querySelectorAll("[data-sam-category-panel]").forEach(panel => panel.hidden = panel.dataset.samCategoryPanel !== selected);
-        ShuCompactUI.samCategory($("#store"),samShopTab,selected);
+        globalThis.ShuJournalEquipment?.bagLocation($("#inventory"));
       }
       function setLocationCategory(category) {
         const holder = $("#locationGoods"), panels = [...holder.querySelectorAll("[data-location-category-panel]")];
@@ -21261,7 +21048,7 @@
         });
       }
       function renderInventory() {
-        ShuCompactUI.release($("#inventory"));compactInventoryRendering=true;
+        releaseBagLayout();compactInventoryRendering=true;
         const hpPercent = Math.max(0, Math.min(100, s.hp / s.maxHp * 100));
         $("#inventoryHpText").textContent = `${s.hp} / ${s.maxHp}`;
         $("#inventoryHpFill").style.width = `${hpPercent}%`;
@@ -21289,13 +21076,17 @@
               `${action}</div></div>`;
           })
           .join("");
+        const bagCareAction = (id, label) => {
+          const reason = dogItemUnavailable(s.dog,id);
+          return `<button class="inventory-use" data-bag-care="${id}" ${reason ? "disabled" : ""}>${reason || label}</button>`;
+        };
         const dogTreatMarkup = Object.entries(dogCareData)
           .filter(([, item]) => item.type === "treat")
           .map(([id, item]) => {
             const source = item.crafted ? "手作り" : item.foraged ? "採集" : "犬のおやつ";
-            return `<div class="inventory-card"><i>${item.icon}</i>` +
+            return `<div class="inventory-card" data-bag-dog-item="${id}"><i>${item.icon}</i>` +
             `<span><b>${item.name}</b><br><small>${source}／好感度＋${item.affection}</small></span>` +
-            `<strong>×${s.dogTreats[id] || 0}</strong></div>`;
+            `<div class="inventory-card-actions"><strong>×${s.dogTreats[id] || 0}</strong>${bagCareAction(id,"あげる")}</div></div>`;
           })
           .join("");
         const cookingMaterialMarkup = Object.entries(cookingIngredientData)
@@ -21323,10 +21114,10 @@
           }).join("");
         const ownedDogToyMarkup = Object.entries(dogCareData)
           .filter(([id, item]) => item.type === "toy" && s.ownedDogToys.includes(id))
-          .map(([, item]) =>
-            `<div class="inventory-card"><i>${item.icon}</i>` +
+          .map(([id, item]) =>
+            `<div class="inventory-card" data-bag-dog-item="${id}"><i>${item.icon}</i>` +
             `<span><b>${item.name}</b><br><small>犬のおもちゃ／犬ごとに毎日1回</small></span>` +
-            `<strong>所持</strong></div>`)
+            `<div class="inventory-card-actions"><strong>所持</strong>${bagCareAction(id,"遊ぶ")}</div></div>`)
           .join("") || `<div class="inventory-card inventory-empty"><i>${ItemObjectArt.get("rubberBall")}</i><span><b>犬のおもちゃはまだない</b><br><small>サムの店や星みくじで手に入る。</small></span></div>`;
         const storedLureMarkup = Object.entries(lureData)
           .filter(([id]) => !usableLureIds.includes(id))
@@ -21362,6 +21153,7 @@
         };
         $("#inventoryItems").innerHTML = Object.entries(groups).map(([id, markup]) =>
           `<section id="inventoryCategory-${id}" class="inventory-card-grid" data-inventory-category-panel="${id}" aria-labelledby="inventoryCategoryTitle" hidden>${markup}</section>`).join("");
+        globalThis.ShuJournalEquipment?.sortFood($("#inventoryCategory-food"));
         const ownedTypes = (table, storage, predicate = () => true) => Object.entries(table)
           .filter(([id, item]) => predicate(item) && (storage[id] || 0) > 0).length;
         const counts = {
@@ -21374,6 +21166,16 @@
         };
         renderItemCategories($("#inventoryCategories"), inventoryCategories, inventoryCategory, counts, "inventory", setInventoryCategory, "所持");
         setInventoryCategory(inventoryCategory);
+        $("#inventory").querySelectorAll("[data-bag-care]").forEach(button => {
+          button.onclick = () => {
+            const id = button.dataset.bagCare;
+            if (dogItemUnavailable(s.dog,id)) return;
+            close();
+            openDogCare(s.dog);
+            const selector = dogCareData[id].type === "treat" ? "data-give-dog-treat" : "data-play-dog-toy";
+            $("#dogCare").querySelector(`[${selector}="${id}"]`)?.click();
+          };
+        });
         document.querySelectorAll("[data-use-item]").forEach((button) =>
           button.onclick = () => useFieldItem(button.dataset.useItem),
         );
@@ -21394,6 +21196,7 @@
         document.querySelectorAll("[data-inventory-panel]").forEach((panel) =>
           panel.classList.toggle("active", panel.dataset.inventoryPanel === inventoryTab),
         );
+        globalThis.ShuJournalEquipment?.bagLocation($("#inventory"));
       }
       function openInventory(tab = inventoryTab) {
         if (
@@ -21419,9 +21222,10 @@
           button.onclick = () => setCastTackleCategory(button.dataset.castTackle);
         });
         document.querySelectorAll("[data-cast-tackle-page]").forEach(page => page.hidden = page.dataset.castTacklePage !== category);
+        globalThis.ShuJournalEquipment?.castSetup($("#tackle"));
       }
       function renderTackle() {
-        ShuCompactUI.release($("#inventory"));
+        releaseBagLayout();
         const focused = $("#tackle").contains(document.activeElement) ? document.activeElement : null;
         const focusAttribute = ["data-pick-bait","data-pick-hook","data-pick-rod","data-pick-lure","data-fishing-method","data-fight-mode","data-rod-duplicate"].find(key => focused?.hasAttribute(key));
         const focusValue = focusAttribute ? focused.getAttribute(focusAttribute) : null;
@@ -21440,7 +21244,7 @@
         }).join("");
         const rodMarkup = s.ownedRods.filter(id => rodData[id]).map(id =>
           `<button data-pick-rod="${id}" class="rod-option ${s.selectedRod === id ? "selected" : ""}">` +
-          `${rodDisplayMarkup(id)}<span>${rodData[id].name}${s.rodLevels[id]?` ＋${s.rodLevels[id]}`:""}<small>${ShuFishing.roles[id]} · ${s.rodCopies[id]||1}本</small></span></button>`).join("");
+          `${globalThis.ShuJournalIcons ? '<i class="journal-rod-art">'+ShuJournalIcons.item(id,"rod")+'</i>' : rodDisplayMarkup(id)}<span>${rodData[id].name}${s.rodLevels[id]?` ＋${s.rodLevels[id]}`:""}<small>${ShuFishing.roles[id]} · ${s.rodCopies[id]||1}本</small></span></button>`).join("");
         $("#inventoryBaitOptions").parentElement.hidden = lureOnly;
         $("#inventoryHookOptions").previousElementSibling.hidden = lureOnly;
         $("#inventoryHookOptions").hidden = lureOnly;
@@ -24791,6 +24595,7 @@
         const closingMandy = $("#mandyTalk")?.classList.contains("open");
         if (closingFishGame) stopVillageFishGame();
         const openModals = [...document.querySelectorAll(".modal.open")];
+        if (openModals.includes($("#inventory"))) globalThis.ShuJournalEquipment?.releaseBag($("#inventory"));
         openModals.forEach(modal=>ShuCompactUI.release(modal,false));
         const closingFastTravel = $("#fastTravel").classList.contains("open");
         const closingFieldGuide = $("#fieldGuide").classList.contains("open");
@@ -24851,6 +24656,7 @@
         resumeRegionalScenery();
       }
       function backAction() {
+        if(ShuJournalShop.back($("#store")))return;
         if(ShuCompactUI.hasSheet()){ShuCompactUI.closeSheet();return;}
         if (battle?.phase === "prep" && !document.querySelector(".modal.open"))
           return cancelFishingPreparation();
@@ -25029,7 +24835,7 @@
               <dt>相棒</dt><dd>${e(dogProfileData[memory.dogId]?.name || "記録なし")}</dd></dl>
           </article>`;
         };
-        return `<details class="fishdex-memories"><summary>釣りの思い出<small>初釣果・自己最大</small></summary>
+        return `<details class="fishdex-memories" data-dex-sections="profile catches"><summary>釣りの思い出<small>初釣果・自己最大</small></summary>
           <div class="fishdex-memory-pages">${page("first","はじめての一匹")}${page("best","自己最大の一匹")}</div></details>`;
       }
       function fishdexKnownDetail(f) {
@@ -25062,28 +24868,28 @@
         </div>
         <div class="fishdex-sections">
           ${fishdexMemoriesMarkup(f)}
-          <section class="fishdex-panel wide">
+          <section class="fishdex-panel wide" data-dex-sections="profile">
             <h3>現実の生態</h3>
             <p>${data.ecology}</p>
           </section>
-          <section class="fishdex-panel">
+          <section class="fishdex-panel" data-dex-sections="tackle">
             <h3>この世界で釣れる条件</h3>
             <dl class="fishdex-facts"><dt>場所</dt><dd>${data.locations}</dd><dt>時間</dt><dd>${data.time}</dd></dl>
           </section>
-          <section class="fishdex-panel">
+          <section class="fishdex-panel" data-dex-sections="catches">
             <h3>金の王冠</h3>
             ${fishdexCrownsMarkup(f)}
           </section>
-          <section class="fishdex-panel">
+          <section class="fishdex-panel" data-dex-sections="tackle">
             <h3>基本タックル（おすすめ）</h3>
             <div class="fishdex-chip-row">${rods}${baits}<span class="fishdex-chip">${ShuTackleArt.icon(`hook${recommendedHook[0].toUpperCase()+recommendedHook.slice(1)}`)} ${hookName}</span>${alternativeHooks}</div>
-            <small class="fishdex-tackle-note">魚種の基本サイズ帯は${{small:"小型",medium:"標準",large:"大型"}[band]}。個体の極小〜巨大とは別。ハリ小は大型魚、小魚針は大きな個体が苦手。専用針でも外道は来るので、エサ・深さ・距離も合わせよう。</small>
+            <details class="dex-gear-explainer"><summary>ハリの選び方</summary><p>魚種の基本サイズ帯は${{small:"小型",medium:"標準",large:"大型"}[band]}。個体の極小〜巨大とは別。ハリ小は大型魚、小魚針は大きな個体が苦手。専用針でも外道は来るので、エサ・深さ・距離も合わせよう。</p></details>
           </section>
-          <section class="fishdex-panel">
+          <section class="fishdex-panel" data-dex-sections="catches">
             <h3>自分が使ったタックル</h3>
             ${fishdexTackleHistory(f)}
           </section>
-          <section class="fishdex-panel wide fishdex-shuu-note">
+          <section class="fishdex-panel wide fishdex-shuu-note" data-dex-sections="tackle">
             <h3>${UiExtraArt.get("dogShuu")} ${ShuLakeStory.escape(dogName("shuu"))}の釣りメモ</h3>
             <p>${data.tip}</p>
           </section>
@@ -25158,51 +24964,30 @@
         renderVillageGuideMap();open("fieldGuide");$("#fieldGuideClose").focus({preventScroll:true});return true;
       }
       function renderRecord() {
-        const filteredFish = fish.filter((f) => fishdexFilter === "all" ||
-          fishEncyclopediaData[f.id]?.habitats.includes(fishdexFilter));
-        if (!filteredFish.some((f) => f.id === fishdexSelectedId)) {
-          fishdexSelectedId = filteredFish.find(fishdexIsKnown)?.id ||
-            filteredFish[0]?.id || fish[0].id;
-        }
-        const selected = fish.find((f) => f.id === fishdexSelectedId) || fish[0];
-        $("#fishdexDiscovered").textContent =
-          `${fish.filter(fishdexIsKnown).length} / ${fish.length}`;
-        $("#fishdexCrownTotal").textContent = `${fishdexCrownCount()} / ${fish.length * 2}`;
+        fishdexJournal ||= ShuJournalDex.create($("#record"),{
+          select:id=>{fishdexSelectedId=id;}, setHabitat:id=>{fishdexFilter=id;}, refresh:renderRecord,
+          mark:id=>{
+            const favorites=new Set(Array.isArray(s.fishdexFavorites)?s.fishdexFavorites:[]);
+            if(favorites.has(id))favorites.delete(id);else favorites.add(id);
+            s.fishdexFavorites=[...favorites];save();
+          },
+          crown:()=>UiExtraArt.get("crown"),
+          detail:(id,known)=>{
+            const species=fish.find(f=>f.id===id);
+            return known?fishdexKnownDetail(species):fishdexUnknownDetail(species);
+          },
+          paint:(element,id)=>drawFishAtlasFrame(element,fishAssets[id],fishSwimFrameCounts[id]||8,0,id)
+        });
+        const marked=new Set(Array.isArray(s.fishdexFavorites)?s.fishdexFavorites:[]);
+        const rows=fish.map(f=>{
+          const data=fishEncyclopediaData[f.id],crowns=s.fishCrowns?.[f.id];
+          return {id:f.id,name:f.name,number:data.number,habitats:data.habitats,known:fishdexIsKnown(f),
+            count:Number(s.caught?.[f.id])||0,crowns:Number(!!crowns?.tiny)+Number(!!crowns?.giant),marked:marked.has(f.id)};
+        });
+        $("#fishdexDiscovered").textContent = rows.filter(f=>f.known).length+" / "+rows.length;
+        $("#fishdexCrownTotal").textContent = fishdexCrownCount()+" / "+fish.length*2;
         renderFishdexCollection();
-        document.querySelectorAll("[data-fishdex-filter]").forEach((button) => {
-          button.classList.toggle("active", button.dataset.fishdexFilter === fishdexFilter);
-          button.onclick = () => {
-            fishdexFilter = button.dataset.fishdexFilter;
-            renderRecord();
-          };
-        });
-        $("#book").innerHTML = filteredFish.map((f) => {
-          const known = fishdexIsKnown(f);
-          const crowns = s.fishCrowns?.[f.id] || {};
-          return `<button class="fishdex-entry ${known ? "known" : "unknown"} ${f.id === selected.id ? "selected" : ""}" data-fishdex-id="${f.id}" aria-pressed="${f.id === selected.id}">
-            <span class="fishdex-entry-no">${fishdexNumber(f)}</span>
-            <span class="fishdex-entry-name">${known ? f.name : "？？？？"}</span>
-            <span class="fishdex-entry-meta">${known ? `${s.caught[f.id]}匹` : "未発見"}<i class="fishdex-mini-crown ${crowns.tiny ? "earned" : ""}">♛</i><i class="fishdex-mini-crown ${crowns.giant ? "earned" : ""}">♛</i></span>
-          </button>`;
-        }).join("");
-        document.querySelectorAll("[data-fishdex-id]").forEach((button) => {
-          button.onclick = () => {
-            fishdexSelectedId = button.dataset.fishdexId;
-            renderRecord();
-          };
-        });
-        $("#fishdexDetail").innerHTML = fishdexIsKnown(selected)
-          ? fishdexKnownDetail(selected)
-          : fishdexUnknownDetail(selected);
-        const artwork = $("#fishdexArt");
-        if (artwork)
-          drawFishAtlasFrame(
-            artwork,
-            fishAssets[selected.id],
-            fishSwimFrameCounts[selected.id] || 8,
-            0,
-            selected.id,
-          );
+        fishdexJournal.render(rows,fishdexFilter,fishdexSelectedId);
         $("#log").innerHTML =
           s.log.map((x) => `<div class="item">${ShuLakeStory.escape(x)}</div>`).join("") ||
           "まだ記録はない。";
@@ -25267,7 +25052,7 @@
         clock: () => gameClockAt(sceneGameMinutes()),
       });
       petUi = ShuPetUI.create({state:s,initialFish:[loadedSaveSlot.data?.petLife?.fish,loadedSaveSlot.data?.petLife?.boarded].flatMap(rows=>Array.isArray(rows)?rows:[]),identityStorageKey:saveSlots.keyFor(activeSaveSlot),catalog:petCatalog,get dogs(){return dogIds.map(id=>({id,name:dogName(id)}));},playerName:()=>s.playerName,
-        parent:$("#world"),day:()=>gameClockAt(s.gameMinutes).dayIndex,open,close,
+        parent:$("#world"),day:()=>gameClockAt(s.gameMinutes).dayIndex,clockLabel:()=>gameClockLabel(s.gameMinutes),open,close,
         canOpen:()=>!battle&&!playerHomeState.transitioning&&!$("#catchCard").classList.contains("show")&&!s.tournament?.pending&&s.tournament?.phase!=="result",
         persist:save,refreshHud:render,changed:()=>{const saved=save();render();return saved;},paintRivals:paintRivalGuide,paintVillagers:paintTournamentPortraits,drawContestDog,pose:aquariumFishPose,
         presentationChanged:()=>{eventCeremonies?.sync();syncSceneSound();},
@@ -25778,27 +25563,6 @@
       document
         .querySelectorAll("[data-close]")
         .forEach((b) => (b.onclick = close));
-      document.querySelectorAll("[data-sam-shop-tab]").forEach((button) =>
-        button.onclick = () => setSamShopTab(button.dataset.samShopTab),
-      );
-      document.querySelectorAll("[data-bait-count-step]").forEach((button) =>
-        button.onclick = () => setSamBaitPurchaseCount(
-          samBaitPurchaseCount + Number(button.dataset.baitCountStep),
-        ),
-      );
-      document.querySelectorAll("[data-bait-count]").forEach((button) =>
-        button.onclick = () => setSamBaitPurchaseCount(button.dataset.baitCount),
-      );
-      document.querySelectorAll("[data-buy-bait]").forEach((button) =>
-        button.onclick = () => buySamBait(button.dataset.buyBait),
-      );
-      document.querySelectorAll("[data-buy-rod]").forEach((button) =>
-        button.onclick = () => buySamRod(button.dataset.buyRod),
-      );
-      document.querySelector("[data-buy-feet]").onclick = buyTrailBoots;
-      document.querySelectorAll("[data-buy-hand]").forEach((button) =>
-        button.onclick = () => buySamHand(button.dataset.buyHand),
-      );
       document.querySelectorAll("[data-buy-vehicle]").forEach((button) =>
         button.onclick = () => buyVehicle(button.dataset.buyVehicle),
       );
@@ -25960,7 +25724,7 @@
       setInterval(advancePetSceneFrame, 60);
       setInterval(advanceDogCareScene, 60);
       if (new URLSearchParams(location.search).get("villageReference") !== "1" && "serviceWorker" in navigator)
-        navigator.serviceWorker.register("./sw.js?v=252-116").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=252-117").catch(() => {});
 
       worldLife=ShuWorldLife.create({map:$('#map'),state:()=>s,environment:gameSceneryEnvironment,
         visible:()=>!villageSaveSuspended&&!document.hidden&&!playerHomeIsActive()&&!battle&&!document.querySelector('.modal.open')&&$('#game').classList.contains('active'),walkable:isWalkableWorld});

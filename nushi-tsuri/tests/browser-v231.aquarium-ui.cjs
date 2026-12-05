@@ -15,11 +15,20 @@ module.exports=async function aquariumUI(url,mobile=false,options={}){
   const directory=path.join(__dirname,'browser-evidence-v231');fs.mkdirSync(directory,{recursive:true});
   const shot=async screen=>{const name=(mobile?'touch':'pc')+'-'+viewport.width+'x'+viewport.height+'-'+screen+'.png';await page.screenshot({path:path.join(directory,name)});await artFits();console.log('V231_UI_IMAGE '+name);};
   const snapshot=()=>page.evaluate(()=>({money:s.money,time:s.gameMinutes,food:s.petLife.food,fish:s.petLife.fish,caught:s.caught,records:s.sizeRecords}));
+  async function openBagAquarium(){
+   await press('#menu');
+   await press('[data-field-menu-target="items"]');
+   const link=page.locator('#inventory.open #openPetAquarium');
+   assert.ok(await link.isVisible(),'the open bag exposes the portable tank');
+   await press('#openPetAquarium');
+   await page.locator('#petLifeModal.open .pet-aquarium-view').waitFor();
+  }
   async function openShopAquarium(){
    // Production migrates the historical watermill save to a safe home arrival.
    // Walk the shipped village geometry instead of relying on obsolete (199,36).
    const predicate='(x,y,d)=>{const old=[s.x,s.y,s.direction];s.x=x;s.y=y;s.direction=d;const ok=nearbyWorldLandmark(x,y,d)?.id==="watermill"&&!activeLandingDock()&&!nearbyRival()&&!nearbyTournamentNpc();[s.x,s.y,s.direction]=old;return ok;}';
-   const route=await page.evaluate(require('./browser-reference-village-evidence.cjs').planVillageRoute,predicate);
+   const routeOptions=await page.evaluate(()=>{const {x,y}=worldLandmarks.find(place=>place.id==='watermill');return {destination:{x,y},fineFooting:ShuVillageReference.enabled};});
+   const route=await page.evaluate(require('./browser-reference-village-evidence.cjs').planVillageRoute,{predicate,...routeOptions});
    await page.evaluate(()=>{if(window.__aquariumMoveCount===undefined){window.__aquariumMoveCount=0;document.addEventListener('pointerdown',e=>{if(e.target.closest('[data-move]'))window.__aquariumMoveCount++;},true);}});
    const ready=()=>page.waitForFunction(()=>!forageDiscoveryInProgress,null,{timeout:8000});
    for(const d of route){
@@ -28,7 +37,7 @@ module.exports=async function aquariumUI(url,mobile=false,options={}){
     await ready();
     const before=await page.evaluate(()=>({events:window.__aquariumMoveCount,forage:forageDiscoveryInProgress,rescue:rescueInProgress,home:playerHomeIsActive(),transition:playerHomeState.transitioning,battle:!!battle,modals:document.querySelectorAll('.modal.open').length}));
     assert.ok(!before.forage&&!before.rescue&&!before.home&&!before.transition&&!before.battle&&!before.modals,'aquarium approach ready '+JSON.stringify(before));
-    const expected=await page.evaluate(d=>ShuWorldLife.moveTarget(s.x,s.y,d,4,isWalkableWorld),d);
+    const expected=await page.evaluate(d=>ShuWorldLife.moveTarget(s.x,s.y,d,4,isWalkableWorld,s.mapRegion==="village"&&ShuVillageReference.enabled),d);
     await press('[data-move="'+d+'"]');
     const actual=await page.evaluate(()=>({x:s.x,y:s.y}));
     assert.equal(await page.evaluate(()=>window.__aquariumMoveCount),before.events+1,'one pointerdown per aquarium approach tap');
@@ -53,6 +62,7 @@ module.exports=async function aquariumUI(url,mobile=false,options={}){
    return layout;
   }
   await page.goto(url,{waitUntil:'load'});await require('./browser-start-adventure.cjs')(page,mobile);if(await page.locator('#lakeIntroSkip').isVisible())await press('#lakeIntroSkip');await openShopAquarium();
+  await fit();await press('#petLifeModal [data-pet-action="close"]');await openBagAquarium();
   await page.waitForFunction(()=>[...document.querySelectorAll('[data-pet-card-art="pet-28"] canvas')].some(c=>{const a=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<a.length;i+=4)if(a[i]>100)n++;return n>3000;}));
   const overview=await fit();assert.equal(await page.locator('.pet-fish-roster canvas').count(),4);assert.equal(await page.locator('.pet-stats').count(),0);assert.equal(await page.locator('#petFishSelect,#petMoveTank').count(),0);await shot('overview');
   const before=await snapshot();await press('[data-pet-action="records"]');assert.match(await page.locator('.pet-stats').innerText(),/生まれた体長.*14\.00cm.*成長.*10\.00cm/s);
@@ -69,7 +79,7 @@ module.exports=async function aquariumUI(url,mobile=false,options={}){
   await press('[data-pet-action="rehome"]');assert.match(await page.locator('.pet-rehome').innerText(),/マダイ #32/);await press('[data-pet-action="rehome-cancel"]');assert.deepEqual(await snapshot(),beforeMove);
   await press('[data-pet-move-target="4"]');await press('[data-pet-action="move"]');assert.equal(await page.evaluate(()=>s.petLife.selectedTank),4);
   const moved=await snapshot();assert.deepEqual(moved.fish,beforeMove.fish.map(f=>f.uid==='pet-32'?{...f,tank:4}:f));assert.equal(moved.money,beforeMove.money);assert.equal(await page.locator('[data-pet-action="feed"]').isDisabled(),true);await fit();
-  const saved=await snapshot();await page.reload({waitUntil:'load'});await require('./browser-start-adventure.cjs')(page,mobile);await openShopAquarium();assert.deepEqual(await snapshot(),saved);assert.equal(await page.evaluate(()=>s.petLife.selectedTank),4);await fit();
+  const saved=await snapshot();await page.reload({waitUntil:'load'});await require('./browser-start-adventure.cjs')(page,mobile);await openBagAquarium();assert.deepEqual(await snapshot(),saved);assert.equal(await page.evaluate(()=>s.petLife.selectedTank),4);await fit();
   const eggs=await page.evaluate(()=>s.petLife.eggs);await press('[data-pet-action="tanks"]');
   assert.match(await page.locator('[data-pet-tank="3"]').innerText(),/淡水.*卵1/s);assert.match(await page.locator('[data-pet-tank="5"]').innerText(),/海水.*卵1/s);await shot('egg-cards');
   for(const [tank,water,label] of [[3,'淡水','fresh'],[5,'海水','salt']]){

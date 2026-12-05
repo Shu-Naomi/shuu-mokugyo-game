@@ -58,12 +58,16 @@ test('Sam shelves preserve bulk bait prices, reusable lures, unique toys and equ
  const app=boot({...seed(),money:100000}),w=app.window;
  try{
   w.eval('renderSamShop();open("store")');const before=resources(w);
-  click(w,'[data-sam-category="rods"]');assert.equal(w.document.querySelector('#samCategory-bait').hidden,true);assert.deepEqual(resources(w),before);
-  click(w,'[data-sam-category="bait"]');w.setSamBaitPurchaseCount(5);click(w,'[data-buy-bait="worm"]');assert.equal(read(w,'s.baits.worm'),22);assert.equal(read(w,'s.money'),99400);
-  click(w,'[data-sam-category="lures"]');click(w,'[data-buy-lure="silverSpoon"]');assert.equal(read(w,'s.lures.silverSpoon'),1);assert.equal(read(w,'s.money'),98800);
-  click(w,'[data-sam-shop-tab="goods"]');click(w,'[data-sam-category="dogTreats"]');click(w,'[data-buy-dog-good="samBiscuit"]');assert.equal(read(w,'s.dogTreats.samBiscuit'),1);
-  click(w,'[data-sam-category="dogToys"]');click(w,'[data-buy-dog-good="rubberBall"]');const toyMoney=read(w,'s.money');click(w,'[data-buy-dog-good="rubberBall"]');assert.equal(read(w,'s.money'),toyMoney);assert.deepEqual(read(w,'s.ownedDogToys'),['rubberBall']);
-  click(w,'[data-sam-category="hands"]');click(w,'[data-buy-hand="gloves"]');assert.equal(read(w,'s.money'),96400);w.close();w.openInventory('equipment');click(w,'[data-equip-hand="gloves"]');assert.equal(read(w,'s.equipment.hands'),'gloves');
+  const category=id=>click(w,`[data-journal-category="${id}"]`),group=id=>click(w,`[data-journal-group="${id}"]`);
+  const purchase=id=>{click(w,`[data-journal-item="${id}"]`);click(w,'[data-journal-buy]');};
+  category('tackle');group('rods');assert.equal(w.document.querySelector('[data-journal-item="worm"]'),null);assert.deepEqual(resources(w),before);
+  category('bait');click(w,'[data-journal-item="worm"]');click(w,'[data-journal-preset="5"]');click(w,'[data-journal-buy]');
+  assert.equal(read(w,'s.baits.worm'),22);assert.equal(read(w,'s.money'),99400);
+  category('tackle');group('lures');purchase('silverSpoon');assert.equal(read(w,'s.lures.silverSpoon'),1);assert.equal(read(w,'s.money'),98800);
+  category('dog');group('dogTreats');purchase('samBiscuit');assert.equal(read(w,'s.dogTreats.samBiscuit'),1);
+  group('dogToys');purchase('rubberBall');const toyMoney=read(w,'s.money');assert.ok(w.document.querySelector('[data-journal-buy]').disabled);
+  w.document.querySelector('[data-journal-buy]').click();assert.equal(read(w,'s.money'),toyMoney);assert.deepEqual(read(w,'s.ownedDogToys'),['rubberBall']);
+  category('wear');group('hands');purchase('gloves');assert.equal(read(w,'s.money'),96400);w.close();w.openInventory('equipment');click(w,'[data-equip-hand="gloves"]');assert.equal(read(w,'s.equipment.hands'),'gloves');
   const saved=JSON.parse(w.localStorage.getItem(saveKey));assert.equal(saved.money,96400);assert.deepEqual(saved.ownedDogToys,['rubberBall']);assert.deepEqual(app.errors,[]);
  }finally{app.dispose();}
 });

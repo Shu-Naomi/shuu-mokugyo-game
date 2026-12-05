@@ -1,0 +1,182 @@
+/* The bag retains the game's stock, comparison and action controls. */
+#inventory.journal-bag, #tackle.journal-cast {
+  color:var(--jn-ink,#332d20);
+  background:var(--jn-paper,#efe2c1);
+  border:3px solid #735639;
+  box-shadow:inset 0 0 0 1px #e7cf94,0 3px 0 #3d3427,0 8px 24px #121a16a6;
+}
+#inventory.journal-bag .inventory-shell {
+  background:var(--jn-paper,#efe2c1);
+  box-shadow:none;
+}
+#inventory.journal-bag .compact-window-heading {
+  margin:0; padding:0 6px; min-height:46px;
+  background:var(--jn-green,#264c3d); color:#fff2cb;
+  border-bottom:2px solid var(--jn-brass,#b58c44);
+}
+#inventory.journal-bag .compact-window-heading h2 {
+  flex:1; min-width:0; margin:0!important; font-size:clamp(15px,1.5vw,21px)!important;
+  color:#fff7db!important; line-height:1.15;
+}
+#inventory.journal-bag .compact-wallet {color:#fff1c9;}
+#inventory.journal-bag .journal-meal-status .compact-product-select {border-style:dashed!important;}
+#inventory.journal-bag .compact-unavailable .compact-product-select {background:#e3d7bc!important;color:#61533c!important;}
+#inventory.journal-bag .journal-bag-path {
+  display:block; font:500 clamp(12px,1vw,14px)/1.15 sans-serif; color:#e1d7ae;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+#inventory.journal-bag .inventory-tabs button,
+#inventory.journal-bag #inventoryCategories button,
+#inventory.journal-bag .compact-kind-nav button {
+  display:flex; align-items:center; justify-content:center; gap:5px;
+  padding:2px 4px; min-height:44px; color:var(--jn-ink,#332d20);
+  background:#efe1bd; border:1px solid #a18b5e; border-radius:3px; box-shadow:inset 0 1px #fff5d9;
+  font-size:clamp(12px,1.15vw,15px); line-height:1.2;
+}
+#inventory.journal-bag .inventory-tabs button.active,
+#inventory.journal-bag #inventoryCategories button.active,
+#inventory.journal-bag .compact-kind-nav button[aria-pressed=true],
+#tackle.journal-cast .cast-tackle-nav [aria-pressed=true]{
+  color:#fff4cd;background:var(--jn-green,#264c3d);border-color:#806337;box-shadow:inset 0 -3px var(--jn-brass,#bb984d);
+}
+#inventory.journal-bag .journal-icon, #tackle.journal-cast .journal-icon {
+  display:inline-flex; flex:0 0 25px; align-items:center; justify-content:center; width:25px; height:25px;
+}
+#inventory.journal-bag #inventoryCategories button span {font-size:clamp(12px,1.15vw,15px);white-space:normal}
+#inventory.journal-bag #inventoryCategories button i {display:flex;align-items:center;flex:0 0 23px;height:24px}
+#inventory.journal-bag #inventoryCategories button small{font-size:11px;padding:1px 2px}
+#inventory.journal-bag .compact-product:not([hidden]) {display:flex!important;flex-direction:row!important;align-items:stretch;min-width:0;gap:2px;}
+#inventory.journal-bag .compact-product-select {flex:1;min-width:0;}
+#inventory.journal-bag .compact-product-name {font-size:clamp(13px,1.2vw,16px)!important;}
+#inventory.journal-bag .compact-product-stock {font-size:12px;}
+#inventory.journal-bag .journal-direct {
+  flex:0 0 auto; min-width:48px; min-height:44px; height:44px; margin:0; padding:3px 6px;
+  border-radius:3px; border:1px solid #355e51; background:var(--jn-lake,#387267); color:#fff6de;
+  font-size:13px; font-weight:700; line-height:1.15;
+}
+#inventory.journal-bag .journal-direct:disabled {color:#67583b;background:#dbcda9;border-color:#b3a184}
+#inventory.journal-bag .journal-direct-row .compact-product-actions>.compact-original {display:none!important}
+#inventory.journal-bag .journal-direct-row .compact-product-actions {flex:0 0 66px!important;}
+#inventory.journal-bag .journal-compare {flex:1; min-width:0; font-size:clamp(13px,1.1vw,16px);color:var(--jn-green,#264c3d);font-weight:700;}
+#inventory.journal-bag .journal-compared .compact-selection-description {display:none!important}
+#inventory.journal-bag #inventoryTackleSummary {max-height:none;font-size:13px;color:var(--jn-ink,#332d20);line-height:1.3; white-space:normal;}
+#inventory.journal-bag .compact-selection-panel:has(.journal-compare) {gap:4px}
+#inventory.journal-bag .compact-selection-panel .compact-button,
+#inventory.journal-bag .compact-pager button {min-height:44px}
+#inventory.journal-bag .inventory-vitals {display:flex}
+
+#tackle.journal-cast.open {
+  display:grid; grid-template-columns:auto minmax(0,1fr) auto;
+  grid-template-rows:auto auto minmax(0,1fr) auto; align-content:stretch; gap:0;
+  padding:0!important; overflow:hidden; isolation:isolate;
+}
+#tackle.journal-cast .cast-tackle-heading, #tackle.journal-cast .cast-tackle-body {display:contents}
+#tackle.journal-cast .cast-tackle-heading h2, #tackle.journal-cast .cast-tackle-heading .close,
+#tackle.journal-cast #castTackleSummary {grid-row:1; margin:0; box-sizing:border-box}
+#tackle.journal-cast .cast-tackle-heading h2 {
+  grid-column:1; display:flex; align-items:center; padding:2px 8px;
+  font-size:clamp(15px,1.4vw,21px);color:#ffefd0;background:var(--jn-green,#264c3d);
+}
+#tackle.journal-cast #castTackleSummary {
+  grid-column:2; display:flex;align-items:center;
+  padding:3px 7px;max-height:none;min-height:44px;font-size:clamp(13px,1.15vw,16px);line-height:1.35;
+  background:var(--jn-green,#264c3d);color:#fff5d4;
+}
+#tackle.journal-cast .cast-tackle-heading .close {
+  grid-column:3; align-self:stretch;float:none;position:static;min-height:44px;min-width:62px;
+  border:1px solid #95774b; border-radius:0; background:#765c3d;color:#fff1cc;
+}
+#tackle.journal-cast .cast-tackle-nav {
+  grid-area:2 / 1 / 3 / -1;display:flex;flex-direction:row;gap:4px;min-height:46px;
+  padding:2px 4px;overflow:visible;border:0;border-bottom:1px solid #b79662;
+}
+#tackle.journal-cast .cast-tackle-nav button {
+  flex:1;min-width:0;min-height:44px;margin:0; padding:3px 5px; display:flex;align-items:center;justify-content:center;
+  gap:5px;color:var(--jn-ink,#332d20);background:#e8dab8;border:1px solid #a18959;border-radius:3px;
+  font-size:clamp(13px,1.15vw,16px);outline-offset:-2px;
+}
+#tackle.journal-cast .cast-tackle-nav [aria-pressed=true] {color:#fff5da;background:var(--jn-green,#264c3d);outline:0;box-shadow:inset 0 -3px var(--jn-brass,#b58c44)}
+#tackle.journal-cast .cast-tackle-pages {
+  grid-area:3 / 1 / 4 / -1;display:flex;flex-direction:column;justify-content:space-between;gap:3px;
+  min-height:0; padding:3px 5px; overflow:hidden;
+}
+#tackle.journal-cast [data-cast-tackle-page]:not([hidden]) {
+  display:grid;grid-template-columns:repeat(var(--cast-journal-cols,2),minmax(0,1fr));grid-auto-rows:44px;gap:4px;align-content:start;
+}
+#tackle.journal-cast [data-cast-tackle-page] h3,#tackle.journal-cast [data-cast-tackle-page] p,
+#tackle.journal-cast [data-cast-tackle-page] .rod-duplicates>small,#tackle.journal-cast [data-cast-tackle-page] .rod-duplicates>b,
+#tackle.journal-cast [data-cast-tackle-page] .cast-method-buttons>b,#tackle.journal-cast [data-cast-tackle-page] .cast-fight-buttons>b {display:none}
+#tackle.journal-cast .tackle-options, #tackle.journal-cast #castRodDuplicates,
+#tackle.journal-cast #castTackleMethods, #tackle.journal-cast .cast-method-buttons,
+#tackle.journal-cast #castFightOptions, #tackle.journal-cast .cast-fight-buttons,
+#tackle.journal-cast .rod-duplicates {display:contents;}
+#tackle.journal-cast [data-cast-tackle-page] button {
+  display:flex;align-items:center;gap:6px;min-width:0;min-height:44px;height:44px;
+  padding:2px 5px;margin:0;border:1px solid #ad9769;border-radius:3px;
+  background:#f6ebd0;color:var(--jn-ink,#332d20);text-align:left;font-size:13px;
+}
+#tackle.journal-cast [data-cast-tackle-page] button.selected,
+#tackle.journal-cast [data-cast-tackle-page] button[aria-pressed=true] {
+  background:#fff0bc;border-color:#796330;box-shadow:inset 3px 0 #367269;outline:none;
+}
+#tackle.journal-cast [data-cast-tackle-page] button:disabled {opacity:.68;color:#484537;background:#ded5bf}
+#tackle.journal-cast [data-cast-tackle-page] button>span {flex:1;min-width:0;line-height:1.1;font-size:13px;}
+#tackle.journal-cast [data-cast-tackle-page] button>i {flex-shrink:0;margin:0;}
+#tackle.journal-cast [data-cast-tackle-page] button>i:not(.rod-display-art) svg {width:24px;height:24px;}
+#tackle.journal-cast .rod-display-art {width:26px;height:38px;min-height:0;}
+#tackle.journal-cast [data-cast-tackle-page] button strong {font-size:12px;color:#655734;}
+#tackle.journal-cast [data-cast-tackle-page] button>span small {display:block;font-size:11px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#57533e;}
+#tackle.journal-cast .hook-option span strong {display:inline;color:#645736;font-size:11px}
+#tackle.journal-cast [data-cast-tackle-page] button[hidden], #tackle.journal-cast [hidden] {display:none!important}
+#tackle.journal-cast .journal-cast-pager {display:flex;align-items:center;justify-content:center;gap:10px;flex:0 0 44px;}
+#tackle.journal-cast .journal-cast-pager button, #tackle.journal-cast .cast-tackle-footer button,#tackle.journal-cast .journal-cast-help summary {
+  display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:54px;margin:0;padding:4px 9px;
+  box-sizing:border-box;border:1px solid #90774b;border-radius:3px;color:var(--jn-ink,#332d20);background:#eadbbb;font-size:14px;
+}
+#tackle.journal-cast .journal-cast-pager output {font-weight:700;font-size:14px;}
+#tackle.journal-cast .cast-tackle-footer {
+  position:relative;grid-area:4 / 1 / 5 / -1; padding:2px 5px;align-items:center;gap:5px;min-height:46px;
+  border-top:1px solid #9b8056; background:#ddd0ad;
+}
+#tackle.journal-cast #beginCast {margin-left:auto;background:var(--jn-green,#264c3d);color:#fff5d4;border-color:#685b37;font-weight:700;}
+#tackle.journal-cast .journal-cast-help summary {cursor:pointer;}
+#tackle.journal-cast .journal-cast-help p {position:absolute;bottom:100%;left:3px;right:3px;background:#fff1cc;
+  margin:0;padding:10px;border:2px solid #93784b;color:#393626;box-shadow:0 -3px 8px #292a242a;font-size:14px;line-height:1.5;}
+#tackle.journal-cast button:focus-visible,#inventory.journal-bag button:focus-visible,#tackle.journal-cast summary:focus-visible {outline:2px solid #2e665d;outline-offset:-3px;}
+@media(max-width:760px) {
+  #inventory.journal-bag #inventoryCategories button {gap:1px;padding:2px}
+  #inventory.journal-bag #inventoryCategories button i {flex-basis:17px;width:17px}
+  #inventory.journal-bag #inventoryCategories button i svg {max-width:17px;max-height:19px}
+  #inventory.journal-bag .inventory-vitals {flex-basis:85px;}
+  #inventory.journal-bag .compact-product-stock {font-size:11px;}
+}
+#inventory.journal-bag .compact-product>.journal-direct {
+  display:flex!important;align-items:center;justify-content:center;width:auto!important;
+  max-width:72px;min-width:50px!important;min-height:44px!important;max-height:44px;flex:0 0 auto!important;
+  font-size:0!important;padding:2px 5px!important;
+}
+#inventory.journal-bag .compact-product>.journal-direct>* {display:none!important}
+#inventory.journal-bag .compact-product>.journal-direct::before {display:none!important}
+#inventory.journal-bag .compact-product>.journal-direct::after {
+  display:block!important;content:attr(data-journal-direct)!important;color:inherit;
+  font-size:13px;line-height:1.2;white-space:nowrap;
+}
+#inventory.journal-bag .compact-product>.journal-direct.selected,
+#inventory.journal-bag .compact-product>.journal-direct[aria-pressed=true] {
+  color:#f9ebbd;background:#385b48;
+}
+
+#inventory.journal-bag .journal-bookmark {
+  flex:0 0 auto;background:#b3924d;color:#30251c;border-bottom:2px solid #765d33;
+  padding:1px 3px;font:700 11px/14px sans-serif;
+}
+
+#tackle.journal-cast [data-cast-tackle-page] button > .journal-icon {
+  flex:0 0 25px;
+}
+/* The selected detail strip is positioned against the catalog below its rows. */
+#inventory.journal-bag .compact-sam-list .compact-product-grid,
+#inventory.journal-bag .compact-sam-list .compact-product:not([hidden]) {overflow:visible;}
+#inventory.journal-bag .compact-sam-list .compact-selection-panel {
+  border-top:0;box-shadow:inset 0 1px #b79d70;
+}

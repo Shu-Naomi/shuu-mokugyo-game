@@ -9,6 +9,18 @@ module.exports=async function inventoryDistance(url,mobile=false,options={}){
  const page=await context.newPage(),cdp=mobile?await context.newCDPSession(page):null,errors=[],failed=[],layouts=[];
  page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)failed.push(r.status()+' '+new URL(r.url()).pathname);});
  const press=q=>page.locator(q)[mobile?'tap':'click'](),act=q=>pressProduct(page,q,mobile),value=expression=>page.evaluate(expression),shot=name=>page.screenshot({path:path.join(dir,(mobile?'touch':'pc')+'-'+viewport.width+'x'+viewport.height+'-'+name+'.png')});
+ async function useBagGear(group,selector){
+  const target=page.locator('#inventory '+selector);
+  if(!await target.getAttribute('data-journal-direct'))return act('#inventory '+selector);
+  const tab=page.locator('#inventory [data-compact-group="'+group+'"]');
+  if(await tab.getAttribute('aria-pressed')!=='true')await tab[mobile?'tap':'click']();
+  const panel=page.locator('#inventory [data-compact-group-panel="'+group+'"]');
+  const previous=panel.locator('[data-compact-page="previous"]'),next=panel.locator('[data-compact-page="next"]');
+  while(!await target.isVisible() && await previous.isEnabled())await previous[mobile?'tap':'click']();
+  while(!await target.isVisible() && await next.isEnabled())await next[mobile?'tap':'click']();
+  assert.equal(await target.isVisible(),true,selector+' accessible from its own group');
+  await target[mobile?'tap':'click']();
+ }
  const snapshot=()=>page.evaluate(()=>JSON.parse(JSON.stringify({money:s.money,hp:s.hp,time:s.gameMinutes,items:s.items,baits:s.baits,lures:s.lures,copies:s.rodCopies,levels:s.rodLevels,caught:s.caught,method:s.fishingMethod,mode:s.fightMode,rod:s.selectedRod,hook:s.selectedHook,equipment:s.equipment})));
  async function start(){await require('./browser-start-adventure.cjs')(page,mobile);await page.clock.runFor(240);if(await page.locator('#lakeIntroSkip').isVisible()){await press('#lakeIntroSkip');await page.clock.runFor(240);}await require('./browser-release.cjs').assertRelease(page);}
  async function layout(name){const result=await page.locator('#inventory').evaluate(root=>{
@@ -16,7 +28,10 @@ module.exports=async function inventoryDistance(url,mobile=false,options={}){
   const buttons=[...root.querySelectorAll('button')].filter(n=>n.getClientRects().length&&getComputedStyle(n).display!=='contents');
   return {inside:r.top>=0&&r.bottom<=innerHeight+1,scroll:root.scrollHeight-root.clientHeight,bodyScroll:visible?visible.scrollHeight-visible.clientHeight:0,rows:rows.length,
    buttons:buttons.every(n=>{const b=n.getBoundingClientRect();return b.width>=44&&b.height>=44&&b.left>=r.left&&b.right<=r.right+1&&b.top>=r.top&&b.bottom<=r.bottom+1;}),
-   unblocked:buttons.filter(n=>!n.disabled).every(n=>{const b=n.getBoundingClientRect(),top=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);return n===top||n.contains(top);})};
+   unblocked:buttons.filter(n=>!n.disabled).every(n=>{
+    const b=n.getBoundingClientRect(),x=b.x+b.width/2,y=b.y+b.height/2;
+    return [[x,y],[b.left+2,y],[b.right-2,y],[x,b.top+2],[x,b.bottom-2]].every(([xx,yy])=>n.contains(document.elementFromPoint(xx,yy)));
+   })};
  });assert.ok(result.inside&&result.buttons&&result.unblocked&&result.scroll<=1&&result.bodyScroll<=1,name+' '+JSON.stringify(result));layouts.push({name,...result});await shot(name);}
  let held=false;
  async function hold(wish){if(held===wish)return;held=wish;const b=await page.locator('#pull').boundingBox();if(!b)throw Error('pull button missing');const x=b.x+b.width/2,y=b.y+b.height/2;if(cdp)await cdp.send('Input.dispatchTouchEvent',{type:wish?'touchStart':'touchEnd',touchPoints:wish?[{x,y,id:1}]:[]});else{if(wish)await page.mouse.move(x,y);await page.mouse[wish?'down':'up']();}}
@@ -24,12 +39,37 @@ module.exports=async function inventoryDistance(url,mobile=false,options={}){
   await page.clock.install({time:new Date('2026-10-20T00:00:00Z')});await page.clock.pauseAt('2026-10-20T00:00:01Z');await page.goto(url,{waitUntil:'domcontentloaded',timeout:90000});await start();
   await press('#menu');assert.equal(await page.locator('[data-field-menu-target="tackle"]').count(),0);await press('[data-field-menu-target="items"]');assert.equal(await page.locator('#inventoryCategories button').count(),7);const before=await snapshot();
   for(const id of ['food','ingredients','dogTreats','dogToys','parts','collection','offerings']){await press('[data-inventory-category="'+id+'"]');await layout('bag-'+id);assert.deepEqual(await snapshot(),before);}assert.equal(await page.locator('#inventoryCategory-parts [data-stored-lure="starMinnow"] strong').textContent(),'×3');
-  await press('[data-inventory-category="food"]');const tomato=await revealProduct(page,'#inventory [data-use-item="tomato"]',mobile),product=tomato.locator('xpath=ancestor::article[contains(@class,"compact-product")][1]');await product.locator('[data-compact-info]')[mobile?'tap':'click']();assert.deepEqual(await snapshot(),before);await shot('food-details');await press('[data-compact-sheet-close]');await act('#inventory [data-use-item="tomato"]');assert.equal(await value('s.items.tomato'),1);assert.equal(await value('s.hp'),52);await layout('food-after-use');
+  await press('[data-inventory-category="food"]');
+  const food='#inventory [data-use-item="tomato"]';
+  const journal=await page.locator('#inventory.journal-bag').count();
+  if(journal){
+   const tomato=page.locator(food);
+   assert.equal(await tomato.getAttribute('data-journal-direct'),'食べる');
+   assert.equal(await tomato.isVisible(),true,'stocked food appears on the first page');
+   const detail=tomato.locator('..').locator('.compact-selection-description');
+   assert.match(await detail.innerText(),/体力＋15/);
+   assert.deepEqual(await snapshot(),before);
+   await shot('food-details');await press(food);
+  }else{
+   const tomato=await revealProduct(page,food,mobile),product=tomato.locator('xpath=ancestor::article[contains(@class,"compact-product")][1]');
+   await product.locator('[data-compact-info]')[mobile?'tap':'click']();assert.deepEqual(await snapshot(),before);
+   await shot('food-details');await press('[data-compact-sheet-close]');await act(food);
+  }
+  assert.equal(await value('s.items.tomato'),1);assert.equal(await value('s.hp'),52);await layout('food-after-use');
   await press('[data-inventory-tab="tackle"]');const browsing=await snapshot();for(const id of ['bait','hook','rod','method','fight','copies']){await press('[data-compact-group="'+id+'"]');await layout('tackle-'+id);assert.deepEqual(await snapshot(),browsing);}
+  if(journal){
+   await press('[data-compact-group="rod"]');
+   const rod=page.locator('#inventory [data-pick-rod="starGazer"]');
+   await rod.locator('..').locator('[data-compact-select]')[mobile?'tap':'click']();
+   const compare=rod.locator('..').locator('.journal-compare');
+   assert.equal(await compare.isVisible(),true);assert.match(await compare.innerText(),/パワー.*→.*強度.*操作性/);
+   assert.deepEqual(await snapshot(),browsing);await shot('rod-comparison');
+   await press('[data-compact-group="copies"]');
+  }
   await act('#inventory [data-rod-duplicate="upgrade"]');assert.equal(await value('s.rodCopies.starGazer'),2);assert.equal(await value('s.rodLevels.starGazer'),1);assert.equal(await value('s.money'),browsing.money);
-  await press('[data-compact-group="method"]');assert.match(await page.locator('[data-compact-group-panel="method"]').textContent(),/銀のスプーン ×1/);await act('#inventory [data-pick-lure="silverSpoon"]');assert.equal(await value('s.fishingMethod'),'lure');assert.equal(await value('s.selectedRod'),'lureRod');assert.equal(await value('s.lures.silverSpoon'),1);
-  await act('#inventory [data-fight-mode="nushi"]');await act('#inventory [data-pick-rod="tideMaster"]');await act('#inventory [data-pick-hook="large"]');
-  await press('[data-inventory-tab="equipment"]');await press('[data-compact-group="hands"]');await act('#inventory [data-equip-hand="gloves"]');await layout('hands-equipped');await press('[data-compact-group="vehicles"]');await act('#inventory [data-equip-vehicle="tarai"]');await layout('boat-equipped');
+  await press('[data-compact-group="method"]');assert.match(await page.locator('[data-compact-group-panel="method"]').textContent(),/銀のスプーン ×1/);await useBagGear('method','[data-pick-lure="silverSpoon"]');assert.equal(await value('s.fishingMethod'),'lure');assert.equal(await value('s.selectedRod'),'lureRod');assert.equal(await value('s.lures.silverSpoon'),1);
+  await useBagGear('fight','[data-fight-mode="nushi"]');await useBagGear('rod','[data-pick-rod="tideMaster"]');await useBagGear('hook','[data-pick-hook="large"]');
+  await press('[data-inventory-tab="equipment"]');await press('[data-compact-group="hands"]');await useBagGear('hands','[data-equip-hand="gloves"]');await layout('hands-equipped');await press('[data-compact-group="vehicles"]');await useBagGear('vehicles','[data-equip-vehicle="tarai"]');await layout('boat-equipped');
   const saved=await snapshot();await press('#inventory [data-close]');await page.reload({waitUntil:'domcontentloaded'});await start();assert.deepEqual(await snapshot(),saved);
   const cases=[['kawayoshinobori','river','river','small',20],['utsubo','sea','liveMinnow','large',80],['buri','sea','liveMinnow','large',80]],captures=[];let distanceResult;
   for(const mode of ['gauge','nushi'])for(const [id,zone,bait,hook,distance]of cases){

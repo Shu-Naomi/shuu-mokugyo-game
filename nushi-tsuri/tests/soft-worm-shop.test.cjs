@@ -17,8 +17,10 @@ test('buy one reusable soft worm, equip it, reload, and switch between tackle in
   try {
     assert.equal(read(w,'s.selectedLure'),'silverSpoon');
     w.eval('renderSamShop();open("store")');
-    click(w,'#store [data-sam-category="lures"]');
-    const purchase = '#store [data-buy-lure="softWorm"]';
+    click(w,'#store [data-journal-category="tackle"]');
+    click(w,'#store [data-journal-group="lures"]');
+    click(w,'#store [data-journal-item="softWorm"]');
+    const purchase = '#store [data-journal-buy]';
     click(w,purchase);
     assert.equal(read(w,'s.money'),0);
     assert.equal(read(w,'s.lures.softWorm'),1);

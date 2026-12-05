@@ -18,19 +18,31 @@ test('a detail action invokes the existing food operation once and the consumed 
   saved=JSON.parse(w.localStorage.getItem(saveKey));assert.deepEqual(a.errors,[]);
  }finally{a.dispose();}const b=boot(saved);try{assert.equal(read(b.window,'s.items.tomato'),1);assert.equal(read(b.window,'s.hp'),52);assert.deepEqual(b.errors,[]);}finally{b.dispose();}
 });
-test('Sam has one live category control per shelf and retains the same native bulk-purchase button',()=>{
- const a=boot(fixture()),w=a.window;try{w.eval('renderSamShop();open("store")');const before=snapshot(w),native=w.document.querySelector('[data-buy-bait="worm"]');
-  assert.equal(w.document.querySelectorAll('#store [data-sam-category]').length,8);
-  for(const id of ['hooks','rods','lures','hands','feet','dogTreats','dogToys','bait']){click(w,'#store [data-sam-category="'+id+'"]');assert.equal(w.document.querySelectorAll('#store [data-compact-sam-tab][aria-pressed="true"]').length,1);assert.deepEqual(snapshot(w),before);}
-  w.setSamBaitPurchaseCount(10);assert.equal(w.document.querySelector('[data-buy-bait="worm"]'),native);assert.deepEqual(snapshot(w),before);
-  click(w,'[data-buy-bait="worm"]');assert.equal(read(w,'s.money'),before.money-1200);assert.equal(read(w,'s.baits.worm'),before.baits.worm+30);assert.deepEqual(a.errors,[]);
+test('four Sam categories expose every shelf, leave resources alone while browsing and share one checkout',()=>{
+ const a=boot(fixture()),w=a.window;
+ try {
+  w.eval('renderSamShop();open("store")');const before=snapshot(w),buy=w.document.querySelector('[data-journal-buy]');
+  assert.equal(w.document.querySelectorAll('[data-journal-category]').length,4);
+  for(const [category, groups] of Object.entries({tackle:['rods','hooks','lures'],wear:['hands','feet'],dog:['dogTreats','dogToys'],bait:[]})) {
+   click(w,`[data-journal-category="${category}"]`);
+   for(const g of groups)click(w,`[data-journal-group="${g}"]`);
+   assert.equal(w.document.querySelectorAll('.journal-tabs [aria-pressed="true"]').length,1);
+   assert.deepEqual(snapshot(w),before);
+  }
+  click(w,'[data-journal-item="worm"]');click(w,'[data-journal-preset="10"]');assert.equal(w.document.querySelector('[data-journal-buy]'),buy);
+  assert.deepEqual(snapshot(w),before);buy.click();assert.equal(read(w,'s.money'),before.money-1200);assert.equal(read(w,'s.baits.worm'),before.baits.worm+30);
+  assert.deepEqual(a.errors,[]);
  }finally{a.dispose();}
 });
-test('Sam guide keeps event and conversation buttons, remains read-only and returns every node on close',()=>{
- const a=boot(fixture()),w=a.window;try{w.eval('renderSamShop();open("store")');const before=snapshot(w),offer=w.document.querySelector('#tournamentOffer');
-  click(w,'#store [data-compact-guide]');assert.ok(w.document.querySelector('.compact-sheet-body #tournamentOffer'));assert.equal(w.document.querySelector('#tournamentOffer'),offer);assert.deepEqual(snapshot(w),before);
-  click(w,'[data-compact-sheet-close]');assert.equal(w.document.querySelector('.compact-sheet'),null);assert.equal(w.document.querySelector('#tournamentOffer'),offer);assert.deepEqual(snapshot(w),before);
-  w.close();w.eval('renderSamShop();open("store")');assert.equal(w.document.querySelectorAll('#tournamentOffer').length,1);assert.equal(w.document.querySelectorAll('#store [data-sam-category]').length,8);assert.deepEqual(a.errors,[]);
+test('Sam services keep the event and dialogue controls and return to the same counter without charging',()=>{
+ const a=boot(fixture()),w=a.window;
+ try {
+  w.eval('renderSamShop();open("store")');const before=snapshot(w),offer=w.document.querySelector('#tournamentOffer');
+  click(w,'[data-journal-services]');const services=w.document.querySelector('.journal-services');
+  assert.equal(services.hidden,false);assert.ok(services.contains(offer));assert.ok(services.querySelector('#practiceOffer'));assert.ok(services.querySelector('#shopDialogue'));
+  click(w,'[data-journal-services]');assert.equal(services.hidden,true);assert.equal(w.document.querySelector('#tournamentOffer'),offer);
+  w.close();w.eval('renderSamShop();open("store")');assert.equal(w.document.querySelectorAll('#tournamentOffer').length,1);
+  assert.deepEqual(snapshot(w),before);assert.deepEqual(a.errors,[]);
  }finally{a.dispose();}
 });
 test('vegetable count changes preserve shared stock and purchase the exact count at the native price',()=>{
@@ -50,33 +62,64 @@ test('tackle groups preserve duplicate-rod rules and cast settings while browsin
   click(w,'[data-compact-group="fight"]');click(w,'#inventory [data-fight-mode="nushi"]');assert.equal(read(w,'s.fightMode'),'nushi');assert.equal(w.document.querySelector('#inventory [data-fight-mode="nushi"]').getAttribute('data-compact-action-label'),'選択中');assert.deepEqual(a.errors,[]);
  }finally{a.dispose();}
 });
-test('cursor selection and keyboard navigation reveal the native action without buying or changing a save',()=>{
- const a=boot(fixture()),w=a.window;try{w.eval('renderSamShop();open("store")');const before=snapshot(w),saved=w.localStorage.getItem(saveKey),native=w.document.querySelector('[data-buy-bait="river"]'),row=native.closest('.compact-product').querySelector('[data-compact-select]');
-  row.click();assert.equal(row.getAttribute('aria-selected'),'true');assert.equal(native.closest('.compact-selection-panel').hidden,false);assert.deepEqual(snapshot(w),before);assert.equal(w.localStorage.getItem(saveKey),saved);
-  row.dispatchEvent(new w.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));const selected=w.document.querySelector('#samCategory-bait [aria-selected="true"]');assert.match(selected.getAttribute('aria-label'),/練りエサ/);assert.equal(w.document.activeElement,selected);assert.deepEqual(snapshot(w),before);assert.equal(w.localStorage.getItem(saveKey),saved);
-  row.click();assert.equal(w.document.querySelector('[data-buy-bait="river"]'),native);native.click();assert.equal(read(w,'s.baits.river'),before.baits.river+2);assert.equal(read(w,'s.money'),before.money-180);assert.deepEqual(a.errors,[]);
+test('selecting with a tap or arrow key shows the same inline checkout without spending or saving',()=>{
+ const a=boot(fixture()),w=a.window;
+ try{
+  w.eval('renderSamShop();open("store")');const before=snapshot(w),saved=w.localStorage.getItem(saveKey);
+  click(w,'[data-journal-item="river"]');const selected=()=>w.document.querySelector('[data-journal-item][aria-pressed="true"]');
+  assert.equal(selected().dataset.journalItem,'river');selected().dispatchEvent(new w.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));
+  assert.equal(selected().dataset.journalItem,'paste');assert.equal(w.document.activeElement,selected());assert.match(w.document.querySelector('.journal-detail').textContent,/練りエサ/);
+  assert.deepEqual(snapshot(w),before);assert.equal(w.localStorage.getItem(saveKey),saved);
+  click(w,'[data-journal-item="river"]');click(w,'[data-journal-buy]');assert.equal(read(w,'s.money'),before.money-180);assert.equal(read(w,'s.baits.river'),before.baits.river+2);
+  assert.deepEqual(a.errors,[]);
  }finally{a.dispose();}
 });
-test('the two reusable lures fit on one shelf without a pager and keeps its action and explanation in the selected pane',()=>{
- const a=boot(fixture()),w=a.window;try{w.eval('renderSamShop();open("store")');click(w,'[data-sam-category="lures"]');const shelf=w.document.querySelector('#samCategory-lures'),before=snapshot(w);assert.equal(shelf.querySelector('.compact-pager').hidden,true);assert.equal(shelf.querySelectorAll('[data-compact-select]').length,2);assert.equal(shelf.querySelector('.compact-selection-panel').hidden,false);assert.match(shelf.querySelector('.compact-selection-name').textContent,/銀のスプーン/);assert.match(shelf.querySelector('.compact-selection-description').textContent,/繰り返し使用/);assert.deepEqual(snapshot(w),before);assert.deepEqual(a.errors,[]);
+test('two reusable lures fit on a single shelf with their explanation and checkout',()=>{
+ const a=boot(fixture()),w=a.window;
+ try {
+  w.eval('renderSamShop();open("store")');const before=snapshot(w);click(w,'[data-journal-category="tackle"]');click(w,'[data-journal-group="lures"]');
+  assert.equal(w.document.querySelectorAll('[data-journal-item]').length,2);
+  assert.equal(w.document.querySelector('.journal-pager').hidden,true);
+  assert.match(w.document.querySelector('.journal-detail').textContent,/銀のスプーン/);assert.match(w.document.querySelector('.journal-detail').textContent,/繰り返し/);
+  assert.deepEqual(snapshot(w),before);assert.deepEqual(a.errors,[]);
  }finally{a.dispose();}
 });
-test('Sam describes each choice without buying, keeps the quantity controls, and retains the purchase receipt',()=>{
- const a=boot(fixture()),w=a.window;try{w.eval('renderSamShop();open("store")');const before=snapshot(w),saved=w.localStorage.getItem(saveKey),picker=w.document.querySelector('.bait-quantity-picker');
-  for(const [id,role] of Object.entries({worm:'万能',river:'渓流魚',paste:'雑食魚',corn:'コイ科',shrimp:'回遊魚',liveMinnow:'肉食魚'})){const native=w.document.querySelector('[data-buy-bait="'+id+'"]');native.closest('.compact-product').querySelector('[data-compact-select]').click();assert.match(w.document.querySelector('#shopDialogue').dataset.dialogueText,new RegExp(role));assert.equal(native.closest('.compact-selection-panel').querySelector('.bait-quantity-picker'),null);assert.equal(picker.closest('.compact-quantity-parking').hidden,true);assert.deepEqual(snapshot(w),before);assert.equal(w.localStorage.getItem(saveKey),saved);}
-  w.setSamBaitPurchaseCount(10);assert.equal(w.document.querySelector('.bait-quantity-picker'),picker);assert.equal(w.document.querySelector('#samBaitPurchaseCount').textContent,'010セット');assert.match(w.document.querySelector('[data-buy-bait="liveMinnow"]').getAttribute('aria-label'),/合計20個.*4800円/);assert.equal(w.document.querySelector('[data-buy-bait="liveMinnow"]').closest('.compact-product').querySelector('[data-compact-select]').getAttribute('aria-selected'),'true');assert.deepEqual(snapshot(w),before);
-  click(w,'[data-buy-bait="liveMinnow"]');assert.equal(read(w,'s.money'),before.money-4800);assert.equal(read(w,'s.baits.liveMinnow'),before.baits.liveMinnow+20);const receipt=w.document.querySelector('#shopDialogue').dataset.dialogueText;assert.match(receipt,/活き小魚を10セット、20個/);w.ShuCompactUI.refresh(read(w,'s.money'));assert.equal(w.document.querySelector('#shopDialogue').dataset.dialogueText,receipt);assert.equal(w.document.querySelectorAll('.bait-quantity-picker').length,1);click(w,'[data-sam-category="rods"]');const rod=w.document.querySelector('[data-buy-rod="youngBamboo"]');rod.closest('.compact-product').querySelector('[data-compact-select]').click();rod.focus();rod.click();const purchased=w.document.querySelector('[data-buy-rod="youngBamboo"]');assert.equal(purchased.disabled,true);assert.equal(w.document.activeElement,purchased.closest('.compact-product').querySelector('[data-compact-select]'));assert.deepEqual(a.errors,[]);
+test('Sam shows bait advice and quantities, keeps the receipt and marks a purchased rod as owned',()=>{
+ const a=boot(fixture()),w=a.window;
+ try{
+  w.eval('renderSamShop();open("store")');const before=snapshot(w),saved=w.localStorage.getItem(saveKey);
+  for(const id of ['worm','river','paste','corn','shrimp','liveMinnow']){
+   click(w,`[data-journal-item="${id}"]`);assert.ok(w.document.querySelector('.journal-description').textContent.trim());
+   assert.deepEqual(snapshot(w),before);assert.equal(w.localStorage.getItem(saveKey),saved);
+  }
+  click(w,'[data-journal-preset="10"]');assert.match(w.document.querySelector('.journal-receipt').textContent,/10セット → 20個/);
+  assert.match(w.document.querySelector('.journal-total').textContent,/4,800円/);assert.deepEqual(snapshot(w),before);
+  click(w,'[data-journal-buy]');assert.equal(read(w,'s.money'),before.money-4800);assert.equal(read(w,'s.baits.liveMinnow'),before.baits.liveMinnow+20);
+  const notice=w.document.querySelector('.journal-notice').textContent;assert.match(notice,/活き小魚/);assert.match(notice,/20個/);
+  assert.equal(w.document.querySelector('[data-journal-quantity]').value,'10');assert.equal(w.document.querySelector('[data-journal-item][aria-pressed="true"]').dataset.journalItem,'liveMinnow');
+  click(w,'[data-journal-category="tackle"]');click(w,'[data-journal-item="youngBamboo"]');click(w,'[data-journal-buy]');
+  assert.ok(w.document.querySelector('[data-journal-buy]').disabled);assert.match(w.document.querySelector('[data-journal-buy]').textContent,/所持/);assert.deepEqual(a.errors,[]);
  }finally{a.dispose();}
 });
-test('Sam welcomes, gives short factual advice, and opens the selected product catalogue without changing the save',()=>{
- const a=boot(fixture()),w=a.window;try{w.eval('renderSamShop();open("store")');const before=snapshot(w),saved=w.localStorage.getItem(saveKey);assert.match(w.document.querySelector('#shopDialogue').dataset.dialogueText,/いらっしゃい/);assert.equal(w.document.querySelectorAll('.sam-category-icon').length,8);
-  const native=w.document.querySelector('[data-buy-bait="worm"]');native.closest('.compact-product').querySelector('[data-compact-select]').click();assert.match(w.document.querySelector('#shopDialogue').dataset.dialogueText,/万能.*迷ったら/);click(w,'[data-sam-more]');assert.match(w.document.querySelector('.compact-sheet-body').textContent,/万能.*1セット → 3個/s);assert.deepEqual(snapshot(w),before);assert.equal(w.localStorage.getItem(saveKey),saved);click(w,'[data-compact-sheet-close]');assert.equal(w.document.activeElement,w.document.querySelector('[data-sam-more]'));
-  click(w,'[data-sam-category="dogToys"]');click(w,'[data-sam-more]');assert.match(w.document.querySelector('.compact-sheet-heading').textContent,/ゴムボール/);assert.deepEqual(snapshot(w),before);click(w,'[data-compact-sheet-close]');assert.deepEqual(a.errors,[]);
+test('Sam’s dialogue and item-specific advice can be read without changing the save',()=>{
+ const a=boot(fixture()),w=a.window;
+ try{
+  w.eval('renderSamShop();open("store")');const before=snapshot(w),saved=w.localStorage.getItem(saveKey);
+  click(w,'[data-journal-services]');assert.match(w.document.querySelector('#shopDialogue').textContent,/池|いらっしゃい/);click(w,'[data-journal-services]');
+  click(w,'[data-journal-item="worm"]');assert.match(w.document.querySelector('.journal-receipt').textContent,/1セット 3個/);
+  click(w,'[data-journal-category="dog"]');click(w,'[data-journal-group="dogToys"]');assert.match(w.document.querySelector('.journal-detail').textContent,/ゴムボール/);
+  assert.deepEqual(snapshot(w),before);assert.equal(w.localStorage.getItem(saveKey),saved);assert.deepEqual(a.errors,[]);
  }finally{a.dispose();}
 });
-test('Sam one, five and ten sets use native prices and counts, and an unaffordable purchase leaves resources and gameplay data intact',()=>{
- const a=boot(fixture()),w=a.window;try{w.eval('renderSamShop();open("store")');const native=w.document.querySelector('[data-buy-bait="worm"]');
-  for(const count of [1,5,10]){const before=snapshot(w);w.setSamBaitPurchaseCount(count);assert.deepEqual(snapshot(w),before);assert.equal(w.document.querySelector('[data-buy-bait="worm"]'),native);assert.match(native.getAttribute('data-compact-action-label'),new RegExp(String(120*count).replace(/\B(?=(\d{3})+(?!\d))/g,',')));native.click();assert.equal(read(w,'s.money'),before.money-120*count);assert.equal(read(w,'s.baits.worm'),before.baits.worm+3*count);assert.match(w.document.querySelector('#shopDialogue').dataset.dialogueText,new RegExp('ミミズを'+count+'セット、'+3*count+'個'));}
-  w.eval('s.money=0;renderSamShop();save()');const before=snapshot(w),saved=JSON.parse(w.localStorage.getItem(saveKey));w.document.querySelector('[data-buy-bait="worm"]').click();assert.deepEqual(snapshot(w),before);const after=JSON.parse(w.localStorage.getItem(saveKey));delete saved.log;delete after.log;assert.deepEqual(after,saved);assert.match(w.document.querySelector('#shopDialogue').dataset.dialogueText,/足りん/);assert.deepEqual(a.errors,[]);
+test('one, five and ten sets cost the native amount and insufficient funds disable checkout',()=>{
+ const a=boot(fixture()),w=a.window;
+ try{
+  let now=w.Date.now();w.Date.now=()=>now;w.eval('renderSamShop();open("store")');click(w,'[data-journal-item="worm"]');
+  for(const n of [1,5,10]){
+   now+=1000;const before=snapshot(w);click(w,`[data-journal-preset="${n}"]`);assert.deepEqual(snapshot(w),before);
+   click(w,'[data-journal-buy]');assert.equal(read(w,'s.money'),before.money-120*n);assert.equal(read(w,'s.baits.worm'),before.baits.worm+3*n);
+  }
+  w.eval('s.money=0;renderSamShop();save()');const before=snapshot(w),saved=w.localStorage.getItem(saveKey),buy=w.document.querySelector('[data-journal-buy]');
+  assert.equal(buy.disabled,true);buy.click();assert.deepEqual(snapshot(w),before);assert.equal(w.localStorage.getItem(saveKey),saved);assert.match(buy.textContent,/不足/);assert.deepEqual(a.errors,[]);
  }finally{a.dispose();}
 });

@@ -68,7 +68,7 @@ for(const mode of ['gauge','nushi'])test('Sam shop steps, side props, buying and
   const before=snapshot(w);w.move('up');w.move('up');at=read(w,'({x:s.x,y:s.y,direction:s.direction})');
   assert.deepEqual(at,{x:197,y:91,direction:'up'});assert.equal(w.isAtSamShopEntrance(),true);
   w.action();assert.ok(w.document.querySelector('#store.open'));assert.deepEqual(snapshot(w),before);
-  w.document.querySelector('[data-buy-bait="worm"]').click();expected=snapshot(w);
+  w.document.querySelector('[data-journal-item="worm"]').click();w.document.querySelector('[data-journal-buy]').click();expected=snapshot(w);
   assert.equal(expected.money,before.money-120);assert.equal(expected.baits.worm,before.baits.worm+3);
   assert.deepEqual({...expected,money:before.money,baits:before.baits},before);
   w.close();assert.deepEqual(read(w,'({x:s.x,y:s.y,direction:s.direction})'),at);w.save();saved=JSON.parse(w.localStorage.getItem(saveKey));assert.deepEqual(app.errors,[]);

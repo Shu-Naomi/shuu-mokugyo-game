@@ -1,7 +1,7 @@
 // Keep this release suffix, the HUD badge, and the index.html registration in sync.
-const CACHE_NAME = "nushi-tsuri-v252-five-sharks-252-116";
+const CACHE_NAME = "nushi-tsuri-v252-anglers-journal-252-117";
 
-importScripts("./village-precache-252-116.js");
+importScripts("./village-precache-252-117.js");
 const CORE_ASSETS = [
   ...self.SHU_VILLAGE_PRECACHE,
   "./assets/dan-lane-obstacles-252-104.webp",
@@ -145,7 +145,16 @@ const CORE_ASSETS = [
   "./compact-ui-252-108.js?v=252-108",
   "./assets/trail-boots-252-108.svg",
   "./assets/fast-travel-map-252-108.svg",
+  "./journal-equipment-252-117.css?v=252-117",
+  "./journal-equipment-252-117.js?v=252-117",
+  "./journal-dex-252-117.css?v=252-117",
+  "./journal-dex-252-117.js?v=252-117",
+  "./journal-aquarium-252-117.css?v=252-117",
+  "./journal-aquarium-252-117.js?v=252-117",
   "./compact-ui.css?v=252-64",
+  "./journal-252-117.css?v=252-117",
+  "./journal-icons-252-117.js?v=252-117",
+  "./journal-shop-252-117.js?v=252-117",
   "./catch-memories.js?v=229-1",
   "./catch-memories.css?v=229-1",
   "./assets/wetland-cast-v227.png",
@@ -183,7 +192,7 @@ const CORE_ASSETS = [
   "./item-categories.css?v=217-1",
   "./pet-life-252-111.js?v=252-111",
   "./pet-notebook.js?v=252-27",
-  "./pet-life-ui-252-114.js?v=252-114",
+  "./pet-life-ui-252-117.js?v=252-117",
   "./assets/aquarium-interior-v214.webp",
   "./assets/aquarium-fresh-v252-25.webp",
   "./assets/aquarium-salt-v252-25.webp",
