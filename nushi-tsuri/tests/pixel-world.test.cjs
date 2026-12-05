@@ -25,10 +25,10 @@ test('the browser and offline cache load the same detailed scene modules',()=>{
   const offline=require('./release-assets.cjs').releaseAssets();
   assert.doesNotMatch(html,/ShuPixel\.draw(?:World|Surface|Underwater|Interior|HomeExterior)\(/);
   const currentScripts=require('./fixtures/current-game-scripts.cjs');
-  for(const file of ['pixel-world.js','pixel-cast.js','pixel-scenes.css',currentScripts.file('scene-layers'),'layered-scenery.js']){
+  for(const file of ['pixel-world.js','pixel-cast.js','pixel-scenes.css',currentScripts.file('scene-layers'),currentScripts.file('layered-scenery')]){
     offline.assertPageAsset(file);
   }
-  const scenery=fs.readFileSync(path.join(__dirname,'../layered-scenery.js'),'utf8');
+  const scenery=fs.readFileSync(path.join(__dirname,'..',currentScripts.file('layered-scenery')),'utf8');
   const workerUrl=scenery.match(/new Worker\('([^']+)'\)/)?.[1];
   assert.ok(workerUrl,'actual scenery Worker URL exists');
   offline.assertCached(workerUrl);
