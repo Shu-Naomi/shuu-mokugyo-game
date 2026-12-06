@@ -6604,7 +6604,7 @@
     <link rel="stylesheet" href="journal-252-120.css?v=252-120" />
     <link rel="stylesheet" href="journal-equipment-252-117.css?v=252-117" />
     <link rel="stylesheet" href="journal-dex-252-118.css?v=252-118" />
-    <link rel="stylesheet" href="journal-aquarium-252-117.css?v=252-117" />
+    <link rel="stylesheet" href="journal-aquarium-252-122.css?v=252-122" />
   </head>
   <body>
     <div class="landscape-warning">
@@ -6664,7 +6664,7 @@
     </section>
     <section id="game" class="screen game">
       <header class="hud">
-        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-121</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
+        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-122</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
         ><span id="weather" class="hud-weather" role="status" aria-label="今日の天気：晴れ">晴れ</span><span><span class="ui-inline-art" data-ui-art="ui:coin" aria-hidden="true"></span> <b id="money">300</b>円</span
         ><span><i id="hudBaitArt" aria-hidden="true"></i><b id="bait">5</b></span
         ><span id="boatHud" hidden></span><span class="grow"><span class="ui-inline-art" data-ui-art="extra:fishingRod" aria-hidden="true"></span> <b id="rod">竹の竿</b></span
@@ -7523,7 +7523,7 @@
     <script src="fish-motion-252-119.js?v=252-119"></script>
     <script src="aquarium-life-252-119.js?v=252-119"></script>
     <script src="compact-ui-252-108.js?v=252-108"></script>
-    <script src="pet-life-ui-252-119.js?v=252-119"></script>
+    <script src="pet-life-ui-252-122.js?v=252-122"></script>
     <script src="village-fish-cards.js?v=252-84"></script>
     <script src="village-fish-race-252-104.js?v=252-104"></script>
     <script src="tackle-balance-252-98.js?v=252-98"></script>
@@ -25703,7 +25703,7 @@
       setInterval(advancePetSceneFrame, 60);
       setInterval(advanceDogCareScene, 60);
       if (new URLSearchParams(location.search).get("villageReference") !== "1" && "serviceWorker" in navigator)
-        navigator.serviceWorker.register("./sw.js?v=252-121").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=252-122").catch(() => {});
 
       worldLife=ShuWorldLife.create({map:$('#map'),state:()=>s,environment:gameSceneryEnvironment,
         visible:()=>!villageSaveSuspended&&!document.hidden&&!playerHomeIsActive()&&!battle&&!document.querySelector('.modal.open')&&$('#game').classList.contains('active'),walkable:isWalkableWorld});
