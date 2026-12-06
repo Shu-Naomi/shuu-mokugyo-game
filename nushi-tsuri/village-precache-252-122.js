@@ -25,7 +25,7 @@ self.SHU_VILLAGE_PRECACHE = [
   "./journal-252-120.css?v=252-120&sha256=c6a8d534bda019ac64fe7a51c0f793de40e1d61d2277cd629b641a33e9bb3fe8",
   "./journal-equipment-252-117.css?v=252-117&sha256=0e3eff26219d6d9d7aa6a2a973ada7c5a849805d680158a4c0becbc22547b0c8",
   "./journal-dex-252-118.css?v=252-118&sha256=9eed88bcabcea59e713379c912d0a298b97ddc43105491eaf51d205dc90133b2",
-  "./journal-aquarium-252-122.css?v=252-122&sha256=11d595801ea2374998a4c294dc1bba4e22d5671d0793f165b2c4e0d114ecc2db",
+  "./journal-aquarium-252-122.css?v=252-122&sha256=e697692a8515c71e61bcf57cc2a12cf9249cc1a009b485e1222fcac2193e2a39",
   "./village-reference-252-101.js?v=252-101&sha256=afb064e65ce4c39938dca0d6d16a9a46c5eaf7050f7c3c4fbe9b1ba18f3055b5",
   "./player-options.js?v=251-9&sha256=b88b04471e0a166a665be2aa34850cebd0894ad54e7a7ff91028803aea318203",
   "./fortune-capsules.js?v=187-1&sha256=0ac23b2005199992a72ec77087540f3216d32622dd202bfef2afaf95f52d6f20",
@@ -96,9 +96,9 @@ self.SHU_VILLAGE_PRECACHE = [
   "./assets/village-reference-254a6ea78adbef4f.png"
 ];
 self.SHU_VILLAGE_ENTRY = "./release-252-122.html";
-self.SHU_VILLAGE_BUILD = "00a751d88ee313ee9db875465523ff6f91e18b07165d3d78b573322d84d5fa90";
+self.SHU_VILLAGE_BUILD = "1ca4b9fc04059ad5d0388fa261c243feeba59d5985a8d65bd0d1fc4392b94aee";
 self.SHU_VILLAGE_DIGESTS = {
-  "index.html": "fe904d058461fed060ad468af7ddb5e17ad8aa484af157ab4180fb2a62aefdc5",
+  "index.html": "d93bce7a6e1b023947723ac33848e73ab88e8cbf5bcb11e5e5aed9f69396cf7d",
   "item-categories.css": "11df933b17adb72198f12fa6ff27f68b3cfaba9c2909e8c35584cb43f2f6b89c",
   "pixel-scenes.css": "9257fc29b5175bdd44965c3703c170a9c7e432093f502dff4c6ad7c1ed5587d6",
   "field-guide.css": "2d5b1ac4cfb4135b1d6c3e7af278df5efffabd54e3140e24fa16b07a3190664d",
@@ -123,7 +123,7 @@ self.SHU_VILLAGE_DIGESTS = {
   "journal-252-120.css": "c6a8d534bda019ac64fe7a51c0f793de40e1d61d2277cd629b641a33e9bb3fe8",
   "journal-equipment-252-117.css": "0e3eff26219d6d9d7aa6a2a973ada7c5a849805d680158a4c0becbc22547b0c8",
   "journal-dex-252-118.css": "9eed88bcabcea59e713379c912d0a298b97ddc43105491eaf51d205dc90133b2",
-  "journal-aquarium-252-122.css": "11d595801ea2374998a4c294dc1bba4e22d5671d0793f165b2c4e0d114ecc2db",
+  "journal-aquarium-252-122.css": "e697692a8515c71e61bcf57cc2a12cf9249cc1a009b485e1222fcac2193e2a39",
   "village-reference-252-101.js": "afb064e65ce4c39938dca0d6d16a9a46c5eaf7050f7c3c4fbe9b1ba18f3055b5",
   "player-options.js": "b88b04471e0a166a665be2aa34850cebd0894ad54e7a7ff91028803aea318203",
   "fortune-capsules.js": "0ac23b2005199992a72ec77087540f3216d32622dd202bfef2afaf95f52d6f20",

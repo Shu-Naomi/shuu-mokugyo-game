@@ -277,3 +277,31 @@
   #petLifeModal.pet-aquarium .pet-profile-portrait { display: none; }
   #petLifeModal.pet-zoomed .pet-tank-layout { grid-template: "stage" minmax(130px,1fr) "care" auto "tools" auto / minmax(0,1fr); }
 }
+/* The game HUD already carries the clock on short landscape displays. */
+@container portable-tank (min-width: 468px) and (max-width: 615px) and (max-height: 260px) {
+  #petLifeModal.pet-aquarium .aq-journal-heading {
+    grid-template: "title toolbar note close" auto / minmax(44px,1fr) auto auto auto;
+    gap: 2px; padding: 2px;
+  }
+  #petLifeModal.pet-aquarium .aq-journal-heading h2 {
+    max-width: 5em; font-size: 13px; white-space: normal; text-wrap: balance;
+  }
+  #petLifeModal.pet-aquarium .aq-clock { display: none; }
+  #petLifeModal.pet-aquarium .aq-journal-heading > button { font-size: 12px; }
+  #petLifeModal.pet-aquarium:not(.pet-zoomed) .pet-tank-info:has(.pet-vitals) {
+    display: grid; align-content: start; align-items: center; gap: 1px 6px;
+    grid-template: "name name" auto "size size" auto "vitals xp" auto / minmax(0,1.45fr) minmax(0,1fr);
+  }
+  #petLifeModal.pet-aquarium .pet-tank-info h3 { grid-area: name; }
+  #petLifeModal.pet-aquarium .pet-profile-length { grid-area: size; }
+  #petLifeModal.pet-aquarium .pet-vitals { grid-area: vitals; }
+  #petLifeModal.pet-aquarium .pet-vitals .journal-icon { display: none; }
+  #petLifeModal.pet-aquarium .pet-xp-line {
+    grid-area: xp; grid-template: "label value" auto "bar bar" auto / 1fr auto; gap: 2px;
+  }
+  #petLifeModal.pet-aquarium .pet-xp-line small { grid-area: value; }
+  #petLifeModal.pet-aquarium .pet-xp-track { grid-area: bar; }
+  #petLifeModal.pet-aquarium .pet-empty-profile { gap: 2px; }
+  #petLifeModal.pet-aquarium .pet-empty-profile .pet-icon,
+  #petLifeModal.pet-aquarium .pet-empty > .pet-icon { display: none; }
+}
