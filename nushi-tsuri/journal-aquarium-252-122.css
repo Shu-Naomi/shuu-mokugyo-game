@@ -1,0 +1,279 @@
+/* Open-water displays keep their native pixel art; controls sit on journal pages. */
+#petLifeModal.pet-notebook, #aquariumModal.journal-ui {
+  color:var(--jn-ink,#302b23); background:var(--jn-paper,#f5e7c2);
+  border:2px solid #765434; border-radius:8px;
+  box-shadow:inset 0 0 0 2px #d2ad65,0 4px 0 #32291e;
+}
+#petLifeModal.pet-notebook button, #aquariumModal.journal-ui button,
+#aquariumModal.journal-ui select {
+  box-sizing:border-box; min-height:44px; min-width:44px;
+  color:#24312a; background:#f6e8c8; border:1px solid #927647;
+  border-radius:5px; box-shadow:inset 0 -2px #d8bf8c; font:inherit; font-weight:650;
+}
+#petLifeModal.pet-notebook button:disabled, #aquariumModal.journal-ui button:disabled {opacity:.55}
+#petLifeModal.pet-notebook button[aria-pressed="true"],#aquariumModal.journal-ui button[aria-pressed="true"] {
+  color:#fff4d5; background:#285345; border-color:#a57f46; box-shadow:inset 3px 0 #ddba68;
+}
+#petLifeModal.pet-notebook :focus-visible,#aquariumModal.journal-ui :focus-visible {outline:3px solid #e59c28;outline-offset:-3px}
+#petLifeModal.journal-ui .journal-icon,#aquariumModal.journal-ui .journal-icon {
+  width:22px;height:22px;flex:0 0 auto;display:inline-grid;place-items:center;margin:0;
+}
+#petLifeModal.journal-ui .journal-icon :is(svg,img),#aquariumModal.journal-ui .journal-icon :is(svg,img) {
+  width:100%;height:100%;object-fit:contain;image-rendering:pixelated;
+}
+#petLifeModal .aq-journal-heading, #aquariumModal .aquarium-heading {
+  display:flex;align-items:center;gap:9px;min-height:44px;padding:3px 8px;color:#fff4d6;
+  background:#234a3c;border:1px solid #866735;border-radius:5px;flex:none;
+}
+#petLifeModal .aq-journal-heading>div {display:flex;align-items:center;gap:8px;min-width:0}
+#petLifeModal .aq-journal-heading h2,#aquariumModal .aquarium-heading h2 {margin:0;color:#fff3ce;line-height:1.24;font-size:clamp(16px,2.3vw,22px)}
+#petLifeModal .aq-clock {margin-left:auto;font-size:13px;white-space:nowrap;color:#d8e7dc}
+#petLifeModal .aq-journal-heading button,#aquariumModal .aquarium-heading button {flex:none;line-height:1.2;font-size:14px}
+#aquariumModal.journal-ui {inset:2% max(10px,2%);max-width:1240px;margin-inline:auto;padding:6px;overflow:hidden}
+#aquariumModal.open {gap:6px}
+#aquariumModal .aquarium-layout {min-width:0;gap:8px;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);grid-template-rows:minmax(0,1fr)}
+#aquariumModal .aq-home-tank {display:grid;grid-template-rows:minmax(0,1fr) auto;gap:4px;min-width:0;min-height:0}
+#aquariumModal .aquarium-preview {width:100%;height:100%;min-height:0;box-sizing:border-box}
+#aquariumModal .aq-home-status {display:flex;align-items:center;gap:4px;padding:3px 6px;color:#263e35;background:#d6e5d9;border:1px solid #94a395;border-radius:5px;font-size:13px}
+#aquariumModal .aq-home-status p {flex:1;margin:0;line-height:1.36}
+#aquariumModal .aq-home-status button {font-size:13px}
+#aquariumModal .aquarium-panel {display:grid;min-width:0;min-height:0;grid-template-rows:auto minmax(0,1fr) auto auto;gap:5px;overflow:auto;font-size:14px}
+#aquariumModal .aquarium-panel :is(select,button) {margin:0;padding:4px 7px;width:auto;min-width:44px}
+#aquariumModal .aq-home-tabs {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+#aquariumModal .aq-home-tabs button {display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap}
+#aquariumModal .aq-home-list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(44px,1fr));gap:4px;min-width:0}
+#aquariumModal .aq-home-list button {min-width:0;display:grid;grid-template-columns:minmax(35px,32%) minmax(0,1fr);align-content:center;align-items:center;column-gap:5px;padding:3px 6px;text-align:left;line-height:1.15}
+#aquariumModal .aq-home-art {grid-row:span 2;position:relative;display:block;width:100%;height:34px}
+#aquariumModal .aq-home-art canvas {width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+#aquariumModal .aq-home-list button span:not(.aq-home-art) {font-size:clamp(13px,1.65vw,17px);overflow-wrap:anywhere}
+#aquariumModal .aq-home-list small {font-size:12px;color:inherit;line-height:1.25}
+#aquariumModal .aq-home-list p {grid-column:1/-1;align-self:center;text-align:center}
+#aquariumModal .aq-home-pager {display:flex;justify-content:space-between;align-items:center;gap:5px;font-size:13px}
+#aquariumModal .aq-home-place {display:grid;align-items:end;grid-template-columns:minmax(0,1fr) auto;gap:5px;border-top:1px solid #a48c60;padding-top:4px}
+#aquariumModal .aq-home-place label {font-size:12px;margin:0;color:#4d4a36}
+#aquariumModal .aq-home-place select {display:block;box-sizing:border-box;width:100%;font-size:13px;font-weight:normal}
+#aquariumModal #aquariumPlaceFish {background:#285345;color:#fff1cf;font-size:13px}
+#aquariumModal.aquarium-zoom .aquarium-layout {grid-template-columns:1fr;grid-template-rows:minmax(0,1fr)}
+#aquariumModal.aquarium-zoom .aquarium-panel {display:none}
+#petLifeModal.journal-ui {inset:1.5% 2%!important;max-width:1280px;margin-inline:auto}
+#petLifeModal.journal-ui .pet-shell {padding:5px}
+#petLifeModal.journal-ui .pet-content {padding:6px 2px 2px}
+#petLifeModal.journal-ui .pet-notebook-view {grid-template-rows:auto minmax(0,1fr)}
+#petLifeModal.journal-ui .pet-notebook-layout {grid-template-columns:minmax(175px,27%) minmax(0,1fr)}
+#petLifeModal.journal-ui .aq-note-index {display:grid;grid-template-rows:minmax(0,1fr) auto;gap:3px;min-height:0}
+#petLifeModal.journal-ui .pet-notebook-species {scrollbar-gutter:auto;padding:0;gap:4px}
+#petLifeModal.journal-ui .pet-notebook-species button {min-height:44px;padding:3px 6px}
+#petLifeModal.journal-ui .pet-notebook-species :is(b,small) {color:inherit}
+#petLifeModal.journal-ui .aq-note-filters,#petLifeModal.journal-ui .aq-note-pages {display:flex;align-items:center;gap:4px;font-size:13px}
+#petLifeModal.journal-ui .aq-note-filters button {display:flex;align-items:center;gap:3px;padding:3px 7px}
+#petLifeModal.journal-ui .aq-note-pages {justify-content:space-between}
+#petLifeModal.journal-ui .aq-note-pages button {padding:3px 7px}
+#petLifeModal.journal-ui .pet-notebook-page {background:#f8edcf;color:#263d31;border-color:#ab9565}
+#petLifeModal.journal-ui .pet-notebook-page :is(h3,h4,strong,.pet-notebook-specimen small,.pet-notebook-empty) {color:inherit}
+#petLifeModal.journal-ui .pet-notebook-stats span {background:#dae4ce;color:#253e33}
+#petLifeModal.journal-ui .pet-notebook-roster button {color:#fff2cd;background:#355d50}
+@media(max-height:390px) and (orientation:landscape) {
+  #aquariumModal.journal-ui {inset:2px max(5px,1.5%);padding:4px}
+  #aquariumModal .aquarium-panel {gap:3px}
+  #petLifeModal.journal-ui {inset:2px 1%!important}
+  #petLifeModal.journal-ui .pet-shell {padding:3px}
+  #petLifeModal.journal-ui .pet-content {padding:3px 0 0}
+}
+#petLifeModal.pet-notebook .pet-shell {background:var(--jn-paper,#f5e7c2)}
+@media(max-height:380px) and (min-width:600px) and (orientation:landscape) {
+  #aquariumModal .aquarium-panel {grid-template-rows:auto minmax(0,1fr) auto}
+  #aquariumModal .aq-home-pager {position:absolute;z-index:1;top:5px;left:46%;transform:translateX(-50%);width:175px;max-width:27%;color:#fff1cf}
+}
+#petLifeModal.journal-ui .pet-notebook-species button {display:grid;grid-template-columns:36px minmax(0,1fr);align-items:center;align-content:center;column-gap:5px}
+#petLifeModal.journal-ui .aq-note-art {display:block;grid-row:span 2;position:relative;width:36px;height:26px}
+#petLifeModal.journal-ui .aq-note-art canvas {object-fit:contain;image-rendering:pixelated}
+@media(max-height:345px) and (min-width:600px) and (orientation:landscape) {
+  #aquariumModal .aq-home-place {padding-top:1px}
+}
+
+/* The portable tank uses the fish catalog's lake blue and gold selection. */
+#petLifeModal.pet-aquarium {
+  --tank-ink: #e6f2fa;
+  --tank-muted: #bfd6e6;
+  --tank-panel: #142d47;
+  --tank-button: #1b3650;
+  --tank-line: #6c91aa;
+  --tank-gold: #ffe083;
+  color: var(--tank-ink);
+}
+#petLifeModal.pet-aquarium .pet-shell {
+  container: portable-tank / size;
+  box-sizing: border-box;
+  background: #0d2137;
+}
+#petLifeModal.pet-aquarium :is(.aq-journal-heading,.pet-tank-info,.pet-sheet,.pet-sheet > header) {
+  color: var(--tank-ink);
+  background: var(--tank-panel);
+  border: 1px solid var(--tank-line);
+  border-radius: 5px;
+}
+#petLifeModal.pet-aquarium button:not(.pet-fish-target,.pet-sheet-shade) {
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--tank-ink);
+  background: var(--tank-button);
+  border: 1px solid var(--tank-line);
+  border-radius: 5px;
+  box-shadow: inset 0 -2px #10253b;
+}
+#petLifeModal.pet-aquarium button[aria-pressed="true"]:not(.pet-fish-target) {
+  color: #fff1aa;
+  background: #61451e;
+  border-color: #edc766;
+  box-shadow: inset 0 0 0 1px #edc766;
+}
+#petLifeModal.pet-aquarium :focus-visible { outline: 2px solid var(--tank-gold); outline-offset: -3px; }
+#petLifeModal.pet-aquarium .aq-journal-heading {
+  display: grid;
+  grid-template: "title toolbar note close" auto "clock toolbar note close" auto / auto minmax(0,1fr) auto auto;
+  gap: 0 5px;
+  padding: 3px 6px;
+}
+#petLifeModal.pet-aquarium .aq-journal-heading > div:first-child { grid-area: title; gap: 4px; }
+#petLifeModal.pet-aquarium .aq-journal-heading h2 { color: #fff1aa; white-space: nowrap; font-size: clamp(14px,1.7vw,20px); }
+#petLifeModal.pet-aquarium .aq-clock { grid-area: clock; margin: 0; text-align: center; font-size: 12px; color: var(--tank-muted); }
+#petLifeModal.pet-aquarium [data-pet-action="notebook"] { grid-area: note; }
+#petLifeModal.pet-aquarium [data-pet-action="close"] { grid-area: close; }
+#petLifeModal.pet-aquarium .pet-tank-toolbar { grid-area: toolbar; display: flex; gap: 3px; }
+#petLifeModal.pet-aquarium .pet-tank-current {
+  display: grid;
+  grid-template: "icon name" auto "icon count" auto / auto auto;
+  align-content: center;
+  justify-content: center !important;
+  gap: 1px 6px;
+  flex: 1 0 max-content;
+  padding: 2px 5px;
+}
+#petLifeModal.pet-aquarium .pet-tank-current .journal-icon { grid-area: icon; }
+#petLifeModal.pet-aquarium .pet-tank-current strong { grid-area: name; overflow: visible; color: #fff1bf; }
+#petLifeModal.pet-aquarium .pet-tank-current > span:last-child { grid-area: count; display: block; margin: 0; color: var(--tank-muted); }
+#petLifeModal.pet-aquarium .pet-square > .journal-icon {
+  position: static !important; width: 22px !important; height: 22px !important;
+  clip-path: none !important; margin: 0 !important;
+}
+#petLifeModal.pet-aquarium .pet-aquarium-view { grid-template-rows: minmax(0,1fr); gap: 0; }
+#petLifeModal.pet-aquarium .pet-tank-layout {
+  grid-template:
+    "stage profile" minmax(0,1fr)
+    "stage care" auto
+    "stage tools" auto
+    "roster roster" auto / minmax(0,1fr) minmax(250px,33%);
+  gap: 4px 7px;
+}
+#petLifeModal.pet-aquarium .pet-tank-stage { grid-area: stage; box-sizing: border-box; }
+#petLifeModal.pet-aquarium .pet-tank-info {
+  grid-area: profile; container: fish-profile / size; padding: 5px 7px; gap: 4px;
+}
+@container fish-profile (max-height: 236px) {
+  #petLifeModal.pet-aquarium .pet-profile-portrait { display: none; }
+}
+#petLifeModal.pet-aquarium .pet-tank-info h3 { white-space: normal; overflow-wrap: anywhere; }
+#petLifeModal.pet-aquarium .pet-gauge .journal-icon { width: 15px; height: 15px; }
+#petLifeModal.pet-aquarium .pet-care-dock {
+  grid-area: care;
+  display: grid;
+  gap: 3px;
+  padding: 0;
+  border: 0;
+}
+#petLifeModal.pet-aquarium .pet-tank-tools {
+  grid-area: tools; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 3px;
+}
+#petLifeModal.pet-aquarium .pet-tank-tools button {
+  width: auto; padding: 2px; gap: 2px; font-size: 12px; line-height: 1.18;
+}
+#petLifeModal.pet-aquarium .pet-tank-tools :is(.journal-icon,.pet-icon) { display: none; }
+#petLifeModal.pet-aquarium .pet-tank-tools button > span:last-child { display: inline; }
+#petLifeModal.pet-aquarium .pet-care-actions {
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 3px;
+}
+#petLifeModal.pet-aquarium .pet-care-actions button { padding: 2px 4px; font-size: 13px; }
+#petLifeModal.pet-aquarium .pet-dock-stock {
+  display: flex; flex-flow: row wrap; align-items: center; justify-content: flex-start;
+  gap: 0 8px; color: var(--tank-muted); line-height: 1.2;
+}
+#petLifeModal.pet-aquarium .pet-dock-stock :is(.journal-icon,svg) { width: 15px; height: 15px; }
+#petLifeModal.pet-aquarium .pet-dock-stock small { white-space: normal; }
+#petLifeModal.pet-aquarium .aq-journal-roster {
+  grid-area: roster; display: flex; gap: 4px; min-width: 0; min-height: 0;
+  overflow: auto hidden; scrollbar-width: thin; scrollbar-color: #8eaaaf #0d2033;
+  padding: 1px; overscroll-behavior-x: contain; touch-action: pan-x pinch-zoom;
+}
+#petLifeModal.pet-aquarium .aq-journal-roster button {
+  display: grid; grid-template-columns: 28px auto; align-content: center; justify-content: start;
+  gap: 1px 4px; flex: 1 0 max-content; width: auto; min-width: 110px;
+  height: auto; padding: 2px 5px; text-align: left; touch-action: pan-x pinch-zoom;
+}
+#petLifeModal.pet-aquarium .pet-roster-art { width: 28px; height: 28px; grid-row: span 2; }
+#petLifeModal.pet-aquarium .aq-resident-name { font-size: 13px; line-height: 1.2; }
+#petLifeModal.pet-aquarium .aq-journal-roster small { color: inherit; }
+#petLifeModal.pet-aquarium .aq-journal-roster:empty,
+#petLifeModal.pet-zoomed .aq-journal-roster { display: none; }
+#petLifeModal.pet-zoomed .pet-tank-layout {
+  grid-template: "stage stage" minmax(0,1fr) "care tools" auto / minmax(0,1fr) minmax(250px,33%);
+}
+#petLifeModal.pet-zoomed .pet-care-dock {
+  grid-template-columns: minmax(48px,1fr) minmax(0,2fr); align-items: center;
+}
+#petLifeModal.pet-aquarium .pet-sheet { inset: 0; width: 100%; }
+#petLifeModal.pet-aquarium .aq-sheet-nav { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 4px; margin: 3px 7px; }
+#petLifeModal.pet-aquarium .aq-sheet-nav button { padding: 2px; }
+#petLifeModal.pet-aquarium :is(.pet-sheet-body .pet-stats span,.pet-record-hero,.pet-help-cards article,.pet-growth-record,.pet-discoveries) {
+  background: var(--tank-button); border-color: var(--tank-line); color: var(--tank-ink);
+}
+#petLifeModal.pet-aquarium .pet-sheet-body { padding: 6px 9px; }
+#petLifeModal.pet-aquarium .pet-fish-arrow { pointer-events: none; }
+
+@container portable-tank (max-width: 900px) {
+  #petLifeModal.pet-aquarium .aq-journal-heading > div:first-child .journal-icon,
+  #petLifeModal.pet-aquarium .pet-view-switch .journal-icon,
+  #petLifeModal.pet-aquarium .pet-tank-current .journal-icon { display: none; }
+  #petLifeModal.pet-aquarium .pet-tank-current { grid-template-columns: auto; grid-template-areas: "name" "count"; }
+  #petLifeModal.pet-aquarium .pet-view-switch button,
+  #petLifeModal.pet-aquarium .aq-journal-heading > button { padding: 2px 5px; min-width: 44px; }
+}
+@container portable-tank (min-width: 720px) and (min-height: 411px) {
+  #petLifeModal.pet-aquarium .aq-journal-roster:where(:not(:empty):not(:has(> button:nth-child(13)))) { display: grid; grid-template-columns: repeat(auto-fit,minmax(110px,1fr)); }
+  #petLifeModal.pet-aquarium .aq-journal-roster button { min-width: 0; grid-template-columns: 24px minmax(0,1fr); }
+  #petLifeModal.pet-aquarium .pet-roster-art { width: 24px; height: 20px; grid-row: 1; }
+  #petLifeModal.pet-aquarium .aq-resident-name { overflow-wrap: anywhere; }
+  #petLifeModal.pet-aquarium .aq-journal-roster small { grid-column: 1 / -1; white-space: normal; overflow-wrap: anywhere; }
+  #petLifeModal.pet-aquarium .aq-journal-roster:empty,
+  #petLifeModal.pet-zoomed .aq-journal-roster { display: none; }
+}
+@container portable-tank (max-height: 410px) {
+  #petLifeModal.pet-aquarium:not(.pet-zoomed) .pet-tank-layout {
+    grid-template: "stage profile" minmax(0,1fr) "stage care" auto "roster tools" auto / minmax(0,1fr) minmax(250px,36%);
+  }
+  #petLifeModal.pet-aquarium .pet-care-dock {
+    grid-template-columns: minmax(44px,0.7fr) minmax(0,2fr); align-items: center;
+  }
+  #petLifeModal.pet-aquarium .pet-care-actions .journal-icon { width: 14px; height: 14px; }
+  #petLifeModal.pet-aquarium .pet-care-actions button { gap: 2px; }
+  #petLifeModal.pet-aquarium .pet-tank-info { padding: 3px 6px; gap: 2px; }
+  #petLifeModal.pet-aquarium .pet-profile-portrait { display: none; }
+  #petLifeModal.pet-aquarium .pet-tank-info h3 { font-size: 14px; line-height: 1.2; }
+  #petLifeModal.pet-aquarium .pet-vitals { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5px; }
+}
+@container portable-tank (max-width: 615px) {
+  #petLifeModal.pet-aquarium .aq-journal-heading {
+    grid-template: "title clock note close" auto "toolbar toolbar toolbar toolbar" auto / minmax(0,1fr) auto auto auto;
+    gap: 2px 4px;
+  }
+  #petLifeModal.pet-aquarium .pet-tank-layout { grid-template-columns: minmax(0,1fr) minmax(205px,41%); }
+}
+@container portable-tank (max-width: 440px) {
+  #petLifeModal.pet-aquarium .pet-content { overflow-y: auto; }
+  #petLifeModal.pet-aquarium .pet-aquarium-view { height: auto; min-height: 100%; }
+  #petLifeModal.pet-aquarium:not(.pet-zoomed) .pet-tank-layout {
+    grid-template: "stage" minmax(130px,1fr) "profile" auto "care" auto "roster" auto "tools" auto / minmax(0,1fr);
+  }
+  #petLifeModal.pet-aquarium .pet-profile-portrait { display: none; }
+  #petLifeModal.pet-zoomed .pet-tank-layout { grid-template: "stage" minmax(130px,1fr) "care" auto "tools" auto / minmax(0,1fr); }
+}
