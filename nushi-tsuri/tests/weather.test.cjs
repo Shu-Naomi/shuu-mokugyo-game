@@ -2,7 +2,8 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path');
 const {createCanvas, loadImage} = require('@napi-rs/canvas');
-const Weather = require('../weather.js'), Art = require('../layered-scenery.js'), Data = require('../scene-layers.js');
+const active = require('./fixtures/current-game-scripts.cjs');
+const Weather = require('../weather.js'), Art = active.load('layered-scenery'), Data = active.load('scene-layers');
 const {boot, seed, read, saveKey} = require('./game-harness.cjs');
 const root = path.join(__dirname, '..');
 const bytes = canvas => require('node:crypto').createHash('sha256').update(canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data).digest('hex');
@@ -161,8 +162,8 @@ test('weather is part of the scenery cache key and is available offline with the
     assert.equal(builds,3);
   } finally {controller.dispose();}
   const offline=require('./release-assets.cjs').releaseAssets();
-  for(const module of ['weather','layered-scenery'])offline.assertPageAsset(module+'.js');
-  const source=fs.readFileSync(path.join(root,'layered-scenery.js'),'utf8'),workerUrl=source.match(/new Worker\('([^']+)'\)/)?.[1];
+  for(const file of ['weather.js',active.file('layered-scenery')])offline.assertPageAsset(file);
+  const source=fs.readFileSync(path.join(root,active.file('layered-scenery')),'utf8'),workerUrl=source.match(/new Worker\('([^']+)'\)/)?.[1];
   assert.ok(workerUrl,'active scenery worker URL exists');
   offline.assertCached(workerUrl);
 });

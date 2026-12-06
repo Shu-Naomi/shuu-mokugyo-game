@@ -18,6 +18,8 @@ function position(w, px, py) {
 test('field movement follows the painted dirt, harbor piers and west beach surf', () => {
   const app = boot(stored(867,605), {}, { url }), w = app.window;
   try {
+    // This test checks footing, not the random dog-forage cutscene that pauses walking.
+    w.Math.random = () => 0.99;
     const cases = [
       [867,605,'up'],   // intersection between bridge, diner and harbor
       [1110,393,'up'],  // dirt along the west side of the main shrine
