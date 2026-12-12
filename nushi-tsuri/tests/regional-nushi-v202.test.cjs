@@ -34,7 +34,7 @@ test('A connects pass, pond, marsh and cave in both directions and preserves inv
   try{
     const before=read(w,'({money:s.money,hp:s.hp,baits:s.baits,caught:s.caught,clock:s.gameMinutes})');
     w.action();assert.equal(read(w,'s.mapRegion'),'mountainPond');
-    w.eval('s.x=224;s.y=8;render();action()');assert.equal(read(w,'s.mapRegion'),'mountainMarsh');
+    w.eval('s.x=218;s.y=7;render();action()');assert.equal(read(w,'s.mapRegion'),'mountainMarsh');
     w.action();assert.equal(read(w,'s.mapRegion'),'mountainPond');
     w.eval('s.x=120;s.y=128;action()');assert.equal(read(w,'s.mapRegion'),'stream');
     w.eval('s.x=219;s.y=30;render();action()');assert.equal(read(w,'s.mapRegion'),'cave');
