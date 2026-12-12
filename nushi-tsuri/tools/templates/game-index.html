@@ -2885,6 +2885,25 @@
         pointer-events: auto;
         touch-action: none;
       }
+      .dpad::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        background: conic-gradient(from var(--sector-start), #89e9f34a 45deg, transparent 45deg);
+      }
+      .dpad .diagonal {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 6%;
+        height: 6%;
+        background: #c4e3e8ce;
+        clip-path: polygon(50% 0, 100% 100%, 0 100%);
+        transform: translate(-50%,-50%) rotate(var(--angle)) translateY(-610%);
+        pointer-events: none;
+      }
       .dpad::after {
         content: "";
         position: absolute;
@@ -6716,7 +6735,7 @@
     </section>
     <section id="game" class="screen game">
       <header class="hud">
-        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-125</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
+        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-126</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
         ><span id="weather" class="hud-weather" role="status" aria-label="今日の天気：晴れ">晴れ</span><span><span class="ui-inline-art" data-ui-art="ui:coin" aria-hidden="true"></span> <b id="money">300</b>円</span
         ><span><i id="hudBaitArt" aria-hidden="true"></i><b id="bait">5</b></span
         ><span id="boatHud" hidden></span><span class="grow"><span class="ui-inline-art" data-ui-art="extra:fishingRod" aria-hidden="true"></span> <b id="rod">竹の竿</b></span
@@ -6922,7 +6941,11 @@
           <div><span>料理</span><b id="statusMeal">なし</b></div>
         </aside>
         <div class="controls">
-          <div class="dpad" role="group" aria-label="移動パッド">
+          <div class="dpad" role="group" aria-label="移動パッド（斜めを含む8方向）">
+            <i class="diagonal" aria-hidden="true" style="--angle:45deg"></i>
+            <i class="diagonal" aria-hidden="true" style="--angle:135deg"></i>
+            <i class="diagonal" aria-hidden="true" style="--angle:225deg"></i>
+            <i class="diagonal" aria-hidden="true" style="--angle:315deg"></i>
             <button type="button" class="up" data-move="up" aria-label="上へ移動"><span aria-hidden="true">▴</span></button>
             <button type="button" class="left" data-move="left" aria-label="左へ移動"><span aria-hidden="true">◂</span></button>
             <button type="button" class="down" data-move="down" aria-label="下へ移動"><span aria-hidden="true">▾</span></button>
@@ -17627,13 +17650,58 @@
           drawAquariumSprite(element, id, frame, pose, s.homeAquariumSpecimen?.mutation ? s.homeAquariumSpecimen : null);
         }
       }
+      // Clockwise in screen coordinates. A diagonal is a single stride, never
+      // two turns of the walking, boat-cost or companion simulation.
+      const moveVectors = {
+        right: [1,0], "down-right": [1,1], down: [0,1], "down-left": [-1,1],
+        left: [-1,0], "up-left": [-1,-1], up: [0,-1], "up-right": [1,-1],
+      };
+      const moveHeadings = Object.keys(moveVectors);
+      function stepFacing(direction, fromX, fromY, toX, toY) {
+        // Save data, sprite sheets and interaction rays all use four facings.
+        const [dx,dy] = moveVectors[direction];
+        if (!dx || !dy) return direction;
+        const horizontal = dx < 0 ? "left" : "right", vertical = dy < 0 ? "up" : "down";
+        const difference = Math.abs(toX-fromX) - Math.abs(toY-fromY);
+        if (Math.abs(difference) > 1e-6) return difference > 0 ? horizontal : vertical;
+        return s.direction === horizontal ? horizontal : vertical;
+      }
+      function diagonalTarget(x, y, direction, stride, canStand, segment) {
+        const [sx,sy] = moveVectors[direction];
+        const dx = sx * stride * Math.SQRT1_2, dy = sy * stride * Math.SQRT1_2;
+        // Sample at most a quarter unit apart. Check both neighbours of
+        // every diagonal so two touching obstacles never create a shortcut.
+        const count = Math.ceil(stride * 4);
+        function sweep(vx, vy, slide) {
+          let px=x, py=y;
+          for (let i=1; i<=count; i++) {
+            const nx=x+vx*i/count, ny=y+vy*i/count;
+            const clearX=canStand(nx,py), clearY=canStand(px,ny);
+            if (!clearX || !clearY) {
+              // If one foot hits a wall, keep the unobstructed component.
+              // Recheck the actual straight line the sprite will travel.
+              if (slide && clearX !== clearY) {
+                const along = sweep(clearX ? vx : px-x, clearY ? vy : py-y, false);
+                if (Math.hypot(along.x-x,along.y-y) > Math.hypot(px-x,py-y)) return along;
+              }
+              break;
+            }
+            if (!canStand(nx,ny) || (segment && !segment(px,py,nx,ny))) break;
+            px=nx; py=ny;
+          }
+          return {x:px, y:py};
+        }
+        return sweep(dx,dy,true);
+      }
       function playerHomeMoveTarget(area, x, y, direction) {
-        const [dx, dy] = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] }[direction] || [0, 0];
+        const [dx, dy] = moveVectors[direction] || [0, 0];
+        const feetClear = (cx,cy) => [-2.3, 2.3].every(footX => [-.7, .7].every(footY =>
+          isPlayerHomePositionWalkable(area,cx+footX,cy+footY)));
+        if (dx && dy) return diagonalTarget(x,y,direction,4,feetClear);
         // Sweep the stride with the larger character's shoe footprint. The
         // sprite may overlap a wall vertically, but its feet stay on floor.
         for (let step = 0; step < 4; step += 1) {
-          if (![-2.3, 2.3].every((footX) => [-.7, .7].every((footY) =>
-            isPlayerHomePositionWalkable(area, x + dx + footX, y + dy + footY)))) break;
+          if (!feetClear(x+dx, y+dy)) break;
           x += dx;
           y += dy;
         }
@@ -17648,10 +17716,10 @@
         ) return false;
         hideIdleStatus();
         hideFieldMenu();
-        s.direction = direction;
         const previousX = playerHomeState.x;
         const previousY = playerHomeState.y;
         const target = playerHomeMoveTarget(playerHomeState.area, previousX, previousY, direction);
+        s.direction = stepFacing(direction, previousX, previousY, target.x, target.y);
         const moved = target.x !== previousX || target.y !== previousY;
         playerHomeState.x = target.x;
         playerHomeState.y = target.y;
@@ -19137,14 +19205,15 @@
         if (playerHomeIsActive()) return movePlayerHome(d);
         if (battle || rescueInProgress || forageDiscoveryInProgress ||
             document.querySelector(".modal.open")) return;
-        if (s.mapRegion==="village" && d === "left" && isAtPlayerHomeMapEntrance())
+        const [dx,dy] = moveVectors[d];
+        if (s.mapRegion==="village" && dx < 0 && isAtPlayerHomeMapEntrance())
           return enterPlayerHomeFromMap();
-        if(s.mapRegion==="village" && d==="right" && ShuRural.atVillageGate(s.x,s.y))return travelRural();
-        if(s.mapRegion==="village" && d==="up" && s.y<=6 && ShuMountain.atVillageGate(s.x,s.y))
+        if(s.mapRegion==="village" && dx > 0 && ShuRural.atVillageGate(s.x,s.y))return travelRural();
+        if(s.mapRegion==="village" && dy < 0 && s.y<=6 && ShuMountain.atVillageGate(s.x,s.y))
           return travelMountain(true);
-        if(ShuMountain.isRegion(s.mapRegion) && d==="down" && s.y>=129 && ShuMountain.atReturnGate(s.x,s.y,s.mapRegion))
+        if(ShuMountain.isRegion(s.mapRegion) && dy > 0 && s.y>=129 && ShuMountain.atReturnGate(s.x,s.y,s.mapRegion))
           return travelMountain(false,ShuMountain.exitAt(s.x,s.y,s.mapRegion));
-        if(ShuMountain.isRegion(s.mapRegion) && d==="up" && s.y<=6){
+        if(ShuMountain.isRegion(s.mapRegion) && dy < 0 && s.y<=6){
           const exit=ShuMountain.exitAt(s.x,s.y,s.mapRegion);if(exit)return travelMountain(true,exit);
         }
         if (!isWalkableWorld(s.x,s.y)) Object.assign(s,nearestWalkableWorld(s.x,s.y));
@@ -19168,25 +19237,24 @@
               ShuCoast.paintBoat($("#boatVisual"),s.equipment.vehicle,s.direction,playerAnimFrame,s.avatar,true);
           }, 90);
         }
-        s.direction = d;
         const previousX = s.x;
         const previousY = s.y;
         let moved = false;
-        let n = s.mapRegion==="coast" && s.boatActive
+        const n = s.mapRegion==="coast" && s.boatActive
           ? ShuCoast.stepFor(s.equipment.vehicle) : 4;
-        if (ShuMountain.isRegion(s.mapRegion)) {
+        if (dx && dy) {
+          const segment = s.mapRegion === "mountainPond" ? ShuPondCollision.walkableSegment : null;
+          Object.assign(s,diagonalTarget(previousX,previousY,d,n,isWalkableWorld,segment));
+        } else if (ShuMountain.isRegion(s.mapRegion)) {
           Object.assign(s, ShuMountain.moveTarget(previousX, previousY, d, n, s.mapRegion));
         } else if(s.mapRegion===ShuOffshore.id||s.mapRegion==='village'||s.mapRegion==='coast'&&!s.boatActive){
           const fineFooting = s.mapRegion === "village" && ShuVillageReference.enabled;
           Object.assign(s,ShuWorldLife.moveTarget(previousX,previousY,d,n,isWalkableWorld,fineFooting));
         } else {
-          ({
-            left: () => (s.x -= n),
-            right: () => (s.x += n),
-            up: () => (s.y -= n),
-            down: () => (s.y += n),
-          })[d]();
+          s.x += dx*n;
+          s.y += dy*n;
         }
+        s.direction = stepFacing(d, previousX, previousY, s.x, s.y);
         if (s.mapRegion==="coast" && s.boatActive &&
             s.hp < ShuCoast.costFor(s.equipment.vehicle)) {
           s.x=previousX;s.y=previousY;
@@ -25502,6 +25570,7 @@
         if((!loadedSaveSlot.exists&&!s.lakeStory.introSeen)||s.lakeStory.introPending)openLakeIntro();
         return true;
       }
+      const heldMoveKeys = new Set();
       function stopMoving() {
         clearTimeout(moveHoldInterval);
         moveHoldInterval = 0;
@@ -25510,6 +25579,7 @@
         const pad = $(".dpad");
         pad.style.removeProperty("--thumb-x");
         pad.style.removeProperty("--thumb-y");
+        pad.style.removeProperty("--sector-start");
         if (pointer != null && pad.hasPointerCapture?.(pointer)) pad.releasePointerCapture(pointer);
       }
       let battleActionHeld=false;
@@ -25575,8 +25645,19 @@
           setMasterAudioLevel(false); gameAudio.unlocked = false;
         }
       });
-      function releaseHeldInputs() {stopMoving();releaseBattleAction();if(battle)battle.lurePulse=false;}
+      function releaseHeldInputs() {heldMoveKeys.clear();stopMoving();releaseBattleAction();if(battle)battle.lurePulse=false;}
       const movePad = $(".dpad");
+      function padHeading(x, y, previous) {
+        const radius = Math.hypot(x,y);
+        if (radius < (previous ? .17 : .20)) return null;
+        // A four-degree overlap keeps a resting thumb near a sector boundary
+        // from alternating headings and repeatedly firing a fresh step.
+        if (previous) {
+          const [dx,dy] = moveVectors[previous];
+          if ((x*dx+y*dy) >= radius*Math.hypot(dx,dy)*Math.cos(26.5*Math.PI/180)) return previous;
+        }
+        return moveHeadings[(Math.round(Math.atan2(y,x)*4/Math.PI)+8)%8];
+      }
       function updateMovePad(event) {
         const rect = movePad.getBoundingClientRect();
         let direction = event.currentTarget.dataset.move;
@@ -25587,11 +25668,12 @@
           const scale = 27 / Math.max(.75, radius);
           movePad.style.setProperty("--thumb-x", (50 + x * scale) + "%");
           movePad.style.setProperty("--thumb-y", (50 + y * scale) + "%");
-          direction = radius < .20 ? null : Math.abs(x) > Math.abs(y)
-            ? (x < 0 ? "left" : "right") : (y < 0 ? "up" : "down");
+          direction = padHeading(x,y,movePadDirection);
         }
         if (direction === movePadDirection) return;
         movePadDirection = direction;
+        if (direction) movePad.style.setProperty("--sector-start", (moveHeadings.indexOf(direction)*45+67.5)+"deg");
+        else movePad.style.removeProperty("--sector-start");
         clearTimeout(moveHoldInterval);
         moveHoldInterval = 0;
         if (direction) {
@@ -25771,6 +25853,7 @@
         capture: true,
         passive: true,
       });
+      const arrowDirections = {ArrowLeft:"left", ArrowRight:"right", ArrowUp:"up", ArrowDown:"down"};
       addEventListener("keydown", recoverGameAudio, { capture: true });
       addEventListener("keydown", (e) => {
         if (dogCatchGame && ["z", "Enter", " "].includes(e.key)) {
@@ -25817,14 +25900,18 @@
         // Focused controls activate through their native click; don't also
         // route Enter to the field action underneath the button.
         if (e.key === "Enter" && e.target?.closest?.("button, a") && e.target.id !== "pull") return;
-        let m = {
-          ArrowLeft: "left",
-          ArrowRight: "right",
-          ArrowUp: "up",
-          ArrowDown: "down",
-        }[e.key];
-        if (m) {
-          if (!battle) uiFeedback.cue("select", e);
+        if (Object.hasOwn(arrowDirections,e.key) && !battle) {
+          e.preventDefault();
+          const axis = arrowDirections[e.key];
+          if (!e.repeat) heldMoveKeys.add(axis);
+          let m = axis;
+          if (heldMoveKeys.has(axis)) {
+            const x = Number(heldMoveKeys.has("right")) - Number(heldMoveKeys.has("left"));
+            const y = Number(heldMoveKeys.has("down")) - Number(heldMoveKeys.has("up"));
+            m = padHeading(x,y,null);
+            if (!m) return;
+          }
+          uiFeedback.cue("select", e);
           const run = e.repeat && trailBootsActive();
           const region = s.mapRegion, home = playerHomeState.area;
           const moved = move(m);
@@ -25848,6 +25935,7 @@
         }
       });
       addEventListener("keyup", (e) => {
+        heldMoveKeys.delete(arrowDirections[e.key]);
         if (e.key === "z" || e.key === "Enter") releaseBattleAction();
       });
       addEventListener("resize", () => {
@@ -25921,7 +26009,7 @@
       setInterval(advancePetSceneFrame, 60);
       setInterval(advanceDogCareScene, 60);
       if (new URLSearchParams(location.search).get("villageReference") !== "1" && "serviceWorker" in navigator)
-        navigator.serviceWorker.register("./sw.js?v=252-125").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=252-126").catch(() => {});
 
       worldLife=ShuWorldLife.create({map:$('#map'),state:()=>s,environment:gameSceneryEnvironment,
         visible:()=>!villageSaveSuspended&&!document.hidden&&!playerHomeIsActive()&&!battle&&!document.querySelector('.modal.open')&&$('#game').classList.contains('active'),walkable:isWalkableWorld});
