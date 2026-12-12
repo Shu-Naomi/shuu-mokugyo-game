@@ -45,8 +45,9 @@ test('a diagonal takes exactly one stride, one companion step and a cardinal sav
   const app = boot(start()), w = app.window;
   let saved;
   try {
+    // Use open sand south of the grove. Its northern edge has a solid pine at (147.8,52.8).
     for (const [region,x,y] of [['village',37,85], ['stream',70,10], ['mountainPond',195,15],
-             ['wetland',40,10], ['offshore',40,45], ['coast',145,50]]) {
+             ['wetland',40,10], ['offshore',40,45], ['coast',149,80]]) {
       for (const d of directions.filter(d=>d.includes('-'))) {
         w.eval('Object.assign(s,'+JSON.stringify({mapRegion:region,x,y,direction:'right'})+');dogWorldPosition={x:s.x,y:s.y}');
         assert.equal(w.move(d),true,region+' '+d);

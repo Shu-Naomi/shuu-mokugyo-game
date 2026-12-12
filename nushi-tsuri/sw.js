@@ -1,7 +1,7 @@
 // Keep this release suffix, the HUD badge, and the index.html registration in sync.
-const CACHE_NAME = "nushi-tsuri-v252-eight-way-252-126";
+const CACHE_NAME = "nushi-tsuri-v252-map-footing-252-127";
 
-importScripts("./village-precache-252-126.js");
+importScripts("./village-precache-252-127.js");
 const CORE_ASSETS = [
   ...self.SHU_VILLAGE_PRECACHE,
   "./assets/dan-lane-obstacles-252-104.webp",
@@ -56,7 +56,7 @@ const CORE_ASSETS = [
   "./assets/fish-houraihimeji-v252-56.png",
   "./outdoor-light.js?v=252-85",
   "./assets/rural-bridge-shadow-repair.png",
-  "./rural-canals-252-101.js?v=252-101",
+  "./rural-canals-252-127.js?v=252-127",
   "./assets/rural-canals-v252-48.webp",
   "./assets/rural-canal-cast-v252-48.webp",
   "./assets/rural-backwater-cast-v252-48.webp",
@@ -104,7 +104,7 @@ const CORE_ASSETS = [
   "./assets/aquarium-tanago-gold-v252-24.png",
   "./assets/village-sam-v251-3.png",
   "./assets/village-inn-v251-4.png",
-  "./offshore-island-252-101.js?v=252-101",
+  "./offshore-island-252-127.js?v=252-127",
   "./offshore-island.css?v=252-71",
   "./assets/offshore-world-v252-18.png",
   "./assets/offshore-ferry-v251.png",
@@ -203,8 +203,8 @@ const CORE_ASSETS = [
   "./underwater-camera.js?v=246-1",
   "./nushi-presentation-252-114.js?v=252-114",
   "./assets/nushi-open-water-v245.webp",
-  "./coast-voyage-252-101.js?v=252-101",
-  "./mountain-region-252-115.js?v=252-115",
+  "./coast-voyage-252-127.js?v=252-127",
+  "./mountain-region-252-127.js?v=252-127",
   "./assets/hoshimi-bridge-upstream-252-107.webp",
   "./assets/hoshimi-bridge-downstream-252-107.webp",
   "./regional-nushi-252-98.js?v=252-98",
