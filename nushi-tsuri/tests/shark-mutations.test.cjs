@@ -8,6 +8,7 @@ const M = scripts.load('aquarium-mutations');
 const Art = scripts.load('fish-art');
 
 const sharks = {
+  hoojirozame:'obsidian',
   oomejirozame:'orange', aosame:'coral', yoshikirizame:'jade', itachizame:'amber',
   onagazame:'violet', torafuzame:'pearl', shumokuzame:'cobalt', nishiondenzame:'silver',
 };
