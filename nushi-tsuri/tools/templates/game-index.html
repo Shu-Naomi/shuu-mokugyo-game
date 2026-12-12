@@ -4856,6 +4856,7 @@
       }
       .battle-fish.fish-iwana, .catch-fish.fish-iwana {
         --water-shadow: drop-shadow(1px 3px 3px #06293855);
+        --burst-shine: drop-shadow(0 0 5px #8de9ffb0);
       }
       /* Most v103 fish still use the temporary segmented body wave.  Species
          rebuilt with hand-drawn life frames render their complete atlas cell
@@ -5043,7 +5044,7 @@
           brightness(var(--fish-light, 1))
           saturate(1.18)
           contrast(var(--fish-contrast, 1))
-          drop-shadow(0 0 8px #8de9ff)
+          var(--burst-shine, drop-shadow(0 0 8px #8de9ff))
           var(--water-shadow, drop-shadow(7px 7px 2px var(--fish-shadow, #02192dcc)));
       }
       .battle-fish.hooked {
@@ -6672,7 +6673,7 @@
     </section>
     <section id="game" class="screen game">
       <header class="hud">
-        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-123</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
+        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-124</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
         ><span id="weather" class="hud-weather" role="status" aria-label="今日の天気：晴れ">晴れ</span><span><span class="ui-inline-art" data-ui-art="ui:coin" aria-hidden="true"></span> <b id="money">300</b>円</span
         ><span><i id="hudBaitArt" aria-hidden="true"></i><b id="bait">5</b></span
         ><span id="boatHud" hidden></span><span class="grow"><span class="ui-inline-art" data-ui-art="extra:fishingRod" aria-hidden="true"></span> <b id="rod">竹の竿</b></span
@@ -7570,7 +7571,8 @@
     <script src="fish-additions-252-116.js?v=252-116"></script>
     <script src="fish-correspondence-252-103.js?v=252-103"></script>
     <script src="fish-art-252-119.js?v=252-119"></script>
-    <script src="river-fish-252-123.js?v=252-123"></script>
+    <script src="river-motion-252-124.js?v=252-124"></script>
+    <script src="river-fish-252-124.js?v=252-124"></script>
     <script src="tackle-art.js?v=252-82"></script>
     <script src="item-art.js?v=252-28"></script>
     <script src="item-object-art.js?v=252-28"></script>
@@ -12084,29 +12086,79 @@
         return ShuAquariumMutations.mutationForm({species:fishId,mutation:battle?.specimen?.mutation})?.artId ||
           ShuFishArt.fightVariants[fishId] || fishId;
       }
-      // Measure the tank's travel in body lengths per stroke, using the same
-      // clock as the fins. This also follows the return trip after feeding.
-      const tankStrokes = new WeakMap();
-      function tankStrokeDrive(element, pose) {
-        if (Number.isFinite(pose?.travelSpeed)) return .1 + .38 * pose.travelSpeed;
-        if (!Number.isFinite(pose?.depth)) {
-          // The inspection view eases between 44% and 56% of its stage.
-          const offset = ((pose?.x ?? 50) - 50) / 6;
-          return .09 + .29 * Math.max(0, 1 - offset * offset);
+      // Rendering state belongs to a display, never to the saved fish or to the
+      // simulation. Use its active clock so pause, occlusion or a dropped frame
+      // cannot turn into a large synthetic kick. Turns keep the same controller.
+      const riverStrokes = new WeakMap(), riverInspections = new WeakMap();
+      function riverStroke(element, id, pose, heading, swimDrive, effort, bend, current, reduced) {
+        const hooked = element.id === "battleFish" && battle?.phase === "fight";
+        const escaping = element.id === "battleFish" && battle?.phase === "escape";
+        const owner = element.id === "battleFish" ? battle : pose?.uid ?? id;
+        // Feeding and zoom rebuild the tank DOM. Follow the same resident
+        // across that replacement, with a separate clock for close-ups.
+        const tracks = element.id === "petInspectFish" ? riverInspections : riverStrokes;
+        const key = pose?.resident || element;
+        let track = tracks.get(key);
+        if (!track || track.owner !== owner || track.id !== id) {
+          const offset = (pose?.swimFrame || 0) * .18;
+          track = {owner, id, speed: 0, state: ShuRiverMotion.create(id, offset)};
+          tracks.set(key, track);
         }
-        const { uid, x, y, width, swimFrame } = pose;
-        const last = tankStrokes.get(element);
-        const delta = last && last.uid === uid ? swimFrame - last.swimFrame : 0;
-        let drive = .35;
-        if (delta > 0 && delta < 2 && width > 0) {
-          const travel = Math.hypot(x - last.x, y - last.y) / (width * delta);
-          const demand = Math.min(.85, .06 + travel * 1.8);
-          drive = last.drive + (demand - last.drive) * Math.min(1, delta);
-        } else if (last && delta === 0 && last.uid === uid) drive = last.drive;
-        if (pose.food) drive = Math.max(.72, drive);
-        if (pose.bite) drive = .18;
-        tankStrokes.set(element, {uid, x, y, swimFrame, drive});
-        return drive;
+        const input = {heading, current, reduced};
+        let clock;
+        if (hooked || escaping) {
+          // Fighter speed is in scene percentage points per 120 ms step.
+          // The painted body occupies about 72% of its nominal 19% wide sprite.
+          const fraction = clampBattle(((battle.pausedAt || Date.now()) - battle.artTickAt) / 120, 0, 1);
+          clock = escaping ? ((battle.fishEscape?.elapsed || 0) + fraction * 120) / 1000
+            : ((battle.swimTick || 0) + fraction) * .12;
+          input.speed = (escaping ? battle.fishEscapePose?.speed || 0 : battle.speed || 0) / (.12 * 19 * .72);
+          input.drive = clampBattle((swimDrive || 0) * (1 + .25 * (effort - 1)), 0, 1);
+          if (escaping) input.mode = "burst";
+          else {
+            input.load = clampBattle((battle.ten || 0) / 100 + (battle.reeling ? .18 : 0), 0, 1);
+            input.fatigue = battle.fightMode === "nushi" ? ShuFishing.fatigue(battle)
+              : clampBattle(((battle.retrieval || 0) - .45) / .55, 0, 1);
+            input.brace = bend;
+            if (battle.nushiWindow?.warning || battle.gillWash || battle.mood?.motion === "thrash")
+              input.mode = "shake";
+            else if (input.fatigue > .65) input.mode = "tired";
+            else if (battle.swimTick < 4) {
+              input.mode = "hook";
+              input.load = Math.max(input.load, .62);
+            }
+            else if (battle.mood?.calm && input.speed < .22) input.mode = "hold";
+          }
+        } else {
+          // The tank uses pixels (group) or percentages (home / inspection).
+          // The lure path updates position at 120 ms even between art frames.
+          const lure = element.id === "battleFish" ? battle?.lureMotion : null;
+          const position = lure?.residents[0] || pose;
+          const tick = lure?.ticks ?? pose?.travelTick;
+          if (lure) {
+            const t = clampBattle((battle.pausedAt || Date.now()) - battle.artTickAt, 0, 120);
+            clock = tick * .12 + t / 1000;
+          } else {
+            clock = pose.seconds ?? pose.swimFrame * .18 / ShuAquariumLife.gait(id).speed;
+          }
+          const sampleTime = tick === undefined ? clock : tick * .12;
+          const dt = sampleTime - track.lastSample;
+          const width = lure ? 19 : (position.width || 36);
+          if (dt > 0 && dt <= .25 && Math.abs(width - track.width) < width * .02) {
+            const dy = (position.y - track.y) * (tick === undefined ? 1 : .5);
+            track.speed = Math.hypot(position.x - track.x, dy) / (.72 * width * dt);
+          }
+          track.width = width;
+          track.x = position.x;
+          track.y = position.y;
+          track.lastSample = sampleTime;
+          input.speed = track.speed;
+          if (position.bite || lure?.inContact) input.mode = "hold";
+          else if (position.food && track.speed > .4) input.mode = "burst";
+        }
+        const dt = clock - track.clock;
+        track.clock = clock;
+        return ShuRiverMotion.advance(track.state, dt > 0 && dt <= .25 ? dt : 0, input);
       }
       function riverFishPose(element, artId, cells, frame, pose, swimFrame, swimDrive, effort, bend) {
         const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -12119,20 +12171,25 @@
         const underwater = (battling && !landing) || element.classList.contains("lure-resident");
         const water = tank ? "tank" : underwater
           ? (battle?.spot?.endsWith("-deep") ? "deep" : "stream") : "guide";
-        const drive = reduced || portrait ? 0 : tank ? tankStrokeDrive(element, pose)
-          : landing ? pose.landingLoad * 5
-          : swimDrive !== undefined ? swimDrive * (1 + .25 * (effort - 1))
-          : underwater ? .4 : 0;
+        // A leftward cruise uses a mirrored parent, while turns use the full yaw.
+        const reverse = pose?.flip === -1 || (battling && cells !== 7 && battle?.facing < 0);
+        const heading = artwork.heading ?? 0;
+        const current = water === "deep" ? .32 : water === "stream" ? .65 : 0;
+        const moving = !landing && !portrait && (Number.isFinite(pose?.x) ||
+          (battling && (battle?.phase === "fight" || battle?.phase === "escape" || battle?.lureMotion)));
+        const motion = moving
+          ? riverStroke(element, artId, pose, reverse ? 6 : heading, swimDrive, effort, bend, current, reduced)
+          : {phase: reduced || portrait ? 0 : (swimFrame ?? 0) * Math.PI / 4,
+             drive: reduced || !landing ? 0 : clampBattle(pose.landingLoad * 5, 0, 1)};
         return {
-          phase: reduced || portrait ? 0 : swimFrame === undefined ? artwork.beat : swimFrame * Math.PI / 4,
-          heading: artwork.heading ?? 0,
-          // A leftward cruise uses a mirrored parent, while turns use the full yaw.
-          reverse: pose?.flip === -1 || (battling && cells !== 7 && battle?.facing < 0),
-          drive: clampBattle(drive, 0, 1), water, portrait,
+          ...motion, heading, reverse, water, portrait,
           jaw: pose?.bite ? 2 : artwork.jaw,
           lip: anchored ? ShuFishArt.fightLip(artId, artwork) : artwork.target,
-          depth: tank ? clampBattle((1 - (pose?.depth ?? 1)) / .16, 0, 1) : 0,
-          brace: reduced || landing ? 0 : bend,
+          depth: tank ? clampBattle((1 - (pose?.depth ?? 1)) / .16, 0, 1)
+            : underwater ? clampBattle(((battling ? battle?.y : pose?.y) ?? 35) / 100, 0, 1) : 0,
+          turbidity: tank ? clampBattle((100 - (pose?.waterQuality ?? 100)) / 150, 0, .6)
+            : underwater && battle?.catchContext?.weatherId === "rain" ? .23 : 0,
+          small: tank && moving && parseFloat(element.style.width) < 110,
         };
       }
       function drawFishAtlasFrame(
@@ -12161,7 +12218,7 @@
             ? riverFishPose(element,artId,spriteCells,spriteFrame,artPose,swimFrame,swimDrive,swimEffort,resistanceBend)
             : null;
           const key=riverPose
-            ? `${artId}|${artAssets[0]}|${spriteCells}|${spriteFrame}|${fishId}|${Object.values(riverPose).join('|')}|${aquariumLook?.key??''}|${artPose?.yaw??''}`
+            ? `${artId}|${artAssets[0]}|${fishId}|${Object.values(riverPose).join('|')}|${aquariumLook?.key??''}`
             : `${artId}|${artAssets[0]}|${spriteCells}|${spriteFrame}|${swimFrame??''}|${resistanceBend}|${swimEffort}|${swimDrive??''}|${tailCurl}|${landingLoad??''}|${fishId}${aquariumLook?`|${aquariumLook.key}|${artPose?.yaw??''}`:''}`;
           const changed=canvas.dataset.artSpecies!==fishId;
           if(canvas.dataset.atlasKey!==key||canvas.width!==448||canvas.height!==224)delete canvas.dataset.artPaintKey;
@@ -17459,8 +17516,7 @@
         const yaw = Math.PI * (direction > 0 ? turnEase : 1 - turnEase);
         const y = (bottomDweller ? 64 : 46) + swim.depth * 30 +
           100 * ShuAquariumLife.cruiseDepthOffset(swim, x / 100);
-        return { x, y, ...ShuAquariumLife.orientation(yaw), width, bottomDweller,
-          travelSpeed: 4 * progress * (1 - progress) };
+        return { x, y, ...ShuAquariumLife.orientation(yaw), width, bottomDweller };
       }
       function prepareAquariumFish(id) {
         if (ShuRiverFish.supports(id)) return;
@@ -17483,7 +17539,14 @@
         // Procedural poses include food, depth and travel. Their own paint
         // key compares all of these even when the phase is unchanged.
         if (element.dataset.aquariumFrame !== key || ShuRiverFish.supports(look?.artId || id)) {
-          drawFishAtlasFrame(element, asset, cells, frame, id,look,{...pose,swimFrame});
+          const artPose = {...pose, swimFrame};
+          if (specimen && ShuRiverFish.supports(look?.artId || id)) {
+            if (element.classList.contains("pet-resident") || element.id === "petInspectFish")
+              artPose.resident = specimen;
+            artPose.uid = specimen.uid;
+            artPose.waterQuality = specimen.water;
+          }
+          drawFishAtlasFrame(element, asset, cells, frame, id, look, artPose);
           element.dataset.aquariumFrame = key;
         }
       }
@@ -17494,6 +17557,7 @@
           return;
         }
         const pose = aquariumFishPose(id, aquariumElapsed, homeAquariumLength());
+        if (ShuRiverFish.supports(id)) pose.seconds = aquariumElapsed;
         const cells = fishSwimFrameCounts[id] || 8;
         const frame = ShuFishMotion.phase(id,aquariumElapsed,ShuAquariumLife.gait(id).speed,pose.bottomDweller) % cells;
         const [width, height] = fishFrameFallbackSizes[id] || [320, 160];
@@ -21767,6 +21831,10 @@
           const swimFrame = reduced ? 0 : ShuFishMotion.phase(
             resident.id, tick * .12, ShuAquariumLife.gait(resident.id).speed, false, index,
           );
+          if (ShuRiverFish.supports(resident.id)) {
+            Object.assign(pose, {x: resident.x, y: resident.y, width: index === 1 ? 9 : 7,
+              seconds: tick * .12, travelTick: motion.ticks});
+          }
           drawAquariumSprite(sprite, resident.id, swimFrame, pose);
         }
       }
@@ -22992,6 +23060,7 @@
         stopSurfaceCastAnimation();
         const scene = $("#fishScene");
         const fishElement = $("#battleFish");
+        riverStrokes.delete(fishElement);
         clearTimeout(hookRevealTimer);
         hookRevealTimer = 0;
         clearTimeout(castLandingTimer);
@@ -23711,8 +23780,13 @@
           1.08,
         );
         const depthContrast = 1.02 + depth * 0.12;
-        element.style.setProperty("--fish-light", depthLight.toFixed(2));
-        element.style.setProperty("--fish-color", depthColor.toFixed(2));
+        // The river painter already scatters light at depth. Keep a little
+        // scene lighting without applying the full atlas darkening twice.
+        const shaded = ShuRiverFish.supports(battle.f.id) && ShuRiverFish.supports(battleFishArtId(battle.f.id));
+        const light = shaded ? 1.04 + (depthLight - 1) * .28 : depthLight;
+        const color = shaded ? 1.03 + (depthColor - 1) * .34 : depthColor;
+        element.style.setProperty("--fish-light", light.toFixed(2));
+        element.style.setProperty("--fish-color", color.toFixed(2));
         element.style.setProperty(
           "--fish-contrast",
           depthContrast.toFixed(2),
@@ -25775,7 +25849,7 @@
       setInterval(advancePetSceneFrame, 60);
       setInterval(advanceDogCareScene, 60);
       if (new URLSearchParams(location.search).get("villageReference") !== "1" && "serviceWorker" in navigator)
-        navigator.serviceWorker.register("./sw.js?v=252-123").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=252-124").catch(() => {});
 
       worldLife=ShuWorldLife.create({map:$('#map'),state:()=>s,environment:gameSceneryEnvironment,
         visible:()=>!villageSaveSuspended&&!document.hidden&&!playerHomeIsActive()&&!battle&&!document.querySelector('.modal.open')&&$('#game').classList.contains('active'),walkable:isWalkableWorld});

@@ -84,3 +84,55 @@ test('an unsupported fish leaves the canvas untouched for the atlas painter', ()
   assert.equal(River.draw(ctx, 'unknown-species'), false);
   assert.ok(before.bytes.equals(silhouette(ctx).bytes));
 });
+
+test('native detail, translucent rays and optional colours survive a stroke without cross-contamination', () => {
+  const Motion = require('./fixtures/current-game-scripts.cjs').load('river-motion');
+  const o = {...Motion.sample('iwana','cruise',.33), water:'stream'};
+  const base = paint(o).bytes;
+  let rays = 0, native = 0;
+  const colors = new Set();
+  for (let i = 0; i < base.length; i += 4) {
+    if (base[i+3] === 0) continue;
+    if (base[i+3] < 255) rays++;
+    const c = base.readUInt32LE(i);
+    colors.add(c);
+    if (i % 8 === 0 && c !== base.readUInt32LE(i+4)) native++;
+  }
+  assert.ok(rays > 900 && native > 3000 && colors.size > 1800);
+  for (const pigment of ['pale','gold']) {
+    const adjusted = paint({...o, pigment}).bytes;
+    assert.ok(!base.equals(adjusted));
+    for (let i = 3; i < base.length; i += 4) assert.equal(adjusted[i],base[i]);
+  }
+  assert.ok(base.equals(paint(o).bytes));
+  assert.ok(!base.equals(paint({...o, turbidity: .6}).bytes));
+});
+
+test('live river poses keep connected fins and a seated hook throughout both sides of a turn', () => {
+  const Motion = require('./fixtures/current-game-scripts.cjs').load('river-motion');
+  const W = 448, H = 224, queue = new Int32Array(W*H), seen = new Uint8Array(W*H);
+  const offsets = [1,-1,W,-W,W-1,W+1,1-W,-1-W];
+  for (const mode of ['hold','slow','cruise','burst','glide','turn','hook','shake','tired']) {
+    for (const h of [0,1.5,2.875,3,3.125,4.625,6]) {
+      const lip = lipAt(h,true), input = Motion.sample('iwana',mode,1.153,h);
+      const f = paint({...input,heading:h,lip,jaw:2,water:'deep'});
+      const start = (lip[0]*W|0)+W*(lip[1]*H|0);
+      assert.equal(f.bytes[start*4+3],255);
+      assert.equal(f.edge,0);
+      seen.fill(0);
+      seen[start] = 1;
+      queue[0] = start;
+      let size = 1, total = 0;
+      for (let i = 3; i < f.bytes.length; i += 4) if (f.bytes[i]) total++;
+      for (let i = 0; i < size; i++) {
+        for (const offset of offsets) {
+          const k = queue[i] + offset;
+          if (seen[k] || !f.bytes[k*4+3]) continue;
+          seen[k] = 1;
+          queue[size++] = k;
+        }
+      }
+      assert.equal(size,total,mode+' at '+h);
+    }
+  }
+});
