@@ -186,7 +186,7 @@
       }
       .player-home-area .home-player {
         z-index: 2;
-        transition: left .3s linear, top .3s linear;
+        transition: none;
       }
       /* Home coordinates follow the shoes on the painted floor. Scale with
          the background so the same aisle fits on a narrow phone viewport. */
@@ -1813,9 +1813,7 @@
         image-rendering: pixelated; pointer-events: none;
       }
       .map.region-arrival,
-      .map.pond-footing > #player, .map.pond-footing > #dog { transition-property: none !important; }
-      .map.region-arrival > #player,
-      .map.region-arrival > #dog { transition: none !important; }
+      .map > #player, .map > #dog { transition: none !important; }
       .map.v54-map #mountainPixels { display: none; }
       .map.v54-map.mountain > :not(#player):not(#dog):not(#mountainPixels):not(#pondCollisionOverlay):not(#worldLifeLayer) { display: none !important; }
       .map.v54-map.mountain #worldPixels { display: none !important; }
@@ -1824,18 +1822,20 @@
         image-rendering: pixelated; pointer-events: none;
       }
       #pondCollisionOverlay {
-        /* Buildings and residents switch between depth 2 and 6 as the player walks. */
-        position: absolute; inset: 0; width: 100%; height: 100%; z-index: 7;
+        /* Keep walking feet visible above the optional diagnostic tint. */
+        position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3;
         pointer-events: none; image-rendering: pixelated; opacity: .42;
       }
       #pondCollisionPanel {
-        display: flex; align-self: flex-end; align-items: center; gap: 6px;
-        max-width: 100%; box-sizing: border-box; pointer-events: auto;
+        position: absolute; z-index: 25; left: 50%; bottom: 6px; transform: translateX(-50%);
+        display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap;
+        width: max-content; max-width: 52%; box-sizing: border-box; pointer-events: auto;
         padding: 3px 6px 3px 3px; border-radius: 6px;
         color: #fff8e8; background: #122321ed; font: 600 12px/1.3 system-ui, sans-serif;
       }
-      #pondCollisionPanel[hidden], #pondCollisionOverlay[hidden], #pondCollisionLegend[hidden],
-      .world.field-menu-active #pondCollisionPanel { display: none; }
+      #pondCollisionPanel[hidden], #pondCollisionOverlay[hidden], #pondCollisionLegend[hidden] { display: none; }
+      .world.talking #pondCollisionPanel { display: none; }
+      .world.field-menu-active #pondCollisionLegend { display: none; }
       #pondCollisionToggle { min-height: 32px; padding: 3px 8px; font: inherit; }
       #pondCollisionToggle[aria-pressed="true"] { background: #245346; color: white; }
       #pondCollisionLegend { display: flex; gap: 5px; flex-wrap: wrap; }
@@ -2094,15 +2094,9 @@
         z-index: 4;
         image-rendering: pixelated;
         background-repeat: no-repeat;
-        /* Grid-following is intentionally untweened: interpolating two safe
-           endpoints can still draw a diagonal through water or a building. */
+        /* The same checked waypoints drive the dog and the player's feet. */
         transition: none;
         will-change: left, top;
-      }
-      /* Close-range pet/sleep approaches may animate only after JS proves the
-         whole short segment walkable. */
-      .companion.reaction-walk {
-        transition: left 0.62s ease-in-out, top 0.62s ease-in-out;
       }
       .companion.canvas-dog {
         /* The dog assets are now pre-cached; avoid drawing a second sprite
@@ -6735,7 +6729,7 @@
     </section>
     <section id="game" class="screen game">
       <header class="hud">
-        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-126</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
+        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-127</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
         ><span id="weather" class="hud-weather" role="status" aria-label="今日の天気：晴れ">晴れ</span><span><span class="ui-inline-art" data-ui-art="ui:coin" aria-hidden="true"></span> <b id="money">300</b>円</span
         ><span><i id="hudBaitArt" aria-hidden="true"></i><b id="bait">5</b></span
         ><span id="boatHud" hidden></span><span class="grow"><span class="ui-inline-art" data-ui-art="extra:fishingRod" aria-hidden="true"></span> <b id="rod">竹の竿</b></span
@@ -7559,7 +7553,7 @@
         <button id="optionsDeletedReturn" type="button" hidden>セーブ選択画面へ戻る</button>
       </div>
     </section>
-    <script src="village-reference-252-101.js?v=252-101"></script>
+    <script src="village-reference-252-127.js?v=252-127"></script>
     <script>
       // Keep normal offline play usable, but fail closed for an unsafe preview.
       function showReferenceVillageFailure(reason) {
@@ -7618,16 +7612,16 @@
       </div>
     </section>
     <script src="outdoor-light.js?v=252-85"></script>
-    <script src="coast-voyage-252-101.js?v=252-101"></script>
+    <script src="coast-voyage-252-127.js?v=252-127"></script>
     <script src="shiokakure.js?v=252-78"></script>
-    <script src="offshore-island-252-101.js?v=252-101"></script>
+    <script src="offshore-island-252-127.js?v=252-127"></script>
     <script src="world-life-252-115.js?v=252-115"></script>
     <script src="mandy-cat-252-98.js?v=252-98"></script>
     <script src="field-guide-252-115.js?v=252-115"></script>
-    <script src="rural-canals-252-101.js?v=252-101"></script>
+    <script src="rural-canals-252-127.js?v=252-127"></script>
     <script src="pond-collision-252-105.js?v=252-105"></script>
-    <script src="mountain-region-252-115.js?v=252-115"></script>
-    <script src="pond-collision-view-252-105.js?v=252-105"></script>
+    <script src="mountain-region-252-127.js?v=252-127"></script>
+    <script src="pond-collision-view-252-127.js?v=252-127"></script>
     <script src="regional-nushi-252-98.js?v=252-98"></script>
     <script src="lake-intro.js?v=252-55"></script>
     <script src="timed-rest.js?v=252-32"></script>
@@ -7708,7 +7702,7 @@
       const playerOptions = ShuPlayerOptions.create(()=>localStorage), dialogueTyper = ShuPlayerOptions.typer(window);
       let textSpeed = playerOptions.read().textSpeed, pendingSaveDeletion = null, optionsReturnFocus = null;
       let audioOptions = playerOptions.read();
-      const syncPondCollisionView = new URLSearchParams(location.search).get("collision") === "1"
+      const syncCollisionView = new URLSearchParams(location.search).get("collision") === "1"
         ? ShuPondCollisionView.create(document, ShuPondCollision) : null;
       const $ = (s) => document.querySelector(s),
         WORLD_WIDTH = 240,
@@ -12816,7 +12810,7 @@
         dogMotionDirection = "",
         dogWalking = false,
         dogWorldPosition = null,
-        pondFootMotions = new WeakMap(),
+        footMotions = new WeakMap(),
         dogAnimFrame = 0,
         playerWalking = false,
         playerAnimFrame = 0,
@@ -15619,9 +15613,9 @@
             // and the fork to the south gate, in percent of the fitted garden.
             path: [
               [2,69], [16,70], [27,72], [46,69], [64,70], [83,69], [98,69],
-              [98,81.5], [92,82.5], [88,82], [83,84], [74,86], [63,86],
-              [60,90], [61,98], [51,98], [51,88], [47,86], [37,85],
-              [29,86], [17,86], [11,84], [7,80], [2,78],
+              [98,81.5], [92,82.5], [88,81], [83,84], [74,86], [63,86],
+              [59,89], [62.5,98], [47.5,98], [50,89], [47,86], [37,85],
+              [29,86], [17,86], [11,84], [7,79], [5,77.2], [2,77.2],
             ],
             walkable: [
               { left: 29, right: 90, top: 65.5, bottom: 78 },
@@ -15634,10 +15628,16 @@
               { left: 38, right: 47, top: 55, bottom: 65 },
               { left: 59, right: 68, top: 57, bottom: 65 },
               { left: 77, right: 86, top: 53, bottom: 65 },
+              // Stone west of the porch and the pail in front of the crates.
+              { left: 34.1, right: 36.8, top: 65.5, bottom: 68.6 },
+              { left: 81, right: 83.6, top: 64, bottom: 66.6 },
             ],
             events: [
-              { id: "map-exit", x: 94, y: 80, radius: 7 },
-              { id: "front-door", x: 52, y: 67, radius: 6 },
+              // Cover the entire lane below the return sign and both steps.
+              { id: "map-exit", x: 94, y: 80,
+                interaction: { left: 88, right: 98, top: 69, bottom: 82.5 } },
+              { id: "front-door", x: 52, y: 67,
+                interaction: { left: 47, right: 57, top: 61, bottom: 72.5 } },
             ],
           },
           interior: {
@@ -15647,15 +15647,23 @@
             },
             walkable: [
               { left: 14.5, right: 88.5, top: 30, bottom: 85.5 },
+              // The rug between the west wall and bed is accessible from
+              // below. Stop at the bedside shelf and the plant by the chest.
+              { left: 11.65, right: 17, top: 39, bottom: 59.75 },
               { left: 41, right: 52, top: 84, bottom: 98 },
             ],
             blocked: ShuPixel.homeFurniture.map(f => ({
               left: f.x, right: f.x + f.w, top: f.y, bottom: f.y + f.h,
             })),
             events: [
-              { id: "interior-door", x: 46, y: 94, radius: 7 },
-              { id: "bed", x: 29, y: 53, radius: 6 },
-              { id: "kitchen", x: 63, y: 40, radius: 8 },
+              { id: "interior-door", x: 46, y: 94, radius: 7,
+                interaction: { left: 41, right: 52, top: 85.5, bottom: 98 } },
+              // The bed is usable along both sides and at its foot. Keep
+              // the whole counter usable, from the sink to the stove.
+              { id: "bed", x: 29, y: 53,
+                interaction: { left: 13, right: 33, top: 30, bottom: 58.5 } },
+              { id: "kitchen", x: 63, y: 40,
+                interaction: { left: 53.5, right: 73.5, top: 38, bottom: 47 } },
               { id: "aquarium", x: 69, y: 65,
                 interaction: { left: 67, right: 72.7, top: 55, bottom: 75 } },
             ],
@@ -16003,25 +16011,31 @@
         if (s.mapRegion === "coast") return s.boatActive
           ? ShuCoast.water(x,y) : ShuCoast.shore(x,y);
         if (ShuMountain.isRegion(s.mapRegion)) return ShuMountain.walkable(x,y,s.mapRegion);
+        // The production map classifies every water type in one lookup.
+        if (ShuVillageReference.enabled)
+          return ShuVillageReference.walkable(x,y) && !ShuWorldLife.solid(x,y,s.mapRegion);
         if (isBlockedStructure(x, y) || ShuSceneLayers.propSolid(x, y) || ShuWorldLife.solid(x,y,s.mapRegion)) return false;
         return !isLakeWater(x, y) &&
           !isRiverWater(x, y) &&
           !isSeaWater(x, y) &&
           !isPracticePondWater(x, y);
       }
-      function isWalkableWorldSegment(fromX, fromY, toX, toY, step = 0.75) {
-        if (![fromX, fromY, toX, toY].every(Number.isFinite)) return false;
+      // Use the same foot path for input, visible turns and interaction checks.
+      // Half a diagonal sample is smaller than a pixel of the source paintings.
+      function clearFootPath(x,y,tx,ty,canStand,step = .25) {
+        const dx = tx-x, dy = ty-y;
+        const count = Math.max(1,Math.ceil(Math.hypot(dx,dy)/step));
+        if (!canStand(x,y) || !canStand(tx,ty)) return false;
+        for (let i=1;i<count;i++)
+          if (!canStand(x+dx*i/count,y+dy*i/count)) return false;
+        return true;
+      }
+      function isWalkableWorldSegment(fromX, fromY, toX, toY, step = .25) {
+        if (![fromX, fromY, toX, toY, step].every(Number.isFinite) || step <= 0) return false;
         if (s.mapRegion === "mountainPond")
           return ShuPondCollision.walkableSegment(fromX, fromY, toX, toY);
-        const distance = Math.hypot(toX - fromX, toY - fromY);
-        const samples = Math.max(1, Math.ceil(distance / step));
-        for (let index = 0; index <= samples; index += 1) {
-          const amount = index / samples;
-          const x = fromX + (toX - fromX) * amount;
-          const y = fromY + (toY - fromY) * amount;
-          if (!isWalkableWorld(x, y)) return false;
-        }
-        return true;
+        const spacing = fromX !== toX && fromY !== toY ? .125 : .25;
+        return clearFootPath(fromX,fromY,toX,toY,isWalkableWorld,Math.min(step,spacing));
       }
       function nearestWalkableWorld(x, y, maxRadius = 28) {
         if (isWalkableWorld(x, y)) return { x, y };
@@ -16698,6 +16712,12 @@
         const areaElement = $("#playerHomeArea");
         if (!areaElement) return false;
         const active = playerHomeIsActive();
+        if (syncCollisionView) {
+          const area = playerHomeState.area;
+          if (active) syncCollisionView(area,playerHomeState.x,playerHomeState.y,true,
+            (x,y)=>homeFeetClear(area,x,y));
+          else syncCollisionView(s.boatActive ? "boat" : s.mapRegion,s.x,s.y,false,isWalkableWorld);
+        }
         areaElement.className = `player-home-area${active ?
           ` active ${playerHomeState.area}` : ""}`;
         areaElement.setAttribute("aria-hidden", String(!active));
@@ -16714,8 +16734,9 @@
         const data = playerHomeAreaData[playerHomeState.area];
         areaElement.setAttribute("aria-label", data.label);
         const player = $("#homePlayer");
-        player.style.left = `${playerHomeState.x}%`;
-        player.style.top = `${playerHomeState.y}%`;
+        const area = playerHomeState.area;
+        placeMovingFeet(player,area,playerHomeState.x,playerHomeState.y,1,1,300,
+          (a,b) => clearFootPath(a.x,a.y,b.x,b.y,(x,y) => homeFeetClear(area,x,y),.125));
         const direction = s.direction;
         const facing = direction === "up"
           ? "face-up"
@@ -17669,39 +17690,46 @@
       function diagonalTarget(x, y, direction, stride, canStand, segment) {
         const [sx,sy] = moveVectors[direction];
         const dx = sx * stride * Math.SQRT1_2, dy = sy * stride * Math.SQRT1_2;
-        // Sample at most a quarter unit apart. Check both neighbours of
-        // every diagonal so two touching obstacles never create a shortcut.
-        const count = Math.ceil(stride * 4);
+        const count = Math.ceil(stride * 8);
         function sweep(vx, vy, slide) {
           let px=x, py=y;
           for (let i=1; i<=count; i++) {
             const nx=x+vx*i/count, ny=y+vy*i/count;
             const clearX=canStand(nx,py), clearY=canStand(px,ny);
-            if (!clearX || !clearY) {
-              // If one foot hits a wall, keep the unobstructed component.
-              // Recheck the actual straight line the sprite will travel.
-              if (slide && clearX !== clearY) {
-                const along = sweep(clearX ? vx : px-x, clearY ? vy : py-y, false);
-                if (Math.hypot(along.x-x,along.y-y) > Math.hypot(px-x,py-y)) return along;
+            if (!clearX || !clearY || !canStand(nx,ny) || (segment && !segment(px,py,nx,ny))) {
+              if (!slide || (!clearX && !clearY)) break;
+              // The new point can be blocked even with BOTH neighbouring
+              // samples clear (pier tips and curved banks). Retain the longer
+              // clear component, but never add a second stride round a corner.
+              const horizontal = clearX && sweep(vx,py-y,false);
+              const vertical = clearY && sweep(px-x,vy,false);
+              const distance = p => p ? Math.hypot(p.x-x,p.y-y) : 0;
+              const a=distance(horizontal), b=distance(vertical);
+              if (Math.max(a,b)>Math.hypot(px-x,py-y)+1e-8) {
+                if (Math.abs(a-b)>1e-8) return a>b ? horizontal : vertical;
+                // At the tip of a convex obstacle both tangents can work.
+                return s.direction === (sx<0 ? "left" : "right") ? horizontal : vertical;
               }
               break;
             }
-            if (!canStand(nx,ny) || (segment && !segment(px,py,nx,ny))) break;
             px=nx; py=ny;
           }
           return {x:px, y:py};
         }
         return sweep(dx,dy,true);
       }
+      function homeFeetClear(area,x,y) {
+        // The centre catches narrow props that fit between the two shoes.
+        return isPlayerHomePositionWalkable(area,x,y) &&
+          [-2.3,0,2.3].every(dx => isPlayerHomePositionWalkable(area,x+dx,y-.7) &&
+            isPlayerHomePositionWalkable(area,x+dx,y+.7));
+      }
       function playerHomeMoveTarget(area, x, y, direction) {
         const [dx, dy] = moveVectors[direction] || [0, 0];
-        const feetClear = (cx,cy) => [-2.3, 2.3].every(footX => [-.7, .7].every(footY =>
-          isPlayerHomePositionWalkable(area,cx+footX,cy+footY)));
+        const feetClear = (cx,cy) => homeFeetClear(area,cx,cy);
         if (dx && dy) return diagonalTarget(x,y,direction,4,feetClear);
-        // Sweep the stride with the larger character's shoe footprint. The
-        // sprite may overlap a wall vertically, but its feet stay on floor.
-        for (let step = 0; step < 4; step += 1) {
-          if (!feetClear(x+dx, y+dy)) break;
+        for (let step = 0; step < 4; step++) {
+          if (!clearFootPath(x,y,x+dx,y+dy,feetClear)) break;
           x += dx;
           y += dy;
         }
@@ -18587,30 +18615,32 @@
           offshoreType,
         };
       }
-      // CSS interpolates left and top separately. At a pond switchback, both
-      // feet must finish the visible bend if the direct line crosses a rock.
+      // On rapid turns the displayed foot can still be on the previous
+      // stride. Keep the walked bend if a straight tween would cross a wall.
       function placeFieldFeet(node, left, top) {
-        const next = {x:left * WORLD_SCALE_X, y:top * WORLD_SCALE_Y};
-        const previous = pondFootMotions.get(node);
-        if (s.mapRegion === "mountainPond" && previous &&
+        const space = s.boatActive ? "boat" : s.mapRegion;
+        const duration = node.id === "dog" && node.classList.contains("reaction-walk")
+          ? 620 : trailBootsActive() ? 180 : 360;
+        placeMovingFeet(node,space,left,top,WORLD_SCALE_X,WORLD_SCALE_Y,duration,
+          (a,b) => isWalkableWorldSegment(a.x,a.y,b.x,b.y));
+      }
+      function placeMovingFeet(node,space,left,top,scaleX,scaleY,duration,clear) {
+        const next = {x:left*scaleX,y:top*scaleY};
+        const previous = footMotions.get(node);
+        const arriving = $("#map").classList.contains("region-arrival") || playerHomeState.transitioning;
+        if (!arriving && previous?.space === space &&
             previous.end.x === next.x && previous.end.y === next.y) return;
         node.style.left = left + "%";
         node.style.top = top + "%";
-        if (s.mapRegion !== "mountainPond") {
-          if (previous) previous.animation?.cancel();
-          pondFootMotions.delete(node);
-          return;
-        }
-        const motion = {end:next};
-        pondFootMotions.set(node, motion);
+        const motion = {space,end:next};
+        footMotions.set(node,motion);
         if (!previous) return;
-        const progress = previous.animation?.effect.getComputedTiming().progress;
+        const progress = previous.animation?.effect.getComputedTiming().progress ?? 0;
         previous.animation?.cancel();
-        if (!node.animate || $("#map").classList.contains("region-arrival") ||
+        if (arriving || previous.space !== space || !node.animate ||
             matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-        const clear = (a,b) => ShuPondCollision.walkableSegment(a.x,a.y,b.x,b.y);
         let remaining = [previous.end];
-        if (typeof progress === "number" && progress < 1) {
+        if (previous.path && progress < 1) {
           const index = previous.path.findIndex(p => p.offset > progress);
           if (index > 0) {
             const a = previous.path[index-1], b = previous.path[index];
@@ -18639,14 +18669,14 @@
         for (const p of path) p.offset /= distance;
         motion.path = path;
         motion.animation = node.animate(path.map(p => ({
-          left:worldToMapX(p.x)+"%", top:worldToMapY(p.y)+"%", offset:p.offset,
-        })), {duration:node.id === "dog" ? 620 : 360, easing:"linear"});
+          left:p.x/scaleX+"%", top:p.y/scaleY+"%", offset:p.offset,
+        })), {duration, easing:"linear"});
       }
       function dogFollowPosition() {
         const world = ensureDogWorldPosition();
         return {
-          left: Math.max(1, Math.min(99, worldToMapX(world.x))),
-          top: Math.max(1, Math.min(99, worldToMapY(world.y))),
+          left: worldToMapX(world.x),
+          top: worldToMapY(world.y),
         };
       }
       function initialDogWorldPosition() {
@@ -18700,7 +18730,7 @@
         return isWalkableWorld(target.x, target.y) &&
             isWalkableWorldSegment(base.x, base.y, target.x, target.y)
           ? candidate
-          : { left: position.left, top: s.mapRegion === "mountainPond" ? position.top : Math.min(maxTop, position.top) };
+          : position;
       }
       function companionDirection() {
         const dogLeft = dogDisplayLeft(dogFollowPosition());
@@ -18911,12 +18941,10 @@
         const mapElement=$("#map");
         mapElement.classList.toggle("coast",coast);
         mapElement.classList.toggle("mountain",mountain);
-        mapElement.classList.toggle("pond-footing",s.mapRegion === "mountainPond");
         mapElement.classList.toggle("offshore",offshore);
         $("#ruralSign").hidden=ShuVillageReference.enabled||s.mapRegion!=="village";
         mandySprite.hidden = s.mapRegion !== "village";
         $("#mountainPixels").dataset.region=mountain?s.mapRegion:"inactive";
-        syncPondCollisionView?.(s.mapRegion);
         const ferry=$("#offshoreShip");ferry.hidden=!(offshore||(!ShuVillageReference.enabled&&s.mapRegion==="village"));
         if(!ferry.hidden){const point=offshore?{x:118,y:104}:{x:214,y:119};ferry.style.left=`${worldToMapX(point.x)}%`;ferry.style.top=`${worldToMapY(point.y)}%`;ShuOffshore.paintShip(ferry,offshore);}
         if(mountain) {
@@ -18959,12 +18987,16 @@
         const cameraY = Math.max(0, Math.min(WORLD_HEIGHT - viewportWorldHeight, viewTop));
         mapElement.style.transform =
           `translate3d(${-cameraX / WORLD_SCALE_X}%, ${-cameraY / WORLD_SCALE_Y}%, 0)`;
-        placeFieldFeet($("#player"),mapX,mapY);
-        const boatVisual=$("#boatVisual");
+        const boatVisual=$("#boatVisual"), player=$("#player");
         if (coast&&s.boatActive) {
-          boatVisual.style.left=`${mapX}%`;
-          boatVisual.style.top=`${mapY}%`;
+          footMotions.get(player)?.animation?.cancel();
+          footMotions.delete(player);
+          placeFieldFeet(boatVisual,mapX,mapY);
           ShuCoast.paintBoat(boatVisual,s.equipment.vehicle,s.direction,playerAnimFrame,s.avatar,playerWalking);
+        } else {
+          footMotions.get(boatVisual)?.animation?.cancel();
+          footMotions.delete(boatVisual);
+          placeFieldFeet(player,mapX,mapY);
         }
         renderPlayer();
         const dogPosition = dogFollowPosition();
@@ -19245,14 +19277,15 @@
         if (dx && dy) {
           const segment = s.mapRegion === "mountainPond" ? ShuPondCollision.walkableSegment : null;
           Object.assign(s,diagonalTarget(previousX,previousY,d,n,isWalkableWorld,segment));
-        } else if (ShuMountain.isRegion(s.mapRegion)) {
-          Object.assign(s, ShuMountain.moveTarget(previousX, previousY, d, n, s.mapRegion));
-        } else if(s.mapRegion===ShuOffshore.id||s.mapRegion==='village'||s.mapRegion==='coast'&&!s.boatActive){
-          const fineFooting = s.mapRegion === "village" && ShuVillageReference.enabled;
-          Object.assign(s,ShuWorldLife.moveTarget(previousX,previousY,d,n,isWalkableWorld,fineFooting));
+        } else if (s.mapRegion === "mountainPond") {
+          // This region has an exact pixel mask, including single-pixel rocks.
+          Object.assign(s,ShuMountain.moveTarget(previousX,previousY,d,n,s.mapRegion));
         } else {
-          s.x += dx*n;
-          s.y += dy*n;
+          // A diagonal can leave a fractional gap to the next narrow turn.
+          // Preserve whole-unit route steps while standing on the old grid.
+          const fineFooting = (s.mapRegion === "village" && ShuVillageReference.enabled) ||
+            !Number.isInteger(previousX) || !Number.isInteger(previousY) || s.boatActive;
+          Object.assign(s,ShuWorldLife.moveTarget(previousX,previousY,d,n,isWalkableWorld,fineFooting));
         }
         s.direction = stepFacing(d, previousX, previousY, s.x, s.y);
         if (s.mapRegion==="coast" && s.boatActive &&
@@ -26009,7 +26042,7 @@
       setInterval(advancePetSceneFrame, 60);
       setInterval(advanceDogCareScene, 60);
       if (new URLSearchParams(location.search).get("villageReference") !== "1" && "serviceWorker" in navigator)
-        navigator.serviceWorker.register("./sw.js?v=252-126").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=252-127").catch(() => {});
 
       worldLife=ShuWorldLife.create({map:$('#map'),state:()=>s,environment:gameSceneryEnvironment,
         visible:()=>!villageSaveSuspended&&!document.hidden&&!playerHomeIsActive()&&!battle&&!document.querySelector('.modal.open')&&$('#game').classList.contains('active'),walkable:isWalkableWorld});
