@@ -75,6 +75,7 @@ test('all species remain visibly thick in all seven painted headings with offlin
 
 test('home and portable draw paths select seven-heading turn art and restore swimming for every fish',()=>{
  const app=boot(),w=app.window;
+ const checkHeading=require('./fixtures/fish-heading.cjs')(w);
  try{
   w.eval(`playerHomeState.area='interior';document.querySelector('#aquariumModal').classList.add('open');`);
   for(const id of read(w,'fish.map(f=>f.id)')){
@@ -87,9 +88,9 @@ test('home and portable draw paths select seven-heading turn art and restore swi
      const el=w.document.querySelector(selector);
      assert.match(el.style.transform,/scaleX\((-?1)\)/);
      assert.match(el.dataset.aquariumFrame,new RegExp(':'+pose.spriteMode+':'));
-     const canvas=el.querySelector('canvas'),key=canvas.dataset.atlasKey;
+     const canvas=el.querySelector('canvas');
      assert.equal(canvas.dataset.artSpecies,id);
-     assert.equal(key.split('|')[1]==='7',pose.spriteMode==='turn',id+' correct painted heading');
+     checkHeading(canvas,id,pose.spriteMode==='turn',pose.yaw/Math.PI*6);
     }
    }
    // A mode switch with the same numeric frame must still repaint.
