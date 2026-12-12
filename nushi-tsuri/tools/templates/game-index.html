@@ -226,6 +226,15 @@
       @keyframes home-dog-breathe {
         50% { transform: scaleY(.97); }
       }
+      #lakeEffects .lake-effect-row {
+        display:grid; grid-template-columns:minmax(7.4em, 25%) minmax(0,1fr);
+        gap:8px; align-items:center; margin-block:8px; font-size:14px;
+      }
+      #lakeEffects .options-speeds { grid-template-columns:repeat(3, minmax(0,1fr)); }
+      #lakeEffects button { padding-inline:2px; min-height:44px; }
+      @media (max-width:460px) {
+        #lakeEffects .lake-effect-row { grid-template-columns:1fr; gap:4px; }
+      }
       @media (prefers-reduced-motion: reduce) {
         .home-dog[data-pose="sleep"] canvas { animation: none; }
       }
@@ -6684,7 +6693,7 @@
         </aside>
         <main class="title-pages">
           <div data-title-panel="menu" class="title-menu">
-            <small class="title-eyebrow">ようこそ、星降る湖へ</small><h2>冒険をはじめよう</h2>
+            <small class="title-eyebrow">村の東、サムの店で無料の試し釣り</small><h2>冒険をはじめよう</h2>
             <nav aria-label="タイトルメニュー"><button id="titleNew" type="button">はじめから<small>新しい冒険をつくる</small></button><button id="titleContinue" type="button">つづきから<small>保存した冒険を再開</small></button><button id="titleOptions" type="button">設定<small>音量・文字の速さなど</small></button></nav>
           </div>
           <div data-title-panel="slots" hidden>
@@ -6729,7 +6738,7 @@
     </section>
     <section id="game" class="screen game">
       <header class="hud">
-        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-127</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
+        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-129</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
         ><span id="weather" class="hud-weather" role="status" aria-label="今日の天気：晴れ">晴れ</span><span><span class="ui-inline-art" data-ui-art="ui:coin" aria-hidden="true"></span> <b id="money">300</b>円</span
         ><span><i id="hudBaitArt" aria-hidden="true"></i><b id="bait">5</b></span
         ><span id="boatHud" hidden></span><span class="grow"><span class="ui-inline-art" data-ui-art="extra:fishingRod" aria-hidden="true"></span> <b id="rod">竹の竿</b></span
@@ -7541,6 +7550,21 @@
           <p id="optionsAudioHelp">SEにはジングル・水音・犬の声も含むよ。0%で消音。この端末の、両方の冒険に共通する設定だよ。</p>
           <div class="options-audio-actions"><button id="optionsSoundToggle" type="button"></button><button id="optionsAudioPreview" type="button">ジングルを試す</button></div>
         </section>
+        <section class="options-group" id="lakeEffects" aria-labelledby="lakeEffectsTitle">
+          <h3 id="lakeEffectsTitle">水の動きと演出</h3>
+          <div class="lake-effect-row"><b id="waterChoice">水の動き</b>
+            <div class="options-speeds" role="group" data-lake-effect="water" aria-labelledby="waterChoice">
+              <button type="button" data-level="2">通常</button><button type="button" data-level="1">控えめ</button><button type="button" data-level="0">オフ</button>
+            </div>
+          </div>
+          <div class="lake-effect-row"><b id="rewardChoice">釣り・町の演出</b>
+            <div class="options-speeds" role="group" data-lake-effect="reward" aria-labelledby="rewardChoice">
+              <button type="button" data-level="2">通常</button><button type="button" data-level="1">控えめ</button><button type="button" data-level="0">オフ</button>
+            </div>
+          </div>
+          <p>水面や水中の光と、魚の予兆や釣果のお祝いを別々に調整できるよ。サメの急接近は「通常」のときだけ。釣れやすさは変わらないよ。</p>
+          <p id="lakeEffectsMotionNote" hidden>端末で「動きを減らす」が有効な間は水の追加アニメとサメの急接近を止めるよ。</p>
+        </section>
         <section class="options-group"><h3>セリフ送り速度</h3><p>会話と、冒頭の物語に反映するよ。表示途中でもう一度押すと、全文が出るよ。</p>
           <div class="options-speeds" role="group" aria-label="セリフ送り速度"><button type="button" data-text-speed="slow">ゆっくり</button><button type="button" data-text-speed="normal">ふつう</button><button type="button" data-text-speed="fast">はやい</button><button type="button" data-text-speed="instant">一度に表示</button></div>
           <div class="options-preview"><p id="optionsTextPreview" aria-label="星降る湖へようこそ。今日は、どの魚に会えるかな？"></p></div><button id="optionsPreviewAgain" type="button">セリフを試す</button>
@@ -7595,7 +7619,7 @@
     <script src="fish-motion-252-125.js?v=252-125"></script>
     <script src="aquarium-life-252-125.js?v=252-125"></script>
     <script src="compact-ui-252-108.js?v=252-108"></script>
-    <script src="pet-life-ui-252-122.js?v=252-122"></script>
+    <script src="pet-life-ui-252-128.js?v=252-128"></script>
     <script src="village-fish-cards.js?v=252-84"></script>
     <script src="village-fish-race-252-104.js?v=252-104"></script>
     <script src="tackle-balance-252-98.js?v=252-98"></script>
@@ -7654,6 +7678,11 @@
     <script src="pixel-cast.js?v=247-1"></script>
     <script src="scene-layers-252-107.js?v=252-107"></script>
     <script src="layered-scenery-252-121.js?v=252-121"></script>
+    <script src="field-water-252-128.js?v=252-128"></script>
+    <script src="fishing-water-252-128.js?v=252-128"></script>
+    <script src="fish-tells-252-128.js?v=252-128"></script>
+    <script src="catch-reward-252-128.js?v=252-128"></script>
+    <script src="town-rewards-252-128.js?v=252-128"></script>
     <script>
       // Abort this same script before create(), save reads, migrations or UI
       // handlers. A previous worker can otherwise serve the old save module.
@@ -7702,6 +7731,30 @@
       const playerOptions = ShuPlayerOptions.create(()=>localStorage), dialogueTyper = ShuPlayerOptions.typer(window);
       let textSpeed = playerOptions.read().textSpeed, pendingSaveDeletion = null, optionsReturnFocus = null;
       let audioOptions = playerOptions.read();
+      // Device preferences stay separate from the two adventure saves. A missing
+      // preference follows the OS, including changes made while the game is open.
+      const effectsKey = "nushi-inugoya-effects-v1";
+      const motionPreference = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+      const lakeEffects = {};
+      let fieldWater;
+      try {
+        const stored = JSON.parse(localStorage.getItem(effectsKey));
+        for (const key of ["water", "reward"])
+          if ([0, 1, 2].includes(stored?.[key])) lakeEffects[key] = stored[key];
+      } catch (_) { /* Storage may be unavailable in a private tab. */ }
+      function effectLevel(key) {
+        return lakeEffects[key] ?? (motionPreference?.matches ? 1 : 2);
+      }
+      function shuFxLevel() { return effectLevel("reward"); }
+      function shuWaterLevel() { return effectLevel("water"); }
+      function renderEffectOptions() {
+        $("#lakeEffectsMotionNote").hidden = !motionPreference?.matches;
+        for (const group of document.querySelectorAll("[data-lake-effect]")) {
+          const selected = effectLevel(group.dataset.lakeEffect);
+          for (const button of group.querySelectorAll("button"))
+            button.setAttribute("aria-pressed", String(+button.dataset.level === selected));
+        }
+      }
       const syncCollisionView = new URLSearchParams(location.search).get("collision") === "1"
         ? ShuPondCollisionView.create(document, ShuPondCollision) : null;
       const $ = (s) => document.querySelector(s),
@@ -14279,7 +14332,7 @@
       function sampleAudioLevel(id) {
         const ambience = id === "underwater" || id.endsWith("Birds") || CASTING_AUDIO_IDS.includes(id);
         return Math.max(0, Math.min(1, (gameAudio.sampleLevels[id] ?? GAME_AUDIO_ASSETS[id]?.volume ?? 1) *
-          GAME_AUDIO_MASTER_LEVEL * audioOptions.seVolume / 100 * (gameAudio.jingleFocus && ambience ? .18 : 1)));
+          GAME_AUDIO_MASTER_LEVEL * audioOptions.seVolume / 100 * (gameAudio.jingleFocus && ambience ? .18 : 1) * (ambience ? ShuFishTells.ambience(id) : 1)));
       }
       function setSampleAudioLevel(id, baseVolume) {
         gameAudio.sampleLevels[id] = Math.max(0, Math.min(1, Number(baseVolume) || 0));
@@ -14287,7 +14340,7 @@
       }
       function applyAudioMix() {
         const context = gameAudio.context;
-        if (context) for (const [bus, level] of [[gameAudio.music, audioOptions.bgmVolume / 100 * (gameAudio.jingleFocus ? .16 : 1)], [gameAudio.effects, audioOptions.seVolume / 100]]) {
+        if (context) for (const [bus, level] of [[gameAudio.music, audioOptions.bgmVolume / 100 * (gameAudio.jingleFocus ? .16 : 1) * ShuFishTells.music()], [gameAudio.effects, audioOptions.seVolume / 100]]) {
           if (!bus) continue;
           const now = context.currentTime;
           bus.gain.cancelScheduledValues(now);
@@ -15840,6 +15893,7 @@
         ShuShiokakure.paint(canvas,shiokakureEncounter,matchMedia('(prefers-reduced-motion: reduce)').matches);
       }
       function renderPixelScenery() {
+        fieldWater?.sync();
         renderShiokakure();
         if (villageSaveSuspended) return false;
         worldLife?.render(performance.now(),true);
@@ -18450,6 +18504,7 @@
         renderPixelCast(now);
         const canvas = $("#castActor"), origin = castLineOrigin();
         const point = castSurfacePoint(battle.castDistance ?? battle.cast ?? 0);
+        ShuFishTells.surface(battle, pixelCastModel, canvas, point, s, drawDogCareSprite, shuFxLevel(), now);
         const bobber = ["cast-flight", "cast"].includes(battle.phase) ? pixelCastModel.bobber
           : { x: point.x * canvas.width / 100, y: point.y * canvas.height / 100 };
         const x = bobber.x / canvas.width * 1000, y = bobber.y / canvas.height * 500;
@@ -18523,6 +18578,7 @@
         surface.dataset.direction = battle.streamBridgeDirection || "";
         scene.classList.remove("surface-diving");
         scene.classList.add("surface-casting");
+        window.ShuFishingWater?.start(() => battle, shuWaterLevel, gameSceneryEnvironment);
         const illustratedClass = battle.practice
           ? "art-sam-pond"
           : battle.mountainType ? `art-mountain art-mountain-${battle.mountainType}`
@@ -19970,6 +20026,8 @@
         close();
         stopCastingWaterSound(.1);
         stopUnderwaterSound(.1);
+        window.ShuFishingWater?.stop();
+        window.ShuCatchReward?.finish(battle);
         endWhiteSharkFight();
         battle = null;
         resetBattleFeedback();
@@ -21519,6 +21577,16 @@
         document.querySelectorAll("[data-cast-tackle-page]").forEach(page => page.hidden = page.dataset.castTacklePage !== category);
         globalThis.ShuJournalEquipment?.castSetup($("#tackle"));
       }
+      function useDuplicateRod(event) {
+        const action = event.currentTarget.dataset.rodDuplicate;
+        const moneyBefore = s.money;
+        const result = ShuFishing.duplicate(s, action);
+        log(result.message);
+        renderTackle();
+        render();
+        save();
+        if (result.ok) window.ShuTownRewards?.rod(action, s.rodLevels.starGazer, s.soundEnabled, s.money - moneyBefore);
+      }
       function renderTackle() {
         releaseBagLayout();
         const focused = $("#tackle").contains(document.activeElement) ? document.activeElement : null;
@@ -21563,7 +21631,7 @@
             <div role="group" aria-label="${lureOnly ? "ルアー" : "釣り方"}">${lureOnly ? "" : '<button data-fishing-method="bait" aria-pressed="true">エサ釣り</button>'}${usableLureIds.map(id => `<button data-pick-lure="${id}" data-fishing-method="lure" aria-pressed="${lureOnly && s.selectedLure === id && s.lures[id] > 0}" ${lureRod && s.lures[id] > 0 ? "" : "disabled"}>${lureData[id].shortName}</button>`).join("")}</div><small>ルアーにはルアーロッドが必要。アワセ後は一度Aを離してから引く。</small>
             ${s.rodCopies.starGazer>1?`<div class="rod-duplicates"><b>星見の竿 ${s.rodCopies.starGazer}本 · 強化＋${s.rodLevels.starGazer}</b><button data-rod-duplicate="sell">余分な一本を売る · 12000円</button><button data-rod-duplicate="upgrade" ${s.rodLevels.starGazer>=5?"disabled":""}>一本を重ねて強化</button><small>選ばなければ保管。最後の一本は残るよ。</small></div>`:""}`;
           panel.querySelectorAll("[data-fight-mode]").forEach(b=>b.onclick=()=>{s.fightMode=b.dataset.fightMode;renderTackle();save();});
-          panel.querySelectorAll("[data-rod-duplicate]").forEach(b=>b.onclick=()=>{const result=ShuFishing.duplicate(s,b.dataset.rodDuplicate);log(result.message);renderTackle();render();save();});
+          panel.querySelectorAll("[data-rod-duplicate]").forEach(button => button.onclick = useDuplicateRod);
         }
         const castDuel = $("#inventoryTackleSummary").nextElementSibling;
         const groups = [...castDuel.querySelectorAll('[role="group"]')];
@@ -21581,7 +21649,7 @@
           }
           renderTackle(); render(); save();
         });
-        $("#tackle").querySelectorAll("[data-rod-duplicate]").forEach(b => b.onclick = () => { const result=ShuFishing.duplicate(s,b.dataset.rodDuplicate);log(result.message);renderTackle();render();save(); });
+        $("#tackle").querySelectorAll("[data-rod-duplicate]").forEach(button => button.onclick = useDuplicateRod);
         setCastTackleCategory(castTackleCategory);
         document.querySelectorAll("[data-pick-bait]").forEach(b => b.onclick = () => {
           s.selectedBait = b.dataset.pickBait;
@@ -21814,6 +21882,7 @@
         battle.specimen = battle.practice ? null : rollFishSpecimen(f, Math.random, battle.method === "bait" ? battle.hook : null);
         const form=ShuAquariumMutations.mutationForm({species:f.id,mutation:battle.specimen?.mutation});
         battle.f = form ? {...f,name:form.title} : f;
+        ShuFishTells.resolve(battle, form, fishEncyclopediaData[f.id]?.rarity, ShuRegional.legendary(f.id), ShuAquariumMutations.isShark(f.id), applyAudioMix);
         battle.specimenVisualScale = battle.specimen
           ? fishVisualScale(battle.specimen)
           : 1;
@@ -21932,9 +22001,9 @@
           : battle.streamBridgeDirection ? " アタリ待ち"
           : ` ${castDepthName(battle.depth)}`;
         $("#battleMsg").textContent = battle.practice
-          ? "サム「着水した。小さな揺れにはまだ合わせるな」"
-          : "着水した。小さな前アタリに惑わされず、ウキを見る。";
-        $("#pull").innerHTML = "A<br><small>合わせる</small>";
+          ? "サム「小さな揺れは待て。『合わせる！』でAだ」"
+          : "着水した。小さな揺れは待とう。「合わせる！」でA。";
+        $("#pull").innerHTML = "A<br><small>まだ待つ</small>";
         $("#wait").innerHTML = battle.practice
           ? "B<br><small>練習終了</small>"
           : "B<br><small>竿を上げる</small>";
@@ -22038,8 +22107,9 @@
       function revealLureFish() {
         battle.phase = "interest";
         battle.biteScheduledAt = Date.now();
-        $("#fishName").textContent = battle.f.name;
-        $("#battleMsg").textContent = `${battle.f.name}が${currentLureName()}を追ってきた！　巻きを緩めてみよう。`;
+        const chaseName = ShuFishTells.name(battle, shuFxLevel());
+        $("#fishName").textContent = chaseName;
+        $("#battleMsg").textContent = `${chaseName}が${currentLureName()}を追ってきた！　巻きを緩めてみよう。`;
       }
       function renderLureFish(motion, contact) {
         const resident = motion.residents[0];
@@ -23208,6 +23278,7 @@
         }
       }
       function endWhiteSharkFight() {
+        ShuFishTells.end();
         if (!battle?.whiteShark) return;
         ShuWhiteShark.end($("#fishScene"), battle.whiteShark);
         battle.whiteShark = battle.sharkShot = null;
@@ -23306,6 +23377,7 @@
           $(id).classList.remove("warn", "danger", "slack");
       }
       function hideCatchCard() {
+        window.ShuCatchReward?.clear();
         $("#catchStoryButton").hidden = true;
         clearTimeout(catchTimer);
         clearInterval(catchAnimationTimer);
@@ -23842,7 +23914,7 @@
         let hookPoseFrame = null;
         if (battle.whiteShark && !battle.whiteShark.done) {
           battle.sharkShot = ShuWhiteShark.tick(battle.whiteShark, artNow, turnHeading(artNow),
-            reduced || Boolean(resistance), s.soundEnabled && gameAudio.unlocked ? scheduleAudioTone : null);
+            reduced || shuFxLevel() < 2 || Boolean(resistance), s.soundEnabled && gameAudio.unlocked ? scheduleAudioTone : null);
         }
         const shot = battle.sharkShot;
         const showingTurn = Boolean((battle.turning||resistance||shot) && !sandGrounded);
@@ -23954,6 +24026,7 @@
         const color = shaded ? 1.03 + (depthColor - 1) * .34 : depthColor;
         element.style.setProperty("--fish-light", (light * (shot?.light ?? 1)).toFixed(2));
         element.style.setProperty("--fish-color", color.toFixed(2));
+        ShuFishTells.frame(battle, element, artNow, shuFxLevel(), reduced, light, color, s.soundEnabled && gameAudio.unlocked ? scheduleAudioTone : null);
         element.style.setProperty(
           "--fish-contrast",
           depthContrast.toFixed(2),
@@ -24096,7 +24169,7 @@
           ? " ② ウキを見る"
           : " アタリ待ち";
         $("#battleMsg").textContent = message;
-        $("#pull").innerHTML = "A<br><small>合わせる</small>";
+        $("#pull").innerHTML = "A<br><small>まだ待つ</small>";
         $("#wait").innerHTML = "B<br><small>練習終了</small>";
       }
       function syncBitePhase(now = Date.now()) {
@@ -24328,7 +24401,8 @@
         battle.turnRoll = 0;
         const scene = $("#fishScene");
         scene.classList.add("fighting");
-        if (f.id === ShuWhiteShark.id)
+        ShuFishTells.hook(battle, Date.now(), shuFxLevel(), applyAudioMix);
+        if (f.id === ShuWhiteShark.id && shuFxLevel() > 0)
           battle.whiteShark = ShuWhiteShark.begin(scene, $("#scatterShoal"), Date.now(), lureFight);
         scene.classList.toggle("hook-reveal", !lureFight && !battle.whiteShark);
         scene.classList.toggle("duel-nushi",battle.fightMode==="nushi");
@@ -24361,7 +24435,7 @@
         $("#distanceLabel").style.display = "inline";
         $("#distanceMeter").parentElement.style.display = "block";
         $("#ten").parentElement.style.display = "block";
-        $("#fishName").textContent = f.name;
+        $("#fishName").textContent = ShuFishTells.name(battle, shuFxLevel());
         $("#pull").innerHTML = battle.fightMode==="nushi"
           ? "A<br><small>押して引く<br>顔を振ったら離す</small>"
           : "A<br><small>押して巻く<br>離して待つ</small>";
@@ -24388,8 +24462,8 @@
           : f.id === "hirame" && !battle.sandLifted
             ? "ヒラメが砂底にぺったり張り付いている！まずAで引き剥がし、左上の水面へ寄せよう。"
             : lureFight
-            ? `${f.name}が${currentLureName()}に掛かった！糸と魚を見て水面へ寄せよう。${fightProfiles[f.id].intro}`
-            : `${f.name}が姿を現した！右の深場から左の水面まで巻き上げよう。${fightProfiles[f.id].intro}`;
+            ? `${ShuFishTells.name(battle, shuFxLevel())}が${currentLureName()}に掛かった！糸と魚を見て水面へ寄せよう。${fightProfiles[f.id].intro}`
+            : `${ShuFishTells.name(battle, shuFxLevel())}が姿を現した！右の深場から左の水面まで巻き上げよう。${fightProfiles[f.id].intro}`;
         drawBattle();
         log(battle.practice
           ? "サムの試し釣り池で、練習用のフナが掛かった！"
@@ -24458,7 +24532,7 @@
         if(battle.fightMode==="nushi"){
           const phase=$("#fishScene").dataset.nushiPhase;
           const cue={slack:"糸が緩んだ · Aで引く",pulling:"引けている · 顔を振ったら離す",warning:"顔を振って抵抗！ Aを離す",running:"逃走中 · Aを離して待つ",leap:"エラ洗い！ Aを離す"}[phase]||"魚の動きを見よう";
-          const text=`${battle.f.name} · 水面まで ${meters}m\n${cue}\n針：${ShuFishing.hookState(battle)}`;
+          const text=`${ShuFishTells.name(battle, shuFxLevel())} · 水面まで ${meters}m\n${cue}\n針：${ShuFishing.hookState(battle)}`;
           if($("#nushiCue").textContent!==text)$("#nushiCue").textContent=text;
         }
         $("#ten").style.width = Math.min(100, battle.ten) + "%";
@@ -24617,6 +24691,7 @@
           : "左の水面まで巻き上げた！釣り上げ成功！";
         syncBattleFishLine();
         showSurfaceSplash();
+        if (!battle.practice) window.ShuCatchReward?.land(battle);
         playGameAudioSample("fishCatch", { restart: true });
         vibrate([80, 35, 80, 35, 150]);
         landingTimer = setTimeout(() => {
@@ -24736,6 +24811,7 @@
           : fishdexResult.newCrown === "giant"
             ? "巨大金冠！"
             : "";
+        const previousBest = s.sizeRecords?.[f.id]?.hundredths || 0;
         const newSizeRecord = updateFishSizeRecord(s, specimen);
         if (specimen) {
           const context = battle.catchContext || {
@@ -24797,6 +24873,8 @@
             : "",
           specimen,
         );
+        window.ShuCatchReward?.show(s, f, specimen, {first, previousBest, newSizeRecord, newCrown:fishdexResult.newCrown});
+        window.ShuTownRewards?.caught(salePrice, first ? f.id : null, s.soundEnabled);
         const storyChapter = ShuLakeStory.catchChapter(f.id);
         if(first && storyChapter){
           $("#catchStoryButton").dataset.storyChapter = storyChapter;
@@ -24819,6 +24897,8 @@
       $("#offshoreFerryGo").onclick=takeOffshoreFerry;
       $("#offshoreFerryCancel").onclick=close;
       function endBattle() {
+        window.ShuFishingWater?.stop();
+        window.ShuCatchReward?.finish(battle);
         if(battle?.baitCommitted||(battle?.practice&&!["prep","cast"].includes(battle.phase)))recordVillageGuide("fishing");
         stopFishEscapeAudio();
         stopBattleFishArt();
@@ -25285,6 +25365,7 @@
         $("#fishdexCrownTotal").textContent = fishdexCrownCount()+" / "+fish.length*2;
         renderFishdexCollection();
         fishdexJournal.render(rows,fishdexFilter,fishdexSelectedId);
+        window.ShuTownRewards?.journal(rows, s.soundEnabled);
         $("#log").innerHTML =
           s.log.map((x) => `<div class="item">${ShuLakeStory.escape(x)}</div>`).join("") ||
           "まだ記録はない。";
@@ -25436,6 +25517,7 @@
         const state=gameStarted?s:saved.data||{};
         const editable=gameStarted||(saved.ok&&saved.exists);
         renderIdentityOptions(state,editable,id);
+        renderEffectOptions();
         for(const button of document.querySelectorAll("[data-text-speed]"))button.setAttribute("aria-pressed",String(button.dataset.textSpeed===textSpeed));
         $("#optionsSaveList").innerHTML=[1,2].map(id=>{
           const saved=saveSlots.read(id),available=saved.exists&&saved.error!=="unavailable"&&(!globalThis.ShuVillageProductionSession||saved.ok);
@@ -25522,6 +25604,26 @@
         const id=button.dataset.favoriteDog;
         if(changeAdventureIdentity({dog:id})){ $("#optionsNotice").textContent=`お気に入りを「${dogNameForOptions(id)}」に変更したよ。`;document.querySelector(`[data-favorite-dog="${id}"]`).focus({preventScroll:true}); }
       };
+      $("#lakeEffects").addEventListener("click", event => {
+        const button = event.target.closest("button[data-level]");
+        if (!button) return;
+        const group = button.closest("[data-lake-effect]");
+        const key = group.dataset.lakeEffect;
+        lakeEffects[key] = Number(button.dataset.level);
+        renderEffectOptions();
+        if (key === "reward") {
+          window.ShuCatchReward?.clear();
+          window.ShuTownRewards?.clear();
+        } else fieldWater?.sync();
+        const name = document.getElementById(group.getAttribute("aria-labelledby")).textContent;
+        try {
+          localStorage.setItem(effectsKey, JSON.stringify(lakeEffects));
+          $("#optionsNotice").textContent = name + "を「" + button.textContent + "」にしたよ。";
+        } catch (_) {
+          $("#optionsNotice").textContent = "端末に保存できないので、今回だけ反映するよ。";
+        }
+      });
+      motionPreference?.addEventListener?.("change", renderEffectOptions);
       function dogNameForOptions(id){const saved=saveSlots.read(gameStarted?activeSaveSlot:selectedSaveSlot);return ShuPlayerOptions.dogName(gameStarted?s:saved.data,id);}
       document.querySelectorAll("[data-text-speed]").forEach(button=>button.onclick=()=>{
         if(saveSuppressed)return;
@@ -25639,6 +25741,7 @@
           if(battle.nextMood)battle.nextMood+=now-paused;
           if(Number.isFinite(battle.artTickAt))battle.artTickAt+=now-paused;
           if (battle.whiteShark) battle.whiteShark.start += now-paused;
+          ShuFishTells.resume(battle, now-paused);
           ShuFishing.shiftWindow(battle,now-paused);
           if(battle.underwaterCamera)ShuUnderwaterCamera.resume(battle.underwaterCamera,now);
           if(battle.fishEscape)battle.fishEscape.lastAt=now;
@@ -25670,6 +25773,10 @@
           clearInterval(playerWalkInterval); playerWalkInterval = 0;
           clearInterval(catchAnimationTimer); catchAnimationTimer = 0;
           stopSurfaceCastAnimation(); stopBattleFishArt(); endWhiteSharkFight();
+          window.ShuFishingWater?.stop();
+          window.ShuCatchReward?.finish(null);
+          window.ShuCatchReward?.clear();
+          window.ShuTownRewards?.clear();
           stopAquariumAnimation(); stopHomeDogAnimation(); stopRivalDogReaction();
           stopVillageFishGame();
           petUi?.stop(); dialogueTyper.cancelAll();
@@ -26040,9 +26147,18 @@
           syncExpectedLoopAudio();
       }, 2500);
       setInterval(advancePetSceneFrame, 60);
+      fieldWater = window.ShuFieldWater?.create({
+        map: $("#map"), state: () => s, environment: gameSceneryEnvironment,
+        water: (x, y) => waterZoneAtWorld(x, y) ||
+          (s.mapRegion === "village" && isPracticePondWater(x, y) ? "lake" : null),
+        level: () => fieldMenuIsOpen() ? Math.min(1, shuWaterLevel()) : shuWaterLevel(),
+        visible: () => gameStarted && !villageSaveSuspended && !document.hidden &&
+          !battle && !playerHomeIsActive() && !document.querySelector(".modal.open")
+      });
+      setInterval(() => fieldWater?.render(), 80);
       setInterval(advanceDogCareScene, 60);
       if (new URLSearchParams(location.search).get("villageReference") !== "1" && "serviceWorker" in navigator)
-        navigator.serviceWorker.register("./sw.js?v=252-127").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=252-129").catch(() => {});
 
       worldLife=ShuWorldLife.create({map:$('#map'),state:()=>s,environment:gameSceneryEnvironment,
         visible:()=>!villageSaveSuspended&&!document.hidden&&!playerHomeIsActive()&&!battle&&!document.querySelector('.modal.open')&&$('#game').classList.contains('active'),walkable:isWalkableWorld});
