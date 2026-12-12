@@ -2,7 +2,7 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const path=require('node:path');
 const {createCanvas,loadImage}=require('@napi-rs/canvas');
-const water=require('../fishing-water-252-128.js');
+const water=require('./fixtures/current-game-scripts.cjs').load('fishing-water');
 const layers=require('./fixtures/current-game-scripts.cjs').load('scene-layers');
 const day={weather:'sunny',period:'day'};
 const fixture=()=>({clientWidth:844,clientHeight:351,style:{getPropertyValue:()=> '52%'}});
