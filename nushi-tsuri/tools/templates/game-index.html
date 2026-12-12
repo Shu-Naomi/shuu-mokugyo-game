@@ -6684,7 +6684,7 @@
         </aside>
         <main class="title-pages">
           <div data-title-panel="menu" class="title-menu">
-            <small class="title-eyebrow">ようこそ、星降る湖へ</small><h2>冒険をはじめよう</h2>
+            <small class="title-eyebrow">村の東、サムの店で無料の試し釣り</small><h2>冒険をはじめよう</h2>
             <nav aria-label="タイトルメニュー"><button id="titleNew" type="button">はじめから<small>新しい冒険をつくる</small></button><button id="titleContinue" type="button">つづきから<small>保存した冒険を再開</small></button><button id="titleOptions" type="button">設定<small>音量・文字の速さなど</small></button></nav>
           </div>
           <div data-title-panel="slots" hidden>
@@ -6729,7 +6729,7 @@
     </section>
     <section id="game" class="screen game">
       <header class="hud">
-        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-127</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
+        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-128</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
         ><span id="weather" class="hud-weather" role="status" aria-label="今日の天気：晴れ">晴れ</span><span><span class="ui-inline-art" data-ui-art="ui:coin" aria-hidden="true"></span> <b id="money">300</b>円</span
         ><span><i id="hudBaitArt" aria-hidden="true"></i><b id="bait">5</b></span
         ><span id="boatHud" hidden></span><span class="grow"><span class="ui-inline-art" data-ui-art="extra:fishingRod" aria-hidden="true"></span> <b id="rod">竹の竿</b></span
@@ -21932,9 +21932,9 @@
           : battle.streamBridgeDirection ? " アタリ待ち"
           : ` ${castDepthName(battle.depth)}`;
         $("#battleMsg").textContent = battle.practice
-          ? "サム「着水した。小さな揺れにはまだ合わせるな」"
-          : "着水した。小さな前アタリに惑わされず、ウキを見る。";
-        $("#pull").innerHTML = "A<br><small>合わせる</small>";
+          ? "サム「小さな揺れは待て。『合わせる！』でAだ」"
+          : "着水した。小さな揺れは待とう。「合わせる！」でA。";
+        $("#pull").innerHTML = "A<br><small>まだ待つ</small>";
         $("#wait").innerHTML = battle.practice
           ? "B<br><small>練習終了</small>"
           : "B<br><small>竿を上げる</small>";
@@ -24096,7 +24096,7 @@
           ? " ② ウキを見る"
           : " アタリ待ち";
         $("#battleMsg").textContent = message;
-        $("#pull").innerHTML = "A<br><small>合わせる</small>";
+        $("#pull").innerHTML = "A<br><small>まだ待つ</small>";
         $("#wait").innerHTML = "B<br><small>練習終了</small>";
       }
       function syncBitePhase(now = Date.now()) {
@@ -26042,7 +26042,7 @@
       setInterval(advancePetSceneFrame, 60);
       setInterval(advanceDogCareScene, 60);
       if (new URLSearchParams(location.search).get("villageReference") !== "1" && "serviceWorker" in navigator)
-        navigator.serviceWorker.register("./sw.js?v=252-127").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=252-128").catch(() => {});
 
       worldLife=ShuWorldLife.create({map:$('#map'),state:()=>s,environment:gameSceneryEnvironment,
         visible:()=>!villageSaveSuspended&&!document.hidden&&!playerHomeIsActive()&&!battle&&!document.querySelector('.modal.open')&&$('#game').classList.contains('active'),walkable:isWalkableWorld});
