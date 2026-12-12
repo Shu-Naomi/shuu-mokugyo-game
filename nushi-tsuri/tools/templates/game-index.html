@@ -4548,6 +4548,43 @@
           radial-gradient(ellipse at 54% 42%, transparent 12%, #10092a99 100%),
           linear-gradient(#17264b25, #09071eaa);
       }
+      /* Keep the dark water below the line, the fish and the input cues. */
+      .white-shark-depth {
+        display: none;
+        pointer-events: none;
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        background:
+          radial-gradient(ellipse at 57% 3%, #37869052, transparent 54%),
+          linear-gradient(109deg, transparent 39%, #8bf7ff0e 43%, transparent 45%),
+          linear-gradient(115deg, transparent 42%, #9ae4ec11 47%, transparent 52%),
+          radial-gradient(ellipse at 56% 29%, #04243455 5%, #021326bb 55%, #010414ef 100%);
+      }
+      .white-shark-fight .white-shark-depth { display: block; }
+      .white-shark-depth canvas { width: 100%; height: 100%; image-rendering: pixelated; }
+      .fish-scene.white-shark-fight .battle-actions button {
+        padding: 2px;
+        line-height: 1.12;
+      }
+      .fish-scene.white-shark-fight .battle-actions button small {
+        font-size: 10px;
+        line-height: 1.15;
+      }
+      @media (max-width: 760px) and (orientation: landscape) {
+        .game:has(.white-shark-fight) .hud .grow {
+          white-space: nowrap;
+          text-overflow: ellipsis;
+          overflow: hidden;
+          min-width: 0;
+        }
+        .game:has(.white-shark-fight) .hud > span { padding-inline: 3px; }
+      }
+      .white-shark-fight .surface { opacity: .12; }
+      .fish-scene.white-shark-fight::after {
+        background: radial-gradient(ellipse at 54% 40%, transparent 32%, #01051c80 100%);
+      }
+      .fish-scene.white-shark-fight::before { animation: none; opacity: .1; }
       .fish-scene.water-rush::before {
         opacity: 0.5;
         animation-duration: 0.55s;
@@ -5037,6 +5074,12 @@
       .battle-fish.fish-streamNushi { width: clamp(155px, 25vw, 290px); aspect-ratio: 2 / 1; }
       .battle-fish.fish-coastNushi { width: clamp(170px, 28vw, 330px); aspect-ratio: 2 / 1; }
       .battle-fish.fish-caveNushi { width: clamp(180px, 30vw, 355px); aspect-ratio: 2 / 1; }
+      .battle-fish.fish-hoojirozame {
+        width: clamp(150px, 30vw, 368px);
+        aspect-ratio: 2;
+        --burst-shine: drop-shadow(0 -2px 4px #65c9dd55);
+        --water-shadow: drop-shadow(2px 7px 3px #01101b75);
+      }
       .battle-fish.fish-starNushi { width: clamp(205px, 34vw, 410px); aspect-ratio: 2 / 1; }
       .battle-fish.burst {
         filter:
@@ -6673,7 +6716,7 @@
     </section>
     <section id="game" class="screen game">
       <header class="hud">
-        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-124</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
+        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-125</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
         ><span id="weather" class="hud-weather" role="status" aria-label="今日の天気：晴れ">晴れ</span><span><span class="ui-inline-art" data-ui-art="ui:coin" aria-hidden="true"></span> <b id="money">300</b>円</span
         ><span><i id="hudBaitArt" aria-hidden="true"></i><b id="bait">5</b></span
         ><span id="boatHud" hidden></span><span class="grow"><span class="ui-inline-art" data-ui-art="extra:fishingRod" aria-hidden="true"></span> <b id="rod">竹の竿</b></span
@@ -6914,6 +6957,9 @@
           </div>
           <div id="lureWaterWorld">
           <div class="underwater-backdrop" aria-hidden="true"><canvas id="underwaterPixels" class="pixel-scene" width="640" height="320"></canvas><canvas id="underwaterTravel" width="640" height="320"></canvas></div>
+          <div class="white-shark-depth" aria-hidden="true">
+            <canvas id="scatterShoal" width="640" height="320" hidden></canvas>
+          </div>
           <div id="lureResidents" aria-hidden="true"></div>
           <div id="lurePreview" aria-hidden="true" hidden></div>
           <div class="surface"></div>
@@ -7526,17 +7572,17 @@
     <script src="ui-feedback.js?v=187-1"></script>
     <script src="weather.js?v=169-1"></script>
     <script src="event-ceremony.js?v=186-1"></script>
-    <script src="aquarium-mutations-252-119.js?v=252-119"></script>
+    <script src="aquarium-mutations-252-125.js?v=252-125"></script>
     <script src="pet-notebook.js?v=252-27"></script>
-    <script src="pet-life-252-119.js?v=252-119"></script>
-    <script src="fish-motion-252-119.js?v=252-119"></script>
-    <script src="aquarium-life-252-119.js?v=252-119"></script>
+    <script src="pet-life-252-125.js?v=252-125"></script>
+    <script src="fish-motion-252-125.js?v=252-125"></script>
+    <script src="aquarium-life-252-125.js?v=252-125"></script>
     <script src="compact-ui-252-108.js?v=252-108"></script>
     <script src="pet-life-ui-252-122.js?v=252-122"></script>
     <script src="village-fish-cards.js?v=252-84"></script>
     <script src="village-fish-race-252-104.js?v=252-104"></script>
     <script src="tackle-balance-252-98.js?v=252-98"></script>
-    <script src="fishing-duel-252-116.js?v=252-116"></script>
+    <script src="fishing-duel-252-125.js?v=252-125"></script>
     <script src="underwater-camera.js?v=246-1"></script>
     <script src="nushi-presentation-252-114.js?v=252-114"></script>
     <script src="catch-memories.js?v=229-1"></script>
@@ -7568,9 +7614,10 @@
     <script src="save-slots.js?v=252-1"></script>
     <script src="title-flow.js?v=252-1"></script>
     <script src="nushi-atlas.js?v=202-1"></script>
-    <script src="fish-additions-252-116.js?v=252-116"></script>
+    <script src="fish-additions-252-125.js?v=252-125"></script>
     <script src="fish-correspondence-252-103.js?v=252-103"></script>
-    <script src="fish-art-252-119.js?v=252-119"></script>
+    <script src="fish-art-252-125.js?v=252-125"></script>
+    <script src="white-shark-252-125.js?v=252-125"></script>
     <script src="river-motion-252-124.js?v=252-124"></script>
     <script src="river-fish-252-124.js?v=252-124"></script>
     <script src="tackle-art.js?v=252-82"></script>
@@ -14357,6 +14404,7 @@
           bora: 1.18,
           mebaru: .98,
           nushi: 1.75,
+          hoojirozame: 1.8,
         }[fishId] || .9;
         if (!hasSpecimen) return Math.max(.36, Math.min(1.8, speciesWeight));
         const scale = Math.max(
@@ -19821,6 +19869,7 @@
         close();
         stopCastingWaterSound(.1);
         stopUnderwaterSound(.1);
+        endWhiteSharkFight();
         battle = null;
         resetBattleFeedback();
         clearWaterFx();
@@ -22379,7 +22428,7 @@
           bounds.maxY=base.maxY+(battle.surfaceY+reach-base.maxY)*progress;
         }
         const scene=$("#fishScene"),element=$("#battleFish");
-        if(battle.fightMode==="nushi"&&scene.clientWidth&&element.offsetWidth){
+        if((battle.fightMode==="nushi"||battle.whiteShark)&&scene.clientWidth&&element.offsetWidth){
           // Use one envelope for every swim/turn pose. A changing per-frame
           // edge would itself push a right-running fish back to the left.
           const lateral=Boolean(ShuFishArt.species[battle.f.id]),profile=fishMotionProfiles[battle.f.id];
@@ -22876,6 +22925,7 @@
         };
       }
       function spawnFishWake() {
+        if (battle?.sharkShot) return;
         if (!battle?.f || battle.phase !== "fight") return;
         const mood = battle.mood;
         const speed = battle.speed || 0;
@@ -23056,7 +23106,13 @@
           element.classList.toggle("danger", nextBand === "danger");
         }
       }
+      function endWhiteSharkFight() {
+        if (!battle?.whiteShark) return;
+        ShuWhiteShark.end($("#fishScene"), battle.whiteShark);
+        battle.whiteShark = battle.sharkShot = null;
+      }
       function resetBattleFeedback() {
+        endWhiteSharkFight();
         stopSurfaceCastAnimation();
         const scene = $("#fishScene");
         const fishElement = $("#battleFish");
@@ -23482,7 +23538,7 @@
         return world.width && world.height ? world : scene.getBoundingClientRect();
       }
       function battleFishViewport() {
-        if(!battle||(battle.fightMode!=="nushi"&&battle.method!=="lure"))return null;
+        if(!battle||(battle.fightMode!=="nushi"&&battle.method!=="lure"&&!battle.whiteShark))return null;
         const scene=$("#fishScene"),view=battleWaterBounds(scene),actions=$("#pull").parentElement.getBoundingClientRect();
         if(!view.height||!actions.width||!scene.clientHeight)return null;
         // Controls stay in screen coordinates. Reserve their space in the
@@ -23493,7 +23549,8 @@
       function battleFishClearMaxY() {
         const view=battleFishViewport();if(!view)return null;
         const element=$("#battleFish"),pose=battleFishVisualPose(),radians=pose.rotation*Math.PI/180;
-        const height=Math.max(element.getBoundingClientRect().height/view.screenScale,
+        // The shark's brief approach is a camera effect, not a larger collision body.
+        const height=Math.max(battle.sharkShot ? 0 : element.getBoundingClientRect().height/view.screenScale,
           (Math.abs(Math.sin(radians))*element.offsetWidth*Math.abs(pose.stretch)+
           Math.abs(Math.cos(radians))*element.offsetHeight*Math.abs(pose.squash))*pose.displayScale);
         return Math.max(8,(view.bottom-height/2-Math.abs(pose.offsetY))*100/view.height);
@@ -23524,7 +23581,7 @@
         return {frame:course+(3-course)*pose.frame/3*fade,angle:pose.angle*fade,
           x:pose.x*fade,y:pose.y*fade,bend:pose.bend*fade};
       }
-      function battleFishVisualPose() {
+      function battleFishVisualPose(shot = null) {
         // The sprite and its hook must use the same effective transform,
         // including authored fixed-head frames and the grounded flatfish.
         const sandGrounded = battle.f.id === "hirame" && !battle.sandLifted && battle.phase!=="escape" && !nushiResistancePose();
@@ -23554,6 +23611,7 @@
             Math.abs(Math.cos(radians))*element.offsetHeight*Math.abs(pose.squash);
           if(height)pose.displayScale=Math.min(pose.displayScale,Math.max(.1,(view.bottom-16)/height));
         }
+        if (shot) ShuWhiteShark.frame(pose, shot, $("#battleFish"), $("#fishScene"), battle.x, battle.y);
         return pose;
       }
       function stopBattleFishArt() {
@@ -23681,10 +23739,18 @@
         let spriteFrame = ShuFishArt.species[battle.f.id]?artSwimFrame%spriteCells:(battle.frame || 0) % spriteCells;
         let spriteMode = "swim";
         let hookPoseFrame = null;
-        const showingTurn = Boolean((battle.turning||resistance) && !sandGrounded);
+        if (battle.whiteShark && !battle.whiteShark.done) {
+          battle.sharkShot = ShuWhiteShark.tick(battle.whiteShark, artNow, turnHeading(artNow),
+            reduced || Boolean(resistance), s.soundEnabled && gameAudio.unlocked ? scheduleAudioTone : null);
+        }
+        const shot = battle.sharkShot;
+        const showingTurn = Boolean((battle.turning||resistance||shot) && !sandGrounded);
         element.dataset.resisting=String(Boolean(resistance));
         element.dataset.resistanceBend=String(resistance?.bend||0);
-        if (resistance && !sandGrounded) {
+        if (shot) {
+          spriteAsset=fishTurnAssets[battle.f.id];spriteCells=7;
+          spriteFrame=shot.heading;spriteMode="turn";
+        } else if (resistance && !sandGrounded) {
           spriteAsset=fishTurnAssets[battle.f.id];spriteCells=7;
           spriteFrame=resistance.frame;spriteMode="turn";
         } else if (sandGrounded) {
@@ -23737,12 +23803,12 @@
           element.dataset.hookPoseFrame = String(hookPoseFrame);
         }
         if (showingTurn) {
-          element.dataset.turnFrom = (resistance?battle.facing:battle.turning.from) > 0 ? "right" : "left";
+          element.dataset.turnFrom = (resistance||shot?battle.facing:battle.turning.from) > 0 ? "right" : "left";
         } else {
           delete element.dataset.turnFrom;
         }
         const { offsetX, offsetY, displayFacing, stretch, squash, rotation,
-          specimenScale, displayScale } = battleFishVisualPose();
+          specimenScale, displayScale } = battleFishVisualPose(shot);
         element.style.transform =
           `translate(calc(-50% + ${offsetX}px), calc(-50% + ${offsetY}px)) ` +
           `rotate(${rotation}deg) ` +
@@ -23785,7 +23851,7 @@
         const shaded = ShuRiverFish.supports(battle.f.id) && ShuRiverFish.supports(battleFishArtId(battle.f.id));
         const light = shaded ? 1.04 + (depthLight - 1) * .28 : depthLight;
         const color = shaded ? 1.03 + (depthColor - 1) * .34 : depthColor;
-        element.style.setProperty("--fish-light", light.toFixed(2));
+        element.style.setProperty("--fish-light", (light * (shot?.light ?? 1)).toFixed(2));
         element.style.setProperty("--fish-color", color.toFixed(2));
         element.style.setProperty(
           "--fish-contrast",
@@ -23814,7 +23880,7 @@
         const localX = point[0] - .5, localY = point[1] - .5;
         const frameFacing = spriteMode === "turn" ? 1 : facing;
         let mouthProjection = frameFacing * localX / ShuFishArt.headOffset;
-        const visual = battleFishVisualPose();
+        const visual = battleFishVisualPose(battle.sharkShot);
         const scale = visual.displayScale;
         let angle = visual.rotation;
         const radians = angle * Math.PI / 180;
@@ -24161,7 +24227,9 @@
         battle.turnRoll = 0;
         const scene = $("#fishScene");
         scene.classList.add("fighting");
-        scene.classList.toggle("hook-reveal",!lureFight);
+        if (f.id === ShuWhiteShark.id)
+          battle.whiteShark = ShuWhiteShark.begin(scene, $("#scatterShoal"), Date.now(), lureFight);
+        scene.classList.toggle("hook-reveal", !lureFight && !battle.whiteShark);
         scene.classList.toggle("duel-nushi",battle.fightMode==="nushi");
         scene.classList.toggle("nushi-fight", ShuRegional.legendary(f.id));
         const fishElement = $("#battleFish");
@@ -24203,7 +24271,7 @@
         startBattleFishArt();
         clearTimeout(hookRevealTimer);
         hookRevealTimer=0;
-        if(!lureFight){
+        if(!lureFight && !battle.whiteShark){
           fishElement.classList.add("hooked");
           hookRevealTimer = setTimeout(
             finishHookReveal,
@@ -24370,6 +24438,7 @@
       }
       function surfaceCatch() {
         if (!battle || battle.phase !== "fight") return;
+        endWhiteSharkFight();
         battle.phase = "landing";
         battle.reeling = false;
         stopFightReelSound();
@@ -24456,6 +24525,7 @@
       function breakFishingLine(message){
         if(battle?.fightMode!=="nushi"||battle.phase!=="fight")return lose(message);
         log(message);
+        endWhiteSharkFight();
         const visual=battleFishVisualPose(),now=Date.now();
         battle.fishEscape=ShuNushiPresentation.createEscape(now,{x:battle.x,y:battle.y,
           facing:battle.facing||1,scale:battle.renderScale||1});
@@ -24660,6 +24730,7 @@
         landingTimer = 0;
         stopCastingWaterSound(.14);
         stopUnderwaterSound(.14);
+        endWhiteSharkFight();
         battle = null;
         resetBattleFeedback();
         clearWaterFx();
@@ -25464,6 +25535,7 @@
           if(Number.isFinite(battle.biteShownAt))battle.biteShownAt+=now-paused;
           if(battle.nextMood)battle.nextMood+=now-paused;
           if(Number.isFinite(battle.artTickAt))battle.artTickAt+=now-paused;
+          if (battle.whiteShark) battle.whiteShark.start += now-paused;
           ShuFishing.shiftWindow(battle,now-paused);
           if(battle.underwaterCamera)ShuUnderwaterCamera.resume(battle.underwaterCamera,now);
           if(battle.fishEscape)battle.fishEscape.lastAt=now;
@@ -25494,7 +25566,7 @@
           clearInterval(timer); timer = 0;
           clearInterval(playerWalkInterval); playerWalkInterval = 0;
           clearInterval(catchAnimationTimer); catchAnimationTimer = 0;
-          stopSurfaceCastAnimation(); stopBattleFishArt();
+          stopSurfaceCastAnimation(); stopBattleFishArt(); endWhiteSharkFight();
           stopAquariumAnimation(); stopHomeDogAnimation(); stopRivalDogReaction();
           stopVillageFishGame();
           petUi?.stop(); dialogueTyper.cancelAll();
@@ -25849,7 +25921,7 @@
       setInterval(advancePetSceneFrame, 60);
       setInterval(advanceDogCareScene, 60);
       if (new URLSearchParams(location.search).get("villageReference") !== "1" && "serviceWorker" in navigator)
-        navigator.serviceWorker.register("./sw.js?v=252-124").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=252-125").catch(() => {});
 
       worldLife=ShuWorldLife.create({map:$('#map'),state:()=>s,environment:gameSceneryEnvironment,
         visible:()=>!villageSaveSuspended&&!document.hidden&&!playerHomeIsActive()&&!battle&&!document.querySelector('.modal.open')&&$('#game').classList.contains('active'),walkable:isWalkableWorld});
