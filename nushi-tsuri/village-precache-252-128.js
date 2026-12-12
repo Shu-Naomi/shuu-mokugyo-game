@@ -40,7 +40,7 @@ self.SHU_VILLAGE_PRECACHE = [
   "./fish-motion-252-125.js?v=252-125&sha256=85ec119f4c7b920f4bfa064b3b2d6e4c26ebe59444eac0e23617a3b695886884",
   "./aquarium-life-252-125.js?v=252-125&sha256=1d27b9f49f572c79bc6ea2477b50ba93da57aa618be2d6b03d4405c277004d82",
   "./compact-ui-252-108.js?v=252-108&sha256=0f21cf905c36c4076a6a51a065beb30dce198f4d07407f97b571fb03a6c8604e",
-  "./pet-life-ui-252-128.js?v=252-128&sha256=790964dc963c8c1d1106153fa58b986211cdfabc928247d4f7986cf6835b03a5",
+  "./pet-life-ui-252-122.js?v=252-122&sha256=59547af32c7ec23259d68088f95a117c60e6222c2e421f1373afa42249e097d2",
   "./village-fish-cards.js?v=252-84&sha256=a196f0781c24156e7c9244d6f565c6d3ff38fe9d8668a882bd753d8711d17189",
   "./village-fish-race-252-104.js?v=252-104&sha256=8acb39b705f3c493c8499a768818ae6f27b6a740b391c7f42324894d9aed9ead",
   "./tackle-balance-252-98.js?v=252-98&sha256=21869c0260e29f4566c4e0d83ca10a2f2a8420819dc31e847ead66708d02dcde",
@@ -91,11 +91,6 @@ self.SHU_VILLAGE_PRECACHE = [
   "./pixel-cast.js?v=247-1&sha256=41d773c2c85e8a20c95f73e132738735ea6923b69c1d6da34ce604a0cfc88f4b",
   "./scene-layers-252-107.js?v=252-107&sha256=030c79395ab58cedba65003b3b37ffca0d1a75f057d79331afc954c52a5961b7",
   "./layered-scenery-252-121.js?v=252-121&sha256=f833a30d8c0ab1082d720279518bfffd4500ea88bd997f33e45aff79b85ded56",
-  "./field-water-252-128.js?v=252-128&sha256=a34c56391888d57e45bdf479f1f330e5392b90a021342bc3289a831417c9823e",
-  "./fishing-water-252-128.js?v=252-128&sha256=0984a23ec4f03782c4ab3e3cd2710edf5792c136308c6fcce5f27cb2bb5b9c58",
-  "./fish-tells-252-128.js?v=252-128&sha256=08e4e4df6d263403b4ae98fba33cc9360bdd4d1f5e573ca9a80faeecea46d4d6",
-  "./catch-reward-252-128.js?v=252-128&sha256=0e081e3fe6dd676d71162fcccca21a7bee0776a90d1923a4d8e5b546b7e2be3b",
-  "./town-rewards-252-128.js?v=252-128&sha256=0799718c28aa1665b04f0b352335436f3bc92ec551689e893672e6df02bbe65d",
   "./village-save-migration.js?sha256=0d66a07269c48c19e2653688559ef2db61fd9cdbd1237e28298c897b33325427",
   "./village-save-store.js?sha256=aec3c5ed9a34830d656ecf09db0833ba65790513ea09499ece429c1b6b0d8381",
   "./village-save-adapter.js?sha256=f8173a08cedea16defc391e054e2cd4fe1c6417e832bd5fb658827d7551c19fe",
@@ -104,9 +99,9 @@ self.SHU_VILLAGE_PRECACHE = [
   "./assets/village-reference-254a6ea78adbef4f.png"
 ];
 self.SHU_VILLAGE_ENTRY = "./release-252-128.html";
-self.SHU_VILLAGE_BUILD = "efb905f28ecec5c378803fd876bb48123764c30b29b3c9dbaa0e3ce2d22ed453";
+self.SHU_VILLAGE_BUILD = "0c1b0a29a014b7ced4d59422275cc2cbfc985f9fa3f8c6c5c25ca40673d013a5";
 self.SHU_VILLAGE_DIGESTS = {
-  "index.html": "a228b1128d333548bcb395fb78287e8ec8aa0f12abb44a52797e829fb8bb945c",
+  "index.html": "a242592f7d3d9c97a2ad809cb64181a50241cea9ad83970aa81cb6ee3d4ed5c4",
   "item-categories.css": "11df933b17adb72198f12fa6ff27f68b3cfaba9c2909e8c35584cb43f2f6b89c",
   "pixel-scenes.css": "9257fc29b5175bdd44965c3703c170a9c7e432093f502dff4c6ad7c1ed5587d6",
   "field-guide.css": "2d5b1ac4cfb4135b1d6c3e7af278df5efffabd54e3140e24fa16b07a3190664d",
@@ -146,7 +141,7 @@ self.SHU_VILLAGE_DIGESTS = {
   "fish-motion-252-125.js": "85ec119f4c7b920f4bfa064b3b2d6e4c26ebe59444eac0e23617a3b695886884",
   "aquarium-life-252-125.js": "1d27b9f49f572c79bc6ea2477b50ba93da57aa618be2d6b03d4405c277004d82",
   "compact-ui-252-108.js": "0f21cf905c36c4076a6a51a065beb30dce198f4d07407f97b571fb03a6c8604e",
-  "pet-life-ui-252-128.js": "790964dc963c8c1d1106153fa58b986211cdfabc928247d4f7986cf6835b03a5",
+  "pet-life-ui-252-122.js": "59547af32c7ec23259d68088f95a117c60e6222c2e421f1373afa42249e097d2",
   "village-fish-cards.js": "a196f0781c24156e7c9244d6f565c6d3ff38fe9d8668a882bd753d8711d17189",
   "village-fish-race-252-104.js": "8acb39b705f3c493c8499a768818ae6f27b6a740b391c7f42324894d9aed9ead",
   "tackle-balance-252-98.js": "21869c0260e29f4566c4e0d83ca10a2f2a8420819dc31e847ead66708d02dcde",
@@ -197,11 +192,6 @@ self.SHU_VILLAGE_DIGESTS = {
   "pixel-cast.js": "41d773c2c85e8a20c95f73e132738735ea6923b69c1d6da34ce604a0cfc88f4b",
   "scene-layers-252-107.js": "030c79395ab58cedba65003b3b37ffca0d1a75f057d79331afc954c52a5961b7",
   "layered-scenery-252-121.js": "f833a30d8c0ab1082d720279518bfffd4500ea88bd997f33e45aff79b85ded56",
-  "field-water-252-128.js": "a34c56391888d57e45bdf479f1f330e5392b90a021342bc3289a831417c9823e",
-  "fishing-water-252-128.js": "0984a23ec4f03782c4ab3e3cd2710edf5792c136308c6fcce5f27cb2bb5b9c58",
-  "fish-tells-252-128.js": "08e4e4df6d263403b4ae98fba33cc9360bdd4d1f5e573ca9a80faeecea46d4d6",
-  "catch-reward-252-128.js": "0e081e3fe6dd676d71162fcccca21a7bee0776a90d1923a4d8e5b546b7e2be3b",
-  "town-rewards-252-128.js": "0799718c28aa1665b04f0b352335436f3bc92ec551689e893672e6df02bbe65d",
   "village-save-migration.js": "0d66a07269c48c19e2653688559ef2db61fd9cdbd1237e28298c897b33325427",
   "village-save-store.js": "aec3c5ed9a34830d656ecf09db0833ba65790513ea09499ece429c1b6b0d8381",
   "village-save-adapter.js": "f8173a08cedea16defc391e054e2cd4fe1c6417e832bd5fb658827d7551c19fe",
