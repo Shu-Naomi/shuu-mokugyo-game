@@ -41,7 +41,7 @@ test('each actual boss opens its own memory in any order; the lake conclusion ne
 test('real region transitions record visits, survive reload, and preserve inventory and time',()=>{
   const app=boot({...seed(),mapRegion:'stream',...M.entry,hp:100}),w=app.window;let saved;
   try{
-    const before=resources(w);w.eval('s.x=73;s.y=8;action();s.x=224;s.y=8;action()');
+    const before=resources(w);w.eval('s.x=73;s.y=8;action();s.x=218;s.y=7;action()');
     assert.deepEqual(read(w,'s.lakeStory.visited'),{stream:true,mountainPond:true,mountainMarsh:true});
     w.eval('action();s.x=120;s.y=128;action();s.x=219;s.y=30;action()');
     assert.equal(read(w,'s.lakeStory.visited.cave'),true);assert.deepEqual(resources(w),before);

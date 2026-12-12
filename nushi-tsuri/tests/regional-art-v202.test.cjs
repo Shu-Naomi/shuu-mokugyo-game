@@ -55,7 +55,7 @@ test('mountain gates redraw immediately even when time and weather have not chan
   try{
     const first=read(w,'pixelSceneCache.get($("#mountainPixels"))');w.action();
     const pond=read(w,'pixelSceneCache.get($("#mountainPixels"))');assert.notEqual(pond,first);assert.ok(pond.startsWith('mountainPond:'));
-    w.eval('s.x=224;s.y=8;action()');const marsh=read(w,'pixelSceneCache.get($("#mountainPixels"))');
+    w.eval('s.x=218;s.y=7;action()');const marsh=read(w,'pixelSceneCache.get($("#mountainPixels"))');
     assert.notEqual(marsh,pond);assert.ok(marsh.startsWith('mountainMarsh:'));assert.deepEqual(app.errors,[]);
   }finally{app.dispose();}
 });
