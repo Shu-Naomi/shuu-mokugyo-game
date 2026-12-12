@@ -271,6 +271,11 @@
         transform: translate(-50%, -50%);
       }
       .aquarium-fish[hidden], #homeAquarium[hidden] { display: none; }
+      .aquarium-fish:not(.pet-inspect-fish):not(.pet-biting) > canvas[data-art-variant="iwana"],
+      .lure-resident > canvas[data-art-variant="iwana"],
+      .pet-inspect-fish:has(> canvas[data-art-variant="iwana"]) {
+        filter: drop-shadow(0 2px 2px #06293842);
+      }
       .aquarium-heading { display: flex; align-items: center; gap: 10px; }
       .aquarium-heading h2 { flex: 1; margin: 0; font-size: 1.1rem; }
       .aquarium-layout {
@@ -4846,8 +4851,11 @@
           brightness(var(--fish-light, 1))
           saturate(var(--fish-color, 1))
           contrast(var(--fish-contrast, 1))
-          drop-shadow(5px 6px 2px var(--fish-shadow, #02192dbb));
+          var(--water-shadow, drop-shadow(5px 6px 2px var(--fish-shadow, #02192dbb)));
         will-change: left, top, transform;
+      }
+      .battle-fish.fish-iwana, .catch-fish.fish-iwana {
+        --water-shadow: drop-shadow(1px 3px 3px #06293855);
       }
       /* Most v103 fish still use the temporary segmented body wave.  Species
          rebuilt with hand-drawn life frames render their complete atlas cell
@@ -5036,7 +5044,7 @@
           saturate(1.18)
           contrast(var(--fish-contrast, 1))
           drop-shadow(0 0 8px #8de9ff)
-          drop-shadow(7px 7px 2px var(--fish-shadow, #02192dcc));
+          var(--water-shadow, drop-shadow(7px 7px 2px var(--fish-shadow, #02192dcc)));
       }
       .battle-fish.hooked {
         animation: hooked-reveal 0.78s steps(6);
@@ -5061,7 +5069,7 @@
           saturate(1.24)
           contrast(1.08)
           drop-shadow(0 0 13px #d8ffff)
-          drop-shadow(7px 8px 2px var(--fish-shadow, #02192dcc));
+          var(--water-shadow, drop-shadow(7px 8px 2px var(--fish-shadow, #02192dcc)));
       }
       .fish-scene.gill-wash .surface {
         height: 18%;
@@ -5081,7 +5089,7 @@
           saturate(1.18)
           contrast(1.05)
           drop-shadow(0 0 12px #d7ffff)
-          drop-shadow(6px 7px 2px var(--fish-shadow, #02192dcc));
+          var(--water-shadow, drop-shadow(6px 7px 2px var(--fish-shadow, #02192dcc)));
       }
       .dog-select {
         display: flex;
@@ -5834,7 +5842,7 @@
           hue-rotate(var(--fish-hue, 0deg))
           brightness(1.24)
           saturate(1.22)
-          drop-shadow(7px 9px 2px #020c15aa)
+          var(--water-shadow, drop-shadow(7px 9px 2px #020c15aa))
           drop-shadow(0 0 12px #fff1a7c4);
       }
       .catch-card.special-nushi .catch-fish {
@@ -5930,7 +5938,7 @@
           hue-rotate(var(--fish-hue, 0deg))
           brightness(1.14)
           saturate(1.13)
-          drop-shadow(6px 8px 2px #020c15aa)
+          var(--water-shadow, drop-shadow(6px 8px 2px #020c15aa))
           drop-shadow(0 0 8px #a4efff77);
         will-change: background-position, filter;
       }
@@ -6141,7 +6149,7 @@
             saturate(0)
             contrast(2)
             drop-shadow(0 0 3px #b8f7ff)
-            drop-shadow(5px 6px 2px #02192dbb);
+            var(--water-shadow, drop-shadow(5px 6px 2px #02192dbb));
         }
         20% {
           opacity: 1;
@@ -6150,7 +6158,7 @@
             saturate(0)
             contrast(1.8)
             drop-shadow(0 0 7px #c6fbff)
-            drop-shadow(5px 6px 2px #02192dbb);
+            var(--water-shadow, drop-shadow(5px 6px 2px #02192dbb));
         }
         48% {
           opacity: 1;
@@ -6159,7 +6167,7 @@
             saturate(0.18)
             contrast(1.35)
             drop-shadow(0 0 16px #f2ffff)
-            drop-shadow(5px 6px 2px #02192dbb);
+            var(--water-shadow, drop-shadow(5px 6px 2px #02192dbb));
         }
         72% {
           opacity: 1;
@@ -6168,7 +6176,7 @@
             saturate(0.58)
             contrast(var(--fish-contrast, 1))
             drop-shadow(0 0 7px #b8f7ff)
-            drop-shadow(5px 6px 2px #02192dbb);
+            var(--water-shadow, drop-shadow(5px 6px 2px #02192dbb));
         }
         100% {
           opacity: 1;
@@ -6176,7 +6184,7 @@
             brightness(var(--fish-light, 1))
             saturate(var(--fish-color, 1))
             contrast(var(--fish-contrast, 1))
-            drop-shadow(5px 6px 2px #02192dbb);
+            var(--water-shadow, drop-shadow(5px 6px 2px #02192dbb));
         }
       }
       @keyframes hook-reveal-water {
@@ -6664,7 +6672,7 @@
     </section>
     <section id="game" class="screen game">
       <header class="hud">
-        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-122</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
+        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-123</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
         ><span id="weather" class="hud-weather" role="status" aria-label="今日の天気：晴れ">晴れ</span><span><span class="ui-inline-art" data-ui-art="ui:coin" aria-hidden="true"></span> <b id="money">300</b>円</span
         ><span><i id="hudBaitArt" aria-hidden="true"></i><b id="bait">5</b></span
         ><span id="boatHud" hidden></span><span class="grow"><span class="ui-inline-art" data-ui-art="extra:fishingRod" aria-hidden="true"></span> <b id="rod">竹の竿</b></span
@@ -7562,6 +7570,7 @@
     <script src="fish-additions-252-116.js?v=252-116"></script>
     <script src="fish-correspondence-252-103.js?v=252-103"></script>
     <script src="fish-art-252-119.js?v=252-119"></script>
+    <script src="river-fish-252-123.js?v=252-123"></script>
     <script src="tackle-art.js?v=252-82"></script>
     <script src="item-art.js?v=252-28"></script>
     <script src="item-object-art.js?v=252-28"></script>
@@ -12075,6 +12084,57 @@
         return ShuAquariumMutations.mutationForm({species:fishId,mutation:battle?.specimen?.mutation})?.artId ||
           ShuFishArt.fightVariants[fishId] || fishId;
       }
+      // Measure the tank's travel in body lengths per stroke, using the same
+      // clock as the fins. This also follows the return trip after feeding.
+      const tankStrokes = new WeakMap();
+      function tankStrokeDrive(element, pose) {
+        if (Number.isFinite(pose?.travelSpeed)) return .1 + .38 * pose.travelSpeed;
+        if (!Number.isFinite(pose?.depth)) {
+          // The inspection view eases between 44% and 56% of its stage.
+          const offset = ((pose?.x ?? 50) - 50) / 6;
+          return .09 + .29 * Math.max(0, 1 - offset * offset);
+        }
+        const { uid, x, y, width, swimFrame } = pose;
+        const last = tankStrokes.get(element);
+        const delta = last && last.uid === uid ? swimFrame - last.swimFrame : 0;
+        let drive = .35;
+        if (delta > 0 && delta < 2 && width > 0) {
+          const travel = Math.hypot(x - last.x, y - last.y) / (width * delta);
+          const demand = Math.min(.85, .06 + travel * 1.8);
+          drive = last.drive + (demand - last.drive) * Math.min(1, delta);
+        } else if (last && delta === 0 && last.uid === uid) drive = last.drive;
+        if (pose.food) drive = Math.max(.72, drive);
+        if (pose.bite) drive = .18;
+        tankStrokes.set(element, {uid, x, y, swimFrame, drive});
+        return drive;
+      }
+      function riverFishPose(element, artId, cells, frame, pose, swimFrame, swimDrive, effort, bend) {
+        const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const battling = element.id === "battleFish";
+        const landing = Number.isFinite(pose?.landingLoad);
+        const anchored = battling || element.id === "catchFish";
+        const artwork = ShuFishArt.pose(artId, cells, frame, anchored);
+        const portrait = element.id === "fishdexArt";
+        const tank = element.classList.contains("aquarium-fish");
+        const underwater = (battling && !landing) || element.classList.contains("lure-resident");
+        const water = tank ? "tank" : underwater
+          ? (battle?.spot?.endsWith("-deep") ? "deep" : "stream") : "guide";
+        const drive = reduced || portrait ? 0 : tank ? tankStrokeDrive(element, pose)
+          : landing ? pose.landingLoad * 5
+          : swimDrive !== undefined ? swimDrive * (1 + .25 * (effort - 1))
+          : underwater ? .4 : 0;
+        return {
+          phase: reduced || portrait ? 0 : swimFrame === undefined ? artwork.beat : swimFrame * Math.PI / 4,
+          heading: artwork.heading ?? 0,
+          // A leftward cruise uses a mirrored parent, while turns use the full yaw.
+          reverse: pose?.flip === -1 || (battling && cells !== 7 && battle?.facing < 0),
+          drive: clampBattle(drive, 0, 1), water, portrait,
+          jaw: pose?.bite ? 2 : artwork.jaw,
+          lip: anchored ? ShuFishArt.fightLip(artId, artwork) : artwork.target,
+          depth: tank ? clampBattle((1 - (pose?.depth ?? 1)) / .16, 0, 1) : 0,
+          brace: reduced || landing ? 0 : bend,
+        };
+      }
       function drawFishAtlasFrame(
         element,
         spriteAsset,
@@ -12097,7 +12157,12 @@
           const wildArt=element.id==='catchFish' ? element.dataset.wildArt : null;
           const artId=element.id==='battleFish' ? battleFishArtId(fishId) : wildArt||aquariumLook?.artId||fishId;
           const artAssets=ShuFishArt.assets(artId);
-          const key=`${artId}|${artAssets[0]}|${spriteCells}|${spriteFrame}|${swimFrame??''}|${resistanceBend}|${swimEffort}|${swimDrive??''}|${tailCurl}|${landingLoad??''}|${fishId}${aquariumLook?`|${aquariumLook.key}|${artPose?.yaw??''}`:''}`;
+          const riverPose=ShuRiverFish.supports(artId)
+            ? riverFishPose(element,artId,spriteCells,spriteFrame,artPose,swimFrame,swimDrive,swimEffort,resistanceBend)
+            : null;
+          const key=riverPose
+            ? `${artId}|${artAssets[0]}|${spriteCells}|${spriteFrame}|${fishId}|${Object.values(riverPose).join('|')}|${aquariumLook?.key??''}|${artPose?.yaw??''}`
+            : `${artId}|${artAssets[0]}|${spriteCells}|${spriteFrame}|${swimFrame??''}|${resistanceBend}|${swimEffort}|${swimDrive??''}|${tailCurl}|${landingLoad??''}|${fishId}${aquariumLook?`|${aquariumLook.key}|${artPose?.yaw??''}`:''}`;
           const changed=canvas.dataset.artSpecies!==fishId;
           if(canvas.dataset.atlasKey!==key||canvas.width!==448||canvas.height!==224)delete canvas.dataset.artPaintKey;
           if(canvas.width!==448)canvas.width=448;
@@ -12106,20 +12171,21 @@
           canvas.dataset.artSpecies=fishId;canvas.dataset.atlasKey=key;
           canvas.style.display='block';canvas.style.backgroundImage='none';
           const resolveImage=asset=>fishAtlasImage(aquariumLook?.adultIsaki&&asset===ShuFishArt.species.isaki.asset?'assets/aquarium-isaki-adult-v230.png':asset);
-          const sources=artAssets.map(resolveImage);
+          const sources=riverPose ? [] : artAssets.map(resolveImage);
           const image=sources[0];
           canvas.dataset.artVariant=artId;
           const paint=()=>{
             if(canvas.dataset.atlasKey!==key||canvas.dataset.artPaintKey===key||sources.some(source=>!source.complete||!source.naturalWidth))return;
             const context=canvas.getContext('2d');
-            const painted=element.id==='fishdexArt'
-              ? ShuFishArt.drawPortrait(context,image,artId)
-              : ShuFishArt.draw(context,image,artId,spriteCells,spriteFrame,resolveImage,{swimFrame,resistanceBend,swimEffort,swimDrive,tailCurl,landingLoad});
+            const painted=riverPose ? ShuRiverFish.draw(context, artId, riverPose)
+              : element.id==='fishdexArt' ? ShuFishArt.drawPortrait(context,image,artId)
+                : ShuFishArt.draw(context,image,artId,spriteCells,spriteFrame,resolveImage,{swimFrame,resistanceBend,swimEffort,swimDrive,tailCurl,landingLoad});
             if(painted===false)return;
             if (element.id === "catchFish") {
-              setHangingFishLip(element, paintedCatchLip(context, artId, spriteCells, spriteFrame, Number.isFinite(landingLoad)));
+              if (riverPose) catchLipCache.set(artId + "/upper", riverPose.lip);
+              setHangingFishLip(element, riverPose?.lip ?? paintedCatchLip(context, artId, spriteCells, spriteFrame, Number.isFinite(landingLoad)));
             } else if (element.id === "battleFish" && battle?.phase === "landing") {
-              battle.landingLip = paintedCatchLip(context, artId, spriteCells, spriteFrame, Number.isFinite(landingLoad));
+              battle.landingLip = riverPose?.lip ?? paintedCatchLip(context, artId, spriteCells, spriteFrame, Number.isFinite(landingLoad));
             }
             ShuAquariumLife.decorate(context,aquariumLook,artPose);
             canvas.dataset.artPaintKey=key;
@@ -13234,6 +13300,7 @@
       delete s.rescueAt;
       function preloadFishAnimation(fishId) {
         const fightVariant = battleFishArtId(fishId);
+        if (ShuRiverFish.supports(fightVariant) && ShuRiverFish.supports(fishId)) return;
         const sources = [
           ...(fightVariant!==fishId ? ShuFishArt.assets(fightVariant) : []),
           fishAssets[fishId],
@@ -17392,9 +17459,11 @@
         const yaw = Math.PI * (direction > 0 ? turnEase : 1 - turnEase);
         const y = (bottomDweller ? 64 : 46) + swim.depth * 30 +
           100 * ShuAquariumLife.cruiseDepthOffset(swim, x / 100);
-        return { x, y, ...ShuAquariumLife.orientation(yaw), width, bottomDweller };
+        return { x, y, ...ShuAquariumLife.orientation(yaw), width, bottomDweller,
+          travelSpeed: 4 * progress * (1 - progress) };
       }
       function prepareAquariumFish(id) {
+        if (ShuRiverFish.supports(id)) return;
         fishAtlasImage(fishAssets[id]);
         if(id==='isaki')fishAtlasImage('assets/aquarium-isaki-adult-v230.png');
         for (let frame = 0; frame < 5; frame += 1)
@@ -17411,7 +17480,9 @@
           : pose.turnFrame) : swimFrame % cells;
         const asset = turning ? fishTurnAssets[id] : fishAssets[id];
         const key = `${id}:${turning ? "turn" : "swim"}:${frame}:${swimFrame}${look?`:${look.key}:${pose?.yaw??''}`:''}`;
-        if (element.dataset.aquariumFrame !== key) {
+        // Procedural poses include food, depth and travel. Their own paint
+        // key compares all of these even when the phase is unchanged.
+        if (element.dataset.aquariumFrame !== key || ShuRiverFish.supports(look?.artId || id)) {
           drawFishAtlasFrame(element, asset, cells, frame, id,look,{...pose,swimFrame});
           element.dataset.aquariumFrame = key;
         }
@@ -23662,7 +23733,7 @@
         const artId = battleFishArtId(battle.f.id);
         const cells = spriteMode === "turn" ? 7 : spriteMode === "mouth" ? 3 : 8;
         const fighting=battle.phase === "fight" || battle.phase === "escape";
-        const anchoredJaw = fighting || (battle.method === "lure" && spriteMode === "mouth");
+        const anchoredJaw = fighting || ShuRiverFish.supports(artId) || (battle.method === "lure" && spriteMode === "mouth");
         const artwork = ShuFishArt.pose(artId, cells, hookPoseFrame,anchoredJaw);
         const point = battle.phase === "landing" && battle.landingLip
           ? battle.landingLip : anchoredJaw ? ShuFishArt.fightLip(artId,artwork) : artwork.target;
@@ -24030,7 +24101,8 @@
           "sand-grounded",
           f.id === "hirame" && !battle.sandLifted,
         );
-        fishElement.style.backgroundImage = `url("${fishAssets[f.id]}")`;
+        fishElement.style.backgroundImage = ShuRiverFish.supports(battleFishArtId(f.id))
+          ? "none" : `url("${fishAssets[f.id]}")`;
         fishElement.style.backgroundSize =
           `${(fishSwimFrameCounts[f.id] || 8) * 100}% 100%`;
         fishElement.style.backgroundPositionY = "0";
@@ -25703,7 +25775,7 @@
       setInterval(advancePetSceneFrame, 60);
       setInterval(advanceDogCareScene, 60);
       if (new URLSearchParams(location.search).get("villageReference") !== "1" && "serviceWorker" in navigator)
-        navigator.serviceWorker.register("./sw.js?v=252-122").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=252-123").catch(() => {});
 
       worldLife=ShuWorldLife.create({map:$('#map'),state:()=>s,environment:gameSceneryEnvironment,
         visible:()=>!villageSaveSuspended&&!document.hidden&&!playerHomeIsActive()&&!battle&&!document.querySelector('.modal.open')&&$('#game').classList.contains('active'),walkable:isWalkableWorld});
