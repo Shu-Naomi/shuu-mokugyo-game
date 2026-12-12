@@ -1,5 +1,5 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
-const I=require('./fixtures/current-game-scripts.cjs').load('offshore-island'),L=require('../world-life.js'),{boot,seed,read,saveKey}=require('./game-harness.cjs'),{verges,transits,reefTransits}=require('./offshore-collision-fixture.cjs');
+const I=require('./fixtures/current-game-scripts.cjs').load('offshore-island'),L=require('./fixtures/current-game-scripts.cjs').load('world-life'),{boot,seed,read,saveKey}=require('./game-harness.cjs'),{verges,transits,reefTransits}=require('./offshore-collision-fixture.cjs');
 function withinEdge(point,edge){
  if(edge.min!==undefined)assert.ok(point[edge.axis]>=edge.min,edge.id+' crossed the painted northern/western edge');
  if(edge.max!==undefined)assert.ok(point[edge.axis]<=edge.max,edge.id+' crossed the painted southern edge');
@@ -41,9 +41,21 @@ test('actual movement crosses the reported dirt and newly reached saves resume w
 function returnFromReef(w){
  const start=read(w,'({x:s.x,y:s.y})'),queue=[{...start,parent:-1}],seen=new Set([start.x+','+start.y]);let end=-1;
  for(let i=0;i<queue.length;i++){const p=queue[i];if(Math.hypot(p.x-I.entry.x,p.y-I.entry.y)<=5){end=i;break;}
-  for(const d of ['left','right','up','down']){const n=L.moveTarget(p.x,p.y,d,4,I.walkable),key=n.x+','+n.y;if(!seen.has(key)){seen.add(key);queue.push({...n,d,parent:i});}}
+  // A recovered save may be between whole coordinates. Use quarter steps
+  // at those edges, exactly as the field controls do after diagonal input.
+  const fine=!Number.isInteger(p.x)||!Number.isInteger(p.y);
+  for(const d of ['left','right','up','down']){
+   const n=L.moveTarget(p.x,p.y,d,4,I.walkable,fine),key=n.x+','+n.y;
+   if(!seen.has(key)){seen.add(key);queue.push({...n,d,parent:i});}
+  }
  }assert.ok(end>=0,'reef exit reaches ferry');const steps=[];for(let i=end;queue[i].parent>=0;i=queue[i].parent)steps.push(queue[i]);
- for(const p of steps.reverse()){w.move(p.d);assert.deepEqual(read(w,'({x:s.x,y:s.y})'),{x:p.x,y:p.y});}
+ let last=start;
+ for(const p of steps.reverse()){
+  assert.ok(w.isWalkableWorldSegment(last.x,last.y,p.x,p.y),'no water cut on ferry return');
+  assert.ok(w.move(p.d));
+  assert.deepEqual(read(w,'({x:s.x,y:s.y})'),{x:p.x,y:p.y});
+  last=p;
+ }
  const before=read(w,'({money:s.money,time:s.gameMinutes,caught:s.caught,baits:s.baits})');w.action();w.document.querySelector('#offshoreFerryGo').click();
  assert.equal(read(w,'s.mapRegion'),'village');assert.equal(read(w,'s.money'),before.money);assert.equal(read(w,'s.gameMinutes'),before.time+60);assert.deepEqual(read(w,'s.caught'),before.caught);assert.deepEqual(read(w,'s.baits'),before.baits);
 }
