@@ -6,6 +6,7 @@ const {createCanvas,loadImage}=require('@napi-rs/canvas');
 const A=require('./fixtures/current-fish-art.cjs'),M=currentScripts.load('fish-motion'),L=currentScripts.load('aquarium-life');
 const all={...A.species,...A.aquarium};
 const sharks={
+ hoojirozameObsidian:'hoojirozame',
  aosameCoral:'aosame',yoshikirizameJade:'yoshikirizame',itachizameAmber:'itachizame',onagazameViolet:'onagazame',
  torafuzamePearl:'torafuzame',shumokuzameCobalt:'shumokuzame',nishiondenzameSilver:'nishiondenzame',oomejirozameOrange:'oomejirozame',
 };

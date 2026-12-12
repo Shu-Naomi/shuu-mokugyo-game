@@ -42,6 +42,7 @@ test('real tail beats change the rear projection while every fish keeps its head
 
 test('battle, catch, aquarium and dex use the new species cells and seven headings without mutating progress',()=>{
   const app=boot(),w=app.window;
+  const checkHeading=require('./fixtures/fish-heading.cjs')(w);
   try{
     w.eval('cast(fishingSpots[0]);beginFishing();clearInterval(timer);battle.cast=50;launchSurfaceCast();settleSurfaceCast();startFight();clearInterval(timer);finishHookReveal()');
     const before=read(w,'s');
@@ -52,7 +53,7 @@ test('battle, catch, aquarium and dex use the new species cells and seven headin
         assert.equal(el.dataset.spriteMode,mode);assert.equal(c.dataset.artSpecies,id);
         assert.equal(c.width,448);assert.equal(c.height,224);assert.equal(c.style.display,'block');
         assert.doesNotMatch(w.getComputedStyle(el).backgroundImage,/url\(/);
-        if(mode==='turn')assert.match(c.dataset.atlasKey,/\|7\|3\|/);
+        if(mode==='turn')checkHeading(c,Art.fightVariants[id] || id,true,3);
       }
       w.eval(`renderCatchFishLife(fish.find(f=>f.id==='${id}'),5);drawAquariumSprite($('#homeAquariumFish'),'${id}',4,{spriteMode:'turn',yaw:Math.PI/2,turnFrame:2})`);
       const catchFish=w.document.querySelector('#catchFish'),catchCanvas=catchFish.querySelector('canvas');
@@ -60,7 +61,7 @@ test('battle, catch, aquarium and dex use the new species cells and seven headin
         assert.match(catchFish.style.backgroundImage,/shiokakure-catch\.png/);
         assert.equal(catchCanvas.style.display,'none');
       }else assert.equal(catchCanvas.dataset.artSpecies,id);
-      assert.match(w.document.querySelector('#homeAquariumFish canvas').dataset.atlasKey,/\|7\|3\|/);
+      checkHeading(w.document.querySelector('#homeAquariumFish canvas'),id,true,3);
     }
     assert.deepEqual(read(w,'s'),before);assert.deepEqual(app.errors,[]);
   }finally{app.dispose();}

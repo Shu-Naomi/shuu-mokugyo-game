@@ -75,6 +75,12 @@ for (const [index, [id, , depth, minutes]] of species.entries()) {
     const restored = boot({ ...saved, money: 20000 });
     try {
       assert.equal(read(restored.window, 's.fishCatchRecords.' + id + '.last.spotId'), trip.spot);
+      // A new shark owner needs the dedicated tank as well as the fish budget.
+      if (id === 'aosame' || id === 'yoshikirizame') {
+        assert.equal(read(restored.window, 'ShuPetLife.acquire(s,' + JSON.stringify(id) + ',petCatalog,0).ok'), false);
+        restored.window.eval('s.money += ShuPetLife.SHARK_TANK_PRICE');
+        assert.equal(read(restored.window, 'ShuPetLife.buySharkTank(s).ok'), true);
+      }
       assert.equal(read(restored.window, 'ShuPetLife.acquire(s,' + JSON.stringify(id) + ',petCatalog,0).ok'), true);
       assert.deepEqual(restored.errors, []);
     } finally { restored.dispose(); }
