@@ -65,7 +65,7 @@ test('bite window pauses through app backgrounding, clears holds and still fails
   try{w.eval('cast();beginFishing();battle.cast=50;launchSurfaceCast();settleSurfaceCast();window.testClock=10000;Date.now=()=>window.testClock;battle.biteScheduledAt=10000;battle.biteAt=11000;battle.nibbleAt=10600');
     w.pauseBattle();w.testClock=30000;assert.equal(w.syncBitePhase(),false);w.resumeBattle();assert.equal(read(w,'battle.biteAt'),31000);
     w.testClock=31000;assert.equal(w.syncBitePhase(),true);assert.equal(read(w,'battle.phase'),'bite');assert.equal(read(w,'battle.reeling'),false);
-    w.testClock=32501;assert.equal(w.syncBitePhase(),false);assert.equal(read(w,'battle'),null);assert.deepEqual(app.errors,[]);
+    w.testClock=32501;assert.equal(w.syncBitePhase(),false);assert.equal(read(w,'battle.phase'),'prep');assert.deepEqual(app.errors,[]);
   }finally{app.dispose();}
 });
 

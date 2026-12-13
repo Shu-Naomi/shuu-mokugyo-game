@@ -108,7 +108,7 @@ test('fast lure startles the fish, recovers the spoon and allows a later encount
  const app=boot({...seed(),...shore,hp:100,ownedRods:['lureRod'],selectedRod:'lureRod',fishingMethod:'lure',lures:{silverSpoon:10}}),w=app.window;
  try{
   w.eval('for(let i=0;i<30;i++)ShuShiokakure.step(shiokakureEncounter,s);action();beginFishing();clearInterval(timer);battle.cast=20;launchSurfaceCast();settleSurfaceCast();battle.lureHeld=true;for(let i=0;i<20&&battle;i++)updateLurePresentation()');
-  assert.equal(read(w,'battle'),null);assert.equal(read(w,'s.lures.silverSpoon'),10);
+  assert.equal(read(w,'battle.phase'),'prep');assert.equal(read(w,'s.lures.silverSpoon'),10);
   w.eval('for(let i=0;i<80;i++)ShuShiokakure.step(shiokakureEncounter,s)');assert.ok(read(w,'ShuShiokakure.ready(shiokakureEncounter,s,ShuOffshore.fishingWater(s.x,s.y,s.direction))'));
  }finally{app.dispose();}
 });

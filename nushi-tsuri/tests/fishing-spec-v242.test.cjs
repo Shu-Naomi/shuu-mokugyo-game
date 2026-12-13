@@ -38,7 +38,7 @@ for(const mode of ['gauge','nushi'])test('the first visible bite opens a full ho
   assert.equal(read(w,'battle?.phase'),'bite','never miss a bite before its first display');
   assert.equal(read(w,'battle.biteShownAt'),read(w,'testNow'));
   w.eval('testNow+=1499');assert.equal(w.syncBitePhase(),true);
-  w.eval('testNow+=2');assert.equal(w.syncBitePhase(),false);assert.equal(read(w,'battle'),null);
+  w.eval('testNow+=2');assert.equal(w.syncBitePhase(),false);assert.equal(read(w,'battle.phase'),'prep');
   assert.deepEqual(read(w,'[s.money,s.baits,s.caught,s.gameMinutes]'),before);assert.deepEqual(app.errors,[]);
  }finally{app.dispose();}
 });

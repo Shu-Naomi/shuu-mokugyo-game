@@ -100,7 +100,7 @@ test("a stalled callback first shows the bite and only expires the displayed win
       if (practice) {
         assert.equal(window.eval("battle.phase"), "wait");
         assert.ok(window.eval("battle.biteAt") > late, "practice queues a new chance");
-      } else assert.equal(window.eval("battle"), null, "normal fishing resolves the missed bite");
+      } else assert.equal(window.eval("battle.phase"), "prep", "a missed bite returns to preparation without another cast");
       assert.deepEqual(read(window, "({ baits:s.baits, time:s.gameMinutes, caught:s.caught })"), before);
       assert.deepEqual(app.errors, []);
     } finally { app.dispose(); }

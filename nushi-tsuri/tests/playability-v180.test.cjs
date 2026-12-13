@@ -62,7 +62,7 @@ test('A reaches the visible narrow river beside the sign and both banks without 
       assert.equal(read(w,'battle.waterZone'),'river');
       assert.equal(w.document.querySelector('.modal.open'),null);
       assert.equal(read(w,'battle.phase'),'prep');
-      w.beginFishing();w.wait();
+      w.beginFishing();w.wait();assert.equal(read(w,'battle.phase'),'prep');w.cancelFishingPreparation();
     }
     assert.deepEqual(read(w,'({money:s.money,baits:s.baits,clock:s.gameMinutes})'),original);
     for(const [x,y,d]of [[119,72,'right'],[109,84,'up'],[109,84,'down'],[123,73,'left']])
@@ -128,6 +128,7 @@ test('rapid successive casts remain clear of the menu and pay bait and time once
     for(let i=0;i<4;i++){
       w.action();assert.equal(read(w,'battle.phase'),'prep');assert.equal(w.fieldMenuIsOpen(),false);
       w.beginFishing();w.launchSurfaceCast();w.wait();
+      assert.equal(read(w,'battle.phase'),'prep');w.cancelFishingPreparation();
       assert.equal(read(w,'battle'),null);
       advance(1000);assert.equal(w.fieldMenuIsOpen(),false);
     }

@@ -174,7 +174,7 @@ test('retrieving the spoon and missing its hook preserve reusable tackle, charge
       const before=read(w,'[s.money,s.baits,s.lures,s.caught,s.gameMinutes]');
       if(outcome==='retrieve')w.eval('battle.lureMotion.travel=.9999;battle.lureHeld=true;updateLurePresentation()');
       else w.eval('battle.phase="bite";battle.biteAt=Date.now()-1600;syncBitePhase()');
-      assert.equal(read(w,'battle'),null);assert.deepEqual(read(w,'[s.money,s.baits,s.lures,s.caught,s.gameMinutes]'),before);assert.deepEqual(app.errors,[]);
+      assert.equal(read(w,'battle.phase'),'prep');assert.deepEqual(read(w,'[s.money,s.baits,s.lures,s.caught,s.gameMinutes]'),before);assert.deepEqual(app.errors,[]);
     }finally{app.dispose();}
   }
 });

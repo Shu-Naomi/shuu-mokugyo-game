@@ -108,7 +108,11 @@ async function play(browser, url) {
     const seconds=await reel(page,context,'gauge');
     await page.clock.runFor(1600);await painted(page,'#catchFish canvas','hoshikagami');
     assert.match(await page.locator('#catchTitle').innerText(),/星鏡/);await snap('catch');
-    await tap('#catchClose');await tap('#menu');await tap('[data-field-menu-target="record"]');
+    await tap('#catchClose');
+    assert.equal(await page.evaluate(()=>battle?.phase),'prep');
+    await tap('#cancelCastPreparation');
+    assert.equal(await page.evaluate(()=>battle),null);
+    await tap('#menu');await tap('[data-field-menu-target="record"]');
     const cards=[];
     const frames=[];
     for(const id of subjects) {
