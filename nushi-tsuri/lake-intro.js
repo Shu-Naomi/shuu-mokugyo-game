@@ -36,7 +36,7 @@
     {id:'welcome',title:'まずは、今日の暮らし',speaker:'サム',scene:'puppies',
       paragraphs:['ああ。まずは、三匹との暮らしからだ。','道具が要るときは店へおいで。……釣りの話も、そのうちな。']},
     {id:'first-day',title:'最初の一日',speaker:'村での暮らし',scene:'village',
-      paragraphs:['まずは、すぐ左の家と三匹の様子を見てみよう。','道具の相談はサムの店へ。物語はメニューの「湖の手帳」で読み返せる。']},
+      paragraphs:['港の北の石橋を渡って西の端へ。祖父の家と三匹の様子を見に行こう。','道具の相談はサムの店へ。物語はメニューの「湖の手帳」で読み返せる。']},
   ];
   const byId=Object.fromEntries(pages.map((p,index)=>[p.id,index]));
   const legacySteps=['arrival','notebook','sam','puppies','decision'];
@@ -58,7 +58,7 @@
   function substitute(line,state){const c=cast(state),tokens={player:c.player,dog:c.companion,...c.names};return line.replace(/\{(player|dog|shuu|riku|grey)\}/g,(_,key)=>tokens[key]);}
   function text(page,state){return page.paragraphs.map(line=>substitute(line,state));}
   function speaker(page,state){return substitute(page.speaker,state);}
-  const objective='まずは家と三匹の様子を見てみよう。道具の相談はサムの店へ。';
+  const objective='祖父の家と三匹に会いに、港の北の石橋を渡って西へ。サムの店は東だよ。';
   // Storybook paintings share one south-door camera. Dialogue/save identifiers above
   // are deliberately unchanged: a visual revision must never migrate the story.
   const art={village:'assets/village-world-v252-55-riao-clear.png',home:'assets/player-home-interior-v160.webp',diaryTurn:'assets/opening-storybook-diary-turn-v1.webp',diarySettled:'assets/opening-storybook-diary-settled-v1.webp',diaryResearcher:'assets/opening-storybook-diary-researcher-v1.webp',diaryWish:'assets/opening-storybook-diary-wish-v1.webp'};

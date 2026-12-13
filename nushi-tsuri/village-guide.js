@@ -24,7 +24,7 @@
  function goal(state){
   if(!valid(state))return {id:'home',place:'village-home',text:'家・三匹・サムの店。順番は自由だよ。'};
   const g=state.villageGuide;
-  if(!g.home)return {id:'home',place:'village-home',text:'村の西端、祖父の家へ。寄り道もOK。'};
+  if(!g.home)return {id:'home',place:'village-home',text:'祖父の家は石橋を渡って西の端。'};
   if(!g.notebook)return {id:'notebook',place:'village-home',text:'家でメニュー → 湖の手帳を開こう。'};
   if(g.dogs.length<dogs.length)return {id:'dogs',place:'village-home',text:`三匹をナデナデしてみよう（${g.dogs.length}/3）。`};
   if(!g.sam)return {id:'sam',place:'village-sam',text:'村の東、港の北にあるサムの釣具屋へ。'};
@@ -35,7 +35,7 @@
  function places(points){
   return [
    {id:'village-home',kind:'house',name:'祖父の家・三匹',point:points.home,notes:[
-    {text:'村の西端で左へ進み、庭と玄関へ。Aで入る。'},
+    {text:'港の北の石橋を渡り、西端から庭へ。玄関でA。'},
     {text:'ベッド・台所・水槽。手帳はメニューから。'},
     {text:'三匹に近づいてA。ナデナデで仲良くなろう。'}]},
    {id:'village-sam',kind:'shop',name:'サムの釣具屋',point:points.sam,notes:[
