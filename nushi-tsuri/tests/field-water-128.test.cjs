@@ -1,7 +1,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const Water=require('../field-water-252-128.js');
 const {load}=require('./fixtures/current-game-scripts.cjs');
+const Water=load("field-water");
 const M=load('mountain-region'),O=load('offshore-island'),C=load('coast-voyage'),V=load('village-reference');
 const width=960,height=540;
 const data=()=>new Uint8ClampedArray(width*height*4);
