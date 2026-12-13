@@ -50,7 +50,8 @@ test('staying home survives reload, stops absent-dog rewards and preserves a sep
  const resumed=boot(first,undefined,{url:'http://localhost/nushi-tsuri/?saveSlot=2',storage:{[secondKey]:saved}});
  try{
   assert.equal(read(resumed.window,'s.dogFollowing'),false);assert.equal(resumed.window.document.querySelector('#dog').hidden,true);
-  resumed.window.openDogCare('riku');click(resumed.window,'#dogCareTakeFishing');
+  assert.equal(resumed.window.openDogCare('riku'),false);
+  await enter(resumed.window);resumed.window.openDogCare('riku');click(resumed.window,'#dogCareTakeFishing');
   assert.equal(read(resumed.window,'s.dogFollowing'),true);assert.equal(read(resumed.window,'s.dog'),'riku');
   assert.equal(resumed.window.document.querySelector('#dog').hidden,false);assert.deepEqual(resumed.errors,[]);
  }finally{resumed.dispose();}
@@ -60,6 +61,7 @@ test('care redraws show petting, chewing and a run home without repeating traini
  const app=boot({...seed(),dogTreats:{samBiscuit:3}}),w=app.window;
  const original=w.Date.now;let now=10000;w.Date.now=()=>now;
  try{
+  w.eval("playerHomeState.area='interior'");
   for(const id of ['shuu','riku','grey']){
    w.openDogCare(id);click(w,'#dogCarePet');const petState=read(w,'s');
    for(let n=0;n<20;n++)w.drawDogCareScene(now+400+n*40);

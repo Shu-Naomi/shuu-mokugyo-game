@@ -12,7 +12,7 @@ module.exports=async function careInn(url,screen){
  async function start(){await require('./browser-start-adventure.cjs')(page,mobile);await page.waitForTimeout(300);if(await page.locator('#lakeIntroSkip').isVisible())await press('#lakeIntroSkip');await page.waitForFunction(()=>document.querySelector('#worldPixels').style.backgroundImage==='none');}
  try{
   await page.goto(url,{waitUntil:'domcontentloaded',timeout:90000});await start();
-  await page.evaluate(()=>openDogCare('shuu'));await page.waitForFunction(()=>dogIdleImage.complete&&dogIdleImage.naturalWidth>0);
+  await page.evaluate(()=>{playerHomeState.area='interior';openDogCare('shuu')});await page.waitForFunction(()=>dogIdleImage.complete&&dogIdleImage.naturalWidth>0);
   const frames=await page.evaluate(()=>{
    if(typeof dogCarePetHand!=='undefined'||typeof drawDogCareStrokingHand!=='undefined')throw Error('old petting hand still exists');
    const actual=document.querySelector('#dogCareSceneCanvas'),ctx=actual.getContext('2d'),reference=document.createElement('canvas');reference.width=320;reference.height=180;const ref=reference.getContext('2d'),rows=[],saved={...dogCareScene},paintHand=drawDogCareHand;
