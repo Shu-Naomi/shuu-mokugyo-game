@@ -1,0 +1,96 @@
+const test=require('node:test'),assert=require('node:assert/strict');
+const {boot,seed}=require('./game-harness.cjs');
+test('Shu keeps overlapping signs, distinct catch gestures and short species-first sequences',()=>{
+ const a=boot({...seed(),soundEnabled:false}), w=a.window;
+ try{
+  const {reaction:r,sensor}=w.ShuCompanion;
+  for(const cue of ['back','hide','wag']){
+   const sign=sensor(cue,{battle:{specimen:{tierId:'giant'}},shark:true,form:{}},340);
+   assert.ok(sign.mark&&sign.walk&&sign.wag&&sign.ear>0);
+  }
+  const white={id:'hoojirozame',tier:'giant',record:true,mutation:true};
+  assert.equal(sensor('hide',{},0).startle,1);
+  assert.ok(sensor('hide',{},1550).peek>.9);
+  assert.ok(sensor('hide',{},2600).peek===0);
+  assert.ok(r(white,250).peek>0);assert.ok(r(white,1150).walk);
+  assert.ok(r(white,1890).shake);assert.equal(r(white,2700).mode,'bonus');
+  assert.equal(r(white,3200),null);
+  for(const [d,mode] of [[{},'happy'],[{miss:true},'miss'],[{first:true},'first'],[{record:true},'record'],[{shark:true},'relief'],[{nushi:true},'nushi'],[{tier:'giant'},'giant']]){
+   assert.equal(r(d,330).mode,mode);assert.equal(r(d,3600),null);
+  }
+  assert.ok(r({mutation:true},210).mark);assert.ok(r({tier:'large'},140).ear);
+  assert.ok(r({record:true},430).front&&!r({record:true},1450).front);
+ }finally{a.dispose()}
+});
+test('real catch, one dismissal, no additional resource costs, immediate cancellation, loss and explicit exit',()=>{
+ const a=boot({...seed(),dogFollowing:true,soundEnabled:false}), w=a.window;
+ try{
+  const ev=s=>w.eval(s);
+  ev("lakeEffects.reward=2;cast(fishingSpots[0]);beginFishing();pick=()=>fish.find(row=>row.id==='hoojirozame');battle.cast=72;launchSurfaceCast();settleSurfaceCast();clearInterval(timer);caught()");
+  assert.ok(ev('$("#catchCard").classList.contains("show") && !battle && shoreTicket.reaction.id==="hoojirozame"'));
+  const stock=()=>ev('JSON.stringify([s.money,s.gameMinutes,s.baits,s.caught])');
+  const before=stock();
+  ev('$("#catchClose").click();companionFrame(true)');
+  assert.equal(ev('battle.phase'),'prep');assert.equal(ev('shoreTicket'),null);
+  ev('var heldBattle=battle;hideCatchCard();save()');assert.ok(ev('battle===heldBattle'));
+  assert.equal(stock(),before);assert.equal(ev('JSON.stringify(s).includes("shoreTicket")'),false);
+  ev('beginFishing();clearInterval(timer)');assert.equal(ev('battle.phase'),'cast');
+  ev('wait()');assert.equal(ev('battle.phase'),'prep');assert.equal(stock(),before);
+  ev('beginFishing();battle.cast=72;launchSurfaceCast();settleSurfaceCast();clearInterval(timer);breakFishingLine("糸切れ")');
+  assert.equal(ev('battle.phase'),'prep');assert.ok(!ev('$("#pull").parentElement.inert'));
+  ev('cancelFishingPreparation()');assert.equal(ev('battle'),null);
+  assert.deepEqual(a.errors,[]);
+ }finally{a.dispose()}
+});
+test('dog taps give a paw, never replace the overlapping shark cue and leave fishing inputs available',()=>{
+ const a=boot({...seed(),soundEnabled:false,dogFollowing:true}), w=a.window;
+ try{
+  w.eval('lakeEffects.reward=2;cast(fishingSpots[0]);companionFrame(true)');
+  const layer=w.document.querySelector('#castFishSigns');
+  layer.getBoundingClientRect=()=>({width:640,height:layer.height/2,left:0,top:0});
+  const tap=()=>{
+   const [clientX,clientY]=w.eval('[(pixelCastModel.box.x+107*pixelCastModel.box.scale)*640/$("#castActor").width,(pixelCastModel.box.y+78*pixelCastModel.box.scale)*640/$("#castActor").width]');
+   w.document.querySelector('#fishScene').dispatchEvent(new w.MouseEvent('click',{clientX,clientY,bubbles:true}));
+  };
+  tap();w.eval('var nowT=Date.now(); Date.now=()=>nowT;nowT+=220;companionFrame(true)');
+  assert.equal(layer.dataset.pose,'paw');
+  w.eval("beginFishing();pick=()=>fish.find(row=>row.id==='hoojirozame');battle.cast=72;launchSurfaceCast();battle.specimen.tierId='giant';settleSurfaceCast();clearInterval(timer);nowT+=770;companionFrame(true)");
+  tap();w.eval("nowT+=220;companionFrame(true)");assert.equal(layer.dataset.pose,'hide');
+  w.eval("wait();beginFishing();clearInterval(timer)");assert.equal(w.eval("battle.phase"),"cast");assert.deepEqual(a.errors,[]);
+ }finally{a.dispose()}
+});
+test('validated trail steps drive walk / trot / stop and idle without fish RNG',()=>{
+ const a=boot({...seed(),soundEnabled:false,dogFollowing:true}),w=a.window;
+ try{
+  const dog=w.document.querySelector('#dogSprite'),now=Date.now();
+  let progress=0;
+  const m={path:[{x:0,y:0,offset:0},{x:1,y:1,offset:.5},{x:1,y:5,offset:1}],animation:{effect:{getComputedTiming:()=>({progress})}}};
+  const tick=(t,f)=>{progress=f;w.ShuCompanion.map(dog,m,now+t);return dog.dataset.pose};
+  w.Math.random=()=>{throw Error('unexpected roll')};
+  assert.equal(tick(10,0),'walk');assert.equal(tick(120,.17),'walk');
+  assert.equal(tick(190,.59),'trot');assert.equal(tick(260,.88),'trot');
+  assert.equal(tick(350,1),'stop');assert.equal(tick(660,1),'sit');
+  const seen=new Set();
+  for(let t=700;t<140000;t+=250)seen.add(tick(t,1));
+  assert.ok(seen.has('down')&&seen.has('sit')&&seen.size>=5,[...seen].join(','));
+ }finally{a.dispose()}
+});
+test('original casting stance and seated face stay true to the Shu sprite sheets',async()=>{
+ const {createCanvas,loadImage,Path2D}=require('@napi-rs/canvas');
+ const root=require('node:path').join(__dirname,'..'),scope={Path2D};
+ require('node:vm').runInNewContext(require('node:fs').readFileSync(root+'/shu-companion-252-135.js','utf8'),scope);
+ const [idle,walk]=await Promise.all(['dog-idles','shuu-walk'].map(name=>loadImage(root+'/assets/'+name+'.png')));
+ scope.ShuCompanion.bind(()=>({idle,walk}));
+ function pixels(paint,region=[0,0,320,320]){
+  const c=createCanvas(320,320).getContext('2d');
+  paint(c);
+  return Buffer.from(c.getImageData(...region).data);
+ }
+ const frame=(pose,region)=>pixels(c=>scope.ShuCompanion.draw(c,pose),region);
+ const aim=pixels(c=>c.drawImage(walk,640,320,320,320,0,17,320,320));
+ assert.ok(aim.equals(frame({side:1,mode:'aim'})));
+ const face=[110,22,100,105];
+ assert.ok(pixels(c=>c.drawImage(idle,0,0),face).equals(frame({},face)));
+ const seated=frame({});
+ for(const pose of [{paw:1},{ear:1},{wag:1},{tilt:.2},{down:1}])assert.ok(!seated.equals(frame(pose)));
+});

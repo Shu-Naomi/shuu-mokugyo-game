@@ -90,7 +90,7 @@ test('actual line break preserves the fish for a chase, blocks rewards and input
   const elapsed=read(w,'battle.fishEscape.elapsed'),camera=read(w,'battle.underwaterCamera.offset');
   w.eval('pauseBattle();testNow+=60000;fightTick();resumeBattle()');
   assert.equal(read(w,'battle.fishEscape.elapsed'),elapsed);assert.equal(read(w,'battle.underwaterCamera.offset'),camera);
-  w.eval('for(var i=0;i<40&&battle;i++){testNow+=120;fightTick()}');assert.equal(read(w,'battle'),null);
+  w.eval("for(var i=0;i<40&&battle?.phase==='escape';i++){testNow+=120;fightTick()}");assert.equal(read(w,'battle.phase'),'prep');
   assert.equal(w.document.querySelector('#fishEscapeCaption').hidden,true);assert.equal(w.document.querySelector('#pull').parentElement.inert,false);
   assert.equal(w.document.querySelector('#fishScene').classList.contains('line-broken'),false);assert.equal(read(w,'fishEscapeJingle.stats().voices'),0);
   const after=read(w,'({caught:s.caught,money:s.money,baits:s.baits,lures:s.lures,time:s.gameMinutes})');
@@ -98,9 +98,9 @@ test('actual line break preserves the fish for a chase, blocks rewards and input
  }finally{app.dispose();}
 });
 
-test('gauge line breaks and early hook misses keep their existing ending',()=>{
+test('gauge line breaks and early hook misses return to shore for the next cast',()=>{
  const app=fixture('gauge'),w=app.window;
- try{w.breakFishingLine('糸が切れた……');assert.equal(read(w,'battle'),null);assert.equal(w.document.querySelector('#fishEscapeCaption').hidden,true);assert.deepEqual(app.errors,[]);}
+ try{w.breakFishingLine('糸が切れた……');assert.equal(read(w,'battle.phase'),'prep');assert.equal(w.document.querySelector('#fishEscapeCaption').hidden,true);assert.deepEqual(app.errors,[]);}
  finally{app.dispose();}
- const other=fixture();try{other.window.lose('早合わせで逃げられた');assert.equal(read(other.window,'battle'),null);assert.equal(other.window.document.querySelector('#fishEscapeCaption').hidden,true);}finally{other.dispose();}
+ const other=fixture();try{other.window.lose('早合わせで逃げられた');assert.equal(read(other.window,'battle.phase'),'prep');assert.equal(other.window.document.querySelector('#fishEscapeCaption').hidden,true);}finally{other.dispose();}
 });

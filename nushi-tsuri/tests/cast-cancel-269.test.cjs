@@ -4,6 +4,14 @@ const fixture=extra=>({...seed(),mapRegion:'mountainPond',x:120,y:109,direction:
 const click=(w,q)=>w.document.querySelector(q).click(),phase=w=>read(w,'battle?.phase||null');
 const stock=w=>read(w,'({money:s.money,hp:s.hp,time:s.gameMinutes,baits:s.baits,lures:s.lures,items:s.items,caught:s.caught,rods:s.ownedRods,rod:s.selectedRod,hook:s.selectedHook,bait:s.selectedBait,dogAffinity:s.dogAffinity,petLife:s.petLife,x:s.x,y:s.y,region:s.mapRegion})');
 const idle=w=>{assert.equal(phase(w),null);assert.equal(w.document.querySelector('#fishScene').classList.contains('active'),false);assert.equal(w.document.querySelector('.modal.open'),null);};
+// Retrieving the rod now keeps the fishing spot open until explicit exit.
+function recovered(w){
+ assert.equal(phase(w),'prep');
+ assert.equal(w.document.querySelector('#fishScene').classList.contains('active'),true);
+ assert.equal(w.document.querySelector('#cancelCastPreparation').hidden,false);
+ const before=stock(w);
+ click(w,'#cancelCastPreparation');idle(w);assert.deepEqual(stock(w),before);
+}
 
 test('no bait and no usable lure prevents field entry, explains why and spends nothing',()=>{
  const a=boot(fixture({baits:{}})),w=a.window;
@@ -17,7 +25,7 @@ test('a lure without its owned rod, a rod without its lure, and an unsupported l
 });
 test('owned reusable lure tackle permits empty-bait entry and switching through the existing B menu',()=>{
  const a=boot(fixture({baits:{},ownedRods:['bamboo','lureRod'],lures:{silverSpoon:1}})),w=a.window;
- try{click(w,'#action');assert.equal(phase(w),'prep');assert.match(w.document.querySelector('#battleMsg').textContent,/ルアー/);click(w,'#wait');click(w,'#tackle [data-fishing-method="lure"]');click(w,'#beginCast');assert.equal(phase(w),'cast');assert.equal(read(w,'battle.method'),'lure');const before=stock(w);w.eval('clearInterval(timer);battle.cast=50;launchSurfaceCast();settleSurfaceCast();clearInterval(timer)');assert.equal(read(w,'s.lures.silverSpoon'),1);assert.deepEqual(read(w,'s.baits'),before.baits);assert.ok(['lure','interest'].includes(phase(w)));w.wait();idle(w);assert.deepEqual(a.errors,[]);}finally{a.dispose();}
+ try{click(w,'#action');assert.equal(phase(w),'prep');assert.match(w.document.querySelector('#battleMsg').textContent,/ルアー/);click(w,'#wait');click(w,'#tackle [data-fishing-method="lure"]');click(w,'#beginCast');assert.equal(phase(w),'cast');assert.equal(read(w,'battle.method'),'lure');const before=stock(w);w.eval('clearInterval(timer);battle.cast=50;launchSurfaceCast();settleSurfaceCast();clearInterval(timer)');assert.equal(read(w,'s.lures.silverSpoon'),1);assert.deepEqual(read(w,'s.baits'),before.baits);assert.ok(['lure','interest'].includes(phase(w)));w.wait();recovered(w);assert.deepEqual(a.errors,[]);}finally{a.dispose();}
 });
 test('losing the last bait inside preparation blocks starting without forcing a shop, rescue or scene exit',()=>{
  const a=boot(fixture()),w=a.window;
@@ -31,17 +39,17 @@ test('preparation can always return using its button, tackle footer, Back or Esc
 });
 test('an empty selected bait with other stock can be replaced without inventing stock or changing the B equipment action',()=>{
  const a=boot(fixture({baits:{worm:0,shell:2}})),w=a.window;
- try{const before=stock(w);click(w,'#action');assert.equal(phase(w),'prep');assert.equal(w.beginFishing(),false);click(w,'#wait');assert.ok(w.document.querySelector('#tackle.open'));click(w,'#tackle [data-pick-bait="shell"]');click(w,'#beginCast');assert.equal(phase(w),'cast');assert.equal(read(w,'battle.bait'),'shell');assert.deepEqual(read(w,'s.baits'),before.baits);w.wait();idle(w);assert.deepEqual(a.errors,[]);}finally{a.dispose();}
+ try{const before=stock(w);click(w,'#action');assert.equal(phase(w),'prep');assert.equal(w.beginFishing(),false);click(w,'#wait');assert.ok(w.document.querySelector('#tackle.open'));click(w,'#tackle [data-pick-bait="shell"]');click(w,'#beginCast');assert.equal(phase(w),'cast');assert.equal(read(w,'battle.bait'),'shell');assert.deepEqual(read(w,'s.baits'),before.baits);w.wait();recovered(w);assert.deepEqual(a.errors,[]);}finally{a.dispose();}
 });
 test('bait or a reusable lure disappearing before release blocks the throw and keeps B available',()=>{
  for(const lure of [false,true]){
   const a=boot(fixture(lure?{fishingMethod:'lure',selectedRod:'lureRod',ownedRods:['bamboo','lureRod'],lures:{silverSpoon:1}}:{})),w=a.window;
-  try{click(w,'#action');w.beginFishing();w.eval(lure?'s.lures.silverSpoon=0;clearInterval(timer)':'s.baits.worm=0;clearInterval(timer)');const before=stock(w);assert.equal(w.launchSurfaceCast(),false);assert.equal(phase(w),'cast');assert.equal(w.document.querySelector('#fishScene').classList.contains('active'),true);assert.match(w.document.querySelector('#rescueToast').textContent,/Bでフィールドへ戻れます/);assert.deepEqual(stock(w),before);click(w,'#wait');idle(w);assert.deepEqual(stock(w),before);assert.deepEqual(a.errors,[]);}finally{a.dispose();}
+  try{click(w,'#action');w.beginFishing();w.eval(lure?'s.lures.silverSpoon=0;clearInterval(timer)':'s.baits.worm=0;clearInterval(timer)');const before=stock(w);assert.equal(w.launchSurfaceCast(),false);assert.equal(phase(w),'cast');assert.equal(w.document.querySelector('#fishScene').classList.contains('active'),true);assert.match(w.document.querySelector('#rescueToast').textContent,/Bで仕掛け確認へ戻れます/);assert.deepEqual(stock(w),before);click(w,'#wait');recovered(w);assert.deepEqual(stock(w),before);assert.deepEqual(a.errors,[]);}finally{a.dispose();}
  }
 });
 test('spending the last bait commits one cast, preserves the current fishing and cannot restart or refund it',()=>{
  const a=boot(fixture()),w=a.window;
- try{click(w,'#action');w.beginFishing();const before=stock(w);w.eval('clearInterval(timer);battle.cast=50;launchSurfaceCast();settleSurfaceCast();clearInterval(timer)');assert.equal(read(w,'s.baits.worm'),0);assert.equal(read(w,'battle.baitCommitted'),true);assert.ok(['wait','bite'].includes(phase(w)));const now=phase(w),after=stock(w);assert.equal(w.beginFishing(),false);assert.equal(phase(w),now);assert.deepEqual(stock(w),after);w.wait();idle(w);assert.equal(read(w,'s.baits.worm'),0);assert.equal(read(w,'s.gameMinutes'),before.time+10);assert.deepEqual(a.errors,[]);}finally{a.dispose();}
+ try{click(w,'#action');w.beginFishing();const before=stock(w);w.eval('clearInterval(timer);battle.cast=50;launchSurfaceCast();settleSurfaceCast();clearInterval(timer)');assert.equal(read(w,'s.baits.worm'),0);assert.equal(read(w,'battle.baitCommitted'),true);assert.ok(['wait','bite'].includes(phase(w)));const now=phase(w),after=stock(w);assert.equal(w.beginFishing(),false);assert.equal(phase(w),now);assert.deepEqual(stock(w),after);w.wait();recovered(w);assert.equal(read(w,'s.baits.worm'),0);assert.equal(read(w,'s.gameMinutes'),before.time+10);assert.deepEqual(a.errors,[]);}finally{a.dispose();}
 });
 test('unowned or invalid equipment cannot start fishing or prevent returning, and cancellation never repairs inventory',()=>{
  for(const setup of ['s.ownedRods=[]','s.selectedRod="removed-rod"','s.selectedBait="removed-bait"','s.selectedHook="removed-hook"','s.fishingMethod="lure";s.selectedRod="bamboo"']){
