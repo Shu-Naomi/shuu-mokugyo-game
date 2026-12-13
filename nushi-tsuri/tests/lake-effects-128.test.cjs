@@ -16,10 +16,17 @@ test('water and fishing presentation are independent device preferences, never a
     assert.equal(w.shuFxLevel(),2);
     select(w,'reward',0);
     assert.equal(w.shuWaterLevel(),1);
-    assert.equal(w.document.querySelectorAll('#lakeEffects [aria-pressed=true]').length,2);
+    for (const [group, level] of Object.entries({water:1,reward:0,fightHint:2})) {
+      const active=w.document.querySelectorAll('[data-lake-effect="'+group+'"] [aria-pressed=true]');
+      assert.equal(active.length,1,group);
+      assert.equal(Number(active[0].dataset.level),level,group);
+    }
     w.document.querySelector('[data-text-speed=fast]').click();
     pref=w.localStorage.getItem(key);
     assert.deepEqual(JSON.parse(pref),{water:1,reward:0});
+    select(w,'fightHint',0);
+    pref=w.localStorage.getItem(key);
+    assert.deepEqual(JSON.parse(pref),{water:1,reward:0,fightHint:0});
     assert.equal(w.localStorage.getItem(saveKey),before);
     assert.deepEqual(app.errors,[]);
   }finally{app.dispose();}
@@ -27,6 +34,7 @@ test('water and fishing presentation are independent device preferences, never a
   try {
     assert.equal(resume.window.shuWaterLevel(),1);
     assert.equal(resume.window.shuFxLevel(),0);
+    assert.equal(read(resume.window,'effectLevel("fightHint")'),0);
     assert.deepEqual(resume.errors,[]);
   }finally{resume.dispose();}
 });
