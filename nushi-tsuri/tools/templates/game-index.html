@@ -6755,7 +6755,7 @@
     </section>
     <section id="game" class="screen game">
       <header class="hud">
-        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-132</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
+        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-133</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
         ><span id="weather" class="hud-weather" role="status" aria-label="今日の天気：晴れ">晴れ</span><span><span class="ui-inline-art" data-ui-art="ui:coin" aria-hidden="true"></span> <b id="money">300</b>円</span
         ><span><i id="hudBaitArt" aria-hidden="true"></i><b id="bait">5</b></span
         ><span id="boatHud" hidden></span><span class="grow"><span class="ui-inline-art" data-ui-art="extra:fishingRod" aria-hidden="true"></span> <b id="rod">竹の竿</b></span
@@ -7633,7 +7633,7 @@
     <script src="aquarium-mutations-252-125.js?v=252-125"></script>
     <script src="pet-notebook.js?v=252-27"></script>
     <script src="pet-life-252-125.js?v=252-125"></script>
-    <script src="fish-motion-252-125.js?v=252-125"></script>
+    <script src="fish-motion-252-133.js?v=252-133"></script>
     <script src="aquarium-life-252-125.js?v=252-125"></script>
     <script src="compact-ui-252-108.js?v=252-108"></script>
     <script src="pet-life-ui-252-128.js?v=252-128"></script>
@@ -7674,7 +7674,7 @@
     <script src="nushi-atlas.js?v=202-1"></script>
     <script src="fish-additions-252-125.js?v=252-125"></script>
     <script src="fish-correspondence-252-103.js?v=252-103"></script>
-    <script src="fish-art-252-125.js?v=252-125"></script>
+    <script src="fish-art-252-133.js?v=252-133"></script>
     <script src="white-shark-252-132.js?v=252-132"></script>
     <script src="river-motion-252-124.js?v=252-124"></script>
     <script src="river-fish-252-124.js?v=252-124"></script>
@@ -12244,9 +12244,7 @@
         if (hooked || escaping) {
           // Fighter speed is in scene percentage points per 120 ms step.
           // The painted body occupies about 72% of its nominal 19% wide sprite.
-          const fraction = clampBattle(((battle.pausedAt || Date.now()) - battle.artTickAt) / 120, 0, 1);
-          clock = escaping ? ((battle.fishEscape?.elapsed || 0) + fraction * 120) / 1000
-            : ((battle.swimTick || 0) + fraction) * .12;
+          clock = fightArtSeconds(battle.pausedAt || Date.now());
           input.speed = (escaping ? battle.fishEscapePose?.speed || 0 : battle.speed || 0) / (.12 * 19 * .72);
           input.drive = clampBattle((swimDrive || 0) * (1 + .25 * (effort - 1)), 0, 1);
           if (escaping) input.mode = "burst";
@@ -12293,7 +12291,7 @@
         }
         const dt = clock - track.clock;
         track.clock = clock;
-        return ShuRiverMotion.advance(track.state, dt > 0 && dt <= .25 ? dt : 0, input);
+        return ShuRiverMotion.advance(track.state, dt > 0 ? Math.min(dt,.25) : 0, input);
       }
       function riverFishPose(element, artId, cells, frame, pose, swimFrame, swimDrive, effort, bend) {
         const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -12345,6 +12343,7 @@
           const swimEffort=element.id==='battleFish'?Number(element.dataset.swimEffort||1):1;
           const swimDrive=element.id==='battleFish' && (battle?.phase==='fight'||battle?.phase==='escape') && element.dataset.swimDrive!==undefined
             ? Number(element.dataset.swimDrive) : undefined;
+          const flatLift=fishId==='hirame' && Number.isFinite(swimDrive) ? hirameLift() : undefined;
           const tailCurl=element.id==='battleFish'&&element.dataset.tailCurl==='true';
           const wildArt=element.id==='catchFish' ? element.dataset.wildArt : null;
           const artId=element.id==='battleFish' ? battleFishArtId(fishId) : wildArt||aquariumLook?.artId||fishId;
@@ -12354,7 +12353,7 @@
             : null;
           const key=riverPose
             ? `${artId}|${artAssets[0]}|${fishId}|${Object.values(riverPose).join('|')}|${aquariumLook?.key??''}`
-            : `${artId}|${artAssets[0]}|${spriteCells}|${spriteFrame}|${swimFrame??''}|${resistanceBend}|${swimEffort}|${swimDrive??''}|${tailCurl}|${landingLoad??''}|${fishId}${aquariumLook?`|${aquariumLook.key}|${artPose?.yaw??''}`:''}`;
+            : `${artId}|${artAssets[0]}|${spriteCells}|${spriteFrame}|${swimFrame??''}|${resistanceBend}|${swimEffort}|${swimDrive??''}|${flatLift??''}|${tailCurl}|${landingLoad??''}|${fishId}${aquariumLook?`|${aquariumLook.key}|${artPose?.yaw??''}`:''}`;
           const changed=canvas.dataset.artSpecies!==fishId;
           if(canvas.dataset.atlasKey!==key||canvas.width!==448||canvas.height!==224)delete canvas.dataset.artPaintKey;
           if(canvas.width!==448)canvas.width=448;
@@ -12371,7 +12370,7 @@
             const context=canvas.getContext('2d');
             const painted=riverPose ? ShuRiverFish.draw(context, artId, riverPose)
               : element.id==='fishdexArt' ? ShuFishArt.drawPortrait(context,image,artId)
-                : ShuFishArt.draw(context,image,artId,spriteCells,spriteFrame,resolveImage,{swimFrame,resistanceBend,swimEffort,swimDrive,tailCurl,landingLoad});
+                : ShuFishArt.draw(context,image,artId,spriteCells,spriteFrame,resolveImage,{swimFrame,resistanceBend,swimEffort,swimDrive,flatLift,tailCurl,landingLoad});
             if(painted===false)return;
             if (element.id === "catchFish") {
               if (riverPose) catchLipCache.set(artId + "/upper", riverPose.lip);
@@ -22555,6 +22554,12 @@
           ? null : signatureMoodForFight(moods, force, boosted);
         if(signature&&(battle.fightMode!=="nushi"||force||!battle.mood||Boolean(signature.calm)!==Boolean(battle.mood.calm)))selected=signature;
         if (boosted) battle.calmBoost--;
+        // Once free of the bed, the same resistance budget is a broadside
+        // push. Never announce a second burial (including a lure strike).
+        if (battle.f.id==="hirame" && battle.sandLifted && selected.id==="cling") {
+          const broad=moods.find(m=>m.id==="broadside");
+          selected={...selected,id:broad.id,name:broad.name,icon:broad.icon,motion:broad.motion,hold:broad.hold,loose:broad.loose};
+        }
         battle.mood = selected;
         battle.calm = Boolean(selected.calm);
         battle.moodTick = 0;
@@ -22647,14 +22652,26 @@
         const clearY=battleFishClearMaxY();
         if(clearY!==null){
           bounds.minY=Math.min(bounds.minY,Math.max(8,clearY-8));
-          bounds.maxY=Math.min(bounds.maxY,Math.max(bounds.minY,clearY));
+          // The sand bed can be below the free-swimming HUD envelope.
+          // Close that gap over several steps instead of snapping upwards.
+          const rising=battle.f.id==="hirame" && Number.isFinite(battle.liftTick)
+            ? battle.startY-4*(battle.swimTick-battle.liftTick) : 0;
+          bounds.maxY=Math.min(bounds.maxY,Math.max(bounds.minY,clearY,rising));
         }
         return bounds;
+      }
+      function hirameLift(){
+        if(!battle.sandLifted)return 0;
+        if(!Number.isFinite(battle.liftTick) || battle.phase!=="fight")return 1;
+        const fraction=clampBattle(((battle.pausedAt||Date.now())-battle.artTickAt)/120,0,1);
+        const t=clampBattle((battle.swimTick-battle.liftTick-1+fraction)/5,0,1);
+        return t*t*(3-2*t);
       }
       function releaseHirameFromSand() {
         if (!battle || battle.f.id !== "hirame" || battle.sandLifted) return false;
         battle.sandLifted = true;
         battle.hirameBreakoutQueued = true;
+        battle.liftTick = battle.swimTick;
         if(battle.fightMode!=="nushi"||!battle.nushiWindow)battle.nextMood = 0;
         battle.vy = Math.min(Number(battle.vy) || 0, -2.6);
         battle.targetVy = Math.min(Number(battle.targetVy) || 0, -1.5);
@@ -22878,11 +22895,18 @@
           beatTiming *
           intensity;
         battle.swimAdvance=phaseAdvance*(frameCount/8);
-        battle.artTickAt=Date.now();
-        const escape=battle.phase==="escape";
-        if ((battle.phase==="fight" || escape) && ShuFishMotion.pelagicStrokes?.[battle.f.id]) {
-          battle.pelagicArtTicks=(battle.pelagicArtTicks||0)+1;
+        const now=battle.pausedAt||Date.now();
+        if(battle.phase==="fight" || battle.phase==="escape"){
+          // Integrate the old tempo up to this instant before changing it.
+          // Do not feed the presentation clock back into thrust or tension.
+          battle.strokeAtTick=displayStroke(now);
+          const cadence=ShuFishMotion.fightProfile?.(battle.f.id)?.cadence ?? 3;
+          const grounded=battle.f.id==="hirame"&&!battle.sandLifted;
+          const pace=phaseAdvance/.12;
+          battle.strokeRate=grounded ? 3.6 : clampBattle(pace+cadence*.64,3.4+cadence*.45,20);
         }
+        battle.artTickAt=now;
+        const escape=battle.phase==="escape";
         battle.previousSwimDrive=battle.swimDrive || 0;
         if((escape || battle.phase==="fight") && typeof ShuFishMotion.strokeDrive==="function"){
           const fatigue=battle.fightMode==="nushi" && !escape ? ShuFishing.fatigue(battle) : 0;
@@ -22933,10 +22957,25 @@
             Math.pow(stroke, 1.65) * profile.thrust * effort * strokePower,
         };
       }
+      function fightArtSeconds(at){
+        return Math.max(0,at-(battle.fightArtStartedAt??at))/1000;
+      }
+      function displayStroke(at){
+        const elapsed=Math.max(0,at-(battle.artTickAt??at));
+        return ((battle.strokeAtTick||0)+(battle.strokeRate||5)*elapsed/1000)%8;
+      }
       function moveBattleFish(mood) {
         const previousVx=battle.vx;
         battle.moodTick++;
         battle.swimTick++;
+        if(battle.f.id==="hirame" && !battle.sandLifted){
+          // Winding loads the line until the sand gives way. No translation,
+          // course reversal or camera travel while the body is anchored.
+          battle.speed=battle.vx=battle.vy=battle.escapeSpeed=0;
+          battle.pitch=battle.renderAngle=0;
+          animateFishBody(mood,0);
+          return;
+        }
         if (mood.motion === "tailflip") {
           setFishCourse(mood);
           const kick = Math.max(0, 1 - (battle.moodTick - 1) * .22);
@@ -23084,9 +23123,13 @@
         const pinned=nushiRunning && nextX>=bounds.maxX-.01 && Math.abs(nextX-battle.x)<.04;
         battle.edgeLoad=clampBattle((battle.edgeLoad||0)+(pinned?.25:-.25),0,1);
         const dx=nextX-battle.x;
+        const holding=Math.hypot(dx,nextY-battle.y)<.28 && !pinned;
+        battle.holdLoad=clampBattle((battle.holdLoad||0)+(holding?.2:-.2),0,1);
         const headingSpeed=dx+clampBattle(2*(dx-previousVx),-3,3);
         const desiredFacing=mood.motion==="tailflip" ? battle.facing : Math.abs(headingSpeed)>.32 ? Math.sign(headingSpeed) : 0;
-        updateFishTurn(desiredFacing,motionProfile,Math.abs(headingSpeed));
+        // Let the disc clear the sand before turning into the tow.
+        const peeling=battle.f.id==="hirame" && Number.isFinite(battle.liftTick) && battle.swimTick-battle.liftTick<=4;
+        updateFishTurn(peeling ? 0 : desiredFacing,motionProfile,Math.abs(headingSpeed));
         battle.x = nextX;
         battle.y = nextY;
         const speed = Math.hypot(battle.vx, battle.vy);
@@ -23815,6 +23858,27 @@
           specimenScale,
           displayScale: (battle.renderScale || 1) * specimenScale,
         };
+        if(battle.phase==="fight" && battle.f.id==="hirame"){
+          const lift=hirameLift();
+          pose.squash*=.53+.47*lift;
+          if(!resistance && lift<1 && !matchMedia("(prefers-reduced-motion: reduce)").matches){
+            // Ease the nose up against the line while the tail stays planted.
+            const beat=displayStroke(battle.pausedAt||Date.now())*Math.PI/4;
+            const pressure=(1-lift)*(battle.reeling ? 1 : .48)*(1+.6*Math.sin(beat));
+            pose.rotation-=pressure*3*Math.cos(heading*Math.PI/6);
+            pose.offsetY-=pressure*$("#battleFish").offsetWidth*pose.displayScale*.016;
+          }
+          // The front edge peels away first. Project the hook with this same pose.
+          pose.rotation-=Math.sin(lift*Math.PI)*9*Math.cos(heading*Math.PI/6);
+        }
+        if(battle.holdLoad && battle.phase==="fight" && !battle.gillWash && !showingTurn &&
+          !matchMedia("(prefers-reduced-motion: reduce)").matches){
+          const beat=displayStroke(battle.pausedAt||Date.now())*Math.PI/4;
+          const load=battle.holdLoad;
+          pose.offsetX+=load*(battle.x>50?-1:1)*(3+3*Math.cos(beat));
+          pose.offsetY-=load*(2+2*Math.sin(beat));
+          pose.rotation+=load*2.2*Math.sin(beat-.7);
+        }
         const view=battleFishViewport();
         if(view){
           const element=$("#battleFish"),radians=pose.rotation*Math.PI/180;
@@ -23830,6 +23894,13 @@
           // into the controls. The lip and the line use this same transform.
           pose.offsetX-=load*(6+5*Math.cos(tick*.52));
           pose.offsetY-=load*(3+3*Math.sin(tick*.37));
+        }
+        if(battle.phase==="fight" && battle.fightMode==="gauge" && !battle.whiteShark && battle.method!=="lure" && battle.x>60){
+          // Give the rightmost stretch of line room for the painted head.
+          // Ease the projection inward without changing distance or velocity.
+          const width=$("#fishScene").clientWidth;
+          const margin=$("#battleFish").offsetWidth*pose.specimenScale*.51+6;
+          if(width)pose.offsetX-=Math.max(0,margin-width*.04)*clampBattle((battle.x-60)/36,0,1);
         }
         if (shot) ShuWhiteShark.frame(pose, shot, $("#battleFish"), $("#fishScene"), battle.x, battle.y);
         return pose;
@@ -23880,6 +23951,7 @@
         }else if(battle.phase==="escape"){
           travel=battle.fishEscapePose?.travel||0;
         }else if(battle.phase==="fight"){
+          if(battle.f.id==="hirame" && !battle.sandLifted)return;
           travel=-(battle.retrievalDelta||0)*(battle.startMeters||20)*(battle.fightMode==="nushi"?.05:.025);
         }
         ShuUnderwaterCamera.advance(camera,travel,Date.now());
@@ -23912,6 +23984,9 @@
           scene.classList.add("underwater-travel");
         }
       }
+      // The tackle may repaint between two fish frames. Sample the pose once
+      // so even a sub-frame head movement cannot detach the line from the lip.
+      const paintedFightPoses=new WeakMap();
       function renderBattleFish() {
         const element = $("#battleFish");
         element.style.left = battle.x + "%";
@@ -23933,8 +24008,7 @@
         const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
         const pelagic=ShuFishMotion.pelagicStrokes?.[battle.f.id];
         const fighting=battle.phase==="fight" || battle.phase==="escape";
-        const artSeconds=pelagic ? Math.max(0,(battle.pelagicArtTicks||0)-1+artFraction)*.12
-          : ((battle.swimTick||0)+artFraction)*.12;
+        const artSeconds=fightArtSeconds(artNow);
         const fightMotion=(battle.phase==="fight" || (pelagic && fighting))&&typeof ShuFishMotion.fight==="function"?ShuFishMotion.fight(battle.f.id,
           artSeconds,{
             reduced,
@@ -23947,13 +24021,16 @@
         element.dataset.tailCurl=String(battle.phase==="fight" && battle.mood?.motion==="tailflip" &&
           (battle.moodTick||0)<4 && !reduced);
         const drive=battle.swimDrive||0, previous=battle.previousSwimDrive||0;
-        if(fighting)element.dataset.swimDrive=String(reduced || sandGrounded ? 0 : previous+(drive-previous)*artFraction);
+        const anchored=battle.f.id==="hirame"&&!battle.sandLifted;
+        const floor=battle.mood?.calm ? .16 : .26;
+        if(fighting)element.dataset.swimDrive=String(reduced || anchored ? 0 : Math.max(floor,previous+(drive-previous)*artFraction));
         else delete element.dataset.swimDrive;
-        // Interpolate the stroke completed by the simulation tick, so changing
-        // speed or direction cannot reset the tail or make it run backwards.
+        // Keep painting between 120 ms simulation steps, including late
+        // timers on mobile. Pause and resume shift artTickAt together.
         const advance=battle.swimAdvance||0;
         const stroke=(battle.frame||0)+(battle.swimPhase||0)%1;
-        const artSwimFrame=fighting ? ((stroke-advance*(1-artFraction)+(pelagic?fightMotion.extraFrame:0))%spriteCells+spriteCells)%spriteCells
+        const artSwimFrame=fighting && !reduced ? displayStroke(artNow)
+          : fighting ? ((stroke-advance*(1-artFraction))%spriteCells+spriteCells)%spriteCells
           : stroke+advance*artFraction;
         element.dataset.artSwimFrame=String(artSwimFrame);
         let spriteFrame = ShuFishArt.species[battle.f.id]?artSwimFrame%spriteCells:(battle.frame || 0) % spriteCells;
@@ -24031,8 +24108,10 @@
         } else {
           delete element.dataset.turnFrom;
         }
+        const paintedPose=battleFishVisualPose(shot);
+        if(battle.phase==="fight")paintedFightPoses.set(battle,paintedPose);
         const { offsetX, offsetY, displayFacing, stretch, squash, rotation,
-          specimenScale, displayScale } = battleFishVisualPose(shot);
+          specimenScale, displayScale } = paintedPose;
         element.style.transform =
           `translate(calc(-50% + ${offsetX}px), calc(-50% + ${offsetY}px)) ` +
           `rotate(${rotation}deg) ` +
@@ -24105,7 +24184,8 @@
         const localX = point[0] - .5, localY = point[1] - .5;
         const frameFacing = spriteMode === "turn" ? 1 : facing;
         let mouthProjection = frameFacing * localX / ShuFishArt.headOffset;
-        const visual = battleFishVisualPose(battle.sharkShot);
+        const painted=rendered && battle.phase==="fight" && paintedFightPoses.get(battle);
+        const visual=painted || battleFishVisualPose(battle.sharkShot);
         const scale = visual.displayScale;
         let angle = visual.rotation;
         const radians = angle * Math.PI / 180;
@@ -24432,7 +24512,10 @@
         battle.frame = 0;
         battle.swimPhase = 0;
         battle.swimAdvance=0;battle.artTickAt=Date.now();
-        battle.pelagicArtTicks=0;
+        battle.fightArtStartedAt=battle.artTickAt;
+        battle.strokeAtTick=0;battle.strokeRate=5;
+        battle.holdLoad=battle.edgeLoad=0;
+        battle.liftTick=null;
         battle.previousSwimDrive=0;battle.swimDrive=0;
         battle.tailStroke = 0;
         battle.tailKick = false;
@@ -24483,6 +24566,8 @@
           `fish-tackle fish-tackle-back bait-${lureFight ? battle.lure : battle.bait || s.selectedBait}`;
         $("#fishTackleFront").className =
           `fish-tackle fish-tackle-front bait-${lureFight ? battle.lure : battle.bait || s.selectedBait}`;
+        // The first paint and the next RAF must agree on resting vs. running effort.
+        chooseFishMood(true);
         renderBattleFish();
         void fishElement.offsetWidth;
         fishElement.style.removeProperty("transition");
@@ -24496,7 +24581,6 @@
         $("#wait").innerHTML = battle.fightMode==="nushi"
           ? "B<br><small>糸を送る<br>魚をいなす</small>"
           : "B<br><small>1回で糸を出す<br>張力↓ 距離↑</small>";
-        chooseFishMood(true);
         startBattleFishArt();
         clearTimeout(hookRevealTimer);
         hookRevealTimer=0;
@@ -24514,9 +24598,10 @@
         $("#battleMsg").textContent = battle.practice
           ? "サム「Aを押して巻く、離して待つ。張力が高い時はBを1回。糸が出て張力が下がるが、魚は少し遠ざかるぞ」"
           : f.id === "hirame" && !battle.sandLifted
-            ? "ヒラメが砂底にぺったり張り付いている！まずAで引き剥がし、左上の水面へ寄せよう。"
+            ? battle.fightMode==="nushi" ? "底張り中はAを離し、糸がたわんだら引き剥がそう！"
+              : "ヒラメが砂底にぺったり張り付いている！まずAで引き剥がし、左上の水面へ寄せよう。"
             : lureFight
-            ? `${ShuFishTells.name(battle, shuFxLevel())}が${currentLureName()}に掛かった！糸と魚を見て水面へ寄せよう。${fightProfiles[f.id].intro}`
+            ? `${ShuFishTells.name(battle, shuFxLevel())}が${currentLureName()}に掛かった！糸と魚を見て水面へ寄せよう。${f.id==="hirame"?"":fightProfiles[f.id].intro}`
             : `${ShuFishTells.name(battle, shuFxLevel())}が姿を現した！右の深場から左の水面まで巻き上げよう。${fightProfiles[f.id].intro}`;
         drawBattle();
         log(battle.practice
@@ -24585,7 +24670,7 @@
         $("#distanceLabel").textContent = `左の水面まで ${meters}m`;
         if(battle.fightMode==="nushi"){
           const phase=$("#fishScene").dataset.nushiPhase;
-          const cue={slack:"糸が緩んだ · Aで引く",pulling:"引けている · 顔を振ったら離す",warning:"顔を振って抵抗！ Aを離す",running:"逃走中 · Aを離して待つ",leap:"エラ洗い！ Aを離す"}[phase]||"魚の動きを見よう";
+          const cue={slack:"糸が緩んだ · Aで引く",pulling:"引けている · 顔を振ったら離す",warning:"顔を振って抵抗！ Aを離す",running:battle.f.id==="hirame"&&!battle.sandLifted?"底張り中 · Aを離して待つ":"逃走中 · Aを離して待つ",leap:"エラ洗い！ Aを離す"}[phase]||"魚の動きを見よう";
           const text=`${ShuFishTells.name(battle, shuFxLevel())} · 水面まで ${meters}m\n${cue}\n針：${ShuFishing.hookState(battle)}`;
           if($("#nushiCue").textContent!==text)$("#nushiCue").textContent=text;
         }
@@ -24613,7 +24698,7 @@
           slack:battle.reeling?"Aをいったん離し、糸の緩みを見て引き直そう。":"糸が緩んだ。Aを押して魚を引こう。",
           pulling:"魚を引けている。顔を振り始めたらAを離そう。",
           warning:"顔を激しく振って抵抗！無理に引くと針が緩み、糸も切れる。Aを離そう。",
-          running:"魚が走っている。Aを離していなし、糸が緩むのを待とう。"};
+          running:battle.f.id==="hirame"&&!battle.sandLifted?"砂底で踏ん張っている。Aを離し、糸が緩むのを待とう。":"魚が走っている。Aを離していなし、糸が緩むのを待とう。"};
         const tension=battle.ten>=85?"糸が切れそう！ ":battle.ten>=65?"！テンション高め。 ":"";
         const recovery=phase!=="warning"&&battle.gillRecovery>0?battle.recoveryMessage+" ":"";
         setIconText($("#battleMsg"), battle.ten >= 85 ? UiExtraArt.get("warning") : "", "針："+ShuFishing.hookState(battle)+"。 "+tension+recovery+messages[phase]);
@@ -25794,6 +25879,7 @@
           if(Number.isFinite(battle.biteShownAt))battle.biteShownAt+=now-paused;
           if(battle.nextMood)battle.nextMood+=now-paused;
           if(Number.isFinite(battle.artTickAt))battle.artTickAt+=now-paused;
+          if(Number.isFinite(battle.fightArtStartedAt))battle.fightArtStartedAt+=now-paused;
           if (battle.whiteShark) battle.whiteShark.start += now-paused;
           ShuFishTells.resume(battle, now-paused);
           ShuFishing.shiftWindow(battle,now-paused);
