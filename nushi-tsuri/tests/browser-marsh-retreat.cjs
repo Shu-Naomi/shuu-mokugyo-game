@@ -40,6 +40,9 @@ async function run(url,screen){
   await press('#pull');await page.waitForFunction(()=>battle.phase==='wait');
   assert.equal(await page.evaluate(()=>battle.spot),'mountain-highMarsh-mid');await shot(bay+'-landed');
   evidence.push({bay,locale,aim,fish:await page.evaluate(()=>battle.f.id)});await press('#wait');
+  assert.equal(await page.evaluate(()=>battle?.phase),'prep');
+  await press('#cancelCastPreparation');
+  assert.equal(await page.evaluate(()=>battle),null);
  }
  const after=await progress();assert.equal(after.baits.worm,before.baits.worm-3);assert.equal(after.gameMinutes,before.gameMinutes+30);assert.equal(after.money,before.money);assert.deepEqual(after.caught,before.caught);
  await page.evaluate(()=>save());const saved=await state();await page.reload({waitUntil:'load'});await start();assert.deepEqual(await state(),saved);assert.deepEqual(await progress(),after);await shot('reload');

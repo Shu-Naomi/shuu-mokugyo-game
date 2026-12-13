@@ -86,7 +86,10 @@ module.exports=async function castingWater(url,mobile=false){
      });
     }
     await press('#pull');assert.equal(await page.evaluate(()=>battle.phase),'cast');
-    await press('#wait');assert.equal(await page.evaluate(()=>battle),null);const frame=await read();await page.waitForTimeout(450);assert.equal((await read()).hash,frame.hash,'closed casting scenery no longer animates');
+    await press('#wait');
+    assert.equal(await page.evaluate(()=>battle?.phase),'prep');
+    await press('#cancelCastPreparation');
+    assert.equal(await page.evaluate(()=>battle),null);const frame=await read();await page.waitForTimeout(450);assert.equal((await read()).hash,frame.hash,'closed casting scenery no longer animates');
    }finally{await context.close();}
   }
   assert.deepEqual(errors,[]);assert.deepEqual(failed,[]);

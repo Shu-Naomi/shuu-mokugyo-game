@@ -56,7 +56,9 @@ test('hiding the reminder persists, exploration still records real visits, and t
 });
 test('preparation cancellation keeps the goal incomplete; one real last-bait cast and return completes it safely',()=>{
  const a=boot(fresh({mapRegion:'mountainPond',x:120,y:109,direction:'up',money:1000,dogFollowing:false,baits:{worm:1}})),w=a.window;
- try{w.action();assert.equal(w.document.querySelector('#villageGuideOpen').hidden,true);click(w,'#cancelCastPreparation');assert.equal(read(w,'s.villageGuide.fishing'),false);w.action();w.beginFishing();w.eval('clearInterval(timer);battle.cast=50;launchSurfaceCast();settleSurfaceCast();clearInterval(timer)');assert.equal(read(w,'s.baits.worm'),0);w.wait();assert.equal(read(w,'battle'),null);assert.equal(read(w,'s.villageGuide.fishing'),true);w.action();assert.equal(read(w,'battle'),null);assert.match(w.document.querySelector('#rescueToast').textContent,/餌がないため/);assert.deepEqual(a.errors,[]);}finally{a.dispose();}
+ try{w.action();assert.equal(w.document.querySelector('#villageGuideOpen').hidden,true);click(w,'#cancelCastPreparation');assert.equal(read(w,'s.villageGuide.fishing'),false);w.action();w.beginFishing();w.eval('clearInterval(timer);battle.cast=50;launchSurfaceCast();settleSurfaceCast();clearInterval(timer)');assert.equal(read(w,'s.baits.worm'),0);w.wait();
+  assert.equal(read(w,'battle.phase'),'prep');assert.equal(read(w,'s.villageGuide.fishing'),true);
+  click(w,'#cancelCastPreparation');assert.equal(read(w,'battle'),null);w.action();assert.equal(read(w,'battle'),null);assert.match(w.document.querySelector('#rescueToast').textContent,/餌がないため/);assert.deepEqual(a.errors,[]);}finally{a.dispose();}
 });
 test('both existing fishing modes keep free training and its exactly-once first lesson reward',()=>{
  for(const mode of ['gauge','nushi']){

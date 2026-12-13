@@ -17,7 +17,7 @@ const viewport = {width:844,height:390};
 const {layout} = require('../village-save-migration.js');
 // The published village uses the reference painting's shore geometry.
 const villageBanks = {
-  aouo:{x:70,y:48,direction:'up'}, maanago:{x:134,y:102,direction:'right'},
+  aouo:{x:70,y:48,direction:'up'}, maanago:{x:138,y:102,direction:'right'},
   tenagaebi:{x:96,y:90,direction:'right'}
 };
 
