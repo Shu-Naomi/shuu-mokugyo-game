@@ -30,7 +30,7 @@ test('clicking a painted child still activates sound, inventory categories and d
     assert.equal(w.document.querySelector('#inventoryCategory-dogTreats').hidden, false);
     assert.equal(w.document.querySelector('[data-inventory-category="dogTreats"]').getAttribute('aria-pressed'), 'true');
     w.close();
-    w.openDogCare('shuu');
+    w.eval("playerHomeState.area='interior'");w.openDogCare('shuu');
     clickArt(w, '[data-dog-care-id="riku"]');
     assert.equal(w.document.querySelector('[data-dog-care-id="riku"]').getAttribute('aria-pressed'), 'true');
     assert.equal(w.document.querySelector('#dogCareName').textContent, read(w, 'dogName("riku")'));

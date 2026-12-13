@@ -8,9 +8,11 @@
     />
     <meta name="theme-color" content="#10283a" />
     <title>ぬし釣り犬小屋・星降る湖</title>
+    <link rel="preload" as="image" href="assets/studio-shu.webp" />
     <link rel="manifest" href="manifest.json" />
     <link rel="stylesheet" href="item-categories.css?v=217-1" />
     <style>
+      #title[data-studio-pending] { visibility:hidden; }
       :root {
         --ink: #172a35;
         --cream: #fff1c7;
@@ -6697,12 +6699,30 @@
     <link rel="stylesheet" href="journal-equipment-252-117.css?v=252-117" />
     <link rel="stylesheet" href="journal-dex-252-118.css?v=252-118" />
     <link rel="stylesheet" href="journal-aquarium-252-122.css?v=252-122" />
+  <style>
+      #castFishSigns[data-paired="yes"]:not([hidden]) ~ #castMotionRig,
+      #castSurface:has(#castFishSigns[data-paired="yes"]:not([hidden])) .cast-line-flight {visibility:hidden}
+      #map.v54-map #petScene.active {display:block!important}
+      #dogCare[data-away="true"] .dog-care-shell {grid-template-rows:44px 0 minmax(0,1fr) 56px}
+      #dogCare[data-away="true"] .dog-care-content {grid-row:3}
+      #dogCare[data-away="true"] .dog-care-footer {grid-row:4}
+      #dogCare .dog-care-footer button[hidden],#dogCare #dogCareDogs[hidden]{display:none!important}
+      #dogCare[data-away="false"] .dog-care-footer {grid-template-columns:repeat(5,minmax(0,1fr))}
+      #dogCare .dog-care-footer button[aria-pressed="true"]{border-color:#ffe294;box-shadow:inset 0 0 0 2px #885218}
+      #dogCareStage:not(.catch-active) {touch-action:none;cursor:pointer;user-select:none}
+      #dogCare #dogCareSceneLabel {text-align:center}
+      #dogCare .dog-care-heading>div:first-child {min-width:0}
+      #dogCare .dog-care-heading h2 {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+      #dogCare .dog-care-footer button {min-width:0}
+      #dogCare .dog-care-footer button:disabled {opacity:.55}
+      #map #dog {touch-action:manipulation}
+    </style>
   </head>
   <body>
     <div class="landscape-warning">
       <span class="ui-inline-art" data-ui-art="extra:phone" aria-hidden="true"></span> スマホを横向きにしてね<br />星降る湖が広がるよ
     </div>
-    <section id="title" class="screen title active" aria-label="星降る湖 タイトル">
+    <section id="title" data-studio-pending class="screen title active" aria-label="星降る湖 タイトル">
       <div class="title-box">
         <aside class="title-scene" aria-label="星空と湖畔の風景">
           <div class="title-brand"><small>犬小屋釣行記</small><h1>星降る湖</h1><p>釣り糸の先に、あたらしい毎日。</p></div>
@@ -6756,7 +6776,7 @@
     </section>
     <section id="game" class="screen game">
       <header class="hud">
-        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-135</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
+        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-137</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
         ><span id="weather" class="hud-weather" role="status" aria-label="今日の天気：晴れ">晴れ</span><span><span class="ui-inline-art" data-ui-art="ui:coin" aria-hidden="true"></span> <b id="money">300</b>円</span
         ><span><i id="hudBaitArt" aria-hidden="true"></i><b id="bait">5</b></span
         ><span id="boatHud" hidden></span><span class="grow"><span class="ui-inline-art" data-ui-art="extra:fishingRod" aria-hidden="true"></span> <b id="rod">竹の竿</b></span
@@ -7480,10 +7500,10 @@
           </div>
           <footer class="cast-tackle-footer"><button id="cancelTacklePreparation" type="button" hidden>フィールドへ戻る</button><button id="beginCast">この仕掛けで釣る</button></footer>
         </div>
-        <div class="modal dog-care-modal" id="dogCare" aria-label="ワンコずのお世話">
+        <div class="modal dog-care-modal" id="dogCare" aria-label="ワンコのお世話">
           <div class="dog-care-shell">
             <header class="dog-care-heading">
-              <div><small>WANCO FRIENDSHIP</small><h2>ワンコずと遊ぶ</h2></div>
+              <div><small>WANCO FRIENDSHIP</small><h2>ワンコと遊ぶ</h2></div>
               <div class="dog-care-best" id="dogCareCatchBest">わんこキャッチ BEST 0 / 3</div>
               <button class="close" data-close>閉じる</button>
             </header>
@@ -7524,6 +7544,8 @@
             </div>
             <footer class="dog-care-footer">
               <button id="dogCarePet">ナデナデする<small>なつき度＋8・一日3回</small></button>
+              <button id="dogCareBrush">ブラッシング<small>毛並みに沿って</small></button>
+              <button id="dogCareCall">おいで！<small>一緒に遊ぶ</small></button>
               <button id="dogCareTrain">芸を練習する<small>芸＋25・一日1回</small></button>
               <button id="dogCareTakeFishing">この子と釣りへ行く<small>同行ワンコにする</small></button>
               <button id="dogCareStayHome">家で待ってて<small>同行をやめてお留守番</small></button>
@@ -7699,10 +7721,11 @@
     <script src="field-water-252-132.js?v=252-132"></script>
     <script src="stream-foam-252-130.js?v=252-130"></script>
     <script src="fishing-water-252-132.js?v=252-132"></script>
-    <script src="shu-companion-252-135.js?v=252-135"></script>
-    <script src="fish-tells-252-135.js?v=252-135"></script>
+    <script src="shu-companion-252-137.js?v=252-137"></script>
+    <script src="fish-tells-252-137.js?v=252-137"></script>
     <script src="catch-reward-252-128.js?v=252-128"></script>
     <script src="town-rewards-252-128.js?v=252-128"></script>
+    <script src="studio-logo.js?v=252-136"></script>
     <script>
       // Abort this same script before create(), save reads, migrations or UI
       // handlers. A previous worker can otherwise serve the old save module.
@@ -12896,6 +12919,7 @@
         eventCeremonies = null,
         dogCareSelectedId = null,
         dogCareStatusMessage = "",
+        fieldGreeting=null, greetingIndex=0, careTool="pet",careTouch=null,
         fortuneRevealInProgress = false,
         fortuneCapsules = null,
         playerHomeTransitionTimer = 0,
@@ -13596,7 +13620,7 @@
       ensureDogImage();
       const dogIdleImage = loadDogImage("assets/dog-idles.png?v=12"),
         petSceneImage = loadPetSceneImage("assets/pet-scenes-v19.svg");
-      ShuCompanion.bind(()=>({walk:dogImages.shuu,idle:dogIdleImage,lids:drawDogCareShibaEyelids}));
+      ShuCompanion.bind(()=>({walk:dogImages.shuu,idle:dogIdleImage,lids:drawDogCareShibaEyelids,pair:drawPartnerPose}));
       if (!s.baits || typeof s.baits !== "object" || Array.isArray(s.baits))
         s.baits = { worm: s.bait ?? 5, river: 0, paste: 0 };
       for (const id of Object.keys(baitData))
@@ -18943,7 +18967,7 @@
         const player = $("#player");
         const dog = $("#dog");
         if (!scene || !player || !dog) return;
-        const active = companionReaction === "pet";
+        const active = companionReaction === "pet" || !!fieldGreeting;
         if (!active) {
           scene.className = "pet-scene";
           petSceneFrame = 0;
@@ -18977,10 +19001,58 @@
         }
         ctx.closePath();
       }
+      // One paired cel has both the correct avatar and the dog. Keep the
+      // owner's hand registered to the dog instead of changing world positions.
+      function drawPartnerPose(ctx,t,paw){
+        if(!petSceneImage.complete||!petSceneImage.naturalWidth)return false;
+        const index=(s.avatar==='girl'?3:0)+dogIds.indexOf(s.dog);
+        const frame=()=>ctx.drawImage(petSceneImage,index*200,0,200,160,0,0,200,160);
+        const ease=dogCareEase(t*4)*(1-dogCareEase((t-.73)/.27));
+        const shiba=s.dog==='shuu';
+        ctx.save();ctx.imageSmoothingEnabled=true;
+        if(!shiba){
+          frame();ctx.restore();return true;
+        }
+        const clip=(points)=>{ctx.beginPath();for(const [x,y] of points)ctx.lineTo(x,y);ctx.closePath()};
+        const arm=[[73,69],[108,66],[119,74],[115,98],[102,98],[84,82],[73,77]];
+        const leg=[[73,132],[86,125],[94,139],[94,160],[76,160]];
+        const tail=[[8,112],[41,112],[44,134],[39,154],[8,157]];
+        ctx.save();ctx.beginPath();ctx.rect(0,0,200,160);
+        for(const parts of [tail,arm,...(paw?[leg]:[])]){
+          ctx.moveTo(...parts[0]);for(const p of parts.slice(1))ctx.lineTo(...p);ctx.closePath();
+        }
+        ctx.clip("evenodd");frame();ctx.restore();
+        function joint(shape,x,y,r){
+          ctx.save();ctx.translate(x,y);ctx.rotate(r);ctx.translate(-x,-y);
+          clip(shape);ctx.clip();frame();ctx.restore();
+        }
+        joint(tail,42,143,Math.sin(t*Math.PI*8)*.24*ease);
+        if(paw){
+          ctx.fillStyle="#c16f2c";ctx.fillRect(74,130,7,16);
+          joint(leg,79,130,-1.4*ease);
+        }
+        joint(arm,113,84,paw?-1.71*ease:.1*ease*Math.sin(t*Math.PI*6));
+        if(paw&&ease>.46){
+          ctx.save();ctx.globalAlpha*=Math.min(1,(ease-.46)*3);
+          ctx.fillStyle="#834028";ctx.fillRect(92,124,17,6);
+          ctx.fillStyle="#ffca8f";ctx.fillRect(92,123,16,5);ctx.fillRect(103,114,7,12);
+          ctx.fillStyle="#fff1d0";ctx.fillRect(91,119,11,5);ctx.restore();
+        }
+        ctx.restore();return true;
+      }
+      function finishFieldGreeting(){
+        if(!fieldGreeting)return;
+        fieldGreeting=null;renderPetScene();
+      }
       function drawPetScene() {
         const canvas = $("#petSceneCanvas");
         if (!canvas || !petSceneImage.complete || !petSceneImage.naturalWidth) return;
         const ctx = canvas.getContext("2d");
+        if(fieldGreeting){
+          ctx.clearRect(0,0,canvas.width,canvas.height);
+          drawPartnerPose(ctx,Math.min(1,(Date.now()-fieldGreeting.at)/1480),fieldGreeting.paw);
+          return;
+        }
         const dogName = ["shuu", "riku", "grey"].includes(s.dog) ? s.dog : "shuu";
         const dogIndex = { shuu: 0, riku: 1, grey: 2 }[dogName];
         const sceneIndex = (s.avatar === "girl" ? 3 : 0) + dogIndex;
@@ -19018,6 +19090,12 @@
       function advancePetSceneFrame() {
         if (villageSaveSuspended) return false;
         if (document.hidden) return;
+        if(fieldGreeting){
+          if(battle||playerWalking||!s.dogFollowing||Date.now()-fieldGreeting.at>=1480){
+            finishFieldGreeting();return;
+          }
+          drawPetScene();return;
+        }
         if (companionReaction !== "pet") return;
         const scene = $("#petScene");
         if (!scene?.classList.contains("active")) return;
@@ -19324,6 +19402,7 @@
         return s.equipment.feet === "trailBoots" && !s.boatActive;
       }
       function move(d) {
+        finishFieldGreeting();
         if (villageSaveSuspended) return false;
         if (playerHomeState.transitioning) return;
         if (playerHomeIsActive()) return movePlayerHome(d);
@@ -19553,6 +19632,7 @@
         ctx.restore();
       }
       function wakeDog() {
+        finishFieldGreeting();
         clearTimeout(idleTimer);
         clearTimeout(idleActionTimer);
         clearTimeout(companionReactionTimer);
@@ -20275,6 +20355,7 @@
         paintUnderwaterScenery(zone, depth, fishId === "hirame");
       }
       function cast(spot = nearbyFishingSpot() || fishingSpots[0], resuming = false) {
+        finishFieldGreeting();
         ShuCompanion.react(null);
         if (rescueInProgress) return;
         if (s.tournament && !ShuTournament.canCast(s.tournament, spot.waterZone || spot.zone || "lake")) {
@@ -20579,7 +20660,8 @@
         const row = {shuu:0,riku:1,grey:2}[dogId], size = dogId==="riku"?220:188, scale = size / 320;
         const originX=144-size/2,originY=166-({shuu:298,riku:232,grey:300}[dogId])*scale;
         const active = mode === "pet" || mode === "treat";
-        const sway = active ? Math.sin(progress * Math.PI * 3) * .035 : 0;
+        const sway = mode==="pet"&&careTouch ? (144-careTouch.x)*.001 :
+          active ? Math.sin(progress * Math.PI * 3) * .035 : 0;
         const paw = {shuu:298,riku:232,grey:300}[dogId];
         ctx.save(); ctx.translate(originX, originY); ctx.scale(scale, scale);
         // Keep the portrait intact: cut-out ears/head left seams in the fur.
@@ -20796,6 +20878,14 @@
           if(label)label.textContent=progress<.3?"クンクン…おやつだ！":progress<.85?"もぐもぐ…おいしいね♡":"ごちそうさま！";
           return true;
         }
+        if(scene.mode==="call"){
+          const t=dogCareEase(progress/.7),size=96+89*t;
+          drawDogCareSprite(ctx,dogId,205-147*t,162-size*.88,
+            t<.99?'walk-left-'+(frame%4<2?'a':'b'):'stand',size);
+          if(t>.93)drawDogCareHearts(ctx,frame);
+          if(label)label.textContent=t>.93?"来てくれた！ いい子だね♡":dogName(dogId)+"、おいで！";
+          return true;
+        }
         if (scene.mode === "train") {
           const run = progress<.42 ? progress/.42 : progress<.58 ? 1 : Math.max(0,1-(progress-.58)/.3);
           const returning=progress>.58&&progress<.88;
@@ -20806,15 +20896,20 @@
           if(label)label.textContent=progress<.42?"走って、待て！":progress<.58?"上手に止まれたね":progress<.88?"おいで！ こっちへ戻ろう":"戻ってきた！ いい子だね♡";
           return true;
         }
-        if (scene.mode === "pet") {
-          drawDogCareCloseup(ctx,dogId,"pet",progress,now);
+        if (scene.mode === "pet" || scene.mode==="brush") {
+          const brush=scene.mode==="brush",contact=careTouch&&careTouch.id===dogId;
+          const fx=contact?careTouch.x:144+23*Math.sin(progress*12);
+          const fy=contact?careTouch.y:39+progress*88;
+          drawDogCareCloseup(ctx,dogId,"pet",contact ? .43 : progress,now);
+          if(brush||contact)drawCareTool(ctx,fx,fy,brush,now);
           drawDogCareHearts(ctx,frame,-18);
-          if(label)label.textContent="ゆっくりナデナデ…目を細めて、いい気持ち♡";
+          if(label)label.textContent=brush?"毛並みに沿って、すーっ…ふわふわ！":
+            contact?(fy<60?"耳の後ろ、そこそこ♡":fy<95?"ほっぺをむぎゅっ♡":"胸元をもふもふ♡"):"ゆっくりナデナデ…目を細めて、いい気持ち♡";
           return true;
         }
         if (scene.mode === "idle") {
           drawDogCareCloseup(ctx,dogId,"idle",0,now);
-          if(label)label.textContent="今日は何をして遊ぼう？";
+          if(label)label.textContent=careTool==="brush"?"タップ・スライドでブラッシング":"頭や胸をタップ・スライドでナデナデ";
           return true;
         }
         if (scene.mode === "toy") {
@@ -20909,6 +21004,7 @@
         drawDogCareScene();
       }
       function cancelDogCareActivity(showCatchMessage = false, rerender = true) {
+        careTouch=null;
         const game = dogCatchGame;
         const dogId = game?.dogId || dogCareSelectedId || s.dog;
         if (showCatchMessage && game) {
@@ -21015,7 +21111,7 @@
           drawDogCareScene(now);
           return;
         }
-        if (dogCareScene.mode !== "idle" && dogCareScene.duration > 0 &&
+        if (!careTouch && dogCareScene.mode !== "idle" && dogCareScene.duration > 0 &&
             now - dogCareScene.startedAt >= dogCareScene.duration) {
           resetDogCareScene(dogCareScene.dogId, true);
           return;
@@ -21023,9 +21119,10 @@
         drawDogCareScene(now);
       }
       function selectDogCare(dogId) {
+        if(playerHomeState.area!=="interior" && (dogId!==s.dog||!s.dogFollowing))return false;
         if (!dogProfileData[dogId]) return false;
         if (dogCareIsBusy()) return false;
-        dogCareSelectedId = dogId;
+        careTouch=null;careTool="pet";dogCareSelectedId = dogId;
         dogCareScene.dogId = dogId;
         ensureDogImage(dogId);
         dogCareStatusMessage = dogProfileData[dogId].greeting;
@@ -21055,7 +21152,11 @@
         const affinity = s.dogAffinity[dogId] || 0;
         const busy = dogCareIsBusy();
         ensureDogImage(dogId);
-        $("#dogCareDogs").innerHTML = dogIds.map((id) => {
+        const away=playerHomeState.area!=="interior";
+        $("#dogCare").dataset.away=String(away);
+        $("#dogCare .dog-care-heading h2").textContent=away?profile.name+"と遊ぶ":"ワンコと遊ぶ";
+        $("#dogCareDogs").hidden=away;
+        $("#dogCareDogs").innerHTML = (away?[]:dogIds).map((id) => {
           const dog = dogProfileData[id];
           const points = s.dogAffinity[id] || 0;
           return `<button data-dog-care-id="${id}" class="${id === dogId ? "active" : ""}" aria-pressed="${id === dogId}" ${busy ? "disabled" : ""}>${dog.icon} ${ShuLakeStory.escape(dog.name)}　${Math.floor(points/100)}/20</button>`;
@@ -21104,7 +21205,14 @@
             return `<button class="dog-care-card ${playedToday ? "played" : ""}" data-play-dog-toy="${id}" ${dogItemUnavailable(dogId,id) ? "disabled" : ""}>` +
               `<i>${item.icon}</i><span><b>${item.name}</b><small>${source}／好感度＋${item.affection}／芸＋10${bonus}</small></span><strong>${status}</strong></button>`;
           }).join("");
-        $("#dogCarePet").disabled = busy;
+        const grooming=["pet","brush"].includes(dogCareScene.mode);
+        $("#dogCarePet").disabled = busy&&!grooming;
+        $("#dogCareBrush").disabled=busy&&!grooming;
+        $("#dogCareBrush").setAttribute("aria-pressed",String(careTool==="brush"));
+        $("#dogCarePet").setAttribute("aria-pressed",String(careTool==="pet"));
+        $("#dogCareCall").hidden=!away;
+        $("#dogCareCall").disabled=busy;
+        $("#dogCareTakeFishing").hidden=away;
         $("#dogCareTakeFishing").disabled = busy;
         $("#dogCareTakeFishing").innerHTML = dogId===s.dog&&s.dogFollowing
           ? "この子が同行中<small>外ではこの子だけが付いてくる</small>"
@@ -21123,6 +21231,11 @@
         drawDogCareScene();
       }
       function openDogCare(dogId = s.dog) {
+        if(playerHomeState.area!=="interior"){
+          if(!s.dogFollowing){showRescueToast("ワンコは自宅でお留守番中。家で一緒に遊ぼう。");return false}
+          dogId=s.dog;
+        }
+        careTool="pet";careTouch=null;
         dogCareSelectedId = dogProfileData[dogId] ? dogId : s.dog;
         dogCareStatusMessage = dogProfileData[dogCareSelectedId].greeting;
         resetDogCareScene(dogCareSelectedId, false);
@@ -21193,6 +21306,58 @@
         save();
         return true;
       }
+      function drawCareTool(ctx,x,y,brush,now){
+        ctx.save();ctx.translate(Math.round(x),Math.round(y));
+        if(brush){
+          ctx.rotate(-.33);
+          ctx.fillStyle="#492a21";ctx.fillRect(-13,-7,28,14);ctx.fillRect(12,-4,20,8);
+          ctx.fillStyle="#d38745";ctx.fillRect(-12,-6,25,11);ctx.fillRect(12,-3,19,5);
+          ctx.fillStyle="#ffd18a";ctx.fillRect(-10,-5,21,3);ctx.fillRect(15,-2,13,2);
+          for(let i=-10;i<=10;i+=4){ctx.fillStyle="#382429";ctx.fillRect(i,4,3,8);ctx.fillStyle="#f4e3c1";ctx.fillRect(i,5,2,6)}
+        }else{
+          // A soft contact halo leaves the eyes visible under a finger.
+          ctx.lineWidth=1.5;ctx.strokeStyle="#fff4baba";ctx.beginPath();ctx.arc(0,0,9+2*Math.sin(now/110),0,Math.PI*2);ctx.stroke();
+        }
+        ctx.fillStyle="#ffeda3";
+        for(let i=0;i<3;i++){
+          const dx=-14-i*6,dy=-((Math.floor(now/52)+i*11)%26);
+          ctx.fillRect(dx-2,dy,5,1);ctx.fillRect(dx,dy-2,1,5);
+        }
+        ctx.restore();
+      }
+      function startGrooming(tool){
+        if(dogCareIsBusy()&&!["pet","brush"].includes(dogCareScene.mode))return;
+        if(tool===dogCareScene.mode||(careTouch&&tool!==careTool))return;
+        careTool=tool;
+        if(dogCareIsBusy())resetDogCareScene(dogCareSelectedId,false);
+        if(tool==="pet")return petDogCare();
+        dogCareStatusMessage=dogName(dogCareSelectedId)+"の毛並みを整えよう。";
+        setDogCareScene("brush",dogCareSelectedId,null,1900);
+      }
+      function strokeDog(ev){
+        const el=$("#dogCareSceneCanvas"),r=el.getBoundingClientRect();
+        const scale=Math.min(r.width/320,r.height/180);
+        if(!scale)return;
+        const x=(ev.clientX-r.left-r.width/2)/scale+160,y=(ev.clientY-r.top-r.height/2)/scale+90;
+        if(ev.type==="pointerdown"){
+          if(careTouch||ev.isPrimary===false||ev.button!==0||dogCatchGame||
+            !["idle","pet","brush"].includes(dogCareScene.mode)||Math.abs(x-144)>55||y<7||y>166)return;
+          careTouch={pointer:ev.pointerId,id:dogCareSelectedId,x,y};
+          el.setPointerCapture?.(ev.pointerId);
+          startGrooming(careTool);
+        }
+        if(careTouch?.pointer!==ev.pointerId)return;
+        ev.preventDefault();
+        careTouch.x=Math.max(93,Math.min(195,x));careTouch.y=Math.max(11,Math.min(162,y));
+        drawDogCareScene();
+      }
+      function stopStroke(ev){
+        if(!careTouch||ev&&ev.pointerId!==careTouch.pointer)return;
+        careTouch=null;
+        if(["pet","brush"].includes(dogCareScene.mode)){
+          dogCareScene.startedAt=Date.now()-dogCareScene.duration+540;
+        }
+      }
       function petDogCare() {
         const dogId=dogProfileData[dogCareSelectedId]?dogCareSelectedId:s.dog;
         if(dogCareIsBusy())return false;
@@ -21209,7 +21374,7 @@
       }
       function takeDogFishing() {
         const dogId = dogProfileData[dogCareSelectedId] ? dogCareSelectedId : s.dog;
-        if (dogCareIsBusy()) return false;
+        if (dogCareIsBusy() || playerHomeState.area!=="interior") return false;
         s.dog = dogId;
         s.dogFollowing = true;
         ensureDogImage(dogId);
@@ -21563,7 +21728,7 @@
             const id = button.dataset.bagCare;
             if (dogItemUnavailable(s.dog,id)) return;
             close();
-            openDogCare(s.dog);
+            if(openDogCare(s.dog)===false)return;
             const selector = dogCareData[id].type === "treat" ? "data-give-dog-treat" : "data-play-dog-toy";
             $("#dogCare").querySelector(`[${selector}="${id}"]`)?.click();
           };
@@ -22037,15 +22202,15 @@
           : castSpotName(fishingSpotById(battle.spot));
         $("#phaseLabel").textContent = battle.practice
           ? battle.tutorial ? " ② ウキを見る" : " アタリ待ち"
-          : battle.streamBridgeDirection ? " アタリ待ち"
+          : $("#fishName").textContent?.endsWith(castDepthName(battle.depth)) ? " アタリ待ち"
           : ` ${castDepthName(battle.depth)}`;
         $("#battleMsg").textContent = battle.practice
           ? "サム「小さな揺れは待て。『合わせる！』でAだ」"
           : "着水した。小さな揺れは待とう。「合わせる！」でA。";
-        $("#pull").innerHTML = "A<br><small>まだ待つ</small>";
+        $("#pull").innerHTML = "A 合わせる<br><small>まだ早い</small>";
         $("#wait").innerHTML = battle.practice
           ? "B<br><small>練習終了</small>"
-          : "B<br><small>竿を上げる</small>";
+          : "B<br><small>仕掛け回収</small>";
         vibrate([28, 25, 48]);
         return true;
       }
@@ -24335,7 +24500,7 @@
           ? " ② ウキを見る"
           : " アタリ待ち";
         $("#battleMsg").textContent = message;
-        $("#pull").innerHTML = "A<br><small>まだ待つ</small>";
+        $("#pull").innerHTML = "A 合わせる<br><small>まだ早い</small>";
         $("#wait").innerHTML = "B<br><small>練習終了</small>";
       }
       function syncBitePhase(now = Date.now()) {
@@ -25101,6 +25266,7 @@
         queueTournamentPresentation();
       }
       function open(id) {
+        finishFieldGreeting();
         hideIdleStatus();
         hideFieldMenu();
         const modal = $("#" + id);
@@ -26148,7 +26314,17 @@
       });
       $("#aquariumFishSelect").onchange = updateAquariumPlaceButton;
       $("#aquariumPlaceFish").onclick = () => placeAquariumFish($("#aquariumFishSelect").value);
-      $("#dogCarePet").onclick = petDogCare;
+      $("#dogCarePet").onclick=()=>startGrooming("pet");
+      $("#dogCareBrush").onclick=()=>startGrooming("brush");
+      $("#dogCareCall").onclick=()=>{
+        if(dogCareIsBusy())return;
+        dogCareStatusMessage=dogName(dogCareSelectedId)+"、おいで！";
+        playGameAudioSample("dogPetBark",{restart:true});
+        setDogCareScene("call",dogCareSelectedId,null,1740);
+      };
+      for(const type of ["pointerdown","pointermove"])$("#dogCareSceneCanvas").addEventListener(type,strokeDog);
+      for(const type of ["pointerup","pointercancel","lostpointercapture"])$("#dogCareSceneCanvas").addEventListener(type,stopStroke);
+      window.addEventListener("blur",()=>stopStroke());
       $("#dogCareTakeFishing").onclick = takeDogFishing;
       $("#dogCareStayHome").onclick = leaveDogAtHome;
       $("#dogCareCatchButton").onclick = (event) => {
@@ -26333,13 +26509,13 @@
       setInterval(advancePetSceneFrame, 60);
       let nextCompanionPaint=0;
       function companionFrame(force=false){
-        if(!gameStarted || document.hidden || villageSaveSuspended || s.dog!=="shuu" ||
+        if(!gameStarted || document.hidden || villageSaveSuspended ||
             !s.dogFollowing || document.querySelector(".modal.open") || $("#catchCard").classList.contains("show"))return;
         const now=Date.now();
         if(!force&&now<nextCompanionPaint)return;
         if(!battle){
           nextCompanionPaint=now+(dogWalking||playerWalking?40:95);
-          if(!s.boatActive && !playerHomeState.transitioning && !["idle-dig","idle-beg","idle-sleep"].includes(dogIdleMode))
+          if(s.dog==="shuu" && !s.boatActive && !playerHomeState.transitioning && !["idle-dig","idle-beg","idle-sleep"].includes(dogIdleMode))
             drawDog();
           return;
         }
@@ -26351,12 +26527,15 @@
       }
       setInterval(companionFrame,50);
       $("#fishScene").addEventListener("click",ev=>{
-        if(battle && s.dog==="shuu" && s.dogFollowing && !ev.target.closest("button,select,input,a,.modal") &&
+        if(battle && s.dogFollowing && !ev.target.closest("button,select,input,a,.modal") &&
            ShuCompanion.tap(ev,battle)){ev.stopPropagation();companionFrame(true)}
       },true);
       $("#dog").addEventListener("click",ev=>{
-        if(!battle && s.dog==="shuu" && s.dogFollowing && !dogWalking && !playerWalking && !companionReaction){
-          ev.stopPropagation();ShuCompanion.pet();drawDog();
+        if(!battle && s.dogFollowing && !dogWalking && !playerWalking && !companionReaction &&
+            !fieldGreeting && !document.querySelector(".modal.open") && petSceneImage.naturalWidth){
+          ev.stopPropagation();armDogIdle();
+          fieldGreeting={at:Date.now(),paw:s.dog==='shuu'&&greetingIndex++%2===0};
+          renderPetScene();
         }
       });
       fieldWater = window.ShuFieldWater?.create({
@@ -26384,7 +26563,7 @@
       setInterval(() => fieldWater?.render(), 56);
       setInterval(advanceDogCareScene, 60);
       if (new URLSearchParams(location.search).get("villageReference") !== "1" && "serviceWorker" in navigator)
-        navigator.serviceWorker.register("./sw.js?v=252-135").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=252-137").catch(() => {});
 
       worldLife=ShuWorldLife.create({map:$('#map'),state:()=>s,environment:gameSceneryEnvironment,
         visible:()=>!villageSaveSuspended&&!document.hidden&&!playerHomeIsActive()&&!battle&&!document.querySelector('.modal.open')&&$('#game').classList.contains('active'),walkable:isWalkableWorld});
@@ -26392,6 +26571,15 @@
       titleFlow=ShuTitleFlow.create({element:$("#title"),slots:saveSlots,options:ShuPlayerOptions,initialSlot:activeSaveSlot,
         selectSlot:id=>{selectedSaveSlot=id;},summary:optionsSlotSummary,start:startTitleAdventure,settings:openOptions});
       const launchSaveSlot=ShuSaveSlots.launchSettings(location.search);
+      $("#title").removeAttribute("data-studio-pending");
+      // The release gate has verified the game and both save slots. A reload
+      // used to switch slots continues the same launch without a second intro.
+      if(!launchSaveSlot.play){
+        globalThis.InugoyaStudio?.play({
+          title:$("#title"),
+          onBark:()=>{if(s.soundEnabled)playGameAudioSample("dogPetBark",{restart:true});}
+        });
+      }
       if(launchSaveSlot.play){
         const requestedNew=new URLSearchParams(location.search).get('newGame')==='1';
         history.replaceState(null,"",ShuSaveSlots.titleUrl(location.href,activeSaveSlot));

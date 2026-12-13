@@ -78,7 +78,7 @@ test('validated trail steps drive walk / trot / stop and idle without fish RNG',
 test('original casting stance and seated face stay true to the Shu sprite sheets',async()=>{
  const {createCanvas,loadImage,Path2D}=require('@napi-rs/canvas');
  const root=require('node:path').join(__dirname,'..'),scope={Path2D};
- require('node:vm').runInNewContext(require('node:fs').readFileSync(root+'/shu-companion-252-135.js','utf8'),scope);
+ require('node:vm').runInNewContext(require('node:fs').readFileSync(root+'/shu-companion-252-137.js','utf8'),scope);
  const [idle,walk]=await Promise.all(['dog-idles','shuu-walk'].map(name=>loadImage(root+'/assets/'+name+'.png')));
  scope.ShuCompanion.bind(()=>({idle,walk}));
  function pixels(paint,region=[0,0,320,320]){
@@ -93,4 +93,38 @@ test('original casting stance and seated face stay true to the Shu sprite sheets
  assert.ok(pixels(c=>c.drawImage(idle,0,0),face).equals(frame({},face)));
  const seated=frame({});
  for(const pose of [{paw:1},{ear:1},{wag:1},{tilt:.2},{down:1}])assert.ok(!seated.equals(frame(pose)));
+});
+
+test('only the great white lowers the tail and peeks toward the float without losing the trophy cue',()=>{
+ const a=boot(),w=a.window;
+ try{
+  const {sensor,reaction}=w.ShuCompanion,fish={battle:{specimen:{tierId:'giant'}},shark:true};
+  const hidden=sensor('hide',fish,2650),peek=sensor('hide',fish,1550);
+  assert.equal(hidden.lower,1);assert.equal(hidden.peek,0);assert.ok(peek.peek>.9&&peek.sea&&peek.mark&&!peek.front);
+  const normal=sensor('back',fish,1800);
+  assert.ok(!normal.lower&&normal.shake&&normal.x===24&&normal.mark);
+  assert.equal(sensor('back',fish,1140).sea,1);
+  assert.equal(reaction({id:'hoojirozame'},280).sea,1);
+ }finally{a.dispose()}
+});
+
+test('away care uses just the follower and counts touch strokes once, without charging for brushing or recall',()=>{
+ const a=boot({...seed(),dog:'shuu',dogFollowing:true,soundEnabled:false}),w=a.window;
+ try{
+  w.openDogCare('grey');assert.equal(w.eval('dogCareSelectedId'),'shuu');
+  assert.equal(w.selectDogCare('riku'),false);assert.equal(w.document.querySelectorAll('[data-dog-care-id]').length,0);
+  const c=w.document.querySelector('#dogCareSceneCanvas');
+  c.getBoundingClientRect=()=>({left:0,top:0,width:400,height:180});
+  const send=(type,x,y)=>{const e=new w.MouseEvent(type,{clientX:x,clientY:y,bubbles:true});Object.defineProperty(e,'pointerId',{value:3});c.dispatchEvent(e)};
+  const state=()=>w.eval('JSON.stringify(s)');
+  const old=state();
+  send('pointerdown',20,40);assert.equal(old,state());
+  send('pointerdown',184,40);assert.equal(c.dataset.careMode,'pet');const once=state();assert.notEqual(once,old);
+  for(let i=0;i<24;i++)send('pointermove',175,40+i*3);
+  assert.equal(once,state());send('pointercancel',175,120);assert.equal(w.eval('careTouch'),null);
+  w.document.querySelector('#dogCareBrush').click();send('pointerdown',185,40);send('pointermove',182,120);
+  assert.equal(w.eval('careTouch.y'),120);assert.equal(c.dataset.careMode,'brush');send('pointerup',182,120);
+  w.resetDogCareScene();w.document.querySelector('#dogCareCall').click();assert.equal(c.dataset.careMode,'call');
+  assert.equal(once,state());w.close();assert.deepEqual(a.errors,[]);
+ }finally{a.dispose()}
 });

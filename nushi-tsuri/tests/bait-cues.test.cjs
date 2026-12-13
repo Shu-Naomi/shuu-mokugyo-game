@@ -20,12 +20,12 @@ for (const entry of ['index.html',require('../current-release.json').entry]){
   const label=()=>$('#pull').innerHTML;
   assert.match(html,/class="title-eyebrow">村の東、サムの店で無料の試し釣り/);
   ctx.settleSurfaceCast();
-  assert.match(label(),/まだ待つ/);
+  assert.match(label(),/まだ早い/);
   now=battle.nibbleAt;ctx.syncBitePhase();
-  assert.match(label(),/まだ待つ/);
+  assert.match(label(),/まだ早い/);
   ctx.pull();
   assert.equal(battle.phase,practice?'wait':'lost');
-  if(practice)assert.match(label(),/まだ待つ/);
+  if(practice)assert.match(label(),/まだ早い/);
   else{battle.phase='cast-flight';ctx.settleSurfaceCast();}
   now=battle.biteAt;ctx.syncBitePhase();
   assert.match(label(),/合わせる！/);
