@@ -28,7 +28,9 @@ module.exports=async function fishingSpec(url,mobile=false,options={}){
     // A stalled real timer must first show the bite, then give its full window.
     const old=await snapshot();await openTackle();await press('#beginCast');await page.evaluate(()=>battle.cast=50);await press('#pull');await finishCast();
     assert.equal(await value('battle.phase'),'wait');await page.clock.fastForward(40000);assert.equal(await value('battle?.phase'),'bite');
-    await page.clock.runFor(1440);assert.equal(await value('battle?.phase'),'bite');await page.clock.runFor(240);assert.equal(await value('battle'),null);
+    await page.clock.runFor(1440);assert.equal(await value('battle?.phase'),'bite');await page.clock.runFor(240);
+    assert.equal(await value('battle?.phase'),'prep');
+    await press('#cancelCastPreparation');assert.equal(await value('battle'),null);
     const after=await snapshot();assert.equal(after.baits.worm,old.baits.worm-1);assert.equal(after.time-old.time,10);assert.deepEqual(after.caught,old.caught);
     await page.evaluate(()=>hideFieldMenu());
    }
@@ -198,7 +200,9 @@ module.exports=async function fishingSpec(url,mobile=false,options={}){
     await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await page.waitForTimeout(40);
     await page.clock.runFor(120);assert.equal(await value('battle?.phase'),'escape','a background pause cannot consume the escape scene');
     if(!mobile){await press('#soundToggle');assert.equal(await value('fishEscapeJingle.stats().voices'),0);}
-    await page.clock.runFor(5000);assert.equal(await value('battle'),null);
+    await page.clock.runFor(5000);
+    assert.equal(await value('battle?.phase'),'prep');
+    await press('#cancelCastPreparation');assert.equal(await value('battle'),null);
     assert.equal(await page.locator('#fishEscapeCaption').isVisible(),false);assert.equal(await value('fishEscapeJingle.stats().voices'),0);
     assert.equal(await page.locator('#fishScene').evaluate(n=>n.classList.contains('line-broken')),false);
     const lost=await snapshot();assert.deepEqual(lost.caught,beforeLoss.caught);assert.deepEqual(lost.baits,beforeLoss.baits);assert.deepEqual(lost.lures,beforeLoss.lures);assert.equal(lost.time-beforeLoss.time,10);
