@@ -26,8 +26,32 @@ module.exports=async function livingWaters(url,mobile=false,options={}){
  },region);}
  async function groundShot(name){
   await page.waitForFunction(()=>{renderPixelCast();const c=document.querySelector('#castBackdrop'),p=c.getContext('2d').getImageData(0,0,c.width,c.height).data,colors=new Set();for(let i=0;i<p.length;i+=4108)colors.add(p[i]+','+p[i+1]+','+p[i+2]);return pixelCastModel?.detailed&&colors.size>100;});
-  const fit=await page.evaluate(()=>{const m=pixelCastModel,c=document.querySelector('#castActor'),r=c.getBoundingClientRect();return {inside:r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight+1,feet:m.leftFoot.y>30&&m.rightFoot.y<c.height,locale:surfaceSceneryKind(),position:getComputedStyle(document.querySelector('#castBackdrop')).objectPosition};});
-  assert.ok(fit.inside&&fit.feet,JSON.stringify(fit));assert.equal(fit.position,fit.locale==='harbor'?'50% 20%':'50% 100%');await shot(name);
+  const fit=await page.evaluate(()=>{
+    const m=pixelCastModel,c=document.querySelector('#castActor'),r=c.getBoundingClientRect();
+    const surface=document.querySelector('#castSurface'),art=document.querySelector('#castBackdrop');
+    const water=surface.querySelectorAll('#castBreakers,#castWaterDetail,.scenery-motion[data-for="castBackdrop"]');
+    return {
+      inside:r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight+1,
+      feet:m.leftFoot.y>30&&m.rightFoot.y<c.height,
+      locale:surfaceSceneryKind(),position:getComputedStyle(art).objectPosition,
+      layers:Array.from(water,el=>getComputedStyle(el).objectPosition),
+      width:surface.clientWidth,height:surface.clientHeight,
+      ground:m.box.ground.y/c.height
+    };
+  });
+  assert.ok(fit.inside&&fit.feet,JSON.stringify(fit));
+  if(['mountain-highPond','mountain-highMarsh','offshore-west','offshore-east','offshore-cove'].includes(fit.locale)){
+    // The 2:1 paintings sacrifice at most 8% of the foreground on wide phones.
+    // Measure the physical crop and the registered foot line independently.
+    const cover=Math.max(fit.height,fit.width/2),overflow=cover-fit.height;
+    const below=Math.min(overflow*.6,cover*.08);
+    const [x,y]=fit.position.split(' ').map(parseFloat);
+    assert.equal(x,50);
+    assert.ok(Math.abs(overflow*(1-y/100)-below)<.05,JSON.stringify(fit));
+    assert.ok(Math.abs(fit.ground*fit.height-(fit.height+below-cover*.12))<2,JSON.stringify(fit));
+    for(const layer of fit.layers)assert.equal(layer,fit.position);
+  }else assert.equal(fit.position,fit.locale==='harbor'?'50% 20%':'50% 100%');
+  await shot(name);
  }
  async function catchNewFish(id,type,bait,hook,distance){
     await page.evaluate(()=>hideFieldMenu());await fieldHint('visible');
