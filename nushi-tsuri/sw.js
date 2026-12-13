@@ -1,9 +1,10 @@
 // Keep this release suffix, the HUD badge, and the index.html registration in sync.
-const CACHE_NAME = "nushi-tsuri-v252-shu-companion-252-135";
+const CACHE_NAME = "nushi-tsuri-v252-studio-logo-252-136";
 
-importScripts("./village-precache-252-135.js");
+importScripts("./village-precache-252-136.js");
 const CORE_ASSETS = [
   ...self.SHU_VILLAGE_PRECACHE,
+  "./assets/studio-shu.webp",
   "./assets/dan-lane-obstacles-252-104.webp",
   "./assets/mandy-cat.png",
   "./assets/fish-nishikigoi.png",

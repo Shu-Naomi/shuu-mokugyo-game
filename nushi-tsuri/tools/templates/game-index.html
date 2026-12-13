@@ -8,9 +8,11 @@
     />
     <meta name="theme-color" content="#10283a" />
     <title>ぬし釣り犬小屋・星降る湖</title>
+    <link rel="preload" as="image" href="assets/studio-shu.webp" />
     <link rel="manifest" href="manifest.json" />
     <link rel="stylesheet" href="item-categories.css?v=217-1" />
     <style>
+      #title[data-studio-pending] { visibility:hidden; }
       :root {
         --ink: #172a35;
         --cream: #fff1c7;
@@ -6702,7 +6704,7 @@
     <div class="landscape-warning">
       <span class="ui-inline-art" data-ui-art="extra:phone" aria-hidden="true"></span> スマホを横向きにしてね<br />星降る湖が広がるよ
     </div>
-    <section id="title" class="screen title active" aria-label="星降る湖 タイトル">
+    <section id="title" data-studio-pending class="screen title active" aria-label="星降る湖 タイトル">
       <div class="title-box">
         <aside class="title-scene" aria-label="星空と湖畔の風景">
           <div class="title-brand"><small>犬小屋釣行記</small><h1>星降る湖</h1><p>釣り糸の先に、あたらしい毎日。</p></div>
@@ -6756,7 +6758,7 @@
     </section>
     <section id="game" class="screen game">
       <header class="hud">
-        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-135</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
+        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-136</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
         ><span id="weather" class="hud-weather" role="status" aria-label="今日の天気：晴れ">晴れ</span><span><span class="ui-inline-art" data-ui-art="ui:coin" aria-hidden="true"></span> <b id="money">300</b>円</span
         ><span><i id="hudBaitArt" aria-hidden="true"></i><b id="bait">5</b></span
         ><span id="boatHud" hidden></span><span class="grow"><span class="ui-inline-art" data-ui-art="extra:fishingRod" aria-hidden="true"></span> <b id="rod">竹の竿</b></span
@@ -7703,6 +7705,7 @@
     <script src="fish-tells-252-135.js?v=252-135"></script>
     <script src="catch-reward-252-128.js?v=252-128"></script>
     <script src="town-rewards-252-128.js?v=252-128"></script>
+    <script src="studio-logo.js?v=252-136"></script>
     <script>
       // Abort this same script before create(), save reads, migrations or UI
       // handlers. A previous worker can otherwise serve the old save module.
@@ -26384,7 +26387,7 @@
       setInterval(() => fieldWater?.render(), 56);
       setInterval(advanceDogCareScene, 60);
       if (new URLSearchParams(location.search).get("villageReference") !== "1" && "serviceWorker" in navigator)
-        navigator.serviceWorker.register("./sw.js?v=252-135").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=252-136").catch(() => {});
 
       worldLife=ShuWorldLife.create({map:$('#map'),state:()=>s,environment:gameSceneryEnvironment,
         visible:()=>!villageSaveSuspended&&!document.hidden&&!playerHomeIsActive()&&!battle&&!document.querySelector('.modal.open')&&$('#game').classList.contains('active'),walkable:isWalkableWorld});
@@ -26392,6 +26395,15 @@
       titleFlow=ShuTitleFlow.create({element:$("#title"),slots:saveSlots,options:ShuPlayerOptions,initialSlot:activeSaveSlot,
         selectSlot:id=>{selectedSaveSlot=id;},summary:optionsSlotSummary,start:startTitleAdventure,settings:openOptions});
       const launchSaveSlot=ShuSaveSlots.launchSettings(location.search);
+      $("#title").removeAttribute("data-studio-pending");
+      // The release gate has verified the game and both save slots. A reload
+      // used to switch slots continues the same launch without a second intro.
+      if(!launchSaveSlot.play){
+        globalThis.InugoyaStudio?.play({
+          title:$("#title"),
+          onBark:()=>{if(s.soundEnabled)playGameAudioSample("dogPetBark",{restart:true});}
+        });
+      }
       if(launchSaveSlot.play){
         const requestedNew=new URLSearchParams(location.search).get('newGame')==='1';
         history.replaceState(null,"",ShuSaveSlots.titleUrl(location.href,activeSaveSlot));
