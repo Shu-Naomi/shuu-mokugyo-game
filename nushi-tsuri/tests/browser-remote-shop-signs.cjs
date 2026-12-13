@@ -20,11 +20,14 @@ async function check(browser,url,viewport){
   await require('./browser-release.cjs').assertRelease(page);
   for(const id of shops){
    await page.evaluate(id=>{const b=ShuWorldLife.buildings.find(b=>b.id===id);Object.assign(s,{mapRegion:b.region,x:b.x,y:b.y+2,direction:'up',boatActive:false});render();worldLife.render(performance.now(),true);},id);
-   await page.waitForFunction(id=>{worldLife.render(performance.now(),true);const canvas=document.querySelector(`[data-world-life="${id}"] canvas`);if(!canvas)return false;const p=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;return p.some((n,i)=>i%4===3&&n>100);},id);
+   await page.waitForFunction(id=>{worldLife.render(performance.now(),true);const canvas=document.querySelector(`[data-world-life="${id}"] > canvas:not([aria-hidden="true"])`);if(!canvas)return false;const p=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;return p.some((n,i)=>i%4===3&&n>100);},id);
    assert.equal(await page.evaluate(()=>ShuWorldLife.nearby(s)?.id),id);
    // Compare the live rendered canvas to the new sheet, not only a network URL.
    const same=await page.evaluate(async id=>{
-    const live=document.querySelector(`[data-world-life="${id}"] canvas`),im=new Image();im.src='assets/settlement-buildings-sam-signs.png';await im.decode();
+    // The separate, decorative foundation has its own pixel buffer.
+    const pad=document.querySelector(`[data-world-life="${id}"] > canvas[aria-hidden="true"]`);
+    if(!pad || !pad.getContext('2d').getImageData(0,0,pad.width,pad.height).data.some((v,i)=>i%4===3&&v>100))return false;
+    const live=document.querySelector(`[data-world-life="${id}"] > canvas:not([aria-hidden="true"])`),im=new Image();im.src='assets/settlement-buildings-sam-signs.png';await im.decode();
     const expected=document.createElement('canvas');expected.width=live.width;expected.height=live.height;ShuWorldLife.drawBuilding(expected,im,1);
     const a=live.getContext('2d').getImageData(0,0,live.width,live.height).data,b=expected.getContext('2d').getImageData(0,0,expected.width,expected.height).data;
     return a.length===b.length&&a.every((value,i)=>value===b[i]);
