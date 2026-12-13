@@ -1,7 +1,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const path=require('node:path');
-const {createCanvas,loadImage}=require('@napi-rs/canvas');
+const {createCanvas,loadImage,Path2D}=require('@napi-rs/canvas');
 const Pixel=require('../pixel-world.js'),Cast=require('../pixel-cast.js');
 const {boot,read}=require('./game-harness.cjs');
 
@@ -81,7 +81,7 @@ test('dog idle effects preserve the ground anchor and the pet scene stays propor
 });
 
 test('digging and begging sprites use the same floor as standing dogs',async()=>{
-  const app=boot(),w=app.window,c=createCanvas(320,320),ctx=c.getContext('2d');
+  const app=boot(undefined,undefined,{Path2D}),w=app.window,c=createCanvas(320,320),ctx=c.getContext('2d');
   try{
     const images={};
     for(const name of ['dog-idles.png','shuu-walk.png','riku-walk.png','grey-walk.png'])
@@ -96,6 +96,14 @@ test('digging and begging sprites use the same floor as standing dogs',async()=>
     }
     for(const dog of ['shuu','riku','grey']){
       w.eval(`ensureDogImage('${dog}');s.dog='${dog}';dogWalking=true;dogIdleMode='';dogAnimFrame=1;drawDog()`);
+      if(dog==='shuu'){
+        const sprite=w.document.querySelector('#dogSprite');
+        w.eval('footMotions.set($("#dog"),{path:[{x:0,y:0,offset:0},{x:2,y:0,offset:1}],animation:{effect:{getComputedTiming:()=>({progress:.5})}}});drawDog()');
+        assert.equal(sprite.dataset.pose,'walk');
+        assert.ok(ctx.getImageData(0,280,320,40).data.some((v,i)=>i%4===3&&v>100),'field paws reach the bottom of the sprite');
+        // Petting approaches use the home atlas even while the dig/beg flag remains set.
+        w.eval('footMotions.delete($("#dog"));drawHomeDogSprite($("#dogSprite"),{dogId:s.dog,direction:dogMotionDirection||s.direction},"walk",dogAnimFrame%4)');
+      }
       const walking=ctx.getImageData(0,0,320,320).data;
       for(const pose of ['idle-dig','idle-beg']){
         w.eval(`dogIdleMode='${pose}';drawDog()`);

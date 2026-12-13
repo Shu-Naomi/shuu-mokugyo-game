@@ -41,7 +41,7 @@ function boot(saved = seed(), tankSizes = { homeAquarium: [101, 45], aquariumPre
       };
       window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
       window.ResizeObserver = class { observe() {} disconnect() {} };
-      window.Path2D = class {};
+      window.Path2D = options.Path2D || class {};
       window.DOMMatrix = class {};
       window.navigator.vibrate = () => true;
       window.HTMLCanvasElement.prototype.getContext = function () {
