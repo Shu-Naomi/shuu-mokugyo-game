@@ -94,10 +94,11 @@ self.SHU_VILLAGE_PRECACHE = [
   "./field-water-252-132.js?v=252-132&sha256=ee13fd107f5a62ffccc0784279f2bb9b477e02f6ce820cb306ec951bf6a22af3",
   "./stream-foam-252-130.js?v=252-130&sha256=1956f979434841ae407abe6c9204c5a5bef81646af74cebbbb198527db32ca87",
   "./fishing-water-252-132.js?v=252-132&sha256=f3dd7c22237bc6d9b5169a8ee4ebaac4ee7ab3ed3dda97a35c1233663d78c175",
-  "./shu-companion-252-136.js?v=252-136&sha256=3b6acf5340d4c83b4487ef7f0adc06d659c98291bee3cc07bf1bb76b4c07919e",
-  "./fish-tells-252-136.js?v=252-136&sha256=ef93595cbf944cd335bc4442a536d73971bc95b49b94b72b81b288b45524b57a",
+  "./shu-companion-252-135.js?v=252-135&sha256=48c4ea84da5e535f5078a071b3c2e8957df4fc5fd3bce34ab8373b310cc74497",
+  "./fish-tells-252-135.js?v=252-135&sha256=cb4ece20518f3e96e9b8d508c22e045a93aad66730039f8f5dbd515fb4f9c84e",
   "./catch-reward-252-128.js?v=252-128&sha256=0e081e3fe6dd676d71162fcccca21a7bee0776a90d1923a4d8e5b546b7e2be3b",
   "./town-rewards-252-128.js?v=252-128&sha256=0799718c28aa1665b04f0b352335436f3bc92ec551689e893672e6df02bbe65d",
+  "./studio-logo.js?v=252-136&sha256=8368ff5776f436d5189f084b2ee2cce5e79cf1c80f237da258d17e794f8aea33",
   "./village-save-migration.js?sha256=0d66a07269c48c19e2653688559ef2db61fd9cdbd1237e28298c897b33325427",
   "./village-save-store.js?sha256=aec3c5ed9a34830d656ecf09db0833ba65790513ea09499ece429c1b6b0d8381",
   "./village-save-adapter.js?sha256=f8173a08cedea16defc391e054e2cd4fe1c6417e832bd5fb658827d7551c19fe",
@@ -106,9 +107,9 @@ self.SHU_VILLAGE_PRECACHE = [
   "./assets/village-reference-254a6ea78adbef4f.png"
 ];
 self.SHU_VILLAGE_ENTRY = "./release-252-136.html";
-self.SHU_VILLAGE_BUILD = "9cd0ce5b529732ba3ca911834996af4ef21a26e7bf980046a22b1957b322f100";
+self.SHU_VILLAGE_BUILD = "9ef2f3a004433329d0572aa025dd7e85e06c2207dbf06db80f6514350ae6bd6d";
 self.SHU_VILLAGE_DIGESTS = {
-  "index.html": "7c59406f6881651667add51d4a02c2cced8737545d43d8fe40fdb93c52573bda",
+  "index.html": "52527ce2cf9586b4b344001cc1abc5de766c547004dfc707f1d17ff23f69ebb4",
   "item-categories.css": "11df933b17adb72198f12fa6ff27f68b3cfaba9c2909e8c35584cb43f2f6b89c",
   "pixel-scenes.css": "9257fc29b5175bdd44965c3703c170a9c7e432093f502dff4c6ad7c1ed5587d6",
   "field-guide.css": "2d5b1ac4cfb4135b1d6c3e7af278df5efffabd54e3140e24fa16b07a3190664d",
@@ -202,16 +203,18 @@ self.SHU_VILLAGE_DIGESTS = {
   "field-water-252-132.js": "ee13fd107f5a62ffccc0784279f2bb9b477e02f6ce820cb306ec951bf6a22af3",
   "stream-foam-252-130.js": "1956f979434841ae407abe6c9204c5a5bef81646af74cebbbb198527db32ca87",
   "fishing-water-252-132.js": "f3dd7c22237bc6d9b5169a8ee4ebaac4ee7ab3ed3dda97a35c1233663d78c175",
-  "shu-companion-252-136.js": "3b6acf5340d4c83b4487ef7f0adc06d659c98291bee3cc07bf1bb76b4c07919e",
-  "fish-tells-252-136.js": "ef93595cbf944cd335bc4442a536d73971bc95b49b94b72b81b288b45524b57a",
+  "shu-companion-252-135.js": "48c4ea84da5e535f5078a071b3c2e8957df4fc5fd3bce34ab8373b310cc74497",
+  "fish-tells-252-135.js": "cb4ece20518f3e96e9b8d508c22e045a93aad66730039f8f5dbd515fb4f9c84e",
   "catch-reward-252-128.js": "0e081e3fe6dd676d71162fcccca21a7bee0776a90d1923a4d8e5b546b7e2be3b",
   "town-rewards-252-128.js": "0799718c28aa1665b04f0b352335436f3bc92ec551689e893672e6df02bbe65d",
+  "studio-logo.js": "8368ff5776f436d5189f084b2ee2cce5e79cf1c80f237da258d17e794f8aea33",
   "village-save-migration.js": "0d66a07269c48c19e2653688559ef2db61fd9cdbd1237e28298c897b33325427",
   "village-save-store.js": "aec3c5ed9a34830d656ecf09db0833ba65790513ea09499ece429c1b6b0d8381",
   "village-save-adapter.js": "f8173a08cedea16defc391e054e2cd4fe1c6417e832bd5fb658827d7551c19fe",
   "village-release-verifier.js": "e1139706b34da1036826c6eaeee54a94991136ed228b0fa5014130e4d4a96b70",
   "village-release-gate.js": "38abaf87f02d1624134b56b0dd9ee3fe7e026ae76070562fcc73bbd16c29e1f9",
   "assets/village-reference-254a6ea78adbef4f.png": "254a6ea78adbef4f3936c980e797f368cbabf6c7ea5342e5a40cb870e9117a87",
+  "assets/studio-shu.webp": "ea57fe12617dd0798b96901997a2de359bb8d57ad22bdc3301c046c111653fa2",
   "assets/dan-lane-obstacles-252-104.webp": "28c40abc96e6de6b12b3c27bc9e5db5b612c678208729ccf0f111e7d896377b6",
   "assets/mandy-cat.png": "0519790909a33cba22e74f1109fa9ad1f4a13665f54fe3b77bd9e2559b8ea640",
   "assets/fish-nishikigoi.png": "c888e977959d9cef10b298a870e9e655293ffc6affd5f3ba1061869dd909fe3f",
