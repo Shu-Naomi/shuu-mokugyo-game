@@ -144,7 +144,11 @@ async function capture(browser,url,trip,mode) {
     const seconds=await reel(page,context,mode);
     await page.clock.runFor(1600); await painted(page,'#catchFish canvas',trip.id);
     assert.ok((await page.locator('#catchTitle').innerText()).includes(trip.name)); await shot('catch');
-    await tap('#catchClose'); await tap('#menu'); await tap('[data-field-menu-target="record"]');
+    await tap('#catchClose');
+    assert.equal(await page.evaluate(()=>battle?.phase),'prep');
+    await tap('#cancelCastPreparation');
+    assert.equal(await page.evaluate(()=>battle),null);
+    await tap('#menu'); await tap('[data-field-menu-target="record"]');
     await tap('[data-fishdex-id="raigyo"]');
     assert.match(await page.locator('#fishdexDetail').innerText(),/カムルチー/u);
     await tap('[data-fishdex-id="'+trip.id+'"]'); await painted(page,'#fishdexArt canvas',trip.id);

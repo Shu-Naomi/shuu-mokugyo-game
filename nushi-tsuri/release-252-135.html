@@ -23513,8 +23513,14 @@
         endBattle();
         returnToShore(ticket);
       }
-      function hideCatchCard() {
+      // Only a real dismissal can resume fishing. Starting a cast or a lesson
+      // also clears old UI and must never recursively start another cast.
+      function continueAfterCatch() {
         const ticket=$("#catchCard").classList.contains("show")?shoreTicket:null;
+        hideCatchCard();
+        returnToShore(ticket);
+      }
+      function hideCatchCard() {
         shoreTicket=null;
         window.ShuCatchReward?.clear();
         $("#catchStoryButton").hidden = true;
@@ -23539,7 +23545,6 @@
         queueTournamentPresentation();
         scheduleIdleStatus(450);
         scheduleFieldMenu();
-        returnToShore(ticket);
       }
       function landingPose(id, elapsedMs) {
         return ShuFishMotion.landing(id,elapsedMs,matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -23705,7 +23710,7 @@
             ? [70, 35, 70, 35, 160]
             : [70, 40, 120]);
         catchTimer = setTimeout(
-          hideCatchCard,
+          continueAfterCatch,
           specialCatch === "nushi" ? 7000 : specialCatch === "giant" ? 6200 : 5200,
         );
       }
@@ -26050,7 +26055,7 @@
         button.onpointerup = releaseMovePad;
         button.onclick = event => { if (event.detail === 0) move(button.dataset.move); };
       });
-      $("#catchClose").onclick = hideCatchCard;
+      $("#catchClose").onclick = continueAfterCatch;
       $("#catchStoryButton").onclick = () => {const id=$("#catchStoryButton").dataset.storyChapter;
         storyShoreTicket=shoreTicket;shoreTicket=null;hideCatchCard();
         if(!openLakeStory(id)){const t=storyShoreTicket;storyShoreTicket=null;returnToShore(t)}};
@@ -26213,7 +26218,7 @@
         if ($("#catchCard").classList.contains("show")) {
           if (["z", "x", "Enter", "Escape"].includes(e.key)) {
             uiFeedback.cue(["x", "Escape"].includes(e.key) ? "back" : "confirm", e);
-            hideCatchCard();
+            continueAfterCatch();
           }
           e.preventDefault();
           return;
