@@ -2107,6 +2107,8 @@
         transition: none;
         will-change: left, top;
       }
+      #map #dog.canvas-dog { width: 1.94%; }
+      #map #dogSprite { image-rendering: auto; }
       .companion.canvas-dog {
         /* The dog assets are now pre-cached; avoid drawing a second sprite
            underneath Canvas (Riku's differently sized sheet exposed it). */
@@ -3948,6 +3950,9 @@
         --cast-water-a: #1b607a;
         --cast-water-b: #052e4e;
       }
+      #castSurface #castBackdrop, #castSurface [data-for="castBackdrop"] {
+        object-position: center var(--cast-align, 100%);
+      }
       .cast-surface.art-water {
         background-color: #173c55;
         background-image: none;
@@ -4584,6 +4589,18 @@
           radial-gradient(ellipse at 56% 29%, #04243455 5%, #021326bb 55%, #010414ef 100%);
       }
       .white-shark-fight .white-shark-depth { display: block; }
+      .white-shark-depth::before, .white-shark-depth::after {
+        content: ""; position: absolute; inset: 0; pointer-events: none;
+      }
+      .white-shark-depth::before {
+        opacity: var(--shark-black, 0);
+        background: radial-gradient(ellipse at 55% 41%, #01071365 0%, #01030dca 49%, #000008 87%);
+      }
+      .white-shark-depth::after {
+        opacity: var(--shark-rim, 0);
+        background: radial-gradient(ellipse at 56% 39%, transparent 27%, #2401114d 55%, #631120b0 74%, #18040c 98%),
+          linear-gradient(115deg, transparent 46%, #cefaff33 52%, transparent 58%);
+      }
       .white-shark-depth canvas { width: 100%; height: 100%; image-rendering: pixelated; }
       .fish-scene.white-shark-fight .battle-actions button {
         padding: 2px;
@@ -6738,7 +6755,7 @@
     </section>
     <section id="game" class="screen game">
       <header class="hud">
-        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-131</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
+        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-132</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
         ><span id="weather" class="hud-weather" role="status" aria-label="今日の天気：晴れ">晴れ</span><span><span class="ui-inline-art" data-ui-art="ui:coin" aria-hidden="true"></span> <b id="money">300</b>円</span
         ><span><i id="hudBaitArt" aria-hidden="true"></i><b id="bait">5</b></span
         ><span id="boatHud" hidden></span><span class="grow"><span class="ui-inline-art" data-ui-art="extra:fishingRod" aria-hidden="true"></span> <b id="rod">竹の竿</b></span
@@ -6750,7 +6767,7 @@
           <canvas id="worldPixels" class="pixel-scene" width="960" height="540" role="img" aria-label="星降る湖の村と水辺"></canvas>
           <canvas id="offshorePixels" width="1672" height="941" role="img" aria-label="漁船で渡る潮風島"></canvas>
           <canvas id="offshoreShip" width="540" height="198" aria-hidden="true"></canvas>
-          <canvas id="coastPixels" width="1536" height="864" role="img" aria-label="白砂の小島と岩礁を巡る沿岸"></canvas>
+          <canvas id="coastPixels" width="1672" height="941" role="img" aria-label="白砂の小島と岩礁を巡る沿岸"></canvas>
           <div id="ruralSign" role="img" aria-label="田園の用水路への道標。水車の右手、Aで入る"><span>田園へ →</span></div>
           <canvas id="mountainPixels" width="1536" height="864" role="img" aria-label="星見渓流と木漏れ日の池、葦の沼"></canvas>
           <canvas id="boatVisual" width="192" height="144" aria-hidden="true"></canvas>
@@ -7639,12 +7656,12 @@
     <script src="coast-voyage-252-127.js?v=252-127"></script>
     <script src="shiokakure.js?v=252-78"></script>
     <script src="offshore-island-252-127.js?v=252-127"></script>
-    <script src="world-life-252-115.js?v=252-115"></script>
+    <script src="world-life-252-132.js?v=252-132"></script>
     <script src="mandy-cat-252-98.js?v=252-98"></script>
     <script src="field-guide-252-115.js?v=252-115"></script>
     <script src="rural-canals-252-127.js?v=252-127"></script>
     <script src="pond-collision-252-105.js?v=252-105"></script>
-    <script src="mountain-region-252-127.js?v=252-127"></script>
+    <script src="mountain-region-252-132.js?v=252-132"></script>
     <script src="pond-collision-view-252-127.js?v=252-127"></script>
     <script src="regional-nushi-252-98.js?v=252-98"></script>
     <script src="lake-intro.js?v=252-55"></script>
@@ -7658,7 +7675,7 @@
     <script src="fish-additions-252-125.js?v=252-125"></script>
     <script src="fish-correspondence-252-103.js?v=252-103"></script>
     <script src="fish-art-252-125.js?v=252-125"></script>
-    <script src="white-shark-252-125.js?v=252-125"></script>
+    <script src="white-shark-252-132.js?v=252-132"></script>
     <script src="river-motion-252-124.js?v=252-124"></script>
     <script src="river-fish-252-124.js?v=252-124"></script>
     <script src="tackle-art.js?v=252-82"></script>
@@ -7676,12 +7693,12 @@
     <script src="tournament.js?v=180-1"></script>
     <script src="pixel-world.js?v=165-1"></script>
     <script src="pixel-cast.js?v=247-1"></script>
-    <script src="scene-layers-252-107.js?v=252-107"></script>
-    <script src="layered-scenery-252-121.js?v=252-121"></script>
-    <script src="field-water-252-131.js?v=252-131"></script>
+    <script src="scene-layers-252-132.js?v=252-132"></script>
+    <script src="layered-scenery-252-132.js?v=252-132"></script>
+    <script src="field-water-252-132.js?v=252-132"></script>
     <script src="stream-foam-252-130.js?v=252-130"></script>
-    <script src="fishing-water-252-130.js?v=252-130"></script>
-    <script src="fish-tells-252-128.js?v=252-128"></script>
+    <script src="fishing-water-252-132.js?v=252-132"></script>
+    <script src="fish-tells-252-132.js?v=252-132"></script>
     <script src="catch-reward-252-128.js?v=252-128"></script>
     <script src="town-rewards-252-128.js?v=252-128"></script>
     <script>
@@ -15854,6 +15871,7 @@
           return battle.streamBridgeDirection === "up" ? "stream-bridge-upstream" : "stream-bridge-downstream";
         }
         if (battle?.bridgeView) return battle.bridgeView;
+        if (battle?.offshoreType) return "offshore-" + battle.offshoreType;
         return battle?.practice ? "pond" : battle?.mountainType ? `mountain-${battle.mountainType}` : battle?.waterZone === "sea"
           ? battle.coastType ? `coast-${battle.coastType}`
             : battle.castLocale || seaCastLocaleAtWorld(battle.playerX, battle.playerY)
@@ -15945,8 +15963,10 @@
         if (!resized && pixelCastKey === key) return false;
         const target = castSurfacePoint(battle?.castDistance ?? battle?.cast ?? 0);
         let ground = ShuCast.groundFor(kind);
-        if (battle?.streamBridgeDirection) ground = ShuSceneLayers.get("surface-" + kind).castGround;
+        const anchor = ShuSceneLayers.get("surface-" + kind)?.castGround;
+        if (anchor) ground = projectLanding($("#castSurface"),anchor);
         else if (battle?.bridgeView) ground = ShuSceneLayers.marshBridgePoint(kind, battle.playerX, battle.playerY);
+        $("#castSurface").style.setProperty("--cast-align", (ground?.alignY ?? 1)*100+"%");
         pixelCastModel = ShuCast.draw(canvas, { avatar: s.avatar, rod:rodData[rod]?.castArt || rod, progress, flying, env, ground, frontSprite:playerImages?.[s.avatar],
           target: { x: target.x * canvas.width / 100, y: target.y * canvas.height / 100 } });
         pixelCastKey = key;
@@ -18335,6 +18355,13 @@
           name: rod.name || "竹の竿",
         };
       }
+      // Keep some horizon on wide phones. Limit the foreground crop to
+      // eight percent of the painting so even ultrawide views retain feet.
+      function projectLanding(surface, point) {
+        if (!point.panorama || !surface.clientWidth) return point;
+        const crop = 1 - surface.clientHeight * point.aspect / surface.clientWidth;
+        return {...point, alignY: crop > 0 ? Math.max(.4, 1 - .08/crop) : 1};
+      }
       function projectCastArtPoint(surface, point) {
         const box = surface.getBoundingClientRect(), width = box.width || 640, height = box.height || 320;
         const projected = ShuCast.layout(width, height, point).ground;
@@ -18343,10 +18370,10 @@
       function castSurfacePoint(distance = 50) {
         const value = Math.max(0, Math.min(100, Number(distance) || 0));
         const surface = $("#castSurface");
-        if (battle?.streamBridgeDirection) {
-          const scenery = ShuSceneLayers.get("surface-" + surfaceSceneryKind());
+        const scenery = ShuSceneLayers.get("surface-" + surfaceSceneryKind());
+        if (scenery?.castLane) {
           const point = castLanePoint(scenery.castLane, value);
-          return projectCastArtPoint(surface, {...scenery.castGround, x:point.x / 100, y:point.y / 100});
+          return projectCastArtPoint(surface, {...projectLanding(surface, scenery.castGround), x:point.x / 100, y:point.y / 100});
         }
         if (battle?.bridgeView) {
           // Follow the clear channel immediately beyond each gap in the railing.
@@ -18744,8 +18771,14 @@
           down: { x: -4, y: -6 },
         }[s.direction] || { x: -4, y: -6 };
         const desired = nearestWalkableWorld(s.x + offset.x, s.y + offset.y, 12);
-        if (isWalkableWorldSegment(s.x, s.y, desired.x, desired.y))
+        if (Math.hypot(desired.x-s.x,desired.y-s.y)>3.6 && isWalkableWorldSegment(s.x, s.y, desired.x, desired.y))
           return desired;
+        // A narrow path or doorway may block the usual trailing diagonal.
+        // Try an adjacent clear shoulder before sharing the player's tile.
+        for (const [dx,dy] of [[-5,1],[5,1],[-4,-2],[4,-2],[0,5]]) {
+          if (isWalkableWorld(s.x+dx,s.y+dy) && isWalkableWorldSegment(s.x,s.y,s.x+dx,s.y+dy))
+            return {x:s.x+dx,y:s.y+dy};
+        }
         // Never obtain a visually convenient trailing point by hopping over
         // a wall or a strip of water. Sharing the player's valid tile for the
         // first frame is preferable to showing the dog on forbidden terrain.
@@ -23046,6 +23079,10 @@
         // Turn into the actual course, including tension and braking at the
         // water's edge. Look ahead two ticks so the nose leads the reversal.
         // Crayfish keep their head forward during a tail-first escape.
+        // With a running fish pinned to the camera limit, velocity is
+        // repeatedly clamped to zero. Preserve the pull in its display pose.
+        const pinned=nushiRunning && nextX>=bounds.maxX-.01 && Math.abs(nextX-battle.x)<.04;
+        battle.edgeLoad=clampBattle((battle.edgeLoad||0)+(pinned?.25:-.25),0,1);
         const dx=nextX-battle.x;
         const headingSpeed=dx+clampBattle(2*(dx-previousVx),-3,3);
         const desiredFacing=mood.motion==="tailflip" ? battle.facing : Math.abs(headingSpeed)>.32 ? Math.sign(headingSpeed) : 0;
@@ -23785,6 +23822,15 @@
             Math.abs(Math.cos(radians))*element.offsetHeight*Math.abs(pose.squash);
           if(height)pose.displayScale=Math.min(pose.displayScale,Math.max(.1,(view.bottom-16)/height));
         }
+        if(battle.edgeLoad && battle.phase==="fight" && !battle.gillWash && !sandGrounded &&
+          !matchMedia("(prefers-reduced-motion: reduce)").matches){
+          const tick=(battle.swimTick||0)+clampBattle(((battle.pausedAt||Date.now())-battle.artTickAt)/120,0,1);
+          const load=battle.edgeLoad;
+          // Pressure comes off in arcs, never beyond the right edge or down
+          // into the controls. The lip and the line use this same transform.
+          pose.offsetX-=load*(6+5*Math.cos(tick*.52));
+          pose.offsetY-=load*(3+3*Math.sin(tick*.37));
+        }
         if (shot) ShuWhiteShark.frame(pose, shot, $("#battleFish"), $("#fishScene"), battle.x, battle.y);
         return pose;
       }
@@ -23804,7 +23850,7 @@
               if(["fight","escape"].includes(battle.phase))renderBattleFish();
               if(battle.method==="lure" && ["lure","interest","bite"].includes(battle.phase)
                 && !matchMedia("(prefers-reduced-motion: reduce)").matches){
-                const tickFraction=clampBattle((Date.now()-battle.artTickAt)/120,0,1);
+                const tickFraction=clampBattle((Date.now()-(battle.artTickAt??Date.now()))/120,0,1);
                 drawLureResidents(battle.lureMotion,battle.lureMotion.ticks+tickFraction);
                 renderBattleFish();
               }
@@ -23913,6 +23959,10 @@
         let spriteFrame = ShuFishArt.species[battle.f.id]?artSwimFrame%spriteCells:(battle.frame || 0) % spriteCells;
         let spriteMode = "swim";
         let hookPoseFrame = null;
+        if (battle.whiteShark) {
+          ShuWhiteShark.pressure(battle.whiteShark, $("#fishScene"), artNow,
+            reduced || shuFxLevel() < 2, s.soundEnabled && gameAudio.unlocked ? scheduleAudioTone : null);
+        }
         if (battle.whiteShark && !battle.whiteShark.done) {
           battle.sharkShot = ShuWhiteShark.tick(battle.whiteShark, artNow, turnHeading(artNow),
             reduced || shuFxLevel() < 2 || Boolean(resistance), s.soundEnabled && gameAudio.unlocked ? scheduleAudioTone : null);
@@ -24214,6 +24264,9 @@
         clearInterval(timer);
         timer = setInterval(() => {
           if (villageSaveSuspended || !battle || document.hidden || battle.pausedAt) return;
+          // A phase change or interruption may have retired the previous RAF.
+          if(!battleArtAnimationFrame && (battle.phase==="fight" || battle.phase==="escape" ||
+             (battle.method==="lure" && ["lure","interest","bite"].includes(battle.phase))))startBattleFishArt();
           if(battle.method==="lure"&&["lure","interest","bite"].includes(battle.phase)){updateLurePresentation();updateWaterFx();return;}
           if(battle.phase==="escape"){updateFishEscape();return;}
           if (battle.phase !== "fight") updateWaterFx();
@@ -26173,7 +26226,7 @@
       setInterval(() => fieldWater?.render(), 56);
       setInterval(advanceDogCareScene, 60);
       if (new URLSearchParams(location.search).get("villageReference") !== "1" && "serviceWorker" in navigator)
-        navigator.serviceWorker.register("./sw.js?v=252-131").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=252-132").catch(() => {});
 
       worldLife=ShuWorldLife.create({map:$('#map'),state:()=>s,environment:gameSceneryEnvironment,
         visible:()=>!villageSaveSuspended&&!document.hidden&&!playerHomeIsActive()&&!battle&&!document.querySelector('.modal.open')&&$('#game').classList.contains('active'),walkable:isWalkableWorld});
