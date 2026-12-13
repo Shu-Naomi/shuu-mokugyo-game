@@ -6738,7 +6738,7 @@
     </section>
     <section id="game" class="screen game">
       <header class="hud">
-        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-130</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
+        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-131</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
         ><span id="weather" class="hud-weather" role="status" aria-label="今日の天気：晴れ">晴れ</span><span><span class="ui-inline-art" data-ui-art="ui:coin" aria-hidden="true"></span> <b id="money">300</b>円</span
         ><span><i id="hudBaitArt" aria-hidden="true"></i><b id="bait">5</b></span
         ><span id="boatHud" hidden></span><span class="grow"><span class="ui-inline-art" data-ui-art="extra:fishingRod" aria-hidden="true"></span> <b id="rod">竹の竿</b></span
@@ -7678,7 +7678,7 @@
     <script src="pixel-cast.js?v=247-1"></script>
     <script src="scene-layers-252-107.js?v=252-107"></script>
     <script src="layered-scenery-252-121.js?v=252-121"></script>
-    <script src="field-water-252-128.js?v=252-128"></script>
+    <script src="field-water-252-131.js?v=252-131"></script>
     <script src="stream-foam-252-130.js?v=252-130"></script>
     <script src="fishing-water-252-130.js?v=252-130"></script>
     <script src="fish-tells-252-128.js?v=252-128"></script>
@@ -26150,16 +26150,30 @@
       setInterval(advancePetSceneFrame, 60);
       fieldWater = window.ShuFieldWater?.create({
         map: $("#map"), state: () => s, environment: gameSceneryEnvironment,
+        garden: () => playerHomeState.area === "exterior" && $("#playerHomeScene"),
+        ready: (canvas, region, env) => {
+          if (region === "garden" || region === "village")
+            return canvas.style.backgroundImage === "none";
+          if (!ShuMountain.isRegion(region)) return true;
+          const key = `${region}:${env.key}`;
+          if (pixelSceneCache.get(canvas) === key) return true;
+          // The map and its patch may have loaded between scenery renders.
+          if (canvas.dataset.region !== region || fieldMenuIsOpen() ||
+              !ShuMountain.paint(canvas, env, region)) return false;
+          pixelSceneCache.set(canvas, key);
+          return true;
+        },
         water: (x, y) => waterZoneAtWorld(x, y) ||
           (s.mapRegion === "village" && isPracticePondWater(x, y) ? "lake" : null),
         level: () => fieldMenuIsOpen() ? Math.min(1, shuWaterLevel()) : shuWaterLevel(),
         visible: () => gameStarted && !villageSaveSuspended && !document.hidden &&
-          !battle && !playerHomeIsActive() && !document.querySelector(".modal.open")
+          !battle && (!playerHomeIsActive() || playerHomeState.area === "exterior") &&
+          !document.querySelector(".modal.open")
       });
-      setInterval(() => fieldWater?.render(), 80);
+      setInterval(() => fieldWater?.render(), 56);
       setInterval(advanceDogCareScene, 60);
       if (new URLSearchParams(location.search).get("villageReference") !== "1" && "serviceWorker" in navigator)
-        navigator.serviceWorker.register("./sw.js?v=252-130").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=252-131").catch(() => {});
 
       worldLife=ShuWorldLife.create({map:$('#map'),state:()=>s,environment:gameSceneryEnvironment,
         visible:()=>!villageSaveSuspended&&!document.hidden&&!playerHomeIsActive()&&!battle&&!document.querySelector('.modal.open')&&$('#game').classList.contains('active'),walkable:isWalkableWorld});
