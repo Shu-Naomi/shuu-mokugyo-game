@@ -6,10 +6,14 @@ function clock(){let now=0,next=1;const queued=new Map();return {now:()=>now,req
 function media(matches=false){const listeners=new Set();return {matches,listeners,addEventListener:(_,fn)=>listeners.add(fn),removeEventListener:(_,fn)=>listeners.delete(fn),change(value){this.matches=value;for(const fn of listeners)fn();}};}
 const resources=w=>read(w,'({money:s.money,hp:s.hp,baits:s.baits,time:s.gameMinutes,caught:s.caught,petLife:s.petLife,dogs:s.dogAffinity,tricks:s.dogTricks,x:s.x,y:s.y,story:s.lakeStory})');
 
-test('only the requested footsteps setup changes; all other dialogue and save identifiers remain unchanged',()=>{
+test('footsteps and the route from the port are explicit; other dialogue and save identifiers stay unchanged',()=>{
  const puppies=Intro.pages.find(page=>page.id==='puppies');assert.equal(puppies.title,'戸口からの足音');
  assert.equal(puppies.paragraphs[0],'戸口の方から、小さな足音が重なって聞こえた。祖父が世話をしていた三匹だ。');
  const original=JSON.parse(JSON.stringify(Intro.pages));original.find(page=>page.id==='puppies').title='廊下からの足音';original.find(page=>page.id==='puppies').paragraphs[0]='足音の主は、祖父が世話をしていた三匹。';
+ const directions=original.find(page=>page.id==='first-day');
+ assert.equal(directions.paragraphs[0],'港の北の石橋を渡って西の端へ。祖父の家と三匹の様子を見に行こう。');
+ assert.match(Intro.objective,/石橋を渡って西/);
+ directions.paragraphs[0]='まずは、すぐ左の家と三匹の様子を見てみよう。';
  assert.equal(crypto.createHash('sha256').update(JSON.stringify(original)).digest('hex'),'4833cb22d203047953969256c81d36d7a7f5f502df44ff3ed3d7ebc5e2f0b5ca','unrelated story changes need explicit review');
  assert.equal(Intro.version,2);
  assert.deepEqual(Intro.progress({introVersion:2,introStep:'cling',introPage:0}),{introVersion:2,introStep:'cling',introPage:11});
