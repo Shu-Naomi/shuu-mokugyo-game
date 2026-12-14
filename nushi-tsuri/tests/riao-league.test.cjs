@@ -9,7 +9,9 @@ function round(left,right,{water=1,aces=['',''],hand=[],scores=[0,0]}={}){
     [left,right].map(([id,tool='none'])=>({id,tool})));
 }
 test('all faces have legal water values and effects, and all opponent decks obey cup rules',()=>{
-  assert.equal(G.ids.length,108);
+  assert.equal(G.ids.length,require('./fixtures/fish-roster-counts.cjs').total+2);
+  assert.ok(G.catalog.kurouzu.boss);
+  assert.equal(G.canPlay('kurouzu','net'),false);
   for(const f of Object.values(G.catalog)){
     assert.equal(f.stats.length,3);
     assert.ok(G.abilities[f.skill]);
