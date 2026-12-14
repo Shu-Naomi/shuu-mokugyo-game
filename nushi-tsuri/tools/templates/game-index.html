@@ -5115,6 +5115,14 @@
       .battle-fish.fish-streamNushi { width: clamp(155px, 25vw, 290px); aspect-ratio: 2 / 1; }
       .battle-fish.fish-coastNushi { width: clamp(170px, 28vw, 330px); aspect-ratio: 2 / 1; }
       .battle-fish.fish-caveNushi { width: clamp(180px, 30vw, 355px); aspect-ratio: 2 / 1; }
+      .battle-fish.fish-kurouzu {
+        width: clamp(200px, 35vw, 415px);
+        aspect-ratio: 2;
+        --burst-shine: drop-shadow(0 -3px 5px #59f9e97a);
+        --water-shadow: drop-shadow(2px 8px 4px #01061ed9);
+      }
+      /* The approach already interpolates light on the fight clock. */
+      .white-shark-fight .battle-fish { transition-property: left, top; }
       .battle-fish.fish-hoojirozame {
         width: clamp(150px, 30vw, 368px);
         aspect-ratio: 2;
@@ -6716,6 +6724,16 @@
       #dogCare .dog-care-footer button {min-width:0}
       #dogCare .dog-care-footer button:disabled {opacity:.55}
       #map #dog {touch-action:manipulation}
+      #abyssCast:not([hidden]) {position:absolute;z-index:7;right:4%;top:clamp(62px,14%,85px);min-height:44px;
+        font-size:clamp(13px,2.5vh,20px);background:linear-gradient(#154454,#071629);border:2px solid #8de4df;
+        color:#e9fffd;text-shadow:0 2px #02111d;box-shadow:0 3px #04101d}
+      #world:has(.modal.open) #abyssCast, #abyssCast[hidden] {display:none}
+      #fishScene.abyss-fight .white-shark-depth::after {
+        background:radial-gradient(ellipse at 56% 43%,transparent 20%,#08677c45 41%,#03101ad6 72%,#010109 92%);
+      }
+      #fishScene.abyss-fight .white-shark-depth::before {
+        background:radial-gradient(ellipse at 55% 42%,#00425c42 5%,#01091aee 62%,#000 91%);
+      }
     </style>
   <style>
       #title .title-menu #titlePractice {background:#194f51;color:#fff2cb;border-color:#a0dbbc}
@@ -6815,7 +6833,7 @@
     <section id="game" class="screen game">
       <header class="hud">
         <div id="lessonHeader"><b>サムの釣り教室</b><small>練習専用・セーブなし</small><button type="button" id="lessonExit">タイトルへ</button></div>
-        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-141</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
+        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-142</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
         ><span id="weather" class="hud-weather" role="status" aria-label="今日の天気：晴れ">晴れ</span><span><span class="ui-inline-art" data-ui-art="ui:coin" aria-hidden="true"></span> <b id="money">300</b>円</span
         ><span><i id="hudBaitArt" aria-hidden="true"></i><b id="bait">5</b></span
         ><span id="boatHud" hidden></span><span class="grow"><span class="ui-inline-art" data-ui-art="extra:fishingRod" aria-hidden="true"></span> <b id="rod">竹の竿</b></span
@@ -7175,6 +7193,7 @@
             <button id="pull">A<br /><small>投げる</small></button
             ><button id="wait">B<br /><small>やめる</small></button>
           </div>
+          <button type="button" id="abyssCast" hidden>黒渦を狙う</button>
           <button id="cancelCastPreparation" type="button" hidden>フィールドへ戻る</button>
         </div>
         <div class="catch-card" id="catchCard" aria-live="polite">
@@ -7716,7 +7735,7 @@
     <script src="village-fish-cards-252-141.js?v=252-141"></script>
     <script src="village-fish-race-252-140.js?v=252-140"></script>
     <script src="tackle-balance-252-98.js?v=252-98"></script>
-    <script src="fishing-duel-252-125.js?v=252-125"></script>
+    <script src="fishing-duel-252-142.js?v=252-142"></script>
     <script src="underwater-camera.js?v=246-1"></script>
     <script src="nushi-presentation-252-114.js?v=252-114"></script>
     <script src="catch-memories.js?v=229-1"></script>
@@ -7728,7 +7747,7 @@
           </div></div>
       </div>
     </section>
-    <script src="outdoor-light.js?v=252-85"></script>
+    <script src="outdoor-light-252-142.js?v=252-142"></script>
     <script src="coast-voyage-252-127.js?v=252-127"></script>
     <script src="shiokakure.js?v=252-78"></script>
     <script src="offshore-island-252-127.js?v=252-127"></script>
@@ -7737,9 +7756,9 @@
     <script src="field-guide-252-115.js?v=252-115"></script>
     <script src="rural-canals-252-127.js?v=252-127"></script>
     <script src="pond-collision-252-105.js?v=252-105"></script>
-    <script src="mountain-region-252-132.js?v=252-132"></script>
+    <script src="mountain-region-252-142.js?v=252-142"></script>
     <script src="pond-collision-view-252-127.js?v=252-127"></script>
-    <script src="regional-nushi-252-98.js?v=252-98"></script>
+    <script src="regional-nushi-252-142.js?v=252-142"></script>
     <script src="lake-intro.js?v=252-138"></script>
     <script src="timed-rest.js?v=252-32"></script>
     <script src="village-guide.js?v=252-138"></script>
@@ -7750,8 +7769,8 @@
     <script src="nushi-atlas.js?v=202-1"></script>
     <script src="fish-additions-252-125.js?v=252-125"></script>
     <script src="fish-correspondence-252-103.js?v=252-103"></script>
-    <script src="fish-art-252-133.js?v=252-133"></script>
-    <script src="white-shark-252-132.js?v=252-132"></script>
+    <script src="fish-art-252-142.js?v=252-142"></script>
+    <script src="white-shark-252-142.js?v=252-142"></script>
     <script src="river-motion-252-124.js?v=252-124"></script>
     <script src="river-fish-252-124.js?v=252-124"></script>
     <script src="tackle-art.js?v=252-82"></script>
@@ -7770,12 +7789,12 @@
     <script src="pixel-world.js?v=165-1"></script>
     <script src="pixel-cast.js?v=247-1"></script>
     <script src="scene-layers-252-132.js?v=252-132"></script>
-    <script src="layered-scenery-252-132.js?v=252-132"></script>
+    <script src="layered-scenery-252-142.js?v=252-142"></script>
     <script src="field-water-252-132.js?v=252-132"></script>
     <script src="stream-foam-252-130.js?v=252-130"></script>
     <script src="fishing-water-252-132.js?v=252-132"></script>
-    <script src="shu-companion-252-137.js?v=252-137"></script>
-    <script src="fish-tells-252-137.js?v=252-137"></script>
+    <script src="shu-companion-252-142.js?v=252-142"></script>
+    <script src="fish-tells-252-142.js?v=252-142"></script>
     <script src="catch-reward-252-128.js?v=252-128"></script>
     <script src="town-rewards-252-128.js?v=252-128"></script>
     <script src="studio-logo.js?v=252-136"></script>
@@ -10631,7 +10650,7 @@
         fishMouthProfiles[id]={...fishMouthProfiles.nushi,x:.4,y:.12};
         fishHookPoseOverrides[id]={mouth:[{xScale:1,yOffset:0},{xScale:1,yOffset:.035},{xScale:1,yOffset:.085}],
           turn:[{xScale:1,yOffset:0},{xScale:.725,yOffset:.06},{xScale:0,yOffset:.09},{xScale:-.725,yOffset:.06},{xScale:-1,yOffset:0}]};
-        const rate={hoshikagami:.82,shiokakure:.75,streamNushi:1.2,coastNushi:.95,caveNushi:.8,starNushi:1.1}[id];
+        const rate={kurouzu:1.08,hoshikagami:.82,shiokakure:.75,streamNushi:1.2,coastNushi:.95,caveNushi:.8,starNushi:1.1}[id];
         fishMotionProfiles[id]={...fishMotionProfiles.nushi,beat:.4*rate,stretch:0,squeeze:0};
         fightProfiles[id]={intro:`${definition.name}の力を、丈夫な竿で受け止めよう。`,
           moods:fightProfiles.nushi.moods.map(m=>({...m,speedX:(m.speedX||0)*rate,speedY:(m.speedY||0)*(id==="caveNushi"?1.25:1),
@@ -12082,6 +12101,8 @@
       });
       ShuFishAdditions.install({fish,fishMouthProfiles,fishMotionProfiles,fishLifeProfiles,
         fightProfiles,fishSizeProfiles,fishEncyclopediaData,fishingSpots,tackle:ShuTackle});
+      ShuTackle.species.kurouzu={band:"large",recommendedHook:"large",hooks:{micro:0,small:0,medium:0,large:1},baits:{liveMinnow:1}};
+      fightProfiles.kurouzu.intro="黒渦が海底から迫る！ 走る間は糸を送り、止まったら巻こう。";
       fish.push(ShuRegional.fish.find(f=>f.id==="shiokakure"));
       for(const [id,depth]of Object.entries({dojo:"岸際〜深場",kajika:"岸際〜深場",kamatsuka:"岸際〜中層",ugui:"岸際〜中層"})){
         fishEncyclopediaData[id].locations+=`／岩窟の地下湖（${depth}）`;
@@ -13675,7 +13696,7 @@
       ensureDogImage();
       const dogIdleImage = loadDogImage("assets/dog-idles.png?v=12"),
         petSceneImage = loadPetSceneImage("assets/pet-scenes-v19.svg");
-      ShuCompanion.bind(()=>({walk:dogImages.shuu,idle:dogIdleImage,lids:drawDogCareShibaEyelids,pair:drawPartnerPose}));
+      ShuCompanion.bind(()=>({walk:dogImages.shuu,other:dogImages,idle:dogIdleImage,lids:drawDogCareShibaEyelids,pair:drawPartnerPose}));
       if (!s.baits || typeof s.baits !== "object" || Array.isArray(s.baits))
         s.baits = { worm: s.bait ?? 5, river: 0, paste: 0 };
       for (const id of Object.keys(baitData))
@@ -18630,6 +18651,9 @@
         if (!surfaceCastAnimationFrame && !document.hidden && battle?.phase === "cast-flight")
           surfaceCastAnimationFrame = requestAnimationFrame(animateSurfaceCast);
       }
+      function sharkTone(){
+        return s.soundEnabled && gameAudio.unlocked && !document.hidden ? scheduleAudioTone : null;
+      }
       function syncSurfaceCastRig(now = Date.now()) {
         if (villageSaveSuspended) return false;
         if (!battle || !["cast", "cast-flight", "wait", "bite"].includes(battle.phase) || document.hidden) return;
@@ -18637,7 +18661,7 @@
         renderPixelCast(now);
         const canvas = $("#castActor"), origin = castLineOrigin();
         const point = castSurfacePoint(battle.castDistance ?? battle.cast ?? 0);
-        ShuFishTells.surface(battle, pixelCastModel, canvas, point, s, drawDogCareSprite, shuFxLevel(), now);
+        ShuFishTells.surface(battle, pixelCastModel, canvas, point, s, drawDogCareSprite, shuFxLevel(), now, sharkTone());
         const bobber = ["cast-flight", "cast"].includes(battle.phase) ? pixelCastModel.bobber
           : { x: point.x * canvas.width / 100, y: point.y * canvas.height / 100 };
         const x = bobber.x / canvas.width * 1000, y = bobber.y / canvas.height * 500;
@@ -19093,29 +19117,43 @@
           frame();ctx.restore();return true;
         }
         const clip=(points)=>{ctx.beginPath();for(const [x,y] of points)ctx.lineTo(x,y);ctx.closePath()};
-        const arm=[[73,69],[108,66],[119,74],[115,98],[102,98],[84,82],[73,77]];
-        const leg=[[73,132],[86,125],[94,139],[94,160],[76,160]];
+        // The two avatars have different sleeve seams. Keep a fixed elbow and
+        // meet the rising forepaw with the open palm, in the 200 x 160 cell.
+        const girl=s.avatar==='girl',sy=girl?80:84;
         const tail=[[8,112],[41,112],[44,134],[39,154],[8,157]];
+        const arm=[[78,74],[83,65],[97,65],[114,74],[118,74],[123,88],[107,94],[91,81],[77,75]];
+        const leg=[[78,125],[92,123],[97,146],[97,160],[82,160],[80,150],[78,140]];
         ctx.save();ctx.beginPath();ctx.rect(0,0,200,160);
-        for(const parts of [tail,arm,...(paw?[leg]:[])]){
+        for(const parts of [tail,...(paw?[arm,leg]:[])]){
           ctx.moveTo(...parts[0]);for(const p of parts.slice(1))ctx.lineTo(...p);ctx.closePath();
         }
         ctx.clip("evenodd");frame();ctx.restore();
-        function joint(shape,x,y,r){
-          ctx.save();ctx.translate(x,y);ctx.rotate(r);ctx.translate(-x,-y);
-          clip(shape);ctx.clip();frame();ctx.restore();
-        }
-        joint(tail,42,143,Math.sin(t*Math.PI*8)*.24*ease);
+        ctx.save();ctx.translate(42,143);ctx.rotate(Math.sin(t*Math.PI*8)*.19*ease);
+        ctx.translate(-42,-143);clip(tail);ctx.clip();frame();ctx.restore();
         if(paw){
-          ctx.fillStyle="#c16f2c";ctx.fillRect(74,130,7,16);
-          joint(leg,79,130,-1.4*ease);
-        }
-        joint(arm,113,84,paw?-1.71*ease:.1*ease*Math.sin(t*Math.PI*6));
-        if(paw&&ease>.46){
-          ctx.save();ctx.globalAlpha*=Math.min(1,(ease-.46)*3);
-          ctx.fillStyle="#834028";ctx.fillRect(92,124,17,6);
-          ctx.fillStyle="#ffca8f";ctx.fillRect(92,123,16,5);ctx.fillRect(103,114,7,12);
-          ctx.fillStyle="#fff1d0";ctx.fillRect(91,119,11,5);ctx.restore();
+          ctx.lineJoin=ctx.lineCap="round";
+          const path=(d,color,width)=>{
+            ctx.beginPath();ctx.moveTo(...d[0]);for(const pt of d.slice(1))ctx.lineTo(...pt);
+            ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();
+          };
+          const line=(d,w,ink,shade,lit)=>{
+            path(d,ink,w+2);path(d,shade,w);path(d.map(([x,y])=>[x-1,y-1]),lit,w-3);
+          };
+          const v=dogCareEase((t-.09)*4)*(1-dogCareEase((t-.66)/.29));
+          const palm=[86+17*ease+12*Math.sin(ease*Math.PI),73+(girl?-3:0)+(girl?51:48)*ease];
+          const wrist=[palm[0]+7,palm[1]+1];
+          const elbow=[108+9*ease,sy+2+14*ease];
+          line([[119,sy-2],elbow,wrist],10,"#41221c","#d88345","#ffd28b");
+          const sleeve=[[130,sy-10],[124,sy-6],[119,sy-2]];
+          if(girl)line(sleeve,12,"#4b1a13","#a12913","#eb4429");
+          else line(sleeve,12,"#152829","#096058","#14887d");
+          path([[116,sy-5],[123,sy+1]],girl?"#862519":"#0a4b4e",1.5);
+          line([wrist,palm,[palm[0]-5,palm[1]-1]],6,"#59301d","#df8e4a","#ffdb9e");
+          path([[wrist[0]-1,wrist[1]],[palm[0]+3,palm[1]-3]],"#ffcf85",3.4);
+          line([[82,124],[84+2*v,137-13*v],[86+10*v,146-31*v]],9,"#532911","#974114","#d7782d");
+          const foot=[87+14*v,153-38*v];
+          line([[86+10*v,146-31*v],foot,[foot[0]+2,foot[1]]],8,"#592910","#d89962","#ffe7bf");
+          for(const dx of [1,4])path([[foot[0]+dx,foot[1]+1],[foot[0]+dx,foot[1]+3]],"#b97750",1.1);
         }
         ctx.restore();return true;
       }
@@ -19717,6 +19755,7 @@
         clearTimeout(companionReactionTimer);
         clearTimeout(reactionTransitionTimer);
         clearTimeout(dogWalkTimer);
+        if(dogIdleMode==="idle-beg")fieldGreeting=null;
         dogIdleMode = "";
         companionReaction = "";
         dogApproachOffset = 0;
@@ -19758,6 +19797,8 @@
             dogWalking = false;
             dogMotionDirection = "";
             companionReaction = reaction;
+            if(s.dog==="shuu" && dogIdleMode==="idle-beg" && petSceneImage.naturalWidth)
+              fieldGreeting={at:Date.now(),paw:true};
             dog.className = `companion canvas-dog ${s.dog} dir-${s.direction} ${dogIdleMode}`;
             dog.classList.add("petting");
             dog.style.zIndex = "4";
@@ -20571,7 +20612,25 @@
         $("#action").focus({preventScroll:true});
         return true;
       }
+      function atBlackCurrent() {
+        return battle?.phase==="prep" && battle.offshoreType==="east" && !battle.practice &&
+          !battle.tutorial && !s.tournament && gameClockAt(sceneGameMinutes()).period==="night";
+      }
+      function challengeBlackCurrent(){
+        if(!atBlackCurrent())return;
+        if(s.selectedRod!=="tideMaster" || s.selectedBait!=="liveMinnow" || s.selectedHook!=="large"){
+          $("#battleMsg").textContent="黒渦の仕掛け　海王の竿・活き小魚・ハリ大。Bで変更しよう。";
+          return;
+        }
+        beginFishing();
+        if(battle?.phase==="cast"){
+          battle.blackCurrent=true;
+          $("#phaseLabel").textContent=" 黒渦・深場へ";
+          $("#battleMsg").textContent="渦の底に巨大な影がいる。深場に狙いを定めよう。";
+        }
+      }
       function renderFishingPreparation() {
+        $("#abyssCast").hidden=!atBlackCurrent();
         const preparing = battle?.phase === "prep" && !battle.practice;
         $("#cancelCastPreparation").hidden = !preparing;
         $("#cancelTacklePreparation").hidden = !preparing;
@@ -22033,6 +22092,7 @@
           showRescueToast(problem);
           return false;
         }
+        $("#abyssCast").hidden=true;
         const shiokakureObserved=Boolean(battle?.shiokakureObserved)&&!s.tournament;
         const practice = Boolean(battle?.practice);
         const tutorial = Boolean(battle?.tutorial);
@@ -22225,14 +22285,15 @@
         const spot = fishingSpotById(battle.spot);
         const concealed=!s.tournament&&ShuShiokakure.claim(shiokakureEncounter,battle.shiokakureObserved,battle,distance);
         battle.shiokakureObserved=false;
-        const f = concealed ? fish.find(f=>f.id==="shiokakure") : battle.practice
+        // A deliberate challenge is separate from the ordinary random pool.
+        const f = battle.blackCurrent && battle.spot==="offshore-east-deep" ? fish.find(row=>row.id==="kurouzu") : concealed ? fish.find(f=>f.id==="shiokakure") : battle.practice
           ? fish.find((candidate) => candidate.id === "funa")
           : pick(distance, battle.spot);
         setFishingSceneTheme(spot.zone, spot.depth, f.id);
         battle.specimen = battle.practice ? null : rollFishSpecimen(f, Math.random, battle.method === "bait" ? battle.hook : null);
         const form=ShuAquariumMutations.mutationForm({species:f.id,mutation:battle.specimen?.mutation});
         battle.f = form ? {...f,name:form.title} : f;
-        ShuFishTells.resolve(battle, form, fishEncyclopediaData[f.id]?.rarity, ShuRegional.legendary(f.id), ShuAquariumMutations.isShark(f.id), applyAudioMix);
+        ShuFishTells.resolve(battle, form, fishEncyclopediaData[f.id]?.rarity, ShuRegional.legendary(f.id), (f.id==="kurouzu"||ShuAquariumMutations.isShark(f.id)), applyAudioMix);
         battle.specimenVisualScale = battle.specimen
           ? fishVisualScale(battle.specimen)
           : 1;
@@ -22288,6 +22349,10 @@
             : "星湖の秘餌はまだ投げない。メーターを遠くまで伸ばし、ヌシの深みを狙おう。";
           $("#phaseLabel").textContent = " 秘餌は最深部専用";
           vibrate([18, 35, 18]);
+          return false;
+        }
+        if(battle.blackCurrent && targetDepth!=="deep"){
+          $("#battleMsg").textContent="黒渦は深場にいる。もう少し遠くを狙おう。";
           return false;
         }
         if (!commitCastResources()) return false;
@@ -24886,8 +24951,8 @@
         const scene = $("#fishScene");
         scene.classList.add("fighting");
         ShuFishTells.hook(battle, Date.now(), shuFxLevel(), applyAudioMix);
-        if (f.id === ShuWhiteShark.id && shuFxLevel() > 0)
-          battle.whiteShark = ShuWhiteShark.begin(scene, $("#scatterShoal"), Date.now(), lureFight);
+        if ((f.id === ShuWhiteShark.id||f.id==="kurouzu") && shuFxLevel() > 0)
+          battle.whiteShark = ShuWhiteShark.begin(scene, $("#scatterShoal"), Date.now(), lureFight, f.id==="kurouzu");
         scene.classList.toggle("hook-reveal", !lureFight && !battle.whiteShark);
         scene.classList.toggle("duel-nushi",battle.fightMode==="nushi");
         scene.classList.toggle("nushi-fight", ShuRegional.legendary(f.id));
@@ -25377,7 +25442,7 @@
           : "";
         const ticket=rememberShore({id:f.id,tier:specimen?.tierId,first,
           record:!!(previousBest && newSizeRecord),mutation:!!specimen?.mutation,
-          nushi:ShuRegional.legendary(f.id),shark:ShuAquariumMutations.isShark(f.id)});
+          nushi:ShuRegional.legendary(f.id),shark:(f.id==="kurouzu"||ShuAquariumMutations.isShark(f.id))});
         endBattle();
         shoreTicket=ticket;
         showCatchCard(
@@ -26491,6 +26556,7 @@
       $("#pull").onlostpointercapture = releaseBattleAction;
       $("#wait").onclick = wait;
       $("#beginCast").onclick = beginFishing;
+      $("#abyssCast").onclick=challengeBlackCurrent;
       $("#cancelCastPreparation").onclick = cancelFishingPreparation;
       $("#cancelTacklePreparation").onclick = cancelFishingPreparation;
       $("#tournamentTalkMore").onclick = () => {if(!dialogueTyper.finish($("#tournamentTalkLine")))renderTournamentTalk(true);};
@@ -26741,7 +26807,7 @@
         const resting=battle.phase==="prep" && $("#castFishSigns")?.dataset.pose==="sit";
         nextCompanionPaint=now+(resting?90:40);
         const point=castSurfacePoint(battle.castDistance??battle.cast??0);
-        ShuFishTells.surface(battle,pixelCastModel,$("#castActor"),point,s,drawDogCareSprite,shuFxLevel(),Date.now());
+        ShuFishTells.surface(battle,pixelCastModel,$("#castActor"),point,s,drawDogCareSprite,shuFxLevel(),Date.now(),sharkTone());
       }
       setInterval(companionFrame,50);
       $("#fishScene").addEventListener("click",ev=>{
@@ -26781,7 +26847,7 @@
       setInterval(() => fieldWater?.render(), 56);
       setInterval(advanceDogCareScene, 60);
       if (new URLSearchParams(location.search).get("villageReference") !== "1" && "serviceWorker" in navigator)
-        navigator.serviceWorker.register("./sw.js?v=252-141").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=252-142").catch(() => {});
 
       worldLife=ShuWorldLife.create({map:$('#map'),state:()=>s,environment:gameSceneryEnvironment,
         visible:()=>!villageSaveSuspended&&!document.hidden&&!playerHomeIsActive()&&!battle&&!document.querySelector('.modal.open')&&$('#game').classList.contains('active'),walkable:isWalkableWorld});

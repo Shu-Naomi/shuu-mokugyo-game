@@ -78,7 +78,7 @@ test('validated trail steps drive walk / trot / stop and idle without fish RNG',
 test('original casting stance and seated face stay true to the Shu sprite sheets',async()=>{
  const {createCanvas,loadImage,Path2D}=require('@napi-rs/canvas');
  const root=require('node:path').join(__dirname,'..'),scope={Path2D};
- require('node:vm').runInNewContext(require('node:fs').readFileSync(root+'/shu-companion-252-137.js','utf8'),scope);
+ require('node:vm').runInNewContext(require('node:fs').readFileSync(root+'/'+require('./fixtures/current-game-scripts.cjs').file('shu-companion'),'utf8'),scope);
  const [idle,walk]=await Promise.all(['dog-idles','shuu-walk'].map(name=>loadImage(root+'/assets/'+name+'.png')));
  scope.ShuCompanion.bind(()=>({idle,walk}));
  function pixels(paint,region=[0,0,320,320]){
@@ -95,7 +95,7 @@ test('original casting stance and seated face stay true to the Shu sprite sheets
  for(const pose of [{paw:1},{ear:1},{wag:1},{tilt:.2},{down:1}])assert.ok(!seated.equals(frame(pose)));
 });
 
-test('only the great white lowers the tail and peeks toward the float without losing the trophy cue',()=>{
+test('the great white lowers the tail and peeks toward the float without losing the trophy cue',()=>{
  const a=boot(),w=a.window;
  try{
   const {sensor,reaction}=w.ShuCompanion,fish={battle:{specimen:{tierId:'giant'}},shark:true};
