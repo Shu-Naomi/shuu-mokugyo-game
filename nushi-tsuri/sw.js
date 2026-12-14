@@ -1,7 +1,7 @@
 // Keep this release suffix, the HUD badge, and the index.html registration in sync.
-const CACHE_NAME = "nushi-tsuri-v252-abyss-252-142";
+const CACHE_NAME = "nushi-tsuri-v252-abyss-252-143";
 
-importScripts("./village-precache-252-142.js");
+importScripts("./village-precache-252-143.js");
 const CORE_ASSETS = [
   ...self.SHU_VILLAGE_PRECACHE,
   "./assets/studio-shu.webp",
@@ -314,9 +314,10 @@ const CORE_ASSETS = [
   "./assets/cast-offshore-cove-252-132.webp",
   "./assets/cast-highPond-252-132.webp",
   "./assets/cast-highMarsh-252-132.webp",
-  "./layered-scenery-252-142.js?v=252-142",
-  "./layered-scenery-252-142.js?v=252-142",
+  "./layered-scenery.js?v=252-55",
+  "./layered-scenery-252-143.js?v=252-143",
   "./scenery-worker.js?v=252-55",
+  "./scenery-worker-252-143.js?v=252-143",
   "./assets/village-world-v252-55.png",
   "./assets/village-world-v252-55-facilities.png",
   "./assets/village-world-v252-55-riao.png",
