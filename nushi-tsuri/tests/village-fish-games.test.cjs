@@ -216,7 +216,7 @@ test('a rental ayu can earn its own souvenir, then a spare for gold foil with un
 });
 
 test('three-round play commits Riao before the reveal and spends each fish and each tackle once', () => {
-  const { createMatch, playMatchRound, nextMatchRound } = require('../village-fish-cards.js');
+  const { createMatch, playMatchRound, nextMatchRound } = require('./fixtures/current-game-scripts.cjs').load('village-fish-cards');
   const options = ['none', 'net', 'chum'];
   const results = new Set();
   const run = (order, tackles) => {
@@ -483,4 +483,61 @@ test('a third-place personal best on the mill persists before printing and impri
     assert.ok(card.querySelector('.fish-card-race-time').textContent.includes((record.timeCs/100).toFixed(2)+'秒'));
     assert.deepEqual(resumed.errors,[]);
   } finally { resumed.dispose(); }
+});
+
+test('the optional final kick is single-use and a perfect stroke wins the bank route with a rental', () => {
+  const {createRace,advance,spurt,kick}=require('./fixtures/current-game-scripts.cjs').load('village-fish-race');
+  function run(at) {
+    const race=createRace('launch',0,{course:'mill',route:'bank'});
+    const fish=race.runners[0];
+    assert.equal(kick(race),false);
+    for(let i=0;i<1500 && !race.finished;i++) {
+      if(fish.x>=25 && fish.spurtAt===null) {
+        assert.ok(spurt(race));
+        assert.equal(kick(race),false);
+      }
+      if(at && fish.x>=at && fish.kickAt===null) {
+        assert.ok(kick(race));
+        assert.equal(kick(race),false);
+        assert.equal(fish.perfect,at===84);
+      }
+      advance(race,1/60);
+    }
+    assert.ok(race.finished);
+    assert.equal(kick(race),false);
+    return race.runners.map(f=>f.finishTime);
+  }
+  const base=run(null), early=run(74), gold=run(84);
+  assert.deepEqual(run(84),gold);
+  assert.deepEqual(base.slice(1),gold.slice(1));
+  assert.ok(gold[0]<early[0] && early[0]<base[0]);
+  assert.ok(gold[0]<Math.min(...gold.slice(1)));
+});
+
+test('Riao shows bait before the net, keeps the revealed hand on cancel and exits on confirmation', () => {
+  const app=boot({...seed(),soundEnabled:false}), w=app.window;
+  try {
+    enter(w,'cards');
+    choose(w,cardAction('duel'));
+    choose(w,cardAction('duel-start'));
+    w.eval('close()');
+    enter(w,'cards');
+    choose(w,cardAction('duel'));
+    choose(w,cardAction('duel-start'));
+    choose(w,cardAction('duel-play'));
+    const prior=verdict(w);
+    w.eval('close()');
+    choose(w,'[data-card-exit=stay]');
+    assert.equal(verdict(w),prior);
+    choose(w,cardAction('duel-next'));
+    w.eval('close()');
+    choose(w,'[data-card-exit=quit]');
+    assert.equal(w.document.querySelector('#villageFishGames.open'),null);
+    enter(w,'cards');
+    choose(w,'[data-card-challenge="harbor-lead"]');
+    choose(w,'[data-card-tackle="net"]');
+    play(w);
+    assert.match(w.document.querySelector('[data-hit="net"] .duel-math').textContent,/5→7→4/);
+    assert.deepEqual(app.errors,[]);
+  } finally { app.dispose(); }
 });
