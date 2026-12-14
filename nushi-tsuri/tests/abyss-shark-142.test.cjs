@@ -68,3 +68,12 @@ test('field detail increases edge contrast without modifying transparency or fla
   assert.equal(pixel(3),30);assert.equal(pixel(11),110);
   assert.ok(pixel(9)-pixel(5)>80);
 });
+
+test('the tide lord uses a heavy shark stroke in combat and after landing',()=>{
+  const motion=load('fish-motion');
+  assert.equal(motion.profile('kurouzu').family,'thunniform');
+  assert.ok(motion.fightProfile('kurouzu').cycle>motion.fightProfile('hoojirozame').cycle);
+  assert.ok(motion.pelagicStrokes.kurouzu.sweep>motion.pelagicStrokes.hoojirozame.sweep);
+  assert.ok(motion.landing('kurouzu',500,false).swimFrame<motion.landing('hoojirozame',500,false).swimFrame);
+  assert.equal(motion.landing('kurouzu',500,true).landingLoad,0);
+});
