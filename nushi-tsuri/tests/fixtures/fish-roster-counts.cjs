@@ -2,7 +2,7 @@
 // are deliberately absent from the species and ordinary-fish totals.
 const ordinaryFresh = 46;
 const ordinarySea = 53;
-const legendary = 7;
+const legendary = 8;
 const ordinary = ordinaryFresh + ordinarySea;
 
 module.exports = {ordinaryFresh, ordinarySea, ordinary, total: ordinary + legendary};

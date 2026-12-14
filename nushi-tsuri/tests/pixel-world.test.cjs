@@ -32,7 +32,8 @@ test('the browser and offline cache load the same detailed scene modules',()=>{
   const workerUrl=scenery.match(/new Worker\('([^']+)'\)/)?.[1];
   assert.ok(workerUrl,'actual scenery Worker URL exists');
   offline.assertCached(workerUrl);
-  const sceneryWorker=fs.readFileSync(path.join(__dirname,'../scenery-worker.js'),'utf8');
+  const sceneryWorker=fs.readFileSync(path.join(__dirname,'..',workerUrl.split('?')[0]),'utf8');
+  for(const name of ["scene-layers","layered-scenery"])assert.ok(sceneryWorker.includes(currentScripts.url(name)),name+" must match the main thread");
   for(const match of sceneryWorker.matchAll(/'([^']+\.js\?[^']+)'/g))
     offline.assertCached(match[1]);
 });
