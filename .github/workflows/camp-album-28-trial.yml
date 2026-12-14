@@ -1,0 +1,32 @@
+name: Camp album 28 isolated trial
+on:
+  push:
+    branches: [trial/camp-album-28]
+permissions:
+  contents: read
+concurrency:
+  group: camp-album-28-trial
+  cancel-in-progress: true
+jobs:
+  isolated-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '22'
+      - run: node --test nushi-tsuri/tests/camp-album-28-integration.test.cjs
+      - working-directory: nushi-tsuri/tests
+        run: npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.63.0
+      - working-directory: nushi-tsuri/tests
+        run: npx playwright install --with-deps chromium
+      - working-directory: nushi-tsuri/tests
+        run: bash install-ci-fonts.sh
+      - run: node nushi-tsuri/trials/browser-camp-album-28.cjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: camp-album-28-integration-evidence
+          path: nushi-tsuri/trials/evidence-camp-album-28/
+          retention-days: 14
