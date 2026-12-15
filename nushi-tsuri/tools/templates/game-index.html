@@ -6978,7 +6978,7 @@
     <section id="game" class="screen game">
       <header class="hud">
         <div id="lessonHeader"><b>サムの釣り教室</b><small>練習専用・セーブなし</small><button type="button" id="lessonExit">タイトルへ</button></div>
-        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-148</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
+        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-149</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
         ><span id="weather" class="hud-weather" role="status" aria-label="今日の天気：晴れ">晴れ</span><span><span class="ui-inline-art" data-ui-art="ui:coin" aria-hidden="true"></span> <b id="money">300</b>円</span
         ><span><i id="hudBaitArt" aria-hidden="true"></i><b id="bait">5</b></span
         ><span id="boatHud" hidden></span><span class="grow"><span class="ui-inline-art" data-ui-art="extra:fishingRod" aria-hidden="true"></span> <b id="rod">竹の竿</b></span
@@ -7929,7 +7929,7 @@
     <script src="timed-rest.js?v=252-32"></script>
     <script src="village-guide.js?v=252-138"></script>
     <script src="lake-story-252-101.js?v=252-101"></script>
-    <script src="lake-research-252-148.js?v=252-148"></script>
+    <script src="lake-research-252-149.js?v=252-149"></script>
     <script src="save-slots.js?v=252-1"></script>
     <script src="title-flow.js?v=252-1"></script>
     <script src="nushi-atlas.js?v=202-1"></script>
@@ -7938,8 +7938,8 @@
     <script src="fish-art-252-146.js?v=252-146"></script>
     <script src="rod-species-252-148.js?v=252-148"></script>
     <script src="rod-water-252-148.js?v=252-148"></script>
-    <script src="rod-duel-252-148.js?v=252-148"></script>
-    <script src="rod-panel-252-148.js?v=252-148"></script>
+    <script src="rod-duel-252-149.js?v=252-149"></script>
+    <script src="rod-panel-252-149.js?v=252-149"></script>
     <script src="rod-sound-252-148.js?v=252-148"></script>
     <script src="white-shark-252-148.js?v=252-148"></script>
     <script src="river-motion-252-124.js?v=252-124"></script>
@@ -22326,11 +22326,11 @@
           let panel=$(id).nextElementSibling;
           if(!panel?.classList.contains("duel-options")){panel=document.createElement("div");panel.className="duel-options";$(id).after(panel);}
           const giveLine = "Bを1回押すと糸を出して張力をすぐ逃がせる。魚との距離は少し開くので、張力が高い時に使おう。";
-          const hints = {gauge:"張りを見て巻く", nushi:"緩んだら引く", rod:"矢印でいなす"};
+          const hints = {gauge:"張りを見て巻く", nushi:"緩んだら引く", rod:"ガードと反撃"};
           const fightHelp = {
             gauge: "Aを押して巻く。張力が上がったらAを離して待とう。 " + giveLine,
             nushi: "魚が走る間はAを離して待つ。糸が緩んだら押して引き、顔を振って抵抗する合図で離そう。左の水面へ寄せるには、魚に合う丈夫な竿が必要。 " + giveLine,
-            rod: "Aで巻く。走る前に矢印の方向へ竿を倒す。横走りは逆、潜行は↓、底や跳ねは↑。Bは糸を送る。「今！」でジャスト！ 連続成功で巻く速さアップ。"
+            rod: "Aで巻く。矢印に合わせ羅針盤でガード（潜行↓、跳ね↑）。水中をフリックかスペースキーで攻撃。「今！」で守ると反撃が強くなる。Bで糸送り。連続成功で巻く速さアップ。"
           };
           panel.innerHTML=`<div role="group" aria-label="水中ファイト方式"><b>水中ファイト</b>${Object.entries(ShuFishing.modes).map(([key,name])=>`<button data-fight-mode="${key}" data-fight-hint="${hints[key]}" data-fight-help="${fightHelp[key]}" aria-pressed="${s.fightMode===key}">${name}</button>`).join("")}</div><p>${fightHelp[s.fightMode]}</p>
             <div role="group" aria-label="${lureOnly ? "ルアー" : "釣り方"}">${lureOnly ? "" : '<button data-fishing-method="bait" aria-pressed="true">エサ釣り</button>'}${usableLureIds.map(id => `<button data-pick-lure="${id}" data-fishing-method="lure" aria-pressed="${lureOnly && s.selectedLure === id && s.lures[id] > 0}" ${lureRod && s.lures[id] > 0 ? "" : "disabled"}>${lureData[id].shortName}</button>`).join("")}</div><small>ルアーにはルアーロッドが必要。アワセ後は一度Aを離してから引く。</small>
@@ -25320,12 +25320,13 @@
         delete battle.rodDuel;
         if(quiet)applyAudioMix();
       }
-      function rodInput(key){
+      function rodInput(key,dir){
         if(!battle?.rodDuel||battle.phase!=="fight"||document.hidden||battle.pausedAt||
            villageSaveSuspended||document.querySelector(".modal.open"))return;
-        const result=ShuRodDuel.counter(battle,key);
+        const result=key==="flick"?ShuRodDuel.flick(battle,dir):ShuRodDuel.counter(battle,key);
         if(result==="release")return lose("今の竿では寄せきれない。糸を緩めて魚を逃がした。");
         if(result)drawBattle();
+        return result;
       }
       function rodFeedback(){
         const d=battle.rodDuel,notice=d.notice;
@@ -25341,7 +25342,7 @@
           d.heard=notice.id;
           const kind=notice.kind;
           const hit=kind==="perfect"||kind==="breakthrough"||kind==="good";
-          const direction=kind==="breakthrough"?null:d.dir;
+          const direction=kind==="breakthrough"?null:d.damage?.at===d.tick?d.damage.dir:d.dir;
           if(hit||kind==="miss"||kind==="feed")rodSound.play(kind,d.chain,direction);
           if(hit&&level){
             // The shark's approach and the lure camera can put the sprite well
@@ -26986,7 +26987,11 @@
           setMasterAudioLevel(false); gameAudio.unlocked = false;
         }
       });
-      function releaseHeldInputs() {heldMoveKeys.clear();stopMoving();releaseBattleAction();if(battle)battle.lurePulse=false;}
+      function releaseHeldInputs() {
+        heldMoveKeys.clear();stopMoving();releaseBattleAction();
+        if(battle?.rodDuel)ShuRodPanel.cancelFlick();
+        if(battle)battle.lurePulse=false;
+      }
       const movePad = $(".dpad");
       function padHeading(x, y, previous) {
         const radius = Math.hypot(x,y);
@@ -27269,6 +27274,11 @@
           if(!e.repeat)rodInput(arrowDirections[e.key]);
           return;
         }
+        if(battle?.rodDuel&&e.key===" "&&!e.target?.closest?.("button,a")){
+          e.preventDefault();
+          if(!e.repeat)rodInput("flick","up");
+          return;
+        }
         if (Object.hasOwn(arrowDirections,e.key) && !battle) {
           e.preventDefault();
           const axis = arrowDirections[e.key];
@@ -27436,7 +27446,7 @@
       setInterval(() => fieldWater?.render(), 56);
       setInterval(advanceDogCareScene, 60);
       if (new URLSearchParams(location.search).get("villageReference") !== "1" && "serviceWorker" in navigator)
-        navigator.serviceWorker.register("./sw.js?v=252-148").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=252-149").catch(() => {});
 
       worldLife=ShuWorldLife.create({map:$('#map'),state:()=>s,environment:gameSceneryEnvironment,
         visible:()=>!villageSaveSuspended&&!document.hidden&&!playerHomeIsActive()&&!battle&&!document.querySelector('.modal.open')&&$('#game').classList.contains('active'),walkable:isWalkableWorld});
