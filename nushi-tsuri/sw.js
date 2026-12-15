@@ -301,6 +301,9 @@ const CORE_ASSETS = [
   "./assets/audio/music-v204/boats.mp3",
   "./assets/audio/music-v204/tournament-lake.mp3",
   "./assets/audio/music-v205/tournament-masters.mp3",
+  "./assets/audio/music-v252-148/rod-normal.mp3",
+  "./assets/audio/music-v252-148/rod-nushi.mp3",
+  "./assets/audio/music-v252-148/rod-kurouzu.mp3",
   "./assets/audio/music-v204/contest-pet.mp3",
   "./assets/audio/music-v204/contest-fish.mp3",
 

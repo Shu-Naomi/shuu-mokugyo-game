@@ -30,7 +30,7 @@ self.SHU_VILLAGE_PRECACHE = [
   "./player-options.js?v=251-9&sha256=b88b04471e0a166a665be2aa34850cebd0894ad54e7a7ff91028803aea318203",
   "./fortune-capsules.js?v=187-1&sha256=0ac23b2005199992a72ec77087540f3216d32622dd202bfef2afaf95f52d6f20",
   "./music-tracks.js?v=205-1&sha256=495fa1eb5ce93cf156175f24a8d0af982a3676fa883d1c9aff16ca17ee699b0e",
-  "./soundscape.js?v=186-1&sha256=a04b52b377b5acee46a8907f28c0e5ef2c5dc038e07b548a1a40f9b009aaf8aa",
+  "./soundscape-252-148.js?v=252-148&sha256=2f119a98a9b33a7b05bb986df0aeab040bdcb5936bfd5d3ba60b627b9de64d1f",
   "./ui-feedback.js?v=187-1&sha256=66e8c7618e1d7ec97a84a9968038cd32d501995c9dd9576805c17199fe648708",
   "./weather.js?v=169-1&sha256=f89b96f02b5a9665644722f523f762bb20898f2aff3cf04c14f11f320dd8dbd6",
   "./event-ceremony.js?v=186-1&sha256=e8b3720b874e6e0bed689acfa0a27c7065ef7a53e3713acbb8667d79e2a9a581",
@@ -114,9 +114,9 @@ self.SHU_VILLAGE_PRECACHE = [
   "./assets/village-reference-254a6ea78adbef4f.png"
 ];
 self.SHU_VILLAGE_ENTRY = "./release-252-148.html";
-self.SHU_VILLAGE_BUILD = "f2219178c7e894e7b767039e610db84ea3b891433cb7ee8921af521d2402e311";
+self.SHU_VILLAGE_BUILD = "b091c3ccef2c19cab88f32ddf182cd3d458be3c1878792ec7cdd36301dde165d";
 self.SHU_VILLAGE_DIGESTS = {
-  "index.html": "e1dc97f0509228942b334ed8d4f925f3c30b86f44ec799a28f874c8ddc09c594",
+  "index.html": "f08e6a0a17c08d0c8975fbb13dbecafc8494ab574c7d8f8f3047a8598dfab904",
   "item-categories.css": "11df933b17adb72198f12fa6ff27f68b3cfaba9c2909e8c35584cb43f2f6b89c",
   "pixel-scenes.css": "9257fc29b5175bdd44965c3703c170a9c7e432093f502dff4c6ad7c1ed5587d6",
   "field-guide.css": "2d5b1ac4cfb4135b1d6c3e7af278df5efffabd54e3140e24fa16b07a3190664d",
@@ -146,7 +146,7 @@ self.SHU_VILLAGE_DIGESTS = {
   "player-options.js": "b88b04471e0a166a665be2aa34850cebd0894ad54e7a7ff91028803aea318203",
   "fortune-capsules.js": "0ac23b2005199992a72ec77087540f3216d32622dd202bfef2afaf95f52d6f20",
   "music-tracks.js": "495fa1eb5ce93cf156175f24a8d0af982a3676fa883d1c9aff16ca17ee699b0e",
-  "soundscape.js": "a04b52b377b5acee46a8907f28c0e5ef2c5dc038e07b548a1a40f9b009aaf8aa",
+  "soundscape-252-148.js": "2f119a98a9b33a7b05bb986df0aeab040bdcb5936bfd5d3ba60b627b9de64d1f",
   "ui-feedback.js": "66e8c7618e1d7ec97a84a9968038cd32d501995c9dd9576805c17199fe648708",
   "weather.js": "f89b96f02b5a9665644722f523f762bb20898f2aff3cf04c14f11f320dd8dbd6",
   "event-ceremony.js": "e8b3720b874e6e0bed689acfa0a27c7065ef7a53e3713acbb8667d79e2a9a581",
@@ -416,6 +416,7 @@ self.SHU_VILLAGE_DIGESTS = {
   "assets/rival-anglers-v179.png": "c7caffb1f3c4e57ff4a1a0329d2ceab9b8ced99c88dcb50d0f4de86c68c70959",
   "assets/rival-dogs-v179.png": "2e8b9fa5cb7eddbf9c696896fb1014f7908bb423d22a4cefa14c58533b922f72",
   "assets/tournament-villagers-v175.png": "61e42765fbdd64fde1543c8c6dbb9950837f083e283e150ac372ceae4fe04aaa",
+  "soundscape.js": "a04b52b377b5acee46a8907f28c0e5ef2c5dc038e07b548a1a40f9b009aaf8aa",
   "assets/audio/music-v204/map-spring.mp3": "c7d7fc24e8502779a3af32f9d87d474465f0e78cac608a36df14d1339d002c13",
   "assets/audio/music-v204/map-summer.mp3": "ad3c94337b8a0e27eaff7a0c78208712fefa566abee737087f16d48ac9fb3156",
   "assets/audio/music-v204/map-autumn.mp3": "f930c3baf630ff735cb0fe260b677b19b27745282399a6a6804feddd1d2e1a49",
@@ -430,6 +431,9 @@ self.SHU_VILLAGE_DIGESTS = {
   "assets/audio/music-v204/boats.mp3": "efd652d542f2d2c4eef884c4751303e78b16b071a6e23b16bb1f3ac7eb109992",
   "assets/audio/music-v204/tournament-lake.mp3": "f00a425f96b4e7ff2665771c130430c17c5436d4d53d3189ed31591b3cd58e73",
   "assets/audio/music-v205/tournament-masters.mp3": "801ef0a7653be6142eec95f7e7043dd377f87f55c10db1f41c371f1845a52176",
+  "assets/audio/music-v252-148/rod-normal.mp3": "ea57524c38c92b22442ef8ca098dff4c912a98d6c9d30fcedf39806d6785d456",
+  "assets/audio/music-v252-148/rod-nushi.mp3": "1640095ff5f059040b46c0439c8bf3899c198d0fcac630cc34a1365f484c8fd8",
+  "assets/audio/music-v252-148/rod-kurouzu.mp3": "1615c82301d52b38c3747a65838838f8fa43f2996f2993cddfe77d7bc010d56c",
   "assets/audio/music-v204/contest-pet.mp3": "e18401b944112c43fc7974129b052198507e8a33d16bf58eca49f332c499eeda",
   "assets/audio/music-v204/contest-fish.mp3": "fc03de05f8d5f471ed93a4e6abbd0aa6034314c034d929fe7a84ba95f19ef0b9",
   "assets/audio/music-v170/harbor-birds.mp3": "3a428c07838e4688693186be08a73efc7b0edd19d1a754fd3e15896fc2c032ed",

@@ -27,6 +27,7 @@ test('touch, keyboard and paused inputs share a clock through the island finale 
     assert.equal(q('#rodWater').hidden,false);
     assert.match(q('#rodNote').textContent,/PERFECT/);
     assert.equal(run('battle.f.id'),'kurouzu');
+    assert.equal(run('currentSoundScene().music'),'rod-kurouzu');
     w.pressBattleAction();
     let inputs=0,vortex=0;
     for(let i=0;i<500&&run('battle.phase==="fight"');i++){
@@ -36,9 +37,11 @@ test('touch, keyboard and paused inputs share a clock through the island finale 
         if(!inputs){
           const tick=run('battle.rodDuel.tick');
           w.pauseBattle();w.advanceRod();arrow.click();
+          assert.equal(run('currentSoundScene().music'),null);
           assert.equal(run('battle.rodDuel.tick'),tick);
           assert.equal(run('battle.rodDuel.answer'),null);
           w.resumeBattle();
+          assert.equal(run('currentSoundScene().music'),'rod-kurouzu');
         }
         if(run('battle.rodDuel.finale')){
           assert.equal(q('#rodDistance').textContent,'残り 5m');
@@ -58,6 +61,7 @@ test('touch, keyboard and paused inputs share a clock through the island finale 
     }
     assert.equal(vortex,3);
     assert.equal(run('battle.phase'),'landing');
+    assert.equal(run('currentSoundScene().music'),null);
     assert.equal(q('#rodPanel').hidden,true);
     assert.equal(q('#rodWater').hidden,true);
     assert.equal(q('#fishScene').classList.contains('duel-rod'),false);

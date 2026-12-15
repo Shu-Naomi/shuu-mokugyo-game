@@ -7871,7 +7871,7 @@
     <script src="player-options.js?v=251-9"></script>
     <script src="fortune-capsules.js?v=187-1"></script>
     <script src="music-tracks.js?v=205-1"></script>
-    <script src="soundscape.js?v=186-1"></script>
+    <script src="soundscape-252-148.js?v=252-148"></script>
     <script src="ui-feedback.js?v=187-1"></script>
     <script src="weather.js?v=169-1"></script>
     <script src="event-ceremony.js?v=186-1"></script>
@@ -14856,6 +14856,8 @@
           season: ShuPixel.calendar(sceneGameMinutes()).season,
           tournament: s.tournament?.id, contest: petUi?.music,
           fishing: Boolean(battle), phase: battle?.phase,
+          fightMode: battle?.fightMode, fishId: battle?.f?.id,
+          legendary: battle?.rodDuel?.legend, paused: Boolean(battle?.pausedAt),
           zone: battle?.waterZone || "lake", locale: battle?.castLocale,
           store: $("#store").classList.contains("open"),
           location: $("#locationInterior").classList.contains("open") ? activeLocationId : null,
@@ -25264,9 +25266,11 @@
           legend:ShuRegional.legendary(id),hookMs:Date.now()-(battle.biteShownAt??battle.biteAt)
         });
         ShuRodDuel.course(battle);
+        syncSceneSound();
       }
       function closeRodDuel(){
         if(!battle?.rodDuel)return;
+        backgroundMusic.stop();
         const quiet=battle.rodDuel.phase==="final";
         rodSound.stop();
         ShuRodPanel.close($("#fishScene"));
@@ -25701,6 +25705,7 @@
         closeRodDuel();
         endWhiteSharkFight();
         battle.phase = "landing";
+        if(battle.fightMode==="rod")syncSceneSound();
         $("#fightHint").hidden = true;
         battle.reeling = false;
         stopFightReelSound();
@@ -26880,6 +26885,7 @@
       }
       function pauseBattle(){
         if(battle&&!battle.pausedAt)battle.pausedAt=Date.now();
+        if(battle?.rodDuel)backgroundMusic.stop();
         rodSound.stop();stopFishEscapeAudio();releaseHeldInputs();
       }
       function resumeBattle(){
@@ -26897,6 +26903,7 @@
           if(battle.underwaterCamera)ShuUnderwaterCamera.resume(battle.underwaterCamera,now);
           if(battle.fishEscape)battle.fishEscape.lastAt=now;
           battle.pausedAt=0;
+          if(battle.rodDuel)syncSceneSound();
         }
         releaseHeldInputs();
       }

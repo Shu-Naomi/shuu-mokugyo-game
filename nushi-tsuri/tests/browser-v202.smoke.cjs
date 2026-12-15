@@ -18,7 +18,7 @@ async function waitForPublication(){
           'assets/wetland-world-v227.png','assets/wetland-cast-v227.png','assets/pass-pond-v202.png','assets/pass-marsh-v202.png','assets/cave-lake-v202.png',
           'assets/stream-nushi-v202.png','assets/coast-nushi-v202.png','assets/cave-nushi-v202.png','assets/star-nushi-v202.png',
           ...new Set(Object.keys(require('./fixtures/current-fish-art.cjs').species).flatMap(id=>require('./fixtures/current-fish-art.cjs').assets(id))),
-          ...Object.values(require('../music-tracks.js')).map(track=>track.src)]){
+          currentScripts.file('soundscape'), ...Object.values(currentScripts.load('soundscape').tracks).map(track=>track.src)]){
           const asset=await fetch(publicUrl+file+'?release='+process.env.GITHUB_SHA,{cache:'no-store',signal:AbortSignal.timeout(20000)});
           assert.equal(asset.status,200,file);
           assert.equal(digest(Buffer.from(await asset.arrayBuffer())),digest(fs.readFileSync(path.join(root,file))),file+' deployed bytes');
