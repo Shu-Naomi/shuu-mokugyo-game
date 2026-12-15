@@ -3005,6 +3005,16 @@
       .modal.open {
         display: block;
       }
+      #offshoreRest {
+        position:fixed; inset:48px 0 0; margin:auto; z-index:120;
+        width:min(480px,94vw); height:fit-content; max-height:calc(100dvh - 60px);
+        padding:14px; font-size:15px; box-sizing:border-box;
+      }
+      #offshoreRest h2 { font-size:19px; }
+      #offshoreRest p { margin:5px 0; line-height:1.5; }
+      #offshoreRest .ferry-actions { display:grid; grid-template-columns:1fr 1fr auto; }
+      #offshoreRest .ferry-actions button { padding:8px; }
+      #offshoreRestNight { background:#344e83; border-color:#97b7fa; }
       #aquariumModal.open {
         display: flex;
         flex-direction: column;
@@ -6143,6 +6153,91 @@
         padding: 7px 18px;
         min-width: 118px;
       }
+      /* A broadside portrait leaves the whole fish visible above the measuring rail. */
+      #lordPrize:empty {display:none}
+      .nushi-ribbon,.landing-pair {display:none}
+      #catchCard.special-nushi {
+        --shore:url("assets/cast-lake-night-v77.jpg");
+        grid-template-columns:minmax(0,1.96fr) minmax(198px,1fr);
+        gap:1.8vw;padding:1.8vh 2.4vw;
+        background:linear-gradient(180deg,#03122cef,transparent 36%,#02122938 62%,#021326fc),
+          radial-gradient(ellipse at 31% 43%,#54d4ef7d,#05234b90 48%,#020520f2 90%),
+          var(--shore) center / cover #041b35;
+      }
+      #catchCard[data-lord="kurouzu"] {--shore:url("assets/cast-offshore-east-252-132.webp")}
+      #catchCard.special-nushi .catch-showcase {height:100%;min-height:0}
+      #catchCard.special-nushi .catch-showcase::after {bottom:21%;height:6%;width:78%;background:#01112599}
+      #catchCard.special-nushi .catch-rig {
+        inset:0;transform:none;width:100%;height:100%;animation:none;
+      }
+      #catchCard.special-nushi :is(.catch-line,.catch-hook) {display:none}
+      #catchCard.special-nushi .catch-fish-turn {
+        top:43%;left:0;width:100%;transform:none;animation:none;
+      }
+      #catchCard.special-nushi #catchFish {
+        transform:translate(-50%,-50%);transform-origin:center;
+        width:min(104%,112vh,820px);aspect-ratio:2;left:50%;
+        filter:brightness(1.14) saturate(1.18) drop-shadow(0 6px 1px #00112694) drop-shadow(0 0 11px #bbf7ffaf);
+      }
+      #catchCard[data-lord="kurouzu"] #catchFish {width:min(128%,145vh,1100px)}
+      #catchCard.special-nushi .nushi-ribbon {
+        display:flex;align-items:center;justify-content:center;gap:.55em;
+        position:absolute;inset:0 1% auto;z-index:3;
+        color:#ffe993;text-shadow:0 2px #914412,0 3px 1px #160d04,0 0 10px #fcab38ad;
+        font:900 clamp(17px,min(3.25vw,7vh),38px)/1.45 serif;letter-spacing:.1em;
+      }
+      .nushi-ribbon::before,.nushi-ribbon::after {
+        content:"";width:19%;height:7px;clip-path:polygon(0 50%,89% 35%,94% 0,100% 50%,94% 100%,89% 65%);
+        background:linear-gradient(90deg,#db993e,#fff9bb);
+      }
+      .nushi-ribbon::after {transform:scaleX(-1)}
+      #catchCard.special-nushi .catch-measure {
+        top:auto;bottom:1%;left:0;transform:none;width:78%;gap:3px;
+        flex-flow:row wrap;align-items:center;font-size:clamp(10px,min(1.65vw,3.6vh),17px);
+        --ruler:#ffe39a;
+      }
+      #catchCard.special-nushi .measurement {flex-basis:100%;padding:.05em .25em .44em}
+      #catchCard.special-nushi .measurement b {font-size:clamp(20px,min(4vw,8.8vh),46px)}
+      #catchCard.special-nushi .award {padding:.14em .35em}
+      #catchCard.special-nushi .landing-pair {
+        display:flex;justify-content:flex-end;align-items:flex-end;position:absolute;
+        right:-1%;bottom:0;z-index:3;height:min(29%,14vw);
+        filter:drop-shadow(1px 3px 1px #011224b3);
+      }
+      .landing-pair canvas {height:100%;width:auto;image-rendering:pixelated}
+      .landing-pair #landingDog {height:66%;margin-left:-10%}
+      #catchCard.special-nushi .catch-copy {
+        background:linear-gradient(155deg,#123452f7,#06152bf7 65%);border:3px double #f3cf78;
+        padding:clamp(5px,2vh,16px) 1vw;gap:clamp(2px,1.3vh,9px);
+        box-shadow:inset 0 0 0 3px #061831,0 5px 14px #0009;
+        max-height:100%;overflow:auto;align-self:center;min-height:0;
+      }
+      #catchCard.special-nushi {grid-template-rows:minmax(0,1fr)}
+      #catchCard.special-nushi #catchBadge {font-size:clamp(12px,1.85vw,18px);color:#95edff}
+      #catchCard.special-nushi #catchTitle {font-size:clamp(19px,min(4.4vw,9vh),44px);line-height:1.1}
+      #catchCard.special-nushi #catchDetail {line-height:1.5;font-size:clamp(11px,min(1.7vw,3.8vh),17px)}
+      #catchCard.special-nushi button {min-height:40px;margin:0;padding:5px 14px}
+      .lord-prize {
+        display:flex;align-items:center;gap:.65em;text-align:left;padding:.32em .55em;
+        color:#ffdf89;background:linear-gradient(105deg,#57321c,#291e21);
+        border:1px solid #dea554;border-radius:5px;font-size:clamp(11px,min(1.65vw,3.65vh),16px);
+      }
+      .lord-prize svg {width:2.2em;height:2.6em;flex-shrink:0}
+      .lord-prize b {display:block;color:#fff4c6;font-size:1.12em}
+      #catchCard.special-nushi .catch-special-fx::before,
+      #catchCard.special-nushi .catch-special-fx::after {top:44%;left:33%;border-width:1px;opacity:.5}
+      #catchCard.special-nushi[data-fanfare] .catch-fish-turn {animation:land-lord .58s cubic-bezier(.2,.72,.34,1) both}
+      #catchCard.special-nushi[data-fanfare] .nushi-ribbon {animation:stamp-lord .4s ease-out .22s both}
+      @keyframes land-lord {from {opacity:0;transform:translateY(6vh) scale(.79)} 70% {transform:translateY(-.8vh) scale(1.02)} to {opacity:1;transform:none}}
+      @keyframes stamp-lord {from {opacity:0;transform:scale(1.38)} 72% {transform:scale(.96)} to {opacity:1;transform:none}}
+      #catchCard.special-nushi:not([data-fanfare]),#catchCard.special-nushi:not([data-fanfare]) .catch-special-fx {animation:none}
+      #catchCard.special-nushi:not([data-fanfare]) .catch-special-fx {display:none}
+      @media (max-height:345px) {
+        #catchCard.special-nushi .catch-copy {gap:3px;padding:4px 6px}
+        #catchCard.special-nushi #catchDetail {line-height:1.25}
+        #catchCard.special-nushi .lord-prize {padding:2px 6px}
+        #catchCard.special-nushi .award {font-size:10px}
+      }
       .landscape-warning {
         display: none;
       }
@@ -6728,6 +6823,26 @@
         font-size:clamp(13px,2.5vh,20px);background:linear-gradient(#154454,#071629);border:2px solid #8de4df;
         color:#e9fffd;text-shadow:0 2px #02111d;box-shadow:0 3px #04101d}
       #world:has(.modal.open) #abyssCast, #abyssCast[hidden] {display:none}
+      #fishScene #abyssCast {width:auto;height:auto;padding:6px 10px}
+      #abyssCast small, #tackle #tackleAbyssCast small {display:block;font-size:12px;line-height:1.35}
+      #tackle #tackleAbyssCast[hidden] {display:none}
+      #tackle #tackleAbyssCast:not([hidden]) {
+        display:flex;flex-direction:column;justify-content:center;min-height:44px;padding:3px 5px;
+        color:#effffa;background:linear-gradient(#154454,#071629);border:1px solid #8de4df;
+        box-shadow:inset 0 -3px #258682;font-weight:bold;
+      }
+      #tackle #tackleAbyssCast:disabled {opacity:1;background:#43535c;color:#fff2cf;box-shadow:none;border-color:#46555c}
+      #tackle .cast-tackle-footer:has(#tackleAbyssCast:not([hidden])) :is(#beginCast,#tackleAbyssCast) {flex:1 1 0;width:auto}
+      #tackle .cast-tackle-footer:has(#tackleAbyssCast:not([hidden])) #tackleAbyssCast {flex-grow:1.6}
+      @media(max-width:760px) and (orientation:landscape) {
+        .game:has(#map.offshore):has(#fishScene.active) .hud :is(#boatHud,#gameRelease) {display:none}
+        .game:has(#map.offshore):has(#fishScene.active) .hud > span {padding-inline:3px}
+      }
+      @media(max-width:600px) {
+        #tackle .cast-tackle-footer:has(#tackleAbyssCast:not([hidden])) :is(button,summary) {padding:2px 4px;font-size:13px}
+      }
+      #pull:has(.bait-wait) {background:#ebdfc1;color:#51462f}
+      #pull:has(.bait-now) {background:#ffdc62;color:#3e2107;box-shadow:0 0 0 3px #fff4b0,0 0 15px #ffcc59}
       #fishScene.abyss-fight .white-shark-depth {
         background:radial-gradient(ellipse at 55% 16%,#f53d2ea6,#93061fcb 49%,#33051dea 77%,#0b010bee),
           linear-gradient(108deg,transparent 35%,#ff8d6b55 48%,transparent 54%);
@@ -6837,7 +6952,7 @@
     <section id="game" class="screen game">
       <header class="hud">
         <div id="lessonHeader"><b>サムの釣り教室</b><small>練習専用・セーブなし</small><button type="button" id="lessonExit">タイトルへ</button></div>
-        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-146</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
+        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-147</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
         ><span id="weather" class="hud-weather" role="status" aria-label="今日の天気：晴れ">晴れ</span><span><span class="ui-inline-art" data-ui-art="ui:coin" aria-hidden="true"></span> <b id="money">300</b>円</span
         ><span><i id="hudBaitArt" aria-hidden="true"></i><b id="bait">5</b></span
         ><span id="boatHud" hidden></span><span class="grow"><span class="ui-inline-art" data-ui-art="extra:fishingRod" aria-hidden="true"></span> <b id="rod">竹の竿</b></span
@@ -7197,7 +7312,7 @@
             <button id="pull">A<br /><small>投げる</small></button
             ><button id="wait">B<br /><small>やめる</small></button>
           </div>
-          <button type="button" id="abyssCast" hidden>黒渦を狙う</button>
+          <button type="button" id="abyssCast" hidden>黒渦を狙う<small>海王の竿・活き小魚・ハリ大</small></button>
           <button id="cancelCastPreparation" type="button" hidden>フィールドへ戻る</button>
         </div>
         <div class="catch-card" id="catchCard" aria-live="polite">
@@ -7212,6 +7327,11 @@
             <i style="--spark-x:92%;--spark-y:82%;--spark-delay:.28s"></i>
           </div>
           <div class="catch-showcase" aria-hidden="true">
+            <div class="nushi-ribbon">ぬし討伐成功</div>
+            <div class="landing-pair">
+              <canvas id="landingAngler" width="92" height="116"></canvas>
+              <canvas id="landingDog" width="320" height="320"></canvas>
+            </div>
             <div class="catch-rig">
               <i class="catch-line"></i>
               <div class="catch-fish-turn">
@@ -7229,6 +7349,7 @@
             <span id="catchBadge"><span class="ui-inline-art" data-ui-art="extra:fishingRod" aria-hidden="true"></span> GET!</span>
             <strong id="catchTitle"></strong>
             <small id="catchDetail"></small>
+            <div id="lordPrize"></div>
             <button class="catch-close" id="catchClose">A　つづける</button>
             <button id="catchStoryButton" hidden>湖の手帳に記す</button>
           </div>
@@ -7567,7 +7688,11 @@
               <section id="castTackle-fight" data-cast-tackle-page="fight" hidden><h3>水中ファイト方式</h3><div id="castFightOptions"></div></section>
             </div>
           </div>
-          <footer class="cast-tackle-footer"><button id="cancelTacklePreparation" type="button" hidden>フィールドへ戻る</button><button id="beginCast">この仕掛けで釣る</button></footer>
+          <footer class="cast-tackle-footer">
+            <button id="cancelTacklePreparation" type="button" hidden>フィールドへ戻る</button>
+            <button id="beginCast">この仕掛けで釣る</button>
+            <button id="tackleAbyssCast" type="button" hidden>黒渦を狙う<small aria-live="polite"></small></button>
+          </footer>
         </div>
         <div class="modal dog-care-modal" id="dogCare" aria-label="ワンコのお世話">
           <div class="dog-care-shell">
@@ -7749,6 +7874,16 @@
           <div><p id="offshoreFerryLine"></p><small id="offshoreFerryNote"></small><small id="offshoreFerryStatus" role="status"></small>
             <div class="ferry-actions"><button id="offshoreFerryGo" type="button">往復800円で潮風島へ</button><button id="offshoreFerryCancel" class="ferry-cancel" type="button">やめる</button></div>
           </div></div>
+      </div>
+    </section>
+    <section id="offshoreRest" class="modal" role="dialog" aria-modal="true" aria-labelledby="offshoreRestTitle" aria-describedby="offshoreRestNow offshoreRestNote">
+      <h2 id="offshoreRestTitle">潮風島の休憩所</h2>
+      <p id="offshoreRestNow"></p>
+      <p id="offshoreRestNote"></p>
+      <div class="ferry-actions">
+        <button id="offshoreRestShort" type="button">30分休む</button>
+        <button id="offshoreRestNight" type="button">夜まで待つ</button>
+        <button id="offshoreRestCancel" type="button" class="ferry-cancel" data-close>戻る</button>
       </div>
     </section>
     <script src="outdoor-light-252-142.js?v=252-142"></script>
@@ -15271,8 +15406,8 @@
         if(!ShuOffshore.atPier(s) || battle || s.boatActive) return false;
         const returning=s.mapRegion===ShuOffshore.id;
         $("#offshoreFerryTitle").textContent=returning?"潮風島から星見港へ":"漁師の渡し船 · 潮風島";
-        $("#offshoreFerryLine").textContent=returning?"船長タツ「帰る準備はできたかい？ 港まで送るよ。帰りの運賃はもう受け取ってるからね」":"船長タツ「沖の潮風島へ渡るかい？ うちの漁船で送るよ。往復800円、帰りもこの船に任せな」";
-        $("#offshoreFerryNote").textContent=returning?"帰りは追加料金なし。所持金がなくても、体力が少なくても戻れるよ。片道1時間。":"往復800円 · 片道1時間。帰りは追加料金なし。ワンコも一緒に乗れるよ。";
+        $("#offshoreFerryLine").textContent=returning?"船長タツ「帰る準備はできたかい？ 港まで送るよ。帰りの運賃はもう受け取ってるからね」":"船長タツ「潮風島へ渡るかい？ 夜の東の潮目で、でっかい背びれを見たぞ。狙うなら海王の竿を持っていきな」";
+        $("#offshoreFerryNote").textContent=returning?"帰りは追加料金なし。所持金がなくても、体力が少なくても戻れるよ。片道1時間。":"往復800円 · 片道1時間。帰りは追加料金なし。ワンコも一緒。";
         const go=$("#offshoreFerryGo");go.textContent=returning?"港へ戻る · 支払い済み":"往復800円で潮風島へ";
         go.disabled=!returning&&(s.tournament || s.money<ShuOffshore.fare);
         $("#offshoreFerryStatus").textContent=!returning&&s.tournament?"大会が終わったら渡ろう。":!returning&&s.money<ShuOffshore.fare?`所持金 ${s.money}円。往復800円が必要だよ。`:returning?"釣った魚も、そのまま港へ持ち帰れる。":"西の磯はイシガキダイ、入り江はアカハタ、東の潮目はシマアジを狙えるよ。";
@@ -15294,12 +15429,41 @@
         if(firstVisit)showRescueToast("行き先に「潮風島の船着き場」が加わった。");
         save();return true;
       }
+      function openOffshoreRest() {
+        if (s.tournament) { showRescueToast("大会が終わってから休もう。"); return true; }
+        const night = gameClockAt(s.gameMinutes).period === "night";
+        const heal = Math.min(30, s.maxHp - s.hp);
+        $("#offshoreRestNow").textContent = `${ShuTimedRest.label(s.gameMinutes)}　体力 ${s.hp} / ${s.maxHp}　` +
+          (heal ? `30分休むと体力が${heal}回復。` : "体力は満タン。");
+        $("#offshoreRestNote").textContent = night
+          ? "もう夜だ。東の潮目は島の右の岬にあるよ。"
+          : "夜まで待つと今日の19:00になるよ。体力は変わらない。";
+        $("#offshoreRestShort").disabled = !heal;
+        $("#offshoreRestNight").disabled = night;
+        releaseHeldInputs();
+        open("offshoreRest");
+        $("#offshoreRestCancel").focus({preventScroll:true});
+        return true;
+      }
+      function takeOffshoreRest(untilNight) {
+        if (!$("#offshoreRest").classList.contains("open") || battle || s.tournament ||
+            s.mapRegion !== ShuOffshore.id || !ShuOffshore.near(s,ShuOffshore.rest,5)) return;
+        const clock = gameClockAt(s.gameMinutes);
+        const heal = untilNight ? 0 : Math.min(30,s.maxHp-s.hp);
+        if (untilNight ? clock.period === "night" : !heal) return;
+        close();
+        advanceGameTime(s, untilNight ? 19 * 60 - clock.minuteOfDay : 30);
+        s.hp += heal;
+        const message = untilNight ? "島の休憩所で夜まで待った。東の潮目は島の右の岬だ。"
+          : `島の休憩所で30分休み、体力を${heal}回復した。`;
+        log(message);
+        render();
+        save();
+        showRescueToast(message);
+      }
       function offshoreAction() {
         if(ShuOffshore.atPier(s))return openOffshoreFerry();
-        if(ShuOffshore.near(s,ShuOffshore.rest,5)){
-          const healed=Math.min(30,s.maxHp-s.hp);if(!healed){showRescueToast("潮風島の休憩所。体力は満タンだ。");return true;}
-          advanceGameTime(s,30);s.hp+=healed;log(`島の休憩所で30分休み、体力を${healed}回復した。`);render();save();return true;
-        }
+        if(ShuOffshore.near(s,ShuOffshore.rest,5))return openOffshoreRest();
         if(ShuOffshore.near(s,ShuOffshore.lighthouse,4)){showRescueToast("灯台のふもとから、島を巡る潮の流れが見える。");return true;}
         const spot=nearbyFishingSpot();if(spot){cast(spot);return true;}
         showRescueToast("潮風島。道をたどって磯や入り江へ。帰りは南の船着き場で船長に話そう。");return true;
@@ -18717,6 +18881,15 @@
         $("#castMarker").style.left = `${distance}%`;
         if (battle.phase === "cast") {
           const aim = `${castDepthName(depth)}・約${castMetersForDistance(distance, battle.practice)}m`;
+          if (battle.blackCurrent) {
+            if (depth === "deep") battle.missedDeep = false;
+            const action = $("#pull small"), label = depth === "deep" ? "ここへ投げる" : "深場を待つ";
+            if (action && action.textContent !== label) action.textContent = label;
+            const cue = depth === "deep" ? "今だ！ Aで投げる！"
+              : battle.missedDeep ? "餌は消費していないよ。深場まで待とう。" : "深場まで待とう。";
+            $("#battleMsg").textContent = `${aim}。${cue}`;
+            return;
+          }
           $("#battleMsg").textContent = battle.practice
             ? `サム「動く投点を見てAだ。今は${aim}だぞ」`
             : `${aim}。動く投点をAで決める。`;
@@ -19360,7 +19533,9 @@
         const rival = nearbyRival();
         $("#hint").textContent = offshore
           ? ShuOffshore.atPier(s)?"漁船の船着き場。Aで船長に話して港へ戻る。帰りは追加料金なし。"
-            : ShuOffshore.near(s,ShuOffshore.rest,5)?"島の休憩所。Aで30分休み、体力を30回復。"
+            : ShuOffshore.near(s,ShuOffshore.rest,5)?(gameClockAt(s.gameMinutes).period==="night"
+              ? "島の休憩所。Aで休憩を確認。東の潮目は右の岬だよ。"
+              : "島の休憩所。Aで休む／夜まで待つ。")
             : spot?`${ShuOffshore.names[spot.offshoreType]}。海へ向いてAで釣る。`
             : "潮風島。磯・入り江・潮目を巡ろう。帰りの漁船は南の船着き場へ。"
           : s.mapRegion==="village"&&ShuOffshore.atPier(s)?"船長タツの離島便。Aで相談。潮風島まで往復800円、帰りの運賃も込み。"
@@ -20636,17 +20811,41 @@
         return battle?.phase==="prep" && battle.offshoreType==="east" && !battle.practice &&
           !battle.tutorial && !s.tournament && gameClockAt(sceneGameMinutes()).period==="night";
       }
+      function blackCurrentGear() {
+        return [
+          {category:"rod", name:"海王の竿", owned:s.ownedRods.includes("tideMaster"), equipped:s.selectedRod==="tideMaster"},
+          {category:"bait", name:"活き小魚", owned:s.baits.liveMinnow>0, equipped:s.selectedBait==="liveMinnow"},
+          {category:"hook", name:"ハリ大", owned:s.ownedHooks.includes("large"), equipped:s.selectedHook==="large"},
+        ];
+      }
+      function renderBlackCurrentTackle() {
+        const available=atBlackCurrent(), button=$("#tackleAbyssCast");
+        button.hidden=!available;
+        $("#beginCast").textContent=available?"通常の釣り":"この仕掛けで釣る";
+        if(!available)return;
+        const gear=blackCurrentGear();
+        const missing=gear.filter(item=>!item.owned), needed=gear.filter(item=>!item.equipped);
+        button.disabled=!!(missing.length || needed.length || fishingPreparationProblem());
+        button.querySelector("small").textContent=missing.length
+          ? `サムの店で${missing.map(item=>item.name).join("・")}を購入`
+          : needed.length ? `${needed.map(item=>item.name).join("・")}を装備`
+          : button.disabled ? "仕掛けを確認しよう" : "深場へ投げよう";
+      }
       function challengeBlackCurrent(){
         if(!atBlackCurrent())return;
-        if(s.selectedRod!=="tideMaster" || s.selectedBait!=="liveMinnow" || s.selectedHook!=="large"){
-          $("#battleMsg").textContent="黒渦の仕掛け　海王の竿・活き小魚・ハリ大。Bで変更しよう。";
+        const needed=blackCurrentGear().find(item=>!item.owned || !item.equipped);
+        if(needed){
+          $("#battleMsg").textContent="黒渦を狙うには海王の竿・活き小魚・ハリ大を装備しよう。";
+          castTackleCategory=needed.category;
+          renderTackle();
+          open("tackle");
           return;
         }
         beginFishing();
         if(battle?.phase==="cast"){
           battle.blackCurrent=true;
           $("#phaseLabel").textContent=" 黒渦・深場へ";
-          $("#battleMsg").textContent="渦の底に巨大な影がいる。深場に狙いを定めよう。";
+          updateSurfaceCastAim();
         }
       }
       function renderFishingPreparation() {
@@ -22016,6 +22215,7 @@
       }
       function renderTackle() {
         releaseBagLayout();
+        renderBlackCurrentTackle();
         const focused = $("#tackle").contains(document.activeElement) ? document.activeElement : null;
         const focusAttribute = ["data-pick-bait","data-pick-hook","data-pick-rod","data-pick-lure","data-fishing-method","data-fight-mode","data-rod-duplicate"].find(key => focused?.hasAttribute(key));
         const focusValue = focusAttribute ? focused.getAttribute(focusAttribute) : null;
@@ -22372,7 +22572,8 @@
           return false;
         }
         if(battle.blackCurrent && targetDepth!=="deep"){
-          $("#battleMsg").textContent="黒渦は深場にいる。もう少し遠くを狙おう。";
+          battle.missedDeep=true;
+          updateSurfaceCastAim(distance);
           return false;
         }
         if (!commitCastResources()) return false;
@@ -22438,7 +22639,7 @@
         $("#battleMsg").textContent = battle.practice
           ? "サム「小さな揺れは待て。『合わせる！』でAだ」"
           : "着水した。小さな揺れは待とう。「合わせる！」でA。";
-        $("#pull").innerHTML = "A 合わせる<br><small>まだ早い</small>";
+        $("#pull").innerHTML = '待とう<br><small class="bait-wait">まだ早い</small>';
         $("#wait").innerHTML = battle.practice
           ? "B<br><small>練習終了</small>"
           : "B<br><small>仕掛け回収</small>";
@@ -22922,7 +23123,12 @@
             : "糸を送ってエラ洗いをいなす！";
         }
         battle.ten = Math.min(110, battle.ten);
-        if (event.tick >= 14) finishGillWash();
+        if (event.tick >= 14) {
+          finishGillWash();
+          const cue = gaugeFightCue();
+          if (cue) $("#battleMsg").textContent = cue.action === "reel"
+            ? battle.recoveryMessage : gaugeFightMessage(cue,"");
+        }
       }
       function chooseFishMood(force = false) {
         if (!battle?.f) return;
@@ -22962,6 +23168,10 @@
           const broad=moods.find(m=>m.id==="broadside");
           selected={...selected,id:broad.id,name:broad.name,icon:broad.icon,motion:broad.motion,hold:broad.hold,loose:broad.loose};
         }
+        applyFightMood(selected,nushiStage);
+      }
+      function applyFightMood(selected,nushiStage) {
+        const previous = battle.mood?.id;
         battle.mood = selected;
         battle.calm = Boolean(selected.calm);
         battle.moodTick = 0;
@@ -23910,6 +24120,9 @@
           "special-nushi",
         );
         delete card.dataset.specialCatch;
+        delete card.dataset.lord;
+        delete card.dataset.fanfare;
+        $("#lordPrize").replaceChildren();
         queueTournamentPresentation();
         scheduleIdleStatus(450);
         scheduleFieldMenu();
@@ -24003,17 +24216,68 @@
         hangingFish.dataset.catchPose = mode;
         hangingFish.dataset.catchFrame = String(frame);
       }
+      // A first catch is the entitlement. Old saves get the same unique trophy
+      // without a migration, a second inventory counter or any extra payout.
+      const lordHonours = {
+        kurouzu: ["黒潮を制した者","黒渦の潮紋章"],
+        shiokakure: ["潮影の探求者","潮隠れの珊瑚章"],
+        streamNushi: ["清流の名手","渓流の水晶章"],
+        coastNushi: ["荒波の名手","沿岸の白波章"],
+        caveNushi: ["地底の探索者","地底湖の琥珀章"],
+        starNushi: ["星降る釣り人","星降る湖の星章"],
+        hoshikagami: ["星を映す者","星鏡の銀鱗章"],
+        nushi: ["湖の伝説","湖の金鱗章"],
+      };
+      function lordPrize(id, unlocked = false) {
+        if (!ShuRegional.legendary(id) || !s.caught?.[id]) return "";
+        const [title,medal] = lordHonours[id];
+        return `<div class="lord-prize">
+          <svg viewBox="0 0 32 38" aria-hidden="true" shape-rendering="crispEdges">
+            <path fill="#be422e" d="M6 0h8l4 11h-8zM18 0h8l-4 11h-8z"/>
+            <path fill="#ffe498" d="M9 0h2l4 10h-2zM21 0h2l-4 10h-2z"/>
+            <path fill="#bc7020" d="M10 8h12v3h5v5h3v12h-3v5h-5v3H10v-3H5v-5H2V16h3v-5h5z"/>
+            <path fill="#ffde72" d="M10 8h12v3h5v5h3v9h-3v5h-5v3H10v-3H5v-5H2v-9h3v-5h5z"/>
+            <path fill="#103e60" d="M11 12h10v2h3v4h2v6h-2v3h-4v2h-8v-2H8v-3H6v-6h2v-4h3z"/>
+            <path fill="#fff2af" d="M16 13l2 6 6 2-6 2-2 5-2-5-6-2 6-2zM7 12h4v3H7z"/>
+          </svg>
+          <div>${unlocked ? "初獲得" : "記念章"}　${medal}<b>称号「${title}」</b></div>
+        </div>`;
+      }
+      function drawLandingDog(id, ms) {
+        const ctx = $("#landingDog").getContext("2d");
+        if (!ctx || !s.dogFollowing) return;
+        ctx.clearRect(0,0,320,320);
+        if (s.dog !== "shuu") return drawDogCareSprite(ctx,s.dog,0,8,"left",320);
+        const stunned = id === "kurouzu" ? Math.min(1,ms/240,Math.max(0,(1480-ms)/550)) : 0;
+        ShuCompanion.draw(ctx,{
+          down:.83*stunned,ear:.85*stunned,look:1,tilt:-.18*stunned,
+          blink:stunned>.94 && ms<410,smile:stunned<.2,
+          wag:(1-stunned)*Math.sin(ms/86),breath:Math.sin(ms/320)
+        });
+      }
+      function presentLord(card, f, first) {
+        card.dataset.lord = f.id;
+        const animate = shuFxLevel()>1 && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+        card.toggleAttribute("data-fanfare", animate);
+        $("#lordPrize").innerHTML = first ? lordPrize(f.id,true) : "";
+        drawPlayerSprite($("#landingAngler"),"down",false);
+        $("#landingDog").hidden = !s.dogFollowing;
+        drawLandingDog(f.id,animate ? 0 : 1600);
+      }
       function startCatchFishLife(f) {
         clearInterval(catchAnimationTimer);
         catchAnimationStep = 0;
         renderCatchFishLife(f, catchAnimationStep);
-        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const legend = ShuRegional.legendary(f.id);
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches ||
+            (legend && !$("#catchCard").hasAttribute("data-fanfare"))) return;
         if (f.id !== "shiokakure" && landingPose(f.id, 0)) {
           const start = performance.now();
           catchAnimationTimer = setInterval(() => {
             const elapsedMs = performance.now() - start;
             catchAnimationStep = Math.floor(elapsedMs / 130);
             renderCatchFishLife(f, catchAnimationStep, elapsedMs);
+            if (legend && s.dog === "shuu") drawLandingDog(f.id,elapsedMs);
           }, 40);
           return;
         }
@@ -24021,6 +24285,7 @@
         catchAnimationTimer = setInterval(() => {
           catchAnimationStep++;
           renderCatchFishLife(f, catchAnimationStep);
+          if (legend && s.dog === "shuu") drawLandingDog(f.id,catchAnimationStep*130);
         }, 130);
       }
       function showCatchCard(
@@ -24058,6 +24323,7 @@
           specimenScale.toFixed(3),
         );
         hangingFish.dataset.specimenScale = specimenScale.toFixed(3);
+        if (specialCatch === "nushi") presentLord(card,f,first);
         startCatchFishLife(f);
         card.classList.remove(
           "show",
@@ -24077,6 +24343,8 @@
           : specialCatch === "giant"
             ? [70, 35, 70, 35, 160]
             : [70, 40, 120]);
+        // Give the player time to read and photograph a first legendary catch.
+        if (first && specialCatch === "nushi") return;
         catchTimer = setTimeout(
           continueAfterCatch,
           specialCatch === "nushi" ? 7000 : specialCatch === "giant" ? 6200 : 5200,
@@ -24732,7 +25000,7 @@
           ? " ② ウキを見る"
           : " アタリ待ち";
         $("#battleMsg").textContent = message;
-        $("#pull").innerHTML = "A 合わせる<br><small>まだ早い</small>";
+        $("#pull").innerHTML = '待とう<br><small class="bait-wait">まだ早い</small>';
         $("#wait").innerHTML = "B<br><small>練習終了</small>";
       }
       function syncBitePhase(now = Date.now()) {
@@ -24760,7 +25028,7 @@
             : battle.method==="lure"?"食いついた！Aを離して押し直し、一度引いて合わせる！"
             : battle.f?.id==="tenagaebi"?"ウキが横へ走った！今だ、Aで合わせる！"
             : battle.f?.id==="zarigani"?"ウキが沈んだ！しっかり掴んだ今、Aで合わせる！":"消し込んだ！！今だ、Aで合わせる！";
-          $("#pull").innerHTML = battle.method==="lure"?"A<br><small>アワセ！</small>":"A<br><small>合わせる！</small>";
+          $("#pull").innerHTML = battle.method==="lure"?"A<br><small>アワセ！</small>":'A 今だ！<br><small class="bait-now">合わせる！</small>';
         } else if (battle.phase === "wait" && !battle.nibbleShown && now >= battle.nibbleAt) {
           battle.nibbleShown = true;
           $("#castSurface").classList.add("nibbling");
@@ -24845,14 +25113,16 @@
             !battle.reeling && battle.retrievalDelta < -(battle.fightMode==='nushi'?.0001:.001)
               ? "魚に糸を奪われる！ "
               : "";
-          if (battle.gillRecovery > 0) {
-            battle.gillRecovery--;
-            $("#battleMsg").textContent = battle.recoveryMessage;
-          } else {
-            setIconText($("#battleMsg"), battle.ten >= 85 ? UiExtraArt.get("warning") : "",
-              warning + (battle.fightMode==="nushi"?(mood.calm?"糸がたわんだ。今が引く時！ ":"魚が走る！Aを離していなそう。 "):fishTakingLine) + (battle.reeling ? mood.hold : mood.loose));
+          const cue = gaugeFightCue();
+          const recovery = battle.gillRecovery > 0 ? battle.recoveryMessage : "";
+          if (battle.gillRecovery > 0) battle.gillRecovery--;
+          if (cue) {
+            // A new run or a taut line takes priority over the previous opening.
+            const message = cue.action === "reel" && recovery
+              ? recovery : warning + gaugeFightMessage(cue,fishTakingLine);
+            setIconText($("#battleMsg"), battle.ten >= 85 ? UiExtraArt.get("warning") : "", message);
           }
-          drawBattle();
+          drawBattle(cue);
           const arrival = Math.hypot(
             battle.x - battle.surfaceX,
             battle.y - battle.surfaceY,
@@ -25072,12 +25342,13 @@
         if (battle.phase !== "fight") {log("竿を上げて仕掛けを回収した。");return retrieveRod();}
         setBattleReeling(false);
         // B deliberately pays out line; simply releasing A only pauses reeling.
-        if (Date.now() - (battle.lineFeedAt || 0) < 650) {
-          $("#battleMsg").textContent = "続けて糸を出すには少し待とう。Aを離して魚の動きを見よう。";
+        if (!lineFeedReady()) {
+          $("#battleMsg").textContent = "続けて糸を出すには少し待とう。";
           return;
         }
-        if (battle.ten < 18) {
-          battle.recoveryMessage = "張力は低い。今は糸を出さなくて大丈夫。魚が落ち着いたらAで巻こう。";
+        const counter = blackCurrentRush();
+        if (battle.ten < 18 && !counter) {
+          battle.recoveryMessage = "張力は低い。今は糸を出さなくて大丈夫。";
           battle.gillRecovery = Math.max(battle.gillRecovery || 0, 10);
           $("#battleMsg").textContent = battle.recoveryMessage;
           return;
@@ -25087,29 +25358,66 @@
         const before=battle.retrieval||0;
         battle.retrieval = Math.max(battle.fightMode==="nushi"?-Infinity:0,before-.018);
         battle.retrievalDelta = battle.retrieval-before;
-        battle.recoveryMessage = "糸を出した！張力が下がり、魚との距離が少し開いた。Aを離して待ち、落ち着いたら巻こう。";
+        if (counter) {
+          // Pay the usual line cost. Timing B to a rush earns a longer opening,
+          // even if the player already released A and tension is low.
+          const rest = fightProfiles.kurouzu.moods.find(m => m.calm);
+          applyFightMood({...rest,min:1440,max:1440},battle.nushiStage || 1);
+          battle.recoveryMessage = "猛進をいなした！黒渦に隙ができた。";
+        } else {
+          battle.recoveryMessage = "糸を出した！張力が下がり、魚との距離が少し開いた。";
+        }
         battle.gillRecovery = Math.max(battle.gillRecovery || 0, 10);
         $("#battleMsg").textContent = battle.recoveryMessage;
         if(battle.fightMode==="nushi")advanceUnderwaterTravel();
         drawBattle();
       }
-      function updateFightHint() {
+      function lineFeedReady() {
+        return Date.now() - (battle.lineFeedAt || 0) >= 650;
+      }
+      function blackCurrentRush() {
+        return battle.fightMode === "gauge" && battle.f?.id === "kurouzu" &&
+          battle.mood?.id === "rush" && !battle.gillWash;
+      }
+      function gaugeFightCue() {
+        if (battle?.phase !== "fight" || battle.fightMode === "nushi") return null;
+        const rush = blackCurrentRush();
+        const danger = battle.ten >= 65 || !!battle.gillWash || !!battle.mood?.danger;
+        const canFeed = !battle.gillWash && !battle.awaitFightRelease &&
+          (rush || battle.ten >= 85) && lineFeedReady();
+        const pause = danger || battle.awaitFightRelease || (!battle.calm && battle.ten >= 45);
+        return {danger,rush,action:canFeed ? "feed" : pause ? "pause" : "reel"};
+      }
+      function gaugeFightMessage(cue,fishTakingLine) {
+        const mood = battle.mood;
+        if (cue.action === "feed")
+          return cue.rush ? "黒渦が猛進！Aを離し、Bでいなすと隙ができる！" : "Aを離してBで糸を送ろう！";
+        if (cue.action === "pause") {
+          if (cue.rush) return "Aを離して黒渦の猛進をいなそう。";
+          if (mood.danger && battle.ten < 65)
+            return fishTakingLine + (battle.reeling ? mood.hold : mood.loose);
+          return "Aを離して張力が下がるのを待とう。";
+        }
+        if (mood.calm) return battle.reeling ? mood.hold : mood.loose;
+        // Neutral moods can be reeled in short bursts. Their idle descriptions
+        // often say to wait for slack, which belongs to the classic rules.
+        if (mood.id === "feint" || mood.id === "cling") return mood.hold;
+        if (mood.id === "deep") return "潜る力が強い！糸を張りすぎないよう短く巻こう。";
+        return fishTakingLine + mood.name + "。張力を見ながら短く巻こう。";
+      }
+      function updateFightHint(cue = gaugeFightCue()) {
         const hint = $("#fightHint");
         const level = titleAdventure ? 2 : effectLevel("fightHint");
         // Classic has its own timing window and on-screen cue.
-        const active = battle?.phase === "fight" && battle.fightMode !== "nushi";
-        const danger = active && (battle.ten >= 65 || Boolean(battle.gillWash));
-        hint.hidden = !active || !level || (level === 1 && !danger);
+        hint.hidden = !cue || !level || (level === 1 && !cue.danger);
         if (hint.hidden) return;
-        const canFeed = !battle.gillWash && battle.ten >= 85 && Date.now() - (battle.lineFeedAt || 0) >= 650;
-        const pause = danger || battle.awaitFightRelease || (!battle.calm && battle.ten >= 45);
-        const action = canFeed ? "feed" : pause ? "pause" : "reel";
-        const text = canFeed ? "B 糸を送る" : pause ? "Aを離す" : battle.calm ? "A 巻く！" : "A 少し巻く";
+        const {action} = cue;
+        const text = action === "feed" ? "B 糸を送る" : action === "pause" ? "Aを離す" : battle.calm ? "A 巻く！" : "A 少し巻く";
         if (hint.dataset.action !== action) hint.dataset.action = action;
         if (hint.textContent !== text) hint.textContent = text;
       }
-      function drawBattle() {
-        updateFightHint();
+      function drawBattle(cue = gaugeFightCue()) {
+        updateFightHint(cue);
         if (!battle || battle.phase !== "fight") return;
         syncNushiFightCue();
         const slack=battle.fightMode==="nushi"?battle.lineSlack:battle.calm;
@@ -25499,6 +25807,8 @@
       };
       $("#offshoreFerryGo").onclick=takeOffshoreFerry;
       $("#offshoreFerryCancel").onclick=close;
+      $("#offshoreRestShort").onclick=()=>takeOffshoreRest(false);
+      $("#offshoreRestNight").onclick=()=>takeOffshoreRest(true);
       function endBattle() {
         const lessonResult = titleAdventure && battle?.catchRecorded;
         $("#fightHint").hidden = true;
@@ -25892,6 +26202,7 @@
             <p>${data.tip}</p>
           </section>
           <div class="dex-chapter-heading"><h3 id="fishdex-catches">釣果</h3><span>${f.name} · ${count}匹 · ${sizeRecord}</span></div>
+          ${ShuRegional.legendary(f.id) && count ? `<section class="fishdex-panel wide" data-dex-sections="catches">${lordPrize(f.id)}</section>` : ""}
           <section class="fishdex-panel" data-dex-sections="catches">
             <h3>金の王冠</h3>
             ${fishdexCrownsMarkup(f)}
@@ -26577,6 +26888,7 @@
       $("#wait").onclick = wait;
       $("#beginCast").onclick = beginFishing;
       $("#abyssCast").onclick=challengeBlackCurrent;
+      $("#tackleAbyssCast").onclick=challengeBlackCurrent;
       $("#cancelCastPreparation").onclick = cancelFishingPreparation;
       $("#cancelTacklePreparation").onclick = cancelFishingPreparation;
       $("#tournamentTalkMore").onclick = () => {if(!dialogueTyper.finish($("#tournamentTalkLine")))renderTournamentTalk(true);};
@@ -26867,7 +27179,7 @@
       setInterval(() => fieldWater?.render(), 56);
       setInterval(advanceDogCareScene, 60);
       if (new URLSearchParams(location.search).get("villageReference") !== "1" && "serviceWorker" in navigator)
-        navigator.serviceWorker.register("./sw.js?v=252-146").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=252-147").catch(() => {});
 
       worldLife=ShuWorldLife.create({map:$('#map'),state:()=>s,environment:gameSceneryEnvironment,
         visible:()=>!villageSaveSuspended&&!document.hidden&&!playerHomeIsActive()&&!battle&&!document.querySelector('.modal.open')&&$('#game').classList.contains('active'),walkable:isWalkableWorld});
