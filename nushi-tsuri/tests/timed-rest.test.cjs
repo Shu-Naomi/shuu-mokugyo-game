@@ -1,6 +1,6 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const currentScripts=require('./fixtures/current-game-scripts.cjs');
-const Rest=require('../timed-rest.js'),{boot,read,saveKey}=require('./game-harness.cjs');
+const Rest=currentScripts.load('timed-rest'),{boot,read,saveKey}=require('./game-harness.cjs');
 test('target times roll forward once and reject invalid input',()=>{
  assert.equal(Rest.targetMinute(500,'09:00'),540);assert.equal(Rest.targetMinute(540,'09:00'),1980);assert.equal(Rest.targetMinute(1400,'01:00'),1500);
  for(const value of ['',null,'24:00','12:60','9:00','x'])assert.equal(Rest.targetMinute(0,value),null);
@@ -55,7 +55,7 @@ test('selected rest does not modify another save slot and tournament rest is rej
 
 test('rest sources and service-worker registration share the fresh release',()=>{
  const fs=require('node:fs'),path=require('node:path'),html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'),sw=fs.readFileSync(path.join(__dirname,'../sw.js'),'utf8');
- for(const file of ['timed-rest.js','timed-rest.css',currentScripts.file('compact-ui')]){const url=html.match(new RegExp(file.replace('.','\\.')+'\\?v=[0-9-]+'))?.[0];assert.ok(url);assert.ok(sw.includes(url));}
+ for(const file of [currentScripts.file('timed-rest'),'timed-rest.css',currentScripts.file('compact-ui')]){const url=html.match(new RegExp(file.replace('.','\\.')+'\\?v=[0-9-]+'))?.[0];assert.ok(url);assert.ok(sw.includes(url));}
  const release=html.match(/serviceWorker\.register\("\.\/sw\.js\?v=([0-9-]+)"\)/)?.[1],cache=sw.match(/const CACHE_NAME = "([^"]+)";/)?.[1];assert.ok(release);assert.ok(cache?.endsWith('-'+release));
 });
 

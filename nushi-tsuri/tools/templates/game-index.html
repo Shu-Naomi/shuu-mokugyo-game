@@ -3005,6 +3005,33 @@
       .modal.open {
         display: block;
       }
+      #campAlbum {
+        z-index:58; inset:3% 5%; margin:auto; max-width:820px; max-height:430px;
+        color:#ffedc8; background:linear-gradient(115deg,#14273b,#223e50);
+        padding:clamp(6px,1.8vh,14px) 12px 10px;
+      }
+      #campAlbum.open { display:grid; grid-template-rows:auto minmax(0,1fr) auto; gap:6px; }
+      #campAlbum header, #campAlbum nav { display:flex; align-items:center; justify-content:space-between; gap:6px; }
+      #campAlbum h2 { margin:0; font-size:clamp(16px,2.6vw,23px); color:#ffe5a3; }
+      #campAlbum button { min-width:64px; min-height:44px; padding:4px 12px; font-size:14px; }
+      #campAlbum button:disabled { opacity:.5; }
+      #campAlbumPage {
+        display:grid; grid-template-columns:1.32fr 1fr; gap:12px; align-items:center;
+        padding:8px; border:2px solid #d6b679; background:#f7eccd; color:#453828;
+        min-height:0; overflow:auto; box-shadow:inset 0 0 15px #b9844740;
+      }
+      #campAlbumPicture {
+        display:block; width:100%; height:auto; max-height:100%; object-fit:contain;
+        image-rendering:pixelated; background:#14253b; border:2px solid #755539;
+      }
+      #campAlbumText { min-width:0; overflow-wrap:anywhere; font-size:clamp(13px,1.85vw,17px); line-height:1.5; }
+      #campAlbumEntryTitle { font-size:1.16em; }
+      #campAlbumEntryDate { font-size:.9em; color:#705138; margin:3px 0; }
+      #campAlbumEntryStory { margin:0; border-top:1px solid #ba995f; padding-top:5px; }
+      @media(max-height:360px) {
+        #campAlbum { inset:1%; padding:4px 8px 8px; }
+        #campAlbumPage { grid-template-columns:1.1fr 1fr; padding:5px; }
+      }
       #offshoreRest {
         position:fixed; inset:48px 0 0; margin:auto; z-index:120;
         width:min(480px,94vw); height:fit-content; max-height:calc(100dvh - 60px);
@@ -6978,7 +7005,7 @@
     <section id="game" class="screen game">
       <header class="hud">
         <div id="lessonHeader"><b>サムの釣り教室</b><small>練習専用・セーブなし</small><button type="button" id="lessonExit">タイトルへ</button></div>
-        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-148</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
+        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-150</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
         ><span id="weather" class="hud-weather" role="status" aria-label="今日の天気：晴れ">晴れ</span><span><span class="ui-inline-art" data-ui-art="ui:coin" aria-hidden="true"></span> <b id="money">300</b>円</span
         ><span><i id="hudBaitArt" aria-hidden="true"></i><b id="bait">5</b></span
         ><span id="boatHud" hidden></span><span class="grow"><span class="ui-inline-art" data-ui-art="extra:fishingRod" aria-hidden="true"></span> <b id="rod">竹の竿</b></span
@@ -7153,6 +7180,10 @@
             <button type="button" data-field-menu-target="story">
               <span class="field-menu-icon" aria-hidden="true">✦</span>
               <span class="field-menu-label">湖の手帳<small>物語・祖父の釣り帳</small></span>
+            </button>
+            <button type="button" data-field-menu-target="campAlbum">
+              <span class="field-menu-icon" aria-hidden="true"><span class="ui-inline-art" data-ui-art="ui:book"></span></span>
+              <span class="field-menu-label">思い出アルバム<small id="campAlbumCount">0ページ</small></span>
             </button>
             <button id="lakeCampMenu" type="button" data-field-menu-target="lakeCamp" hidden><span class="field-menu-icon" aria-hidden="true">☾</span><span class="field-menu-label">湖畔でキャンプ<small>指定した時刻まで休む</small></span></button>
             <button id="petNotebookMenu" type="button" data-field-menu-target="petNotebook" hidden><span class="field-menu-icon" aria-hidden="true">▤</span><span class="field-menu-label">育成ノート<small>育てた魚種・いまの一匹</small></span></button>
@@ -7547,6 +7578,22 @@
             <section class="fortune-reveal" id="fortuneReveal" role="dialog" aria-modal="true" aria-labelledby="fortuneRevealTitle" tabindex="-1" hidden></section>
           </div>
         </div>
+        <div class="modal" id="campAlbum" role="dialog" aria-modal="true" aria-labelledby="campAlbumTitle">
+          <header><h2 id="campAlbumTitle">思い出アルバム</h2><button id="campAlbumClose" type="button" data-close>戻る</button></header>
+          <div id="campAlbumPage">
+            <canvas id="campAlbumPicture" width="320" height="160" aria-hidden="true"></canvas>
+            <div id="campAlbumText" aria-live="polite">
+              <b id="campAlbumEntryTitle"></b>
+              <p id="campAlbumEntryDate"></p>
+              <p id="campAlbumEntryStory"></p>
+            </div>
+          </div>
+          <nav aria-label="アルバムのページ">
+            <button type="button" id="campAlbumPrev">前のページ</button>
+            <span id="campAlbumPosition" aria-live="polite"></span>
+            <button type="button" id="campAlbumNext">次のページ</button>
+          </nav>
+        </div>
         <div class="modal" id="timedRest" role="dialog" aria-modal="true" aria-labelledby="timedRestTitle">
           <section class="timed-rest-panel">
             <h2 id="timedRestTitle">時刻を選んで休む</h2>
@@ -7926,7 +7973,7 @@
     <script src="pond-collision-view-252-127.js?v=252-127"></script>
     <script src="regional-nushi-252-142.js?v=252-142"></script>
     <script src="lake-intro.js?v=252-138"></script>
-    <script src="timed-rest.js?v=252-32"></script>
+    <script src="timed-rest-252-150.js?v=252-150"></script>
     <script src="village-guide.js?v=252-138"></script>
     <script src="lake-story-252-101.js?v=252-101"></script>
     <script src="lake-research-252-148.js?v=252-148"></script>
@@ -13745,6 +13792,7 @@
         hooks: ShuTackle.hooks, dogs: dogProfileData, weather: ShuWeather.types,
         spots: Object.fromEntries(fishingSpots.map(spot=>[spot.id,spot])),
       };
+      s.campMemories = ShuTimedRest.album.normalize(s.campMemories);
       s.catchMemories = ShuCatchMemories.normalize(s.catchMemories,s,catchMemoryCatalog);
       s.fishdexHistory = ShuJournalDex.history(s,validFishdexIds);
       if (s.homeAquariumFishId) {
@@ -18617,6 +18665,54 @@
         open("vehicleShop");
       }
       let timedRestSession = null, timedRestPresentation = null;
+      let campAlbumIndex=0;
+      function renderCampAlbum(){
+        const rows=s.campMemories;
+        campAlbumIndex=Math.max(0,Math.min(campAlbumIndex,rows.length-1));
+        const row=rows[campAlbumIndex],canvas=$("#campAlbumPicture");
+        $("#campAlbumEntryTitle").textContent=row?row.spot+"の焚き火":"まだ白紙のアルバム";
+        $("#campAlbumEntryDate").textContent=row?gameClockLabel(Math.max(row.from,row.night*1440+19*60)):"";
+        const stories=[
+          "が足もとで丸くなった。薪がぱちんと鳴るたび、耳だけがぴくっと動く。",
+          "と湖を眺めた。波が岸に届くたび、水面の星がいくつにも分かれた。",
+          "が靴にあごを乗せて眠ってる。もう少し、このままでいよう。"
+        ];
+        $("#campAlbumEntryStory").textContent=row?row.dogName+stories[row.night%stories.length]:
+          "相棒を連れて、湖畔で夜のキャンプをしよう。夜7時から翌朝5時まで、ひと晩に1ページ残せるよ。";
+        $("#campAlbumPosition").textContent=rows.length?(campAlbumIndex+1)+" / "+rows.length:"0 / 0";
+        $("#campAlbumPrev").disabled=campAlbumIndex===0;
+        $("#campAlbumNext").disabled=campAlbumIndex+1>=rows.length;
+        ShuTimedRest.paint(canvas,"camp",.4,{dog:dogIdleImage},row?.dog??null,row?.night??0);
+        $("#campAlbumPage").scrollTop=0;
+      }
+      function openCampAlbum(){
+        releaseHeldInputs();
+        campAlbumIndex=s.campMemories.length-1;
+        open("campAlbum");
+        renderCampAlbum();
+        $("#campAlbumClose").focus({preventScroll:true});
+      }
+      dogIdleImage.addEventListener("load",()=>{
+        if($("#campAlbum").classList.contains("open"))renderCampAlbum();
+      });
+      function turnCampPage(step){
+        campAlbumIndex+=step;
+        renderCampAlbum();
+        const control=$(step<0?"#campAlbumPrev":"#campAlbumNext");
+        if(control.disabled)$("#campAlbumClose").focus({preventScroll:true});
+      }
+      $("#campAlbumPrev").onclick=()=>turnCampPage(-1);
+      $("#campAlbumNext").onclick=()=>turnCampPage(1);
+      $("#campAlbum").onkeydown=event=>{
+        if(event.key==="ArrowLeft"||event.key==="ArrowRight"){
+          turnCampPage(event.key==="ArrowLeft"?-1:1);
+        }else if(event.key==="Tab"){
+          const buttons=[...$("#campAlbum").querySelectorAll("button:enabled")];
+          const index=buttons.indexOf(document.activeElement);
+          buttons[(index+(event.shiftKey?-1:1)+buttons.length)%buttons.length].focus({preventScroll:true});
+        }else return;
+        event.preventDefault();
+      };
       function canCampAtLake() {
         if(s.mapRegion !== "village" || playerHomeIsActive() || s.tournament) return false;
         const spot = nearbyFishingSpot();
@@ -18625,6 +18721,7 @@
       function updateTimedRestPreview() {
         if(!timedRestSession || timedRestSession.committed)return;
         const target = ShuTimedRest.targetMinute(s.gameMinutes,$("#timedRestTime").value);
+        timedRestSession.draw();
         $("#timedRestStart").disabled = target === null;
         $("#timedRestPreview").textContent = target === null ? "起きる時刻を選んでね。" : `${Math.floor(target / 1440) > Math.floor(s.gameMinutes / 1440) ? "翌日" : "今日"} ${ShuTimedRest.label(target)}まで、${Math.floor((target-s.gameMinutes)/60)}時間${(target-s.gameMinutes)%60}分休む。`;
       }
@@ -18633,11 +18730,15 @@
         releaseHeldInputs();close();
         timedRestSession = {kind,committed:false};
         $("#timedRestTitle").textContent = kind === "inn" ? "釣り宿でひと休み" : "湖畔のキャンプ";
-        $("#timedRestDescription").textContent = kind === "inn" ? "宿で指定時刻まで休み、体力を全回復する。" : "この釣り場で、ワンコと指定時刻まで待つ。体力や持ち物は変わらない。";
+        $("#timedRestDescription").textContent = kind === "inn" ? "宿で指定時刻まで休み、体力を全回復する。" : s.dogFollowing ? "夜に相棒と過ごすと、ひと晩に1ページ思い出が残る。体力や持ち物は変わらない。" : "この釣り場で指定時刻まで待つ。相棒は家でお留守番中。";
         $("#timedRestTime").value = "06:00";
         const scene=$("#timedRestScene"),images={};
-        const draw=()=>{if(timedRestSession?.kind===kind)ShuTimedRest.paint(scene,kind,.4,images,s.dog);};
-        draw();
+        const session=timedRestSession;
+        const draw=session.draw=()=>{
+          if(timedRestSession!==session||session.committed)return;
+          const to=ShuTimedRest.targetMinute(s.gameMinutes,$("#timedRestTime").value);
+          ShuTimedRest.paint(scene,kind,.4,images,s.dogFollowing?s.dog:null,ShuTimedRest.album.nightFor(s.gameMinutes,to));
+        };
         for(const [key,src] of Object.entries({inn:"assets/interior-fishing-inn-v55.png",dog:"assets/dog-idles.png"})){
           const im=new Image();images[key]=im;im.onload=draw;im.src=src;
         }
@@ -18655,12 +18756,15 @@
         const session=timedRestSession;if(!session || session.committed || !$("#timedRest").classList.contains("open"))return false;
         const from=s.gameMinutes,to=ShuTimedRest.targetMinute(from,$("#timedRestTime").value);if(to===null)return false;
         session.committed=true; // Acquire the one-use action before changing game state.
+        const memory=session.kind==="camp" && ShuTimedRest.album.record(s,{
+          kind:session.kind,from,to,dogName:dogName(),spot:nearbyFishingSpot()?.name||"湖畔"
+        });
         advanceGameTime(s,to-from);
         if(session.kind === "inn"){s.hp=s.maxHp;s.calmBonus=Math.max(s.calmBonus,1);}
-        log(`${session.kind === "inn" ? "湖畔の釣り宿" : "湖畔のキャンプ"}で${ShuTimedRest.label(from)}から${gameClockLabel(to)}まで休んだ。${petDailyMessage()}`);
+        log(`${session.kind === "inn" ? "湖畔の釣り宿" : "湖畔のキャンプ"}で${ShuTimedRest.label(from)}から${gameClockLabel(to)}まで休んだ。${memory?"思い出アルバムに1ページ追加。":""}${petDailyMessage()}`);
         render();save();
         $("#timedRestChooser").hidden=true;$("#timedRestFilm").hidden=false;$("#timedRestFilm").focus({preventScroll:true});
-        const presentation=ShuTimedRest.present($("#timedRestCanvas"),{kind:session.kind,dog:s.dog,from,to,onFrame:value=>{$("#timedRestClock").textContent=`${ShuTimedRest.label(from)} → ${value} / ${ShuTimedRest.label(to)}`;},onFinish:finishTimedRest});
+        const presentation=ShuTimedRest.present($("#timedRestCanvas"),{kind:session.kind,dog:s.dogFollowing?s.dog:null,from,to,onFrame:value=>{$("#timedRestClock").textContent=`${ShuTimedRest.label(from)} → ${value} / ${ShuTimedRest.label(to)}`;},onFinish:finishTimedRest});
         timedRestPresentation=presentation.snapshot().active?presentation:null;
         return true;
       }
@@ -19484,6 +19588,7 @@
       }
       function render() {
         $("#game").classList.toggle("trail-boots-equipped", trailBootsActive());
+        $("#campAlbumCount").textContent=s.campMemories.length+"ページ";
         $("#lakeCampMenu").hidden = !canCampAtLake();
         const hasPetNotebook=ShuPetNotebook.owned(s);$("#petNotebookMenu").hidden=!hasPetNotebook;$("#fieldMenu").classList.toggle("has-pet-notebook",hasPetNotebook);
         if(gameStarted&&ShuPetLife.sync(s,petCatalog,gameClockAt(s.gameMinutes).dayIndex) && petUi?.active)petUi.render();
@@ -19771,6 +19876,7 @@
         if (target === "record") open("record");
         else if (target === "fastTravel") openFastTravel();
         else if (target === "story") openLakeStory();
+        else if (target === "campAlbum") openCampAlbum();
         else if (target === "lakeCamp") openTimedRest("camp");
         else if (target === "petNotebook") petUi.open("notebook");
         else if (target === "tackle") openInventory("tackle");
@@ -26197,7 +26303,7 @@
           return;
         }
         renderVillageGuideReminder();
-        if(closingStory)$("#menu").focus({preventScroll:true});
+        if(closingStory || openModals.includes($("#campAlbum")))$("#menu").focus({preventScroll:true});
         if(closingFishGame || closingMandy)$("#action").focus({preventScroll:true});
         if (returnToShop) { renderSamShop(); open("store"); return; }
         if (playerHomeIsActive()) {
@@ -27436,7 +27542,7 @@
       setInterval(() => fieldWater?.render(), 56);
       setInterval(advanceDogCareScene, 60);
       if (new URLSearchParams(location.search).get("villageReference") !== "1" && "serviceWorker" in navigator)
-        navigator.serviceWorker.register("./sw.js?v=252-148").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=252-150").catch(() => {});
 
       worldLife=ShuWorldLife.create({map:$('#map'),state:()=>s,environment:gameSceneryEnvironment,
         visible:()=>!villageSaveSuspended&&!document.hidden&&!playerHomeIsActive()&&!battle&&!document.querySelector('.modal.open')&&$('#game').classList.contains('active'),walkable:isWalkableWorld});

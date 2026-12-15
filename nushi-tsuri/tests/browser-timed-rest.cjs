@@ -4,7 +4,7 @@ const root=path.resolve(__dirname,'..'),dir=path.join(__dirname,'opening-review'
 async function run(url){
  fs.mkdirSync(dir,{recursive:true});
  const browser=await chromium.launch({headless:true,...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE}:{})});const results=[];
- try{for(const [width,height,dog]of [[844,390,'shuu'],[820,366,'riku'],[896,414,'grey'],[640,320,'riku']]){
+ try{await require("./browser-camp-album.cjs")(browser,url,dir);for(const [width,height,dog]of [[844,390,'shuu'],[820,366,'riku'],[896,414,'grey'],[640,320,'riku']]){
   const errors=[],httpErrors=[],context=await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true,locale:'ja-JP',serviceWorkers:'block'}),page=await context.newPage();
   page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400&&r.url().includes('/nushi-tsuri/'))httpErrors.push(`${r.status()} ${r.url()}`);});
   const tap=q=>page.locator(q).tap(),shot=name=>page.screenshot({path:path.join(dir,`${width}-${name}.png`),animations:'disabled'});
@@ -21,7 +21,7 @@ async function run(url){
    assert.equal(await page.evaluate(()=>s.gameMinutes),750);assert.equal(await page.evaluate(()=>s.hp),100);assert.equal(await page.locator('#timedRest.open').count(),0);assert.equal(await page.evaluate(()=>lastRest.snapshot().active),false);await page.clock.runFor(1500);assert.equal(await page.evaluate(()=>s.gameMinutes),750);
    const point=await page.evaluate(()=>{s.mapRegion='village';s.tournament=null;for(let x=1;x<240;x+=2)for(let y=1;y<135;y+=2){s.x=x;s.y=y;if(isWalkableWorld(x,y)&&canCampAtLake()){render();return{x,y};}}return null;});assert.ok(point);
    await tap('#menu');await tap('#lakeCampMenu');await fit();await page.locator('#timedRestTime').fill('05:00');await shot('camp-chooser');const before=await state();
-   await tap('#timedRestStart');await page.evaluate(()=>{window.lastRest=timedRestPresentation;beginTimedRest();});await page.clock.runFor(400);await shot('camp-dog-lantern');await page.clock.runFor(700);
+   await tap('#timedRestStart');await page.evaluate(()=>{window.lastRest=timedRestPresentation;beginTimedRest();});await page.clock.runFor(400);await shot('camp-dog-fire');await page.clock.runFor(2700);assert.equal(await page.locator('#timedRest.open').count(),1);await page.clock.runFor(200);
    assert.equal(await page.locator('#timedRest.open').count(),0);assert.equal(await page.evaluate(()=>s.gameMinutes),1740);const after=await state();assert.deepEqual({...after,clock:before.clock},before);const persisted=await page.evaluate(()=>ShuVillageProductionSession.read(1));assert.equal(persisted.ok,true);assert.equal(JSON.parse(persisted.raw).gameMinutes,1740);
    // Close/navigation and simulated background lifecycle must cancel all later draws.
    for(const reason of ['close','pagehide','hidden']){
@@ -34,7 +34,7 @@ async function run(url){
    await page.emulateMedia({reducedMotion:'reduce'});await tap('#menu');await tap('#lakeCampMenu');await tap('#timedRestStart');assert.equal(await page.locator('#timedRest.open').count(),0);assert.equal(await page.evaluate(()=>timedRestPresentation),null);
    // Reload must retain the committed clock, never replay or advance the rest.
    const saved=await page.evaluate(()=>s.gameMinutes);await page.reload({waitUntil:'load'});await require('./browser-start-adventure.cjs')(page,true,{slot:1,isNew:false});assert.equal(await page.evaluate(()=>s.gameMinutes),saved);assert.equal(await page.locator('#timedRest.open').count(),0);
-   await page.setViewportSize({width:390,height:844});assert.equal(await page.locator('.landscape-warning').isVisible(),true);await shot('portrait-guard');await page.setViewportSize({width,height});assert.equal(await page.evaluate(()=>s.gameMinutes),saved);assert.deepEqual(await page.evaluate(keys=>Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)])),Object.keys(legacy)),legacy,'new production rest never writes legacy slots or selection');assert.deepEqual(errors,[]);assert.deepEqual(httpErrors,[]);results.push({width,height,dog,point,tapSkip:true,repeatedCommit:true,oneSecondAutoReturn:true,cancel:true,close:true,pagehide:true,simulatedHidden:true,reducedMotion:true,reload:true,errors,httpErrors});console.log('TIMED_REST_PASS '+JSON.stringify(results.at(-1)));
+   await page.setViewportSize({width:390,height:844});assert.equal(await page.locator('.landscape-warning').isVisible(),true);await shot('portrait-guard');await page.setViewportSize({width,height});assert.equal(await page.evaluate(()=>s.gameMinutes),saved);assert.deepEqual(await page.evaluate(keys=>Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)])),Object.keys(legacy)),legacy,'new production rest never writes legacy slots or selection');assert.deepEqual(errors,[]);assert.deepEqual(httpErrors,[]);results.push({width,height,dog,point,tapSkip:true,repeatedCommit:true,campAutoReturnMs:3200,cancel:true,close:true,pagehide:true,simulatedHidden:true,reducedMotion:true,reload:true,errors,httpErrors});console.log('TIMED_REST_PASS '+JSON.stringify(results.at(-1)));
   }catch(error){await shot('failure').catch(()=>{});throw error;}finally{await context.close();}
  }}finally{await browser.close();fs.writeFileSync(path.join(dir,'results.json'),JSON.stringify(results,null,2));}
 }
