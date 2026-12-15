@@ -10,17 +10,25 @@
   const tracks={...baseTracks,
     'rod-normal':{title:'水しぶきステップ',src:'assets/audio/music-v252-148/rod-normal.mp3',duration:30,bpm:128},
     'rod-nushi':{title:'水面を裂く王',src:'assets/audio/music-v252-148/rod-nushi.mp3',duration:36,bpm:160},
+    'rod-shark':{title:'背びれのチェイス',src:'assets/audio/music-v252-148/rod-shark.mp3',duration:32,bpm:150},
+    'rod-white-shark':{title:'白き牙の襲来',src:'assets/audio/music-v252-148/rod-white-shark.mp3',duration:40,bpm:120},
     'rod-kurouzu':{title:'黒渦・深淵の咆哮',src:'assets/audio/music-v252-148/rod-kurouzu.mp3',duration:32,bpm:135}
   };
   const rooms={'home-kitchen':'home','sam-shop':'sam','main-shrine':'shrine',farmhouse:'inn',yaoya:'yaoya',diner:'diner','fish-market':'fish-market'};
+  // The two ambushes share camera effects. Route by species even with effects off.
+  function rodTheme({fishId,shark,legendary}){
+    if(fishId==='kurouzu')return 'rod-kurouzu';
+    if(fishId==='hoojirozame')return 'rod-white-shark';
+    if(shark)return 'rod-shark';
+    return legendary?'rod-nushi':'rod-normal';
+  }
   function selectScene(state={}){
     if(!state.active)return {music:null,birds:null};
     const tournament=state.tournament==='lakeMasters'?'tournament-masters':state.tournament==='lakeFuna'?'tournament-lake':null;
     if(state.fishing){
       // The classic control scheme is named 'nushi'. It says nothing about the fish.
       if(state.phase==='fight' && state.fightMode==='rod' && state.fishId){
-        const theme=state.fishId==='kurouzu'?'rod-kurouzu':state.legendary?'rod-nushi':'rod-normal';
-        return {music:state.paused?null:theme,birds:null};
+        return {music:state.paused?null:rodTheme(state),birds:null};
       }
       const surface=['prep','cast','cast-flight','wait','bite'].includes(state.phase);
       const birds=!surface?null:state.zone==='sea'?(state.locale==='harbor'?'harborBirds':null):state.zone==='river'?null:'lakeBirds';
@@ -68,6 +76,12 @@
       }).finally(()=>pending.delete(id));
       pending.set(id,result);return result;
     }
+    // Share the bounded cache/in-flight load. A missed strike must never start music.
+    function preload(id,context){
+      if(!tracks[id]||context?.state!=='running')return Promise.resolve(false);
+      return bufferFor(id,context).then(()=>true,()=>false);
+    }
+    function rewind(id){positions.delete(id);}
     function set(id,context,destination){
       if(!tracks[id]||!context||context.state!=='running'||!destination){stop();return Promise.resolve(false);}
       if(lastContext!==context){stop(.02);lastContext=context;}
@@ -82,6 +96,9 @@
         const offset=(positions.get(id)||0)%duration;
         source.buffer=buffer;source.loop=true;source.loopStart=0;source.loopEnd=duration;
         gain.gain.setValueAtTime(0,context.currentTime);
+        // A cached attack can start before the music bus finishes its 35 ms
+        // fade into the heartbeats. Hold the gain without shifting the score.
+        if(id==='rod-white-shark' && offset===0)gain.gain.setValueAtTime(0,context.currentTime+.04);
         gain.gain.linearRampToValueAtTime(.9,context.currentTime+(id.startsWith('rod-') ? .12 : .65));
         source.connect(gain);gain.connect(destination);
         const playing={id,context,source,gain,duration,offset,startedAt:context.currentTime,
@@ -95,7 +112,7 @@
       return promise;
     }
     function dispose(){stop(.02);for(const old of tails){try{old.source.stop();}catch(_){}old.cleanup();}cache.clear();positions.clear();}
-    return {set,stop,dispose,stats:()=>({desired,playing:voice?.id||null,pending:!!promise,cached:cache.size,tails:tails.size,lastError})};
+    return {set,stop,dispose,preload,rewind,stats:()=>({desired,playing:voice?.id||null,pending:!!promise,cached:cache.size,tails:tails.size,lastError})};
   }
-  return {tracks,selectScene,createMusicPlayer};
+  return {tracks,rodTheme,selectScene,createMusicPlayer};
 });

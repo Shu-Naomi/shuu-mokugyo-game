@@ -14858,6 +14858,7 @@
           fishing: Boolean(battle), phase: battle?.phase,
           fightMode: battle?.fightMode, fishId: battle?.f?.id,
           legendary: battle?.rodDuel?.legend, paused: Boolean(battle?.pausedAt),
+          shark: ShuAquariumMutations.isShark(battle?.f?.id),
           zone: battle?.waterZone || "lake", locale: battle?.castLocale,
           store: $("#store").classList.contains("open"),
           location: $("#locationInterior").classList.contains("open") ? activeLocationId : null,
@@ -22563,6 +22564,11 @@
           ? fishVisualScale(battle.specimen)
           : 1;
         preloadFishAnimation(f.id);
+        if(battle.fightMode==="rod" && ShuAquariumMutations.isShark(f.id) &&
+           s.soundEnabled && audioOptions.bgmVolume>0 && gameAudio.unlocked &&
+           !document.hidden && !battle.pausedAt && !villageSaveSuspended){
+          backgroundMusic.preload(ShuSoundscape.rodTheme({fishId:f.id,shark:true}),gameAudio.context);
+        }
         battle.x = f.id === "hirame"
           ? clampBattle(55 + distance * .05, 55, 60)
           : clampBattle(54 + distance * .4, 54, ({streamNushi:80,coastNushi:76,caveNushi:74,starNushi:67})[f.id] || (f.id === "nushi" ? 90 : 94));
@@ -25266,6 +25272,8 @@
           legend:ShuRegional.legendary(id),hookMs:Date.now()-(battle.biteShownAt??battle.biteAt)
         });
         ShuRodDuel.course(battle);
+        // Start the 5/4 downstroke at 1.5 s on every approach, just after the heartbeats.
+        if(id===ShuWhiteShark.id)backgroundMusic.rewind(currentSoundScene().music);
         syncSceneSound();
       }
       function closeRodDuel(){

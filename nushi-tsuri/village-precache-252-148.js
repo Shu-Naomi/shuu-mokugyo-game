@@ -30,7 +30,7 @@ self.SHU_VILLAGE_PRECACHE = [
   "./player-options.js?v=251-9&sha256=b88b04471e0a166a665be2aa34850cebd0894ad54e7a7ff91028803aea318203",
   "./fortune-capsules.js?v=187-1&sha256=0ac23b2005199992a72ec77087540f3216d32622dd202bfef2afaf95f52d6f20",
   "./music-tracks.js?v=205-1&sha256=495fa1eb5ce93cf156175f24a8d0af982a3676fa883d1c9aff16ca17ee699b0e",
-  "./soundscape-252-148.js?v=252-148&sha256=2f119a98a9b33a7b05bb986df0aeab040bdcb5936bfd5d3ba60b627b9de64d1f",
+  "./soundscape-252-148.js?v=252-148&sha256=72d80ad63c088cf67cc0cdc33c188abea5cec71fa187a70545a278c82e12a183",
   "./ui-feedback.js?v=187-1&sha256=66e8c7618e1d7ec97a84a9968038cd32d501995c9dd9576805c17199fe648708",
   "./weather.js?v=169-1&sha256=f89b96f02b5a9665644722f523f762bb20898f2aff3cf04c14f11f320dd8dbd6",
   "./event-ceremony.js?v=186-1&sha256=e8b3720b874e6e0bed689acfa0a27c7065ef7a53e3713acbb8667d79e2a9a581",
@@ -114,9 +114,9 @@ self.SHU_VILLAGE_PRECACHE = [
   "./assets/village-reference-254a6ea78adbef4f.png"
 ];
 self.SHU_VILLAGE_ENTRY = "./release-252-148.html";
-self.SHU_VILLAGE_BUILD = "b091c3ccef2c19cab88f32ddf182cd3d458be3c1878792ec7cdd36301dde165d";
+self.SHU_VILLAGE_BUILD = "bce0c42ae136d4aab6a0aae6923ddafb2028c6da5c72d22144693039163c22f9";
 self.SHU_VILLAGE_DIGESTS = {
-  "index.html": "f08e6a0a17c08d0c8975fbb13dbecafc8494ab574c7d8f8f3047a8598dfab904",
+  "index.html": "315ce4eaf61572ff051f2aa85302da71cd87aad8be1c2d5acf52735eb9bd1c16",
   "item-categories.css": "11df933b17adb72198f12fa6ff27f68b3cfaba9c2909e8c35584cb43f2f6b89c",
   "pixel-scenes.css": "9257fc29b5175bdd44965c3703c170a9c7e432093f502dff4c6ad7c1ed5587d6",
   "field-guide.css": "2d5b1ac4cfb4135b1d6c3e7af278df5efffabd54e3140e24fa16b07a3190664d",
@@ -146,7 +146,7 @@ self.SHU_VILLAGE_DIGESTS = {
   "player-options.js": "b88b04471e0a166a665be2aa34850cebd0894ad54e7a7ff91028803aea318203",
   "fortune-capsules.js": "0ac23b2005199992a72ec77087540f3216d32622dd202bfef2afaf95f52d6f20",
   "music-tracks.js": "495fa1eb5ce93cf156175f24a8d0af982a3676fa883d1c9aff16ca17ee699b0e",
-  "soundscape-252-148.js": "2f119a98a9b33a7b05bb986df0aeab040bdcb5936bfd5d3ba60b627b9de64d1f",
+  "soundscape-252-148.js": "72d80ad63c088cf67cc0cdc33c188abea5cec71fa187a70545a278c82e12a183",
   "ui-feedback.js": "66e8c7618e1d7ec97a84a9968038cd32d501995c9dd9576805c17199fe648708",
   "weather.js": "f89b96f02b5a9665644722f523f762bb20898f2aff3cf04c14f11f320dd8dbd6",
   "event-ceremony.js": "e8b3720b874e6e0bed689acfa0a27c7065ef7a53e3713acbb8667d79e2a9a581",
@@ -434,6 +434,8 @@ self.SHU_VILLAGE_DIGESTS = {
   "assets/audio/music-v252-148/rod-normal.mp3": "ea57524c38c92b22442ef8ca098dff4c912a98d6c9d30fcedf39806d6785d456",
   "assets/audio/music-v252-148/rod-nushi.mp3": "1640095ff5f059040b46c0439c8bf3899c198d0fcac630cc34a1365f484c8fd8",
   "assets/audio/music-v252-148/rod-kurouzu.mp3": "1615c82301d52b38c3747a65838838f8fa43f2996f2993cddfe77d7bc010d56c",
+  "assets/audio/music-v252-148/rod-shark.mp3": "6aba656f107d686953e0bb61eb4f6f9e1c3cf6cb926abddeacdcc0e698c19820",
+  "assets/audio/music-v252-148/rod-white-shark.mp3": "906be4912d219a6a729d92bc01ed151b4f06a7194fa9e11c294868c7388ee617",
   "assets/audio/music-v204/contest-pet.mp3": "e18401b944112c43fc7974129b052198507e8a33d16bf58eca49f332c499eeda",
   "assets/audio/music-v204/contest-fish.mp3": "fc03de05f8d5f471ed93a4e6abbd0aa6034314c034d929fe7a84ba95f19ef0b9",
   "assets/audio/music-v170/harbor-birds.mp3": "3a428c07838e4688693186be08a73efc7b0edd19d1a754fd3e15896fc2c032ed",
