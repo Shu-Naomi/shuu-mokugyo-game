@@ -46,14 +46,32 @@ test('battle, catch, aquarium and dex use the new species cells and seven headin
   try{
     w.eval('cast(fishingSpots[0]);beginFishing();clearInterval(timer);battle.cast=50;launchSurfaceCast();settleSurfaceCast();startFight();clearInterval(timer);finishHookReveal()');
     const before=read(w,'s');
+    // A head-on Kurouzu uses a native turn canvas under the high-resolution jaw.
+    // Track the actual inputs to the visible canvas so both layers are covered.
+    const ctx=w.eval("fishAtlasCanvas($('#battleFish'))").getContext('2d');
+    const drawImage=ctx.drawImage, layers=[];
+    ctx.drawImage=function(source,...args){
+      layers.push(source);
+      return drawImage.call(this,source,...args);
+    };
     for(const id of read(w,'fish.map(f=>f.id)')){
       for(const mode of ['swim','turn','mouth']){
+        layers.length=0;
         w.eval(`Object.assign(battle,{f:fish.find(f=>f.id==='${id}'),mouthState:'${mode==='mouth'?'open':'closed'}',turning:${mode==='turn'?'{from:1,to:-1}':'null'},turnSpriteFrame:3,sandLifted:true});renderBattleFish()`);
         const el=w.document.querySelector('#battleFish'),c=el.querySelector('canvas');
         assert.equal(el.dataset.spriteMode,mode);assert.equal(c.dataset.artSpecies,id);
-        assert.equal(c.width,448);assert.equal(c.height,224);assert.equal(c.style.display,'block');
+        const strike=id==='kurouzu' && mode==='turn';
+        assert.equal(c.width,strike?896:448);assert.equal(c.height,strike?448:224);
+        assert.equal(c.style.display,'block');
         assert.doesNotMatch(w.getComputedStyle(el).backgroundImage,/url\(/);
-        if(mode==='turn')checkHeading(c,Art.fightVariants[id] || id,true,3);
+        if(strike){
+          const [body,skull,jaw]=layers;
+          assert.ok(body instanceof w.HTMLCanvasElement);
+          assert.equal(body.width,448);assert.equal(body.height,224);
+          assert.equal(skull.src,w.ShuWhiteShark.lordAtlas);
+          assert.equal(jaw,skull);
+          checkHeading(body,Art.fightVariants[id] || id,true,3);
+        }else if(mode==='turn')checkHeading(c,Art.fightVariants[id] || id,true,3);
       }
       w.eval(`renderCatchFishLife(fish.find(f=>f.id==='${id}'),5);drawAquariumSprite($('#homeAquariumFish'),'${id}',4,{spriteMode:'turn',yaw:Math.PI/2,turnFrame:2})`);
       const catchFish=w.document.querySelector('#catchFish'),catchCanvas=catchFish.querySelector('canvas');

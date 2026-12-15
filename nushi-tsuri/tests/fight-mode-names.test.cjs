@@ -2,10 +2,10 @@ const currentScripts = require('./fixtures/current-game-scripts.cjs');
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const {boot,seed,read,saveKey}=require('./game-harness.cjs');
 const Fishing=currentScripts.load('fishing-duel');
-const names={gauge:'テンション方式',nushi:'クラシック方式'};
+const names={gauge:'テンション方式',nushi:'クラシック方式',rod:'竿さばき'};
 test('fight labels change without changing persisted mode identifiers',()=>{
  assert.deepEqual(Fishing.modes,names);
- for(const mode of ['gauge','nushi']){
+ for(const mode of Object.keys(names)){
   const app=boot({...seed(),fightMode:mode});
   try{
    const w=app.window;
@@ -42,6 +42,6 @@ test('legacy catch memories display current names without rewriting their IDs',(
 test('player help contains only the new mode names',()=>{
  const fs=require('node:fs'),path=require('node:path');
  const help=fs.readFileSync(path.join(__dirname,'..',currentScripts.file('lake-research')),'utf8');
- assert.match(help,/クラシック方式/);assert.match(help,/テンション方式/);
+ assert.match(help,/クラシック方式/);assert.match(help,/テンション方式/);assert.match(help,/竿さばき/);
  assert.doesNotMatch(help,/ぬし釣り式|ゲージ式/);
 });
