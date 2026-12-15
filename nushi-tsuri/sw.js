@@ -1,7 +1,7 @@
 // Keep this release suffix, the HUD badge, and the index.html registration in sync.
-const CACHE_NAME = "nushi-tsuri-v252-rod-flick-252-149";
+const CACHE_NAME = "nushi-tsuri-v252-rod-flick-252-150";
 
-importScripts("./village-precache-252-149.js");
+importScripts("./village-precache-252-150.js");
 const CORE_ASSETS = [
   ...self.SHU_VILLAGE_PRECACHE,
   "./assets/studio-shu.webp",
@@ -227,9 +227,9 @@ const CORE_ASSETS = [
   "./fish-art-252-146.js?v=252-146",
   "./rod-species-252-148.js?v=252-148",
   "./rod-water-252-148.js?v=252-148",
-  "./rod-duel-252-149.js?v=252-149",
-  "./rod-panel-252-149.js?v=252-149",
-  "./rod-sound-252-148.js?v=252-148",
+  "./rod-duel-252-150.js?v=252-150",
+  "./rod-panel-252-150.js?v=252-150",
+  "./rod-sound-252-150.js?v=252-150",
   "./white-shark-252-148.js?v=252-148",
   "./assets/kurouzu-strike-252-148.webp",
   "./river-motion-252-124.js?v=252-124",
