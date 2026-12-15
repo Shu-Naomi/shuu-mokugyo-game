@@ -1,7 +1,7 @@
 // Keep this release suffix, the HUD badge, and the index.html registration in sync.
-const CACHE_NAME = "nushi-tsuri-v252-rod-flick-252-149";
+const CACHE_NAME = "nushi-tsuri-v252-camp-album-252-150";
 
-importScripts("./village-precache-252-149.js");
+importScripts("./village-precache-252-150.js");
 const CORE_ASSETS = [
   ...self.SHU_VILLAGE_PRECACHE,
   "./assets/studio-shu.webp",
@@ -82,7 +82,7 @@ const CORE_ASSETS = [
   "./assets/opening-storybook-girl-cling-riku-v1.webp",
   "./assets/opening-storybook-girl-cling-grey-v1.webp",
 
-  "./timed-rest.js?v=252-32",
+  "./timed-rest-252-150.js?v=252-150",
   "./timed-rest.css?v=252-43",
   "./assets/player-girl-front-walk-v252-8.png",
   "./assets/village-fishmarket-v252-8.png",
