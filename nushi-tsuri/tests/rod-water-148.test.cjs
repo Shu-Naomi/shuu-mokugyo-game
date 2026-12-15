@@ -78,3 +78,50 @@ test('reduced motion keeps the danger visible without time-based animation or ba
   assert.equal(canvas.width/canvas.height,960/360);
   assert.ok(footprint(canvas).mass>10000);
 });
+
+const shot = Object.freeze({x:50,y:50,dir:'left',kind:'perfect',level:2,chain:1,at:100});
+function renderSpark(spark=shot,now=234,reduced=false,x=50) {
+  const canvas=createCanvas(480,216);
+  const rodDuel=Object.freeze({phase:'open',event:'basic',spark});
+  water.draw(canvas,Object.freeze({x,y:50,rodDuel}),now,reduced);
+  return canvas;
+}
+
+test('the contact wave follows the rod direction and stays where the hit occurred',()=>{
+  const left=renderSpark();
+  assert.ok(footprint(left).x<.49);
+  assert.ok(footprint(renderSpark({...shot,dir:'right'})).x>.51);
+  assert.ok(footprint(renderSpark({...shot,dir:'up'})).y<.48);
+  assert.ok(footprint(renderSpark({...shot,dir:'down'})).y>.52);
+  assert.ok(pixels(left).equals(pixels(renderSpark(shot,234,false,84))));
+});
+
+test('a perfect counter, streak milestones and the vortex finish intensify the wake',()=>{
+  const stages=[{kind:'good'}, {chain:1}, {chain:3}, {chain:5}, {kind:'breakthrough',chain:7}];
+  let mass=0;
+  for(const stage of stages){
+    const next=footprint(renderSpark({...shot,...stage})).mass;
+    assert.ok(next>mass*1.1);
+    mass=next;
+  }
+  const quiet=footprint(renderSpark({...shot,level:1})).mass;
+  assert.ok(quiet>100&&quiet<footprint(renderSpark()).mass*.7);
+});
+
+test('impact particles clear on expiry and are absent with effects off or motion reduced',()=>{
+  for(const reduced of [false,true]){
+    const bare=pixels(renderSpark(null,234,reduced));
+    const muted=renderSpark({...shot,level:reduced?2:0},234,reduced);
+    assert.ok(bare.equals(pixels(muted)));
+  }
+  const battle={x:90,y:44,rodDuel:{phase:'open',event:'basic',spark:shot}};
+  const canvas=createCanvas(480,216);
+  water.draw(canvas,battle,660,false);
+  water.draw(canvas,battle,665,false);
+  assert.ok(pixels(canvas).equals(pixels(renderSpark(null,665))));
+  battle.rodDuel.spark={...shot,at:666};
+  water.draw(canvas,battle,666,false);
+  assert.ok(footprint(canvas).mass>500);
+  water.draw(canvas,battle,667,true);
+  assert.ok(pixels(canvas).equals(pixels(renderSpark(null,667,true))));
+});

@@ -7936,6 +7936,7 @@
     <script src="rod-water-252-148.js?v=252-148"></script>
     <script src="rod-duel-252-148.js?v=252-148"></script>
     <script src="rod-panel-252-148.js?v=252-148"></script>
+    <script src="rod-sound-252-148.js?v=252-148"></script>
     <script src="white-shark-252-146.js?v=252-146"></script>
     <script src="river-motion-252-124.js?v=252-124"></script>
     <script src="river-fish-252-124.js?v=252-124"></script>
@@ -14523,6 +14524,11 @@
         play: kind => uiAudio.play(kind),
         stop: () => uiAudio.stop(),
       });
+      const rodSound=ShuRodSound.create(()=>(
+        battle?.rodDuel&&battle.phase==="fight"&&!battle.pausedAt&&!document.hidden&&
+        s.soundEnabled&&audioOptions.seVolume>0&&gameAudio.unlocked
+          ? {context:gameAudio.context,destination:gameAudio.effects}:null
+      ));
       const fishEscapeJingle=ShuNushiPresentation.createJingle({
         audio:()=>({context:gameAudio.context,destination:gameAudio.effects}),
       });
@@ -14706,6 +14712,7 @@
         clearJingleFocus();
         stopFishEscapeAudio();
         uiFeedback.stop();
+        rodSound.stop();
         backgroundMusic.stop(.02);
         let stopped = stopRainSound();
         for (const id of Object.keys(gameAudio.media))
@@ -25261,6 +25268,7 @@
       function closeRodDuel(){
         if(!battle?.rodDuel)return;
         const quiet=battle.rodDuel.phase==="final";
+        rodSound.stop();
         ShuRodPanel.close($("#fishScene"));
         delete battle.rodDuel;
         if(quiet)applyAudioMix();
@@ -25274,31 +25282,40 @@
       }
       function rodFeedback(){
         const d=battle.rodDuel,notice=d.notice;
-        const effects=shuFxLevel()>0&&!matchMedia("(prefers-reduced-motion: reduce)").matches;
-        const help=ShuRodPanel.paint(battle,ShuFishTells.name(battle,shuFxLevel()),effects);
+        const level=motionPreference?.matches?0:shuFxLevel();
+        const pending=ShuRodDuel.pending(d);
+        const cue=!pending?null:ShuRodDuel.just(d)?"just":"cue";
+        // A cue may be redrawn by the action buttons before the next clock tick.
+        if(cue!==d.lastCue){
+          d.lastCue=cue;
+          if(cue)rodSound.play(cue,0,d.dir);
+        }
+        if(notice&&d.heard!==notice.id){
+          d.heard=notice.id;
+          const kind=notice.kind;
+          const hit=kind==="perfect"||kind==="breakthrough"||kind==="good";
+          const direction=kind==="breakthrough"?null:d.dir;
+          if(hit||kind==="miss"||kind==="feed")rodSound.play(kind,d.chain,direction);
+          if(hit&&level){
+            // The shark's approach and the lure camera can put the sprite well
+            // away from its simulation coordinates. Freeze the visible hit point.
+            const fish=$("#battleFish").getBoundingClientRect(),water=$("#rodWater").getBoundingClientRect();
+            const x=water.width&&fish.width?(fish.left+fish.width/2-water.left)*100/water.width:battle.x;
+            const y=water.height&&fish.height?(fish.top+fish.height/2-water.top)*100/water.height:battle.y;
+            d.spark={x,y,at:performance.now(),dir:direction,kind,chain:d.chain,level};
+            if(level===2&&kind!=="good")vibrate(kind==="breakthrough"?[28,38,48]:d.chain>=5?[18,22,21]:21);
+          }
+        }
+        const help=ShuRodPanel.paint(battle,ShuFishTells.name(battle,shuFxLevel()),level);
         $("#phaseLabel").textContent=d.name;
         $("#battleMsg").textContent=help;
-        if(!notice||d.heard===notice.id)return;
-        d.heard=notice.id;
-        const perfect=notice.kind==="perfect";
-        if(perfect&&effects){
-          showSurfaceSplash(battle.x,battle.y,.57);
-          d.spark={x:battle.x,y:battle.y,at:performance.now()};
-          vibrate(25);
-        }
-        if(s.soundEnabled&&gameAudio.unlocked&&(perfect||notice.kind==="good")){
-          const pitch=440*2**(Math.min(d.chain,8)/12);
-          scheduleAudioTone({frequency:pitch,duration:.19,volume:.078,attack:.009});
-          if(perfect)scheduleAudioTone({frequency:pitch*1.5,start:.065,duration:.26,volume:.076,attack:.01});
-        }
       }
       function rodFightStep(){
         const d=battle.rodDuel,wasQuiet=d.phase==="final";
         const result=ShuRodDuel.step(battle);
         if(wasQuiet!==(d.phase==="final")){
           applyAudioMix();
-          if(!wasQuiet&&s.soundEnabled&&gameAudio.unlocked)
-            scheduleAudioTone({frequency:125,endFrequency:36,duration:1.25,volume:.13});
+          if(!wasQuiet)rodSound.play("whirlpool");
         }
         if(result==="break")return breakFishingLine("糸が切れた……。走り出す前にAを離し、矢印に合わせて竿を動かそう。");
         if(result==="stop")return;
@@ -26863,7 +26880,7 @@
       }
       function pauseBattle(){
         if(battle&&!battle.pausedAt)battle.pausedAt=Date.now();
-        stopFishEscapeAudio();releaseHeldInputs();
+        rodSound.stop();stopFishEscapeAudio();releaseHeldInputs();
       }
       function resumeBattle(){
         if (villageSaveSuspended) return false;
@@ -27192,6 +27209,11 @@
         // Focused controls activate through their native click; don't also
         // route Enter to the field action underneath the button.
         if (e.key === "Enter" && e.target?.closest?.("button, a") && e.target.id !== "pull") return;
+        if(battle?.rodDuel&&e.target?.closest?.("[data-rod]")&&["Enter"," "].includes(e.key)){
+          e.preventDefault();
+          if(!e.repeat)rodInput(e.target.closest("[data-rod]").dataset.rod);
+          return;
+        }
         if (battle?.rodDuel&&Object.hasOwn(arrowDirections,e.key)){
           e.preventDefault();
           if(!e.repeat)rodInput(arrowDirections[e.key]);
@@ -27223,7 +27245,7 @@
           e.preventDefault();
         }
         if (e.key === "x" || e.key === "Escape") {
-          uiFeedback.cue("back", e);
+          if(!battle?.rodDuel)uiFeedback.cue("back", e);
           if(e.repeat&&battle?.rodDuel)return;
           e.key === "Escape" && battle?.phase === "prep" ? backAction() : battle ? wait() : backAction();
           e.preventDefault();

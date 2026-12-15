@@ -92,7 +92,7 @@
       b.ten=Math.max(3,b.ten-36);
       if(!perfect)b.retrieval=Math.max(0,b.retrieval-.026);
       d.bendY=1;
-      if(!pending(d)){flash(d,d.weak?'もう一度 B で逃がす':'糸を送った','info');return true;}
+      if(!pending(d)){flash(d,d.weak?'もう一度 B で逃がす':'糸を送った','feed');return true;}
     }else{
       if(!pending(d)||!Object.hasOwn(reverse,key))return false;
       d.bendX=key==='left'?-1:key==='right'?1:0;
@@ -111,7 +111,7 @@
       if(d.finale)d.finalHits++;
       win(d,feed?'糸送り':d.motion==='leap'?'エラ洗い回避':d.dir==='up'?'引き上げ':d.dir==='down'?'いなし':'切り返し',accurate);
     }else{
-      d.chain=0;flash(d,'糸を送ってしのいだ','info');
+      d.chain=0;flash(d,'糸を送ってしのいだ','feed');
     }
     return true;
   }
@@ -132,7 +132,7 @@
           return phase(d,'final',13);
         }
         d.finale=false;d.vortexCleared=true;d.event='basic';d.fatigue=1;
-        b.ten=5;d.boost=1.65;flash(d,'黒潮大渦を突破！','perfect',15);
+        b.ten=5;d.boost=1.65;flash(d,'黒潮大渦を突破！','breakthrough',15);
         return phase(d,'open',30);
       }
       if(d.answer)return phase(d,'open',15+Math.round(d.fatigue*6));

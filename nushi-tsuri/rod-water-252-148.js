@@ -228,6 +228,103 @@
     ctx.restore();
   }
 
+  const bearing={right:0,down:PI/2,left:PI,up:-PI/2};
+  // A crest tapers at both ends. Draw the white lip on the outside of the
+  // coloured water; launch angle and travel follow the actual rod input.
+  function crest(ctx,r,at,span,width,color,twist=0) {
+    ctx.beginPath();
+    const count=Math.ceil(span*10);
+    for(const side of [1,-1]){
+      for(let j=0;j<=count;j++){
+        const u=(side>0?j:count-j)/count;
+        const a=at+span*(u-.5), radius=r+twist*(u-.5)+side*width*sin(PI*u);
+        ctx.lineTo(round(cos(a)*radius),round(sin(a)*radius*.76));
+      }
+    }
+    ctx.fillStyle=color;
+    ctx.fill();
+  }
+  function star(ctx,x,y,size,gold) {
+    x=round(x);y=round(y);
+    const shoulder=size*.52;
+    shape(ctx,gold?'#ff9936':'#118bed',x-size-1,y,x-shoulder,y-shoulder,x,y-size-2,x+shoulder,y-shoulder,
+      x+size+1,y,x+shoulder,y+shoulder,x,y+size+2,x-shoulder,y+shoulder);
+    ctx.fillStyle=gold?'#ffe551':'#62faff';
+    ctx.fillRect(x-1,y-size,3,2*size+1);ctx.fillRect(x-size,y-1,2*size+1,3);
+    ctx.fillStyle='#fffefa';
+    ctx.fillRect(x,y-size-1,1,2*size+3);ctx.fillRect(x-size,y,size*2+1,1);
+    ctx.fillRect(x-1,y-1,3,3);
+  }
+
+  // Advance from a snapshot of the impact. A resting or turning fish should
+  // swim through the wake rather than dragging it along on the next tick.
+  function impact(ctx,shot,x,y,p) {
+    const big=shot.kind==='breakthrough', gold=shot.kind!=='good';
+    const tier=big?3:shot.chain>=5?2:shot.chain>=3?1:0;
+    const light=shot.level===1;
+    const angle=bearing[shot.dir]??-.65;
+    const reach=(gold?64:49)+tier*14;
+    const ease=1-(1-p)**3;
+    const r=22+reach*ease, fade=(1-p*p)*(light?.64:1);
+    ctx.save();ctx.translate(round(x),round(y));
+    // The centre is clear, with just a soft rim of light behind the fish.
+    const glow=ctx.createRadialGradient(0,0,r*.42,0,0,r*1.35);
+    glow.addColorStop(0,'transparent');
+    glow.addColorStop(.5,big?'#ffc0349c':gold?'#27edff86':'#00caff68');
+    glow.addColorStop(1,'transparent');
+    ctx.globalAlpha=fade*(1-p);
+    ctx.fillStyle=glow;ctx.fillRect(-2*r,-2*r,4*r,4*r);
+    ctx.globalAlpha=fade;
+    const spread=1.35+ease*1.16, width=(gold?5:4)*(1-p)+.75;
+    if(big){
+      // The five arms of the vortex unwind into five bright fans.
+      for(let i=0;i<5;i++){
+        const a=i*.4*PI+ease;
+        crest(ctx,r,a,1.33,width+1,'#1dc8f6d8',38);
+        crest(ctx,r+width,a,1.31,1.5,'#fff6c4',38);
+        crest(ctx,r+width+4,a+.15,.81,1.6,'#ffb82f',27);
+      }
+    }else{
+      crest(ctx,r-3,angle,spread+.18,width*1.9,'#1762c2ae');
+      crest(ctx,r,angle,spread,width,'#16dcff');
+      crest(ctx,r+width*.74,angle,spread,1.5,'#f6ffff');
+      crest(ctx,r+width*2,angle-.28,spread*.68,1.4,gold?'#ffe459':'#91f8ff');
+      crest(ctx,r*.8,angle+PI,spread,1.45,'#76f5ffcd');
+    }
+    // A second ripple on a streak, with gold and violet edges at five.
+    if(tier&&!light){
+      for(let i=0;i<4;i++){
+        const a=i*.5*PI+angle-.73*ease;
+        crest(ctx,r*.68,a,1.34,1.55,gold?'#ffdc5f':'#dafbff',9);
+        if(tier>=2)crest(ctx,r*.68-4,a,1.38,2,'#ba8cffcf',9);
+      }
+    }
+    const count=(light?9:gold?23:15)+tier*(light?2:5);
+    for(let i=0;i<count;i++){
+      const a=angle+2*PI*seed(i),dx=cos(a),dy=sin(a)*.76;
+      const distance=r*(.67+seed(i*9+7)*.75);
+      const offset=big?0:13*ease;
+      const px=distance*dx+cos(angle)*offset;
+      const py=distance*dy+sin(angle)*offset-11*p*p;
+      const length=(1-p)**2*(11+seed(i*17)*29);
+      const warm=gold&&i%3!==2;
+      if(!light && length>1){
+        const w=1+seed(i*11)*1.8;
+        shape(ctx,warm?'#ffc137df':'#59edffdc',px-dy*w,py+dx*w,px+dx*6,py+dy*6,
+          px+dy*w,py-dx*w,px-length*dx,py-length*dy);
+      }
+      if(i%4===0){
+        const size=2+round((2+seed(i*3)*4)*sin(PI*(.16+p*.84)));
+        star(ctx,px,py,size,warm);
+      }else if(i%3===0){
+        bubble(ctx,px,py,2+i%2);
+      }else{
+        ctx.fillStyle='#fffdee';ctx.fillRect(round(px),round(py),2,2);
+      }
+    }
+    ctx.restore();
+  }
+
   function draw(canvas,battle,now,reduced) {
     if(!canvas) return;
     const d=battle && battle.rodDuel;
@@ -239,10 +336,14 @@
     }
     const hazard=d.event==='terrain' && (d.phase==='tell'||d.phase==='run');
     const storm=d.phase==='final'||d.finale||d.event==='vortex';
-    const spark=d.spark&&!reduced?clamp((now-d.spark.at)/540,0,1):1;
-    const key=[d.phase,d.terrain,d.event,d.dir,!!storm,!!reduced,spark<1].join('/');
-    if(prev && prev.duel===d && prev.key===key && now>=prev.now &&
-       now-prev.now<(storm||hazard||spark<1?40:80)) return;
+    const shot=!reduced&&d.spark?.level!==0?d.spark:null;
+    const life=shot?.kind==='breakthrough'?770:shot?.kind==='good'?405:565;
+    const progress=shot?clamp((now-shot.at)/life,0,1):1;
+    const spark=progress<1?shot:null;
+    const key=[d.phase,d.terrain,d.event,d.dir,!!storm,!!reduced].join('/');
+    // A spark has its own clock; changing it never moves a hazard.
+    if(prev && prev.duel===d && prev.key===key && prev.spark===spark && now>=prev.now &&
+       now-prev.now<(spark?28:storm||hazard?40:80)) return;
     const ctx=prev ? prev.ctx : canvas.getContext('2d');
     if(!ctx) return;
     const h=216, w=round(h*clamp((canvas.clientWidth||canvas.width)/(canvas.clientHeight||canvas.height),.5,4));
@@ -259,7 +360,7 @@
       prev.w===w && prev.dir===d.dir && prev.terrain===d.terrain && (same||d.phase==='run');
     const x=hold ? prev.x : w*(d.dir==='left' ? .86 : d.dir==='right' ? .14 : clamp(battle.x*.01,.38,.62));
     const y=hold ? prev.y : h*(d.dir==='up' ? .56 : clamp(battle.y*.01,.29,.47));
-    frames.set(canvas,{ctx,key,duel:d,w,now,x,y,hazard,dir:d.dir,terrain:d.terrain});
+    frames.set(canvas,{ctx,key,spark,duel:d,w,now,x,y,hazard,dir:d.dir,terrain:d.terrain});
     const t=reduced?0:now*.001;
     ctx.save();
     if(storm){
@@ -276,18 +377,7 @@
         obstacle(ctx,d,x,y,t);
       }
     }
-    if(spark<1){
-      // Gold glints spread from the original contact, behind the silhouette.
-      ctx.globalAlpha=1-spark*spark;
-      for(let i=0;i<13;i++){
-        const a=i*PI*2/13, r=(25+seed(i)*17)*(1+spark);
-        const x=round(w*d.spark.x/100+cos(a)*r),y=round(h*d.spark.y/100+sin(a)*r*.76-7*spark);
-        const size=i%3===0?3:2;
-        ctx.fillStyle='#ffce47';
-        ctx.fillRect(x-size,y,size*2+1,1);ctx.fillRect(x,y-size,1,size*2+1);
-        ctx.fillStyle='#fffde8';ctx.fillRect(x-1,y-1,2,2);
-      }
-    }
+    if(spark) impact(ctx,spark,w*spark.x/100,h*spark.y/100,progress);
     ctx.restore();
   }
   return {draw};
