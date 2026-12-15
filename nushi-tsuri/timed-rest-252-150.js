@@ -44,7 +44,7 @@
   // album page as on the night itself so the stars stay in their places.
   function lakeside(c,progress,image,dog,night){
     const dark=night!==null;
-    let seed=(night??0)+731;
+    let seed=Math.imul((night??0)+731,2654435761);
     function rand(n){
       seed=(Math.imul(seed,1664525)+1013904223)>>>0;
       return Math.floor(seed*n/4294967296);
@@ -115,16 +115,41 @@
       oval('#ec8f3b38',223,131,65,21);
       oval('#ffad4444',237,130,39,14);
     }
-    for(const x of [76,103]){
-      box('#101c2a',x,125,20,35);box('#3e5364',x+2,137,16,23);
-      box('#6e8690',x+14,137,3,23);box('#402d2b',x-1,124,21,16);
-      box('#925134',x+1,122,17,14);box('#d18a50',x+3,122,14,3);
-      box('#daa261',x+5,130,10,2);
+    // A pair of walking boots, toes angled away from each other.
+    for(const direction of [-1,1]){
+      const x=98+direction*14;
+      function strip(y,offset,w,h,color){
+        box(color,x+direction*offset-Math.floor(w/2),y,w,h);
+      }
+      strip(136,0,21,24,'#101c2a');
+      strip(137,0,17,23,'#3e5364');
+      strip(142,-5,4,18,'#627b88');
+      strip(149,0,15,2,'#24374a');
+      strip(151,3,8,2,'#2b4054');
+      strip(119,4,13,3,'#311e1b');
+      strip(121,4,19,14,'#311e1b');
+      strip(124,3,23,10,'#311e1b');
+      strip(133,1,21,11,'#311e1b');
+      strip(121,4,13,3,'#b87040');
+      strip(124,4,17,8,'#8c472b');
+      strip(125,8,7,2,'#cb8650');
+      strip(130,2,17,10,'#69371f');
+      for(let i=0;i<3;i++)strip(130+i*3,2-i,10,1,'#e3aa67');
+      strip(140,1,17,2,'#a46b3c');
+      strip(144,0,17,2,'#85939a');
     }
     if(dog && image?.complete && image.naturalWidth){
       const row={shuu:0,riku:1,grey:2}[dog]??0;
       oval('#0e1924a8',167,142,36,5);
       c.drawImage(image,320,row*320,320,320,122,74,90,90);
+      if(dog==='shuu'){
+        for(let y=0;y<16;y++){
+          const x=164+Math.round(5*Math.sin(y*.20));
+          box('#14304b',x,105+y,4,1);
+          box(y<7?'#5fb9ff':'#286ad0',x+1,105+y,2,1);
+        }
+        box('#805022',163,120,3,3);box('#ffd584',163,120,2,2);
+      }
     }
     if(!dark)return;
     for(let i=0;i<11;i++){

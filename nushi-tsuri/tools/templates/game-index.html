@@ -3016,20 +3016,32 @@
       #campAlbum button { min-width:64px; min-height:44px; padding:4px 12px; font-size:14px; }
       #campAlbum button:disabled { opacity:.5; }
       #campAlbumPage {
-        display:grid; grid-template-columns:1.32fr 1fr; gap:12px; align-items:center;
+        display:grid; grid-template-columns:1.32fr 1fr; grid-template-rows:minmax(0,1fr); gap:12px; align-items:center;
         padding:8px; border:2px solid #d6b679; background:#f7eccd; color:#453828;
         min-height:0; overflow:auto; box-shadow:inset 0 0 15px #b9844740;
       }
       #campAlbumPicture {
-        display:block; width:100%; height:auto; max-height:100%; object-fit:contain;
+        display:block; width:100%; height:100%; min-height:0; min-width:0; object-fit:contain;
         image-rendering:pixelated; background:#14253b; border:2px solid #755539;
       }
       #campAlbumText { min-width:0; overflow-wrap:anywhere; font-size:clamp(13px,1.85vw,17px); line-height:1.5; }
       #campAlbumEntryTitle { font-size:1.16em; }
       #campAlbumEntryDate { font-size:.9em; color:#705138; margin:3px 0; }
       #campAlbumEntryStory { margin:0; border-top:1px solid #ba995f; padding-top:5px; }
+      #timedRestFilm:not([hidden]) {
+        display:grid; grid-template-columns:minmax(0,1.6fr) minmax(174px,1fr);
+        grid-template-rows:1fr 1fr; align-items:center; padding:6px; gap:6px;
+      }
+      #timedRestFilm canvas { grid-row:1 / 3; height:auto; max-height:45dvh; }
+      #timedRestFilm span { padding:2px; font-size:clamp(12px,1.8vw,16px); }
+      #timedRestFilm #timedRestClock { align-self:end; color:#ffdc8d; }
+      #timedRestFilm span:last-child { align-self:start; }
       @media(max-height:360px) {
         #campAlbum { inset:1%; padding:4px 8px 8px; }
+        #campAlbum.open { grid-template-rows:auto minmax(0,1fr); gap:8px; }
+        #campAlbum nav { position:absolute; top:4px; left:30%; right:88px; font-size:14px; }
+        #campAlbum nav button { padding:3px 7px; font-size:13px; }
+        #campAlbumText { align-self: start; margin-block:auto; }
         #campAlbumPage { grid-template-columns:1.1fr 1fr; padding:5px; }
       }
       #offshoreRest {
@@ -18762,6 +18774,7 @@
         advanceGameTime(s,to-from);
         if(session.kind === "inn"){s.hp=s.maxHp;s.calmBonus=Math.max(s.calmBonus,1);}
         log(`${session.kind === "inn" ? "湖畔の釣り宿" : "湖畔のキャンプ"}で${ShuTimedRest.label(from)}から${gameClockLabel(to)}まで休んだ。${memory?"思い出アルバムに1ページ追加。":""}${petDailyMessage()}`);
+        if(villageSaveSuspended)return false;
         render();save();
         $("#timedRestChooser").hidden=true;$("#timedRestFilm").hidden=false;$("#timedRestFilm").focus({preventScroll:true});
         const presentation=ShuTimedRest.present($("#timedRestCanvas"),{kind:session.kind,dog:s.dogFollowing?s.dog:null,from,to,onFrame:value=>{$("#timedRestClock").textContent=`${ShuTimedRest.label(from)} → ${value} / ${ShuTimedRest.label(to)}`;},onFinish:finishTimedRest});

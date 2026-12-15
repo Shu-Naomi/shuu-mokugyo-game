@@ -63,7 +63,7 @@ self.SHU_VILLAGE_PRECACHE = [
   "./pond-collision-view-252-127.js?v=252-127&sha256=19f0cfb2e71b336efcd411385b074fb36dbb9e7e0d6bc0bb877b115672b07205",
   "./regional-nushi-252-142.js?v=252-142&sha256=c04a7557652f970763eb50ec00d1e4a32df101ac1e7d887e5085e9c4d66fbb5c",
   "./lake-intro.js?v=252-138&sha256=ae993436ca1416f8b784a74af8cc62758d22d0a7f12d41075e2d903ed85c092d",
-  "./timed-rest-252-150.js?v=252-150&sha256=5250c0b67387c8deac9f1ad9447d80aa0c74a2acb545688fde8d1a57986de453",
+  "./timed-rest-252-150.js?v=252-150&sha256=c884b4e635d1f9e6044ab7dc3bea4e5e764ca659818f69df0fb9c259e96fb760",
   "./village-guide.js?v=252-138&sha256=ee685272ac75db45be5b2c9da3702fa66412c623095b460b7caef8aa17634fe9",
   "./lake-story-252-101.js?v=252-101&sha256=efa2acf30113738b43a792938da8f4f5037619956705f06e077be493d1a7a150",
   "./lake-research-252-149.js?v=252-149&sha256=592d348981b6faabe76a4e654e0656868617fc6c869efd45e9a010a65a1e94e7",
@@ -114,9 +114,9 @@ self.SHU_VILLAGE_PRECACHE = [
   "./assets/village-reference-254a6ea78adbef4f.png"
 ];
 self.SHU_VILLAGE_ENTRY = "./release-252-150.html";
-self.SHU_VILLAGE_BUILD = "151f6504c97fee8949adc4d69302867755986dbe29afdcd762d963d51e67913e";
+self.SHU_VILLAGE_BUILD = "10478208545bfba767d54d02383a6d0c40b14eb8894daf514bec0ceacb75e676";
 self.SHU_VILLAGE_DIGESTS = {
-  "index.html": "7749f55ec0cbfd9e8ae387b440941787654a281f009f47c075dac9409cc40383",
+  "index.html": "ae852bd889abc7301ec8d54b85eb7ea3dd856121107e63ff72cbc6380e66842c",
   "item-categories.css": "11df933b17adb72198f12fa6ff27f68b3cfaba9c2909e8c35584cb43f2f6b89c",
   "pixel-scenes.css": "9257fc29b5175bdd44965c3703c170a9c7e432093f502dff4c6ad7c1ed5587d6",
   "field-guide.css": "2d5b1ac4cfb4135b1d6c3e7af278df5efffabd54e3140e24fa16b07a3190664d",
@@ -179,7 +179,7 @@ self.SHU_VILLAGE_DIGESTS = {
   "pond-collision-view-252-127.js": "19f0cfb2e71b336efcd411385b074fb36dbb9e7e0d6bc0bb877b115672b07205",
   "regional-nushi-252-142.js": "c04a7557652f970763eb50ec00d1e4a32df101ac1e7d887e5085e9c4d66fbb5c",
   "lake-intro.js": "ae993436ca1416f8b784a74af8cc62758d22d0a7f12d41075e2d903ed85c092d",
-  "timed-rest-252-150.js": "5250c0b67387c8deac9f1ad9447d80aa0c74a2acb545688fde8d1a57986de453",
+  "timed-rest-252-150.js": "c884b4e635d1f9e6044ab7dc3bea4e5e764ca659818f69df0fb9c259e96fb760",
   "village-guide.js": "ee685272ac75db45be5b2c9da3702fa66412c623095b460b7caef8aa17634fe9",
   "lake-story-252-101.js": "efa2acf30113738b43a792938da8f4f5037619956705f06e077be493d1a7a150",
   "lake-research-252-149.js": "592d348981b6faabe76a4e654e0656868617fc6c869efd45e9a010a65a1e94e7",
