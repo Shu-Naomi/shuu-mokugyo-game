@@ -99,6 +99,7 @@
       box-shadow:0 0 0 2px #070d23,0 0 12px var(--glow),inset 0 1px #fff4;
       font-size:clamp(13px,1.85vw,21px);padding:5px 13px;gap:.6em
     }
+    #fishScene.abyss-fight:has(#scatterShoal:not([hidden])) #rodNote{left:max(125px,19%)}
     #rodNote[data-kind=perfect],#rodNote[data-kind=breakthrough]{
       --lit:#ffeb93;--glow:#fb9d16;--dark:#391933;
       background:linear-gradient(165deg,#944318 -10%,var(--dark) 44%,#0b1833 90%)

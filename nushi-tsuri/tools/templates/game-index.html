@@ -7937,7 +7937,7 @@
     <script src="rod-duel-252-148.js?v=252-148"></script>
     <script src="rod-panel-252-148.js?v=252-148"></script>
     <script src="rod-sound-252-148.js?v=252-148"></script>
-    <script src="white-shark-252-146.js?v=252-146"></script>
+    <script src="white-shark-252-148.js?v=252-148"></script>
     <script src="river-motion-252-124.js?v=252-124"></script>
     <script src="river-fish-252-124.js?v=252-124"></script>
     <script src="tackle-art.js?v=252-82"></script>
@@ -12618,7 +12618,8 @@
           const riverPose=ShuRiverFish.supports(artId)
             ? riverFishPose(element,artId,spriteCells,spriteFrame,artPose,swimFrame,swimDrive,swimEffort,resistanceBend)
             : null;
-          const gape=element.id==='battleFish' && spriteCells===7 && spriteFrame===3
+          const headOn=element.id==='battleFish' && spriteCells===7 && spriteFrame===3;
+          const gape=headOn
             ? battle?.sharkShot?.gape ?? Number(element.dataset.rodGape || 0) : 0;
           const key=riverPose
             ? `${artId}|${artAssets[0]}|${fishId}|${Object.values(riverPose).join('|')}|${aquariumLook?.key??''}`
@@ -12641,7 +12642,8 @@
               : element.id==='fishdexArt' ? ShuFishArt.drawPortrait(context,image,artId)
                 : ShuFishArt.draw(context,image,artId,spriteCells,spriteFrame,resolveImage,{swimFrame,resistanceBend,swimEffort,swimDrive,flatLift,tailCurl,landingLoad});
             if(painted===false)return;
-            if(gape)ShuWhiteShark.drawJaws(context,gape,fishId==='kurouzu');
+            if(headOn && fishId==='kurouzu')ShuWhiteShark.drawLordHead(context,gape);
+            else if(gape)ShuWhiteShark.drawJaws(context,gape,false);
             if (element.id === "catchFish") {
               if (riverPose) catchLipCache.set(artId + "/upper", riverPose.lip);
               setHangingFishLip(element, riverPose?.lip ?? paintedCatchLip(context, artId, spriteCells, spriteFrame, Number.isFinite(landingLoad)));
@@ -24704,8 +24706,11 @@
           if(width)pose.offsetX-=Math.max(0,margin-width*.04)*clampBattle((battle.x-60)/36,0,1);
         }
         if (shot) {
-          ShuWhiteShark.frame(pose,shot,$("#battleFish"),$("#fishScene"),battle.x,battle.y);
-          if(duel)pose.offsetY-=$("#fishScene").clientHeight*.085*shot.focus;
+          const scene=$("#fishScene"), element=$("#battleFish");
+          ShuWhiteShark.frame(pose,shot,element,scene,battle.x,battle.y);
+          if(duel)pose.offsetY-=scene.clientHeight*.085*shot.focus;
+          if(battle.f.id==="kurouzu")
+            ShuWhiteShark.frameLord(pose,shot,element,scene,battle.x,battle.y,duel);
         }
         return pose;
       }
