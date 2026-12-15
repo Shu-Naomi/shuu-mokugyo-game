@@ -1,29 +1,54 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {createCanvas} = require('@napi-rs/canvas');
+const {createCanvas,loadImage} = require('@napi-rs/canvas');
 const camera = require('./fixtures/current-game-scripts.cjs').load('white-shark');
 
-test('Kurouzu keeps both eyes and hook fixed through the entire bite', () => {
-  const c = createCanvas(448,224).getContext('2d');
+test('the offline strike sheet pins the brow and hook while the whole lower jaw opens', async () => {
+  require('./release-assets.cjs').releaseAssets().assertCached(camera.lordAtlas);
+  const image = await loadImage(require('node:path').join(__dirname, '..', camera.lordAtlas));
+  assert.deepEqual([image.width,image.height],[1280,688]);
+  const c = createCanvas(896,448).getContext('2d');
+  c.scale(2,2);
   let brow, lastChin = 0;
-  for (const gape of [0, .2, .5, .8, 1]) {
+  for (let frame=0;frame<20;frame++) {
     c.clearRect(0,0,448,224);
-    camera.drawLordHead(c,gape);
-    const head = c.getImageData(168,115,112,37).data;
+    camera.drawLordHead(c,frame/19,image);
+    const head = c.getImageData(336,230,224,66).data;
     if (brow) assert.deepEqual(head,brow);
     brow = head;
-    for (const x of [176,248]) {
-      const rgba = c.getImageData(x,130,24,14).data;
-      const fire = rgba.filter((r,i) => i%4===0 && r>190 && rgba[i+1]<200 && rgba[i+2]<100);
-      assert.ok(fire.length>10, 'both eyes retain the hot edge');
+    for (const x of [178,270]) {
+      const rgba = c.getImageData(2*x-11,266,22,26).data;
+      const amber = rgba.filter((r,i) => i%4===0 && r>90 && r>rgba[i+1]*1.3 && r>rgba[i+2]*1.5);
+      assert.ok(amber.length>2 && amber.length<38, 'a small glint at each eye');
     }
-    const seam = c.getImageData(224,157,1,67).data;
+    const seam = c.getImageData(448,292,1,156).data;
     const chin = seam.findLastIndex((v,i) => i%4===3 && v>200);
-    assert.ok(chin > lastChin, 'the jaw opens steadily');
-    for(let i=3;i<=chin;i+=4)assert.ok(seam[i]>220,'lip and chin remain connected');
+    assert.ok(chin >= lastChin, 'the jaw opens steadily');
+    for(let i=3;i<chin-4;i+=4)assert.ok(seam[i]>220,'lip and chin remain connected');
     lastChin=chin;
+    if(frame===0)assert.ok(chin<100*4);
+    // The hook meets the red gum above the teeth at the same place in every cell.
+    const [r,g,b,a] = c.getImageData(448,314,1,1).data;
+    assert.ok(a===255 && r>g && r>b, 'the gum stays on the hook');
   }
-  assert.ok(lastChin >= 54*4 && lastChin < 65*4);
+  assert.ok(lastChin >= 142*4 && lastChin < 150*4);
+});
+
+test('the turn eases out in shadow without changing the great white camera', () => {
+  assert.equal(camera.lordMix(3),1);
+  for (const dir of [-1,1]) {
+    const half=camera.lordMix(3+dir*.10);
+    assert.ok(half>.45 && half<.55);
+    assert.equal(camera.lordMix(3+dir*.2),0);
+  }
+  for(const boss of [false,true]) {
+    const scene={classList:{add(){}}};
+    const state=camera.begin(scene,createCanvas(640,320),0,false,boss);
+    const light=t=>camera.tick(state,t,6,false).light;
+    assert.ok(light(1100)>1);
+    assert.ok(boss ? light(1340)<.25 : light(1340)>1);
+    assert.ok(light(1650)>.9);
+  }
 });
 
 test('the rushing head clears the rod status card and fits between side controls', () => {
@@ -42,12 +67,12 @@ test('the rushing head clears the rod status card and fits between side controls
         camera.frameLord(p,shot,fish,scene,65,50,rod);
         const scale=p.displayScale*fish.offsetHeight/224;
         if(rod){
-          assert.ok(h*.5+p.offsetY+(78+25*shot.gape)*scale < floor-3,'lower jaw clears the card');
+          assert.ok(h*.5+p.offsetY+(79+29*shot.gape)*scale < floor-3,'lower jaw clears the card');
           assert.ok(h*.5+p.offsetY-17*scale > 0,'the crown stays on screen');
         }else{
           const center=.65*w+p.offsetX;
-          assert.ok(center-54*scale > w*.37,'cheek clears the tension meter');
-          assert.ok(center+54*scale < w*.96-202,'cheek clears the reel button');
+          assert.ok(center-55*scale > w*.37,'cheek clears the tension meter');
+          assert.ok(center+55*scale < w*.96-202,'cheek clears the reel button');
         }
       }
     }

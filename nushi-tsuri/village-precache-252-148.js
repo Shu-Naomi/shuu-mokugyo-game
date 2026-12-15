@@ -78,7 +78,7 @@ self.SHU_VILLAGE_PRECACHE = [
   "./rod-duel-252-148.js?v=252-148&sha256=af5688f59a453d36266124e6d3e555d3231e17eecbe073c241d29bb99ed14c78",
   "./rod-panel-252-148.js?v=252-148&sha256=368fbf1fda5677d180afd86a92706b8515627b46e9bd73908df97d27ee68cf55",
   "./rod-sound-252-148.js?v=252-148&sha256=bb2f28fc4b8f019d321805ac140846e742af59c6df37b970362d62ce42a65e30",
-  "./white-shark-252-148.js?v=252-148&sha256=5659032f619741a176a99c805dc897bf4518c38c50817b283754e46c53006420",
+  "./white-shark-252-148.js?v=252-148&sha256=c72cc714d82ccb6c4d623616a859ff23e6d9eb1a230a4a41d86c098ac180594a",
   "./river-motion-252-124.js?v=252-124&sha256=5cae7858433f23876af2ffef5cb8e36e5c72b61de8452b49483629c1bfe2b6ee",
   "./river-fish-252-124.js?v=252-124&sha256=f8a72eb46de379e961725d0275db91594f9258816f1534c3432f9ada733726f6",
   "./tackle-art.js?v=252-82&sha256=62ab841ba7acdf66cb576d551b581d463f35eb23788d45299999b4675c4d8d82",
@@ -114,9 +114,9 @@ self.SHU_VILLAGE_PRECACHE = [
   "./assets/village-reference-254a6ea78adbef4f.png"
 ];
 self.SHU_VILLAGE_ENTRY = "./release-252-148.html";
-self.SHU_VILLAGE_BUILD = "bd4cf1a07f4af7dbf51a1ef38af6e6ed48e7fee437306d47a63c2ac65d4a5810";
+self.SHU_VILLAGE_BUILD = "eb86fef75d65599a9f66f8eec84bb202dc5d1a4ade73bdffd3fa1335b55c0243";
 self.SHU_VILLAGE_DIGESTS = {
-  "index.html": "2634e632e03321574c55645b24897f14e032c0df5b22f613bb4ffe00ab2b1007",
+  "index.html": "4c743d4b44d26f8b53a8cb1b68890e5c4a3c5116616013da400bf2644b228f46",
   "item-categories.css": "11df933b17adb72198f12fa6ff27f68b3cfaba9c2909e8c35584cb43f2f6b89c",
   "pixel-scenes.css": "9257fc29b5175bdd44965c3703c170a9c7e432093f502dff4c6ad7c1ed5587d6",
   "field-guide.css": "2d5b1ac4cfb4135b1d6c3e7af278df5efffabd54e3140e24fa16b07a3190664d",
@@ -194,7 +194,7 @@ self.SHU_VILLAGE_DIGESTS = {
   "rod-duel-252-148.js": "af5688f59a453d36266124e6d3e555d3231e17eecbe073c241d29bb99ed14c78",
   "rod-panel-252-148.js": "368fbf1fda5677d180afd86a92706b8515627b46e9bd73908df97d27ee68cf55",
   "rod-sound-252-148.js": "bb2f28fc4b8f019d321805ac140846e742af59c6df37b970362d62ce42a65e30",
-  "white-shark-252-148.js": "5659032f619741a176a99c805dc897bf4518c38c50817b283754e46c53006420",
+  "white-shark-252-148.js": "c72cc714d82ccb6c4d623616a859ff23e6d9eb1a230a4a41d86c098ac180594a",
   "river-motion-252-124.js": "5cae7858433f23876af2ffef5cb8e36e5c72b61de8452b49483629c1bfe2b6ee",
   "river-fish-252-124.js": "f8a72eb46de379e961725d0275db91594f9258816f1534c3432f9ada733726f6",
   "tackle-art.js": "62ab841ba7acdf66cb576d551b581d463f35eb23788d45299999b4675c4d8d82",
@@ -376,6 +376,7 @@ self.SHU_VILLAGE_DIGESTS = {
   "assets/nushi-open-water-v245.webp": "7f36fb6ab141a0278ae9447858f71c741987fc3325fdce4febe8dfe4bda07996",
   "assets/hoshimi-bridge-upstream-252-107.webp": "8c7bb421ebbc1af83c291f6404f357c5e6d482dcfaa96fc822fe12c789c49dff",
   "assets/hoshimi-bridge-downstream-252-107.webp": "0ea2311c652ab4e25a273bfc8f2324088b4f1d7e218bcdee84651baccd2a4370",
+  "assets/kurouzu-strike-252-148.webp": "084540cd7dfcf2afacfc5ff8d031584dfa82f4526ac0e40dc48b744fbb3f8e2a",
   "assets/fish-suzuki-v216.png": "8d8bb08d5f3179e1ee577fde8a48f7d5baaaacd7067296a5d929eb727687a292",
   "assets/fish-kurodai-v216.png": "0aa06cb88187a4eeaa7e1f8932bb717216b09b67b44db347028bfa2e1935fe70",
   "assets/fish-moroko-v215.png": "0c395ca1b994b0f19610b14206988f96d033a134ba4f42cbbf220659b61ec212",

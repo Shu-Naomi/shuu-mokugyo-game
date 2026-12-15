@@ -231,6 +231,7 @@ const CORE_ASSETS = [
   "./rod-panel-252-148.js?v=252-148",
   "./rod-sound-252-148.js?v=252-148",
   "./white-shark-252-148.js?v=252-148",
+  "./assets/kurouzu-strike-252-148.webp",
   "./river-motion-252-124.js?v=252-124",
   "./river-fish-252-124.js?v=252-124",
   "./assets/fish-suzuki-v216.png",

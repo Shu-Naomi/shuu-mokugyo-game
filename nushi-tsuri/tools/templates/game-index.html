@@ -6866,11 +6866,15 @@
       #pull:has(.bait-wait) {background:#ebdfc1;color:#51462f}
       #pull:has(.bait-now) {background:#ffdc62;color:#3e2107;box-shadow:0 0 0 3px #fff4b0,0 0 15px #ffcc59}
       #fishScene.abyss-fight .white-shark-depth {
-        background:radial-gradient(ellipse at 55% 16%,#f53d2ea6,#93061fcb 49%,#33051dea 77%,#0b010bee),
-          linear-gradient(108deg,transparent 35%,#ff8d6b55 48%,transparent 54%);
+        background:radial-gradient(ellipse at 55% 0%,#7accd892,transparent 53%),
+          radial-gradient(ellipse at 55% 48%,#0c3858bb,#0b162bdf 55%,#060310f2 85%);
+      }
+      #fishScene.abyss-fight #battleFish .fish-frame-canvas {image-rendering:auto}
+      #fishScene.abyss-fight .white-shark-depth canvas {
+        image-rendering:auto;
       }
       #fishScene.abyss-fight .white-shark-depth::after {
-        background:radial-gradient(ellipse at 56% 43%,transparent 20%,#ff38285c 41%,#510318d6 72%,#0c000a 92%);
+        background:radial-gradient(ellipse at 56% 43%,transparent 17%,#dc332835 42%,#5c061ec7 64%,#090310 92%);
       }
       #fishScene.abyss-fight .white-shark-depth::before {
         background:radial-gradient(ellipse at 55% 42%,#61001442 5%,#240314ee 62%,#000 91%);
@@ -12592,6 +12596,8 @@
           small: tank && moving && parseFloat(element.style.width) < 110,
         };
       }
+      // Keep the normal turn renderer at its native size during the close-up.
+      let lordSwimCanvas;
       function drawFishAtlasFrame(
         element,
         spriteAsset,
@@ -12619,16 +12625,21 @@
             ? riverFishPose(element,artId,spriteCells,spriteFrame,artPose,swimFrame,swimDrive,swimEffort,resistanceBend)
             : null;
           const headOn=element.id==='battleFish' && spriteCells===7 && spriteFrame===3;
+          const lord=element.id==='battleFish' && fishId==='kurouzu' && spriteCells===7
+            ? ShuWhiteShark.lordMix(spriteFrame) : 0;
+          const strike=lord ? fishAtlasImage(ShuWhiteShark.lordAtlas) : null;
+          const closeUp=strike?.complete && strike.naturalWidth>0;
           const gape=headOn
             ? battle?.sharkShot?.gape ?? Number(element.dataset.rodGape || 0) : 0;
           const key=riverPose
             ? `${artId}|${artAssets[0]}|${fishId}|${Object.values(riverPose).join('|')}|${aquariumLook?.key??''}`
             : `${artId}|${artAssets[0]}|${spriteCells}|${spriteFrame}|${swimFrame??''}|${resistanceBend}|${swimEffort}|${swimDrive??''}|${flatLift??''}|${tailCurl}|${landingLoad??''}|${gape}|${fishId}${aquariumLook?`|${aquariumLook.key}|${artPose?.yaw??''}`:''}`;
           const changed=canvas.dataset.artSpecies!==fishId;
-          if(canvas.dataset.atlasKey!==key||canvas.width!==448||canvas.height!==224)delete canvas.dataset.artPaintKey;
-          if(canvas.width!==448)canvas.width=448;
-          if(canvas.height!==224)canvas.height=224;
-          if(changed)canvas.getContext('2d').clearRect(0,0,448,224);
+          const width=closeUp ? 896 : 448;
+          if(canvas.dataset.atlasKey!==key||canvas.width!==width||canvas.height!==width/2)delete canvas.dataset.artPaintKey;
+          if(canvas.width!==width)canvas.width=width;
+          if(canvas.height!==width/2)canvas.height=width/2;
+          if(changed)canvas.getContext('2d').clearRect(0,0,width,width/2);
           canvas.dataset.artSpecies=fishId;canvas.dataset.atlasKey=key;
           canvas.style.display='block';canvas.style.backgroundImage='none';
           const resolveImage=asset=>fishAtlasImage(aquariumLook?.adultIsaki&&asset===ShuFishArt.species.isaki.asset?'assets/aquarium-isaki-adult-v230.png':asset);
@@ -12638,12 +12649,30 @@
           const paint=()=>{
             if(canvas.dataset.atlasKey!==key||canvas.dataset.artPaintKey===key||sources.some(source=>!source.complete||!source.naturalWidth))return;
             const context=canvas.getContext('2d');
+            if(closeUp && !lordSwimCanvas){
+              lordSwimCanvas=document.createElement('canvas');
+              lordSwimCanvas.width=448;
+              lordSwimCanvas.height=224;
+            }
+            const body=closeUp ? lordSwimCanvas.getContext('2d') : context;
             const painted=riverPose ? ShuRiverFish.draw(context, artId, riverPose)
               : element.id==='fishdexArt' ? ShuFishArt.drawPortrait(context,image,artId)
-                : ShuFishArt.draw(context,image,artId,spriteCells,spriteFrame,resolveImage,{swimFrame,resistanceBend,swimEffort,swimDrive,flatLift,tailCurl,landingLoad});
+                : ShuFishArt.draw(body,image,artId,spriteCells,spriteFrame,resolveImage,{swimFrame,resistanceBend,swimEffort,swimDrive,flatLift,tailCurl,landingLoad});
             if(painted===false)return;
-            if(headOn && fishId==='kurouzu')ShuWhiteShark.drawLordHead(context,gape);
-            else if(gape)ShuWhiteShark.drawJaws(context,gape,false);
+            if(closeUp){
+              const lip=ShuFishArt.fightLip(artId,ShuFishArt.pose(artId,7,spriteFrame));
+              context.save();
+              context.clearRect(0,0,896,448);
+              context.scale(2,2);
+              context.drawImage(lordSwimCanvas,0,0);
+              // Keep the back and fin roots in the shadow of the snout.
+              context.globalCompositeOperation='source-atop';
+              context.fillStyle='rgba(1,12,26,'+(.42*lord)+')';
+              context.fillRect(0,0,448,224);
+              context.globalCompositeOperation='source-over';
+              ShuWhiteShark.drawLordHead(context,gape,strike,lord,(lip[0]-.5)*448,(lip[1]-.7)*224);
+              context.restore();
+            }else if(gape)ShuWhiteShark.drawJaws(context,gape,fishId==='kurouzu');
             if (element.id === "catchFish") {
               if (riverPose) catchLipCache.set(artId + "/upper", riverPose.lip);
               setHangingFishLip(element, riverPose?.lip ?? paintedCatchLip(context, artId, spriteCells, spriteFrame, Number.isFinite(landingLoad)));
@@ -13768,6 +13797,7 @@
         const fightVariant = battleFishArtId(fishId);
         if (ShuRiverFish.supports(fightVariant) && ShuRiverFish.supports(fishId)) return;
         const sources = [
+          ...(fishId==='kurouzu' ? [ShuWhiteShark.lordAtlas] : []),
           ...(fightVariant!==fishId ? ShuFishArt.assets(fightVariant) : []),
           fishAssets[fishId],
           fishGroundAssets[fishId],

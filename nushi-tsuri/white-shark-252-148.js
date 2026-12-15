@@ -31,136 +31,20 @@
     };
   }
 
-  // The native turn strip is 448 x 224. Work outwards from the snout,
-  // keeping the upper lip under the hook (224, 157) throughout the bite.
-  function ramp(c, x0, y0, x1, y1, ...colors) {
-    const gradient=c.createLinearGradient(x0,y0,x1,y1);
-    colors.forEach((color,i)=>gradient.addColorStop(i/(colors.length-1),color));
-    return gradient;
+  // The 448 x 224 turn strip carries the swimming body and hook. At two
+  // pixels per unit the projected upper lip is still exactly (224,157).
+  const lordAtlas='assets/kurouzu-strike-252-148.webp';
+  function lordMix(frame){
+    return 1-ease(.005,.195,Math.abs(frame-3));
   }
-  function patch(c, color, ...xy) {
-    c.fillStyle=color;
-    c.beginPath();c.moveTo(xy[0],xy[1]);
-    for(let i=2;i<xy.length;i+=2)c.lineTo(xy[i],xy[i+1]);
-    c.closePath();c.fill();
-  }
-  function drawLordHead(c,gape) {
-    c.save();c.translate(224,0);
-    // Recess the eyes under ridges of blue-black skin; carry the broken
-    // tide markings into the brows instead of running them through the eyes.
-    const dome=ramp(c,0,106,0,152,'#07214200','#0f3558cf','#091a33','#061126');
-    patch(c,dome, -38,108,38,108,47,125,51,143,46,156,-46,156,-51,143,-47,125);
-    for(const side of [-1,1]){
-      c.save();c.scale(side,1);
-      const cheek=ramp(c,22,151,52,136,'#1f5d71','#0b2c44','#06182d','#020a19');
-      patch(c,cheek, 23,130,45,121,51,128,54,138,53,151,49,162,39,172,28,163,16,154);
-      patch(c,'#010512', 18,145,30,133,45,126,52,129,47,142,39,146,33,145,27,149);
-      patch(c,'#26607a', 48,142,52,137,49,148,44,150,36,150);
-      patch(c,'#102d48', 34,146,42,144,49,140,43,147,33,153,27,151);
-      patch(c,'#071429', 48,146,44,152,36,155,40,150);
-      // The ember iris is lit below the overhang, with a narrow pupil.
-      patch(c,'#720d1d', 24,143,33,135,47,129,45,137,42,141,35,143);
-      patch(c,'#ff3816', 27,142,36,135,46,131,43,138,39,141,34,142);
-      patch(c,'#ffae24', 30,141,38,135,44,133,41,138,37,140);
-      patch(c,'#ffe679', 33,140,39,135,41,135,38,139);
-      patch(c,'#230718', 35,134,39,134,38,138,36,141,35.3,138);
-      patch(c,'#fffdd4', 39,135,42,134,40,136,39,136);
-      patch(c,'#030b18', 20,141,40,128,50,128,37,136,26,142);
-      const brow=ramp(c,33,123,39,136,'#1e5271','#193e5d','#08162c');
-      patch(c,brow, 4,134,28,124,43,118,50,127,39,130,21,142);
-      patch(c,'#2f7791', 15,135,32,124,44,121,34,125,24,131);
-      patch(c,'#55c8da', 30,126,35,123,43,122,36,124);
-      patch(c,'#102b45', 22,132,27,123,39,117,32,123);
-      patch(c,'#3b91a7', 20,105,23,106,28,117,24,115,26,121,18,127,22,118);
-      patch(c,'#62e2e4', 20,104,22,105,25,113,23,111,23,115);
-      patch(c,'#81e7e9', 46,123,50,128,52,136,49,130);
-      c.restore();
-    }
-    // Broad foreshortened snout; the nostrils sit above the pale lip.
-    const nose=ramp(c,0,122,0,156,'#193e5d00','#306784','#163656','#051426');
-    patch(c,nose, -28,129,-9,124,9,124,28,129,20,137,33,149,30,154,0,157,-30,154,-33,149,-20,137);
-    for(const side of [-1,1]){
-      c.save();c.scale(side,1);
-      patch(c,'#5089a3', 1,135,7,134,13,135,6,135);
-      patch(c,'#246281', 2,141,9,139,16,136,12,140);
-      patch(c,'#133550', 4,145,16,136,28,146,20,143);
-      patch(c,'#357890', 15,133,26,145,21,141);
-      patch(c,'#030819', 13,150,19,146,26,146,30,151,22,149,17,151);
-      patch(c,'#4c909f', 13,149,19,145,25,145,19,146);
-      patch(c,'#193b57', 6,149,12,144,17,143,12,145);
-      patch(c,'#28455e', 32,146,38,144,46,140,40,144);
-      patch(c,'#1a435c', 4,152,11,150,13,151,9,151);
-      c.restore();
-    }
-    c.restore();
-    drawLordJaw(c,gape);
-    // The cheek creases belong to the fixed face, above the jaw hinge.
-    for(const side of [-1,1]){
-      c.save();c.translate(224,0);c.scale(side,1);
-      patch(c,'#10324c', 23,153,35,155,48,151,41,156,35,161,30,156);
-      patch(c,'#6aabb9', 39,158,50,151,44,162,41,164);
-      c.restore();
-    }
-  }
-
-  function drawLordJaw(c,gape) {
-    const g=Math.max(0,Math.min(1,gape));
-    const chin=190+25*g, hinge=167+5*g;
-    c.save();c.translate(224,0);
-    // The corners remain tucked into the cheeks as the mandible drops.
-    const shell=ramp(c,0,156,0,chin,'#244b63','#10415b','#619db0','#06203c');
-    function outline(color, inset){
-      const y=chin-inset;
-      patch(c,color, -50+inset,155,50-inset,155,46-inset,172,
-        41-inset,y-17,35-inset,y-11,25,y-5,13,y-1,0,y,-13,y-1,
-        -25,y-5,-35+inset,y-11,-41+inset,y-17,-46+inset,172);
-    }
-    outline('#010a1c',0);outline(shell,2);
-    for(const side of [-1,1]){
-      c.save();c.scale(side,1);
-      const lip=ramp(c,0,155,49,165,'#809daa','#bed4cc','#6495a0','#20516b');
-      patch(c,lip, 0,153,16,153,28,156,36,154,48,153,40,171,31,166,0,159);
-      patch(c,'#102842', 44,164,48,160,45,173,38,chin-19,30,chin-14);
-      patch(c,'#0b2c45', 2,chin-3,20,chin-6,35,chin-15,27,chin-7,16,chin-3);
-      patch(c,'#94d6d8', 1,chin-7,14,chin-7,24,chin-10,14,chin-5);
-      c.restore();
-    }
-    // Rows run from the midline to the hinge. The throat, gums and
-    // enamel use the same vertices even between the closed and open poses.
-    const upper=[[0,157],[9,157.5],[17,159],[25,161],[32,163],[38,164],[42,165]];
-    const lower=[[0,chin-10],[7,chin-10.5],[14,chin-11],[21,chin-13],
-      [27,chin-16],[32,174+20*g],[36,172+14*g],[39,170+8*g],[42,hinge]];
-    const throat=ramp(c,0,157,0,chin-10,'#2f0818','#08030f','#020310','#14041a','#520e24');
-    const half=upper.concat(lower.slice().reverse());
-    c.fillStyle=throat;c.beginPath();
-    for(const [x,y] of half)c.lineTo(x,y);
-    for(let i=half.length-2;i>0;i--)c.lineTo(-half[i][0],half[i][1]);
-    c.fill();
-    for(const side of [-1,1]){
-      c.save();c.scale(side,1);
-      patch(c,'#3a0b1e', 0,chin-16,17,chin-19,23,chin-21,16,chin-16,0,chin-14);
-      patch(c,'#37071d', 26,hinge-4,38,hinge,28,hinge+4,33,hinge);
-      for(const top of [false,true]){
-        const edge=top?upper:lower, signY=top?1:-1;
-        const lengths=top?[10,14,11,12,9,6]:[8,11,8,10,9,7,6,4];
-        for(let i=edge.length-2;i>=0;i--){
-          const [x,y]=edge[i], [r,v]=edge[i+1];
-          const width=r-x, center=x+width*.5;
-          const root=(y+v)*.5;
-          const inner=top ? i*.65 : i*i*g*.16;
-          const tip=center-1-inner;
-          const end=root+signY*lengths[i]*(.48+.52*g);
-          // Recessed second row, red gum line, then a faceted blade.
-          patch(c,'#640f2c', x,y-signY*1.45,r,v-signY*1.45,r,v+signY*2,x,y+signY*2);
-          patch(c,'#8e354b', center,root,r+1,v,tip+width*.6,end-signY*2.4);
-          patch(c,top?'#e3ccae':'#9fbac4', x+.34,y,r-.34,v,tip,end);
-          patch(c,top?'#805563':'#406183', center+.48,root,r-.34,v,tip,end);
-          patch(c,top?'#fff4d4':'#d1e7dd', x+.5,y,center,root+signY,tip,end);
-        }
-      }
-      c.restore();
-    }
-    c.restore();
+  function drawLordHead(ctx,gape,sheet,opacity=1,dx=0,dy=0){
+    const frame=Math.round(19*Math.max(0,Math.min(1,gape)));
+    ctx.save();
+    ctx.globalAlpha=opacity;
+    ctx.translate(160+dx,92+dy);
+    ctx.drawImage(sheet,0,0,256,112,0,0,128,56);
+    ctx.drawImage(sheet,(frame%5)*256,112+Math.floor(frame/5)*144,256,144,0,56,128,72);
+    ctx.restore();
   }
 
   // Frame the face inside the actual HUD gap. Move the shared pose, so the
@@ -176,14 +60,14 @@
       // The crown starts at y=95. Allow 128 pixels for the head and roll.
       pose.displayScale=Math.min(pose.displayScale,(floor-15)/(128*pixelH));
       const bottom=y*.01*scene.clientHeight+pose.offsetY+
-        (81+25*shot.gape)*pixelH*pose.displayScale;
+        (79+29*shot.gape)*pixelH*pose.displayScale;
       pose.offsetY-=Math.max(0,bottom-floor+9)*shot.focus;
     }else{
       const hud=scene.querySelector('#battleUi');
       const left=hud.offsetLeft+hud.offsetWidth+4;
       const right=scene.querySelector('.battle-actions').offsetLeft-4;
       if(right<=left)return;
-      const span=110*pixelW; // 108-pixel brow and a little roll.
+      const span=114*pixelW; // 110-pixel brow and a little roll.
       pose.displayScale=Math.min(pose.displayScale,(right-left)/span);
       const radius=pose.displayScale*span/2;
       const center=x*.01*scene.clientWidth+pose.offsetX;
@@ -192,11 +76,10 @@
     }
   }
 
-  // Head-on turn cell only, in the same 448 x 224 space as fightLip.
+  // Great white and fallback during a delayed or failed atlas load.
   // The hook stays at the upper lip (224,157). Hinge, lower jaw and the
   // roots of both tooth rows follow the same expanding mouth contour.
   function drawJaws(ctx,gape,boss){
-    if(boss)return drawLordJaw(ctx,gape);
     if(!(gape>0))return;
     const hinge=171+7*gape,chin=180+28*gape,rx=37+3*gape;
     ctx.save();ctx.translate(223.5,hinge);ctx.globalAlpha=ease(0,.3,gape);
@@ -206,16 +89,16 @@
       ctx.ellipse(0,0,w,bottom-hinge,0,0,Math.PI);ctx.fill();
     }
     const bone=ctx.createLinearGradient(0,0,0,chin+10-hinge);
-    bone.addColorStop(0,'#baa79f');
-    bone.addColorStop(.55,'#fff6df');
-    bone.addColorStop(1,'#526375');
-    mouth(rx+2,155,chin+10,'#38414a');
+    bone.addColorStop(0,boss?'#38798e':'#baa79f');
+    bone.addColorStop(.55,boss?'#9ee8ef':'#fff6df');
+    bone.addColorStop(1,boss?'#042338':'#526375');
+    mouth(rx+2,155,chin+10,boss?'#03131d':'#38414a');
     mouth(rx+1,154.5,chin+8,bone);
-    mouth(rx,156,chin+3,'#994452');
+    mouth(rx,156,chin+3,boss?'#77253f':'#994452');
     mouth(rx-1,157,chin,'#340c20');
     const throat=ctx.createRadialGradient(0,1,5,0,0,rx);
     throat.addColorStop(0,'#01030a');throat.addColorStop(.65,'#130511');
-    throat.addColorStop(1,'#652837');
+    throat.addColorStop(1,boss?'#8d1230':'#652837');
     mouth(rx-2,159,chin-2,throat);
     // The teeth shorten and angle inwards near the jaw hinges.
     for(const side of [-1,1]){
@@ -253,15 +136,30 @@
     ctx.save();ctx.translate(357,141);ctx.globalAlpha=depth;
     for(let i=-3;i<=3;i++){
       const x=i*64+9*Math.sin(i+ms*.002);
-      ctx.fillStyle=boss?'#ff726440':'#8bb5d624';
+      ctx.fillStyle=boss?'#7ccde41d':'#8bb5d624';
       ctx.beginPath();ctx.moveTo(x,-148);ctx.lineTo(x+19,-148);
       ctx.lineTo(.55*x+38,145);ctx.lineTo(.55*x-13,145);ctx.fill();
     }
     if(boss){
+      // Silt streaks expand toward the viewer at the instant of impact.
+      const surge=ease(820,1120,ms);
+      const spray=surge*(1-ease(1120,1370,ms));
+      ctx.strokeStyle='#b8f6ff';
+      for(let i=0;i<67;i++){
+        const angle=2.4*i+.00055*ms;
+        const r=(51+i*37%134)*(.46+surge*1.16);
+        const dx=Math.cos(angle),dy=Math.sin(angle)*.78;
+        const near=r+(i%8+1)*1.6*spray;
+        ctx.globalAlpha=spray*(.06+i%5*.065);
+        ctx.lineWidth=.4+(i%3)*.36;
+        ctx.beginPath();ctx.moveTo(r*dx,r*dy);ctx.lineTo(near*dx,near*dy);
+        ctx.stroke();
+      }
+      ctx.globalAlpha=depth;
       ctx.scale(1,.56);
       for(let j=0;j<8;j++){
-        ctx.lineWidth=2+j%3;
-        ctx.strokeStyle=j%2?'#ff553c91':'#1e0011';
+        ctx.lineWidth=1+j%3;
+        ctx.strokeStyle=j%2?'#d94c4152':'#07061590';
         ctx.beginPath();
         for(let i=0;i<92;i++){
           const a=ms*.003+j*.785+i*.038,r=47+i*3.8;
@@ -328,7 +226,10 @@
     scatter(state.canvas,ms,state.boss);
     const shot=approach(ms,course,state.lure);
     if(state.boss){
-      shot.light*=.53+.59*ease(640,970,ms)-.12*ease(1160,1600,ms);
+      shot.light*=.53+.38*ease(640,970,ms)+.09*ease(1160,1600,ms);
+      // On the recoil the head passes under the overhang. Let the body
+      // turn in silhouette, then pick up the surface light on its flank.
+      shot.light*=1-.88*ease(1165,1310,ms)*(1-ease(1390,1625,ms));
       shot.y+=.18*(1-ease(420,930,ms));
       shot.roll+=8*Math.sin(ms*.005)*shot.focus;
     }
@@ -358,7 +259,8 @@
     const recoil=pulse(1040,435);
     const echo=pulse(2280,620)+.72*pulse(3590,780);
     const dark=.35+.47*(1-ease(615,1070,ms))+.13*Math.sin(ms*.0019)+.2*echo;
-    const strength=reduced?0:Math.min(1,dark);
+    const shadow=state.boss ? .44*ease(1165,1310,ms)*(1-ease(1390,1625,ms)) : 0;
+    const strength=reduced?0:Math.min(1,dark+shadow);
     const rim=reduced?0:recoil*.85+echo*.43;
     const key=Math.round(strength*32)+':'+Math.round(rim*32);
     if(state.shade!==key){
@@ -401,5 +303,5 @@
     state.canvas.hidden=true;
     state.done=true;
   }
-  return Object.freeze({id,begin,tick,frame,pressure,end,drawJaws,drawLordHead,frameLord});
+  return Object.freeze({id,begin,tick,frame,pressure,end,drawJaws,drawLordHead,frameLord,lordAtlas,lordMix});
 });
