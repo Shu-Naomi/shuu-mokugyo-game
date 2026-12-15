@@ -323,7 +323,8 @@
       showHit(d.damage,fx);
     }
     if(d.tick>=d.damageUntil)ui.damage.hidden=true;
-    const reel=!b.awaitFightRelease&&!cue&&!entry&&!miss&&!weak&&d.phase!=='land'&&(!danger||d.phase==='open');
+    const moreGuards=!d.finale&&d.answer==='turn'&&d.part+1<d.total;
+    const reel=!moreGuards&&!b.awaitFightRelease&&!cue&&!entry&&!miss&&!weak&&d.phase!=='land'&&(!danger||d.phase==='open');
     const tier=d.chain>=5?'star':d.chain>=3?'gold':'base';
     ui.chain.dataset.tier=d.finale?'base':tier;
     ui.panel.classList.toggle('rod-motion',!!fx);
@@ -338,6 +339,7 @@
       b.awaitFightRelease?'いったん A を離そう':miss?'A を離して耐えよう':
       cue?(just?'今！ ':'A を離して ')+arrows[d.dir]+' ガード':
       danger&&d.phase!=='open'?'張りすぎ！ B で糸を送る':
+      moreGuards?'次の矢印もガード！':
       ui.ready?(d.answer==='turn'?'水中をフリックで反撃！':'水中をフリックで攻撃！'):
       d.phase==='open'?'巻きどき！ A 長押し':d.finale?(d.part===2?'渦をしのごう':'次の合図に備えよう'):
       d.phase==='calm'&&d.cycle===0?'A で巻く・羅針盤でガード':'A 長押しで巻こう';

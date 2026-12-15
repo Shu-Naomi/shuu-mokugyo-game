@@ -3,11 +3,12 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {boot} = require('./game-harness.cjs');
 
-function setup(t) {
+function setup(t,fishId='funa') {
   const app=boot(),w=app.window,q=id=>w.document.getElementById(id);
   t.after(()=>app.dispose());
   w.eval(`cast();s.fightMode='rod';beginFishing();battle.cast=65;launchSurfaceCast();
-    settleSurfaceCast();battle.biteShownAt=Date.now();startFight();releaseBattleAction();
+    settleSurfaceCast();battle.f=fish.find(f=>f.id===${JSON.stringify(fishId)});
+    battle.biteShownAt=Date.now();startFight();releaseBattleAction();
     clearInterval(timer);stopBattleFishArt();
     for(let n=0;n<8;n++)rodFightStep();`);
   const events=[];
@@ -54,16 +55,28 @@ test('a fast swipe owns one pointer, never fires from a control or cancelled inp
   assert.deepEqual(errors,[]);
 });
 
-test('guard prompts suppress swipes, Space counters once, and disabling effects retains the actual number',t=>{
-  const {w,q,send,events,errors}=setup(t);
-  w.eval(`lakeEffects.reward=0;
-    for(let i=0;i<50&&!ShuRodDuel.just(battle.rodDuel);i++)rodFightStep();`);
-  const hp=()=>w.eval('ShuRodDuel.stamina(battle.rodDuel)'),before=hp();
-  assert.match(q('rodHelp').textContent,/ガード/);
-  send('pointerdown',370,0);send('pointerup',210,130);
-  assert.equal(w.eval('battle.rodDuel.answer'),null);
-  w.document.querySelector('#rodPad .lit').click();
-  assert.equal(hp(),before);
+for(const [fishId,guards] of [['funa',1],['bass',2]]) {
+test(fishId+': guard prompts suppress swipes, Space counters once, and disabling effects retains the actual number',t=>{
+  const {w,q,send,events,errors}=setup(t,fishId);
+  w.eval('lakeEffects.reward=0');
+  const hp=()=>w.eval('ShuRodDuel.stamina(battle.rodDuel)');
+  for(let part=0;part<guards;part++){
+    w.eval('for(let i=0;i<50&&!ShuRodDuel.just(battle.rodDuel);i++)rodFightStep()');
+    assert.equal(w.eval('battle.rodDuel.total'),guards);
+    assert.equal(w.eval('battle.rodDuel.part'),part);
+    const atCue=hp();
+    assert.match(q('rodHelp').textContent,/ガード/);
+    send('pointerdown',370,0);send('pointerup',210,130);
+    assert.equal(w.eval('battle.rodDuel.answer'),null);
+    w.document.querySelector('#rodPad .lit').click();
+    assert.equal(hp(),atCue);
+    if(part+1<guards){
+      assert.match(q('rodHelp').textContent,/次の矢印もガード/);
+      send('pointerdown',370,0);send('pointerup',210,130);
+      assert.equal(hp(),atCue);
+    }
+  }
+  const before=hp();
   assert.match(q('rodHelp').textContent,/フリックで反撃/);
   for(const repeat of [true,false,false]){
     w.dispatchEvent(new w.KeyboardEvent('keydown',{key:' ',repeat,bubbles:true}));
@@ -76,3 +89,4 @@ test('guard prompts suppress swipes, Space counters once, and disabling effects 
   assert.ok(q('rodDamage').hidden);
   assert.deepEqual(errors,[]);
 });
+}

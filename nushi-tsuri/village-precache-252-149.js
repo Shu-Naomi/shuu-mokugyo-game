@@ -66,7 +66,7 @@ self.SHU_VILLAGE_PRECACHE = [
   "./timed-rest.js?v=252-32&sha256=5b3d88ed9144bd283419e711711227810270cffebf5305ac13ddf5cb5d578a5f",
   "./village-guide.js?v=252-138&sha256=ee685272ac75db45be5b2c9da3702fa66412c623095b460b7caef8aa17634fe9",
   "./lake-story-252-101.js?v=252-101&sha256=efa2acf30113738b43a792938da8f4f5037619956705f06e077be493d1a7a150",
-  "./lake-research-252-149.js?v=252-149&sha256=592d348981b6faabe76a4e654e0656868617fc6c869efd45e9a010a65a1e94e7",
+  "./lake-research-252-149.js?v=252-149&sha256=06f5f97c008d57fff1e6bb646433b327db415772e05728598569f7359858323d",
   "./save-slots.js?v=252-1&sha256=3c3d1b9e847b90c7f9c39470e8b3a35ab43df8b6b15c204a977369f55848aa00",
   "./title-flow.js?v=252-1&sha256=c2f71d4d2bc242c71440d8cf66c6ca4b8f9f4146d4a5617e9a17ff14c40a9496",
   "./nushi-atlas.js?v=202-1&sha256=dab6dc8d7146ccd883604bb0d5ccd9edc5e4c02ebcea24603bf9c5a47376d472",
@@ -76,7 +76,7 @@ self.SHU_VILLAGE_PRECACHE = [
   "./rod-species-252-148.js?v=252-148&sha256=7cda8a3c6b2065fe4b80492c4f5077d79de404b4fd09836963f53b5c3ca8f381",
   "./rod-water-252-148.js?v=252-148&sha256=6a1af05bfcf988de126b40417f4f5a3b6ee28ef1fd427c712c230503a474b03b",
   "./rod-duel-252-149.js?v=252-149&sha256=7ba5eeb7d3e52dadb32449ae27de6466ccd1acb16e70eafb646a59beba6ec116",
-  "./rod-panel-252-149.js?v=252-149&sha256=d3b78ec634b1d7535900fa337c44a4f09078a7453010e86d93157e8cd6b59342",
+  "./rod-panel-252-149.js?v=252-149&sha256=1136983a69e0597b31fb27573d8c2b73b015c656f440d0cb5dbe2a4d6a2e875a",
   "./rod-sound-252-148.js?v=252-148&sha256=bb2f28fc4b8f019d321805ac140846e742af59c6df37b970362d62ce42a65e30",
   "./white-shark-252-148.js?v=252-148&sha256=c72cc714d82ccb6c4d623616a859ff23e6d9eb1a230a4a41d86c098ac180594a",
   "./river-motion-252-124.js?v=252-124&sha256=5cae7858433f23876af2ffef5cb8e36e5c72b61de8452b49483629c1bfe2b6ee",
@@ -114,9 +114,9 @@ self.SHU_VILLAGE_PRECACHE = [
   "./assets/village-reference-254a6ea78adbef4f.png"
 ];
 self.SHU_VILLAGE_ENTRY = "./release-252-149.html";
-self.SHU_VILLAGE_BUILD = "4bf43c4518ddd80f6b6ec9ed6be65fcaf18abd4ae680eba7127a1a4fb78c87a0";
+self.SHU_VILLAGE_BUILD = "c1b1be5e437ff36274c8e7ce561a01340e0236060f62131dc5de26ff51e37f06";
 self.SHU_VILLAGE_DIGESTS = {
-  "index.html": "aa3252af3709082f6229dba30a69725f43c1e165e195f11d7966e53318e75470",
+  "index.html": "cf03cb35329c2263d6ef3939a577fdb2569093f616a779c0d56b35831ab2ed50",
   "item-categories.css": "11df933b17adb72198f12fa6ff27f68b3cfaba9c2909e8c35584cb43f2f6b89c",
   "pixel-scenes.css": "9257fc29b5175bdd44965c3703c170a9c7e432093f502dff4c6ad7c1ed5587d6",
   "field-guide.css": "2d5b1ac4cfb4135b1d6c3e7af278df5efffabd54e3140e24fa16b07a3190664d",
@@ -182,7 +182,7 @@ self.SHU_VILLAGE_DIGESTS = {
   "timed-rest.js": "5b3d88ed9144bd283419e711711227810270cffebf5305ac13ddf5cb5d578a5f",
   "village-guide.js": "ee685272ac75db45be5b2c9da3702fa66412c623095b460b7caef8aa17634fe9",
   "lake-story-252-101.js": "efa2acf30113738b43a792938da8f4f5037619956705f06e077be493d1a7a150",
-  "lake-research-252-149.js": "592d348981b6faabe76a4e654e0656868617fc6c869efd45e9a010a65a1e94e7",
+  "lake-research-252-149.js": "06f5f97c008d57fff1e6bb646433b327db415772e05728598569f7359858323d",
   "save-slots.js": "3c3d1b9e847b90c7f9c39470e8b3a35ab43df8b6b15c204a977369f55848aa00",
   "title-flow.js": "c2f71d4d2bc242c71440d8cf66c6ca4b8f9f4146d4a5617e9a17ff14c40a9496",
   "nushi-atlas.js": "dab6dc8d7146ccd883604bb0d5ccd9edc5e4c02ebcea24603bf9c5a47376d472",
@@ -192,7 +192,7 @@ self.SHU_VILLAGE_DIGESTS = {
   "rod-species-252-148.js": "7cda8a3c6b2065fe4b80492c4f5077d79de404b4fd09836963f53b5c3ca8f381",
   "rod-water-252-148.js": "6a1af05bfcf988de126b40417f4f5a3b6ee28ef1fd427c712c230503a474b03b",
   "rod-duel-252-149.js": "7ba5eeb7d3e52dadb32449ae27de6466ccd1acb16e70eafb646a59beba6ec116",
-  "rod-panel-252-149.js": "d3b78ec634b1d7535900fa337c44a4f09078a7453010e86d93157e8cd6b59342",
+  "rod-panel-252-149.js": "1136983a69e0597b31fb27573d8c2b73b015c656f440d0cb5dbe2a4d6a2e875a",
   "rod-sound-252-148.js": "bb2f28fc4b8f019d321805ac140846e742af59c6df37b970362d62ce42a65e30",
   "white-shark-252-148.js": "c72cc714d82ccb6c4d623616a859ff23e6d9eb1a230a4a41d86c098ac180594a",
   "river-motion-252-124.js": "5cae7858433f23876af2ffef5cb8e36e5c72b61de8452b49483629c1bfe2b6ee",
