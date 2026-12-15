@@ -63,7 +63,7 @@ test('spoon speed ramps up, a stop sinks it and draws a chasing fish, continuous
   let result;for(let i=0;i<1000;i++){result=F.stepLure(lure,true);if(result.recovered)break;}assert.ok(result.recovered);assert.equal(lure.travel,1);
 });
 
-for(const mode of ['gauge','nushi'])test('native lure input keeps one specimen and one cast charge through a pause, hook and '+mode+' fight',()=>{
+for(const mode of ['gauge','nushi','rod'])test('native lure input keeps one specimen and one cast charge through a pause, hook and '+mode+' fight',()=>{
   const app=boot({...seed(),hp:100,fightMode:mode,ownedRods:['bamboo','lureRod'],selectedRod:'lureRod',fishingMethod:'lure',lures:{silverSpoon:1},soundEnabled:false}),w=app.window;
   try{
     Object.defineProperties(w.document.querySelector('#fishScene'),{clientWidth:{value:844},clientHeight:{value:326}});

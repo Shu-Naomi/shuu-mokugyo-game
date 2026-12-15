@@ -1,7 +1,7 @@
 // Keep this release suffix, the HUD badge, and the index.html registration in sync.
-const CACHE_NAME = "nushi-tsuri-v252-abyss-252-147";
+const CACHE_NAME = "nushi-tsuri-v252-abyss-252-148";
 
-importScripts("./village-precache-252-147.js");
+importScripts("./village-precache-252-148.js");
 const CORE_ASSETS = [
   ...self.SHU_VILLAGE_PRECACHE,
   "./assets/studio-shu.webp",
@@ -86,7 +86,7 @@ const CORE_ASSETS = [
   "./timed-rest.css?v=252-43",
   "./assets/player-girl-front-walk-v252-8.png",
   "./assets/village-fishmarket-v252-8.png",
-  "./lake-research-252-138.js?v=252-138",
+  "./lake-research-252-148.js?v=252-148",
   "./lake-research.css?v=252-6",
   "./village-guide.js?v=252-138",
   "./village-guide.css?v=252-5",
@@ -144,11 +144,11 @@ const CORE_ASSETS = [
   "./assets/settlement-buildings-sam-signs.png",
   "./assets/village-residents-v238.png",
 
-  "./compact-ui-252-108.js?v=252-108",
+  "./compact-ui-252-148.js?v=252-148",
   "./assets/trail-boots-252-108.svg",
   "./assets/fast-travel-map-252-108.svg",
   "./journal-equipment-252-117.css?v=252-117",
-  "./journal-equipment-252-117.js?v=252-117",
+  "./journal-equipment-252-148.js?v=252-148",
   "./journal-dex-252-139.css?v=252-139",
   "./journal-dex-252-139.js?v=252-139",
   "./journal-aquarium-252-122.css?v=252-122",
@@ -157,7 +157,7 @@ const CORE_ASSETS = [
   "./journal-252-120.css?v=252-120",
   "./journal-icons-252-117.js?v=252-117",
   "./journal-shop-252-119.js?v=252-119",
-  "./catch-memories.js?v=229-1",
+  "./catch-memories-252-148.js?v=252-148",
   "./catch-memories.css?v=229-1",
   "./assets/wetland-cast-v227.png",
   "./assets/wetland-world-v227.png",
@@ -206,7 +206,7 @@ const CORE_ASSETS = [
   "./assets/aquarium-fresh-v252-25.webp",
   "./assets/aquarium-salt-v252-25.webp",
   "./tackle-balance-252-98.js?v=252-98",
-  "./fishing-duel-252-142.js?v=252-142",
+  "./fishing-duel-252-148.js?v=252-148",
   "./fishing-duel.css?v=252-82",
   "./underwater-camera.js?v=246-1",
   "./nushi-presentation-252-114.js?v=252-114",
@@ -225,6 +225,10 @@ const CORE_ASSETS = [
   "./nushi-atlas.js?v=202-1",
   "./fish-correspondence-252-103.js?v=252-103",
   "./fish-art-252-146.js?v=252-146",
+  "./rod-species-252-148.js?v=252-148",
+  "./rod-water-252-148.js?v=252-148",
+  "./rod-duel-252-148.js?v=252-148",
+  "./rod-panel-252-148.js?v=252-148",
   "./white-shark-252-146.js?v=252-146",
   "./river-motion-252-124.js?v=252-124",
   "./river-fish-252-124.js?v=252-124",

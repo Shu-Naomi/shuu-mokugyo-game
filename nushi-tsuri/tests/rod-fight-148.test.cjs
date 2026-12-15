@@ -1,0 +1,91 @@
+'use strict';
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const {boot} = require('./game-harness.cjs');
+
+function hooked(w) {
+  w.eval(`
+    s.ownedRods.push("tideMaster"); s.ownedHooks.push("large"); s.baits.liveMinnow=3;
+    Object.assign(s,{selectedRod:"tideMaster",selectedBait:"liveMinnow",selectedHook:"large",
+      gameMinutes:1170,mapRegion:"offshore",x:218,y:55,fightMode:"rod"});
+    cast({zone:"sea",offshoreType:"east"}); challengeBlackCurrent();
+    battle.cast=85; launchSurfaceCast(); settleSurfaceCast();
+    battle.biteShownAt=Date.now(); startFight(); releaseBattleAction(); clearInterval(timer);
+    const originalInterval=window.setInterval;
+    window.setInterval=(fn,ms)=>{if(ms===120)window.advanceRod=fn;return 0;};
+    battleTick();window.setInterval=originalInterval;
+    stopBattleFishArt();
+  `);
+}
+
+test('touch, keyboard and paused inputs share a clock through the island finale and landing',()=>{
+  const app=boot(),w=app.window,run=code=>w.eval(code),q=s=>w.document.querySelector(s);
+  try{
+    hooked(w);
+    assert.equal(q('#rodPanel').hidden,false);
+    assert.equal(q('#fightHint').hidden,true);
+    assert.equal(q('#rodWater').hidden,false);
+    assert.match(q('#rodNote').textContent,/PERFECT/);
+    assert.equal(run('battle.f.id'),'kurouzu');
+    w.pressBattleAction();
+    let inputs=0,vortex=0;
+    for(let i=0;i<500&&run('battle.phase==="fight"');i++){
+      const arrow=q('#rodPad .lit');
+      if(arrow){
+        w.releaseBattleAction();
+        if(!inputs){
+          const tick=run('battle.rodDuel.tick');
+          w.pauseBattle();w.advanceRod();arrow.click();
+          assert.equal(run('battle.rodDuel.tick'),tick);
+          assert.equal(run('battle.rodDuel.answer'),null);
+          w.resumeBattle();
+        }
+        if(run('battle.rodDuel.finale')){
+          assert.equal(q('#rodDistance').textContent,'残り 5m');
+          vortex++;
+        }
+        if(++inputs%2===0)arrow.click();
+        else{
+          const dir=arrow.dataset.rod;
+          w.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Arrow'+dir[0].toUpperCase()+dir.slice(1),bubbles:true}));
+        }
+        assert.equal(run('battle.rodDuel.answer'),'turn');
+        assert.equal(q('#rodPad .lit'),null);
+        assert.doesNotMatch(q('#rodChain').textContent,/3\/2/);
+      }else w.pressBattleAction();
+      w.advanceRod();
+      assert.ok(run('Number.isFinite(battle.x+battle.y+battle.ten)'));
+    }
+    assert.equal(vortex,3);
+    assert.equal(run('battle.phase'),'landing');
+    assert.equal(q('#rodPanel').hidden,true);
+    assert.equal(q('#rodWater').hidden,true);
+    assert.equal(q('#fishScene').classList.contains('duel-rod'),false);
+    run('clearTimeout(landingTimer);caught()');
+    assert.equal(run('s.caught.kurouzu'),1);
+    assert.equal(run('s.catchMemories.kurouzu.first.fightMode'),'rod');
+    assert.deepEqual(app.errors,[]);
+  }finally{app.dispose();}
+});
+
+test('sending line from B stops reeling, a break clears the panel and the next fight stays in gauge mode',()=>{
+  const app=boot(),w=app.window,run=code=>w.eval(code),q=s=>w.document.querySelector(s);
+  try{
+    hooked(w);
+    run('battle.ten=55;pressBattleAction();wait()');
+    assert.equal(run('battle.reeling'),false);
+    assert.ok(run('battle.ten<55'));
+    run('releaseBattleAction();pressBattleAction();for(let i=0;i<150&&battle?.phase==="fight";i++)advanceRod()');
+    assert.ok(run('battle?.phase!=="fight"'));
+    assert.equal(q('#rodPanel').hidden,true);
+    assert.equal(q('#rodWater').hidden,true);
+    run(`releaseBattleAction();endBattle();s.fightMode="gauge";
+      cast({zone:"sea",offshoreType:"east"});challengeBlackCurrent();
+      battle.cast=85;launchSurfaceCast();settleSurfaceCast();startFight();clearInterval(timer);`);
+    assert.equal(run('battle.fightMode'),'gauge');
+    assert.equal(run('battle.rodDuel'),undefined);
+    assert.equal(q('#rodPanel').hidden,true);
+    assert.match(q('#pull').textContent,/離して待つ/);
+    assert.deepEqual(app.errors,[]);
+  }finally{app.dispose();}
+});
