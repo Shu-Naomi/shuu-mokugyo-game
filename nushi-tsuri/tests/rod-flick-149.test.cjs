@@ -11,7 +11,7 @@ function cast(id='koi', rod='tideMaster', hookMs) {
   const rods = {bamboo:{power:16,control:1}, tideMaster:{power:38,control:1.95}};
   const b = {f:{id}, x:42, y:50, mood:{}, startMeters:25, phase:'fight',
     equipment:fishing.rod({},rod,rods)};
-  duel.begin(b, {species:species.get(id), strength:fishing.fishStrength[id], hookMs,
+  duel.begin(b, {seed:1500, species:species.get(id), strength:fishing.fishStrength[id], hookMs,
     minimum:fishing.minStrength[id], legend:regional.legendary(id)});
   return b;
 }
@@ -29,6 +29,24 @@ function blocked(b) {
   assert.equal(duel.canFlick(b), false);
   assert.equal(duel.flick(b,'right'), false);
   assert.deepEqual(b,snapshot);
+}
+
+// Only the last guard in a sequence can open the counterattack.
+function lastArrow(b) {
+  const d=b.rodDuel;
+  until(b,duel.pending);
+  const count=d.total;
+  assert.ok(count>=d.species.repeat && count<=3);
+  for (let part=0;part<count-1;part++) {
+    assert.equal(d.part,part);
+    assert.ok(duel.counter(b,d.dir));
+    blocked(b);
+    until(b,d=>d.phase==='run');
+    blocked(b);
+    until(b,duel.pending);
+  }
+  assert.equal(d.part,count-1);
+  blocked(b);
 }
 
 function strike(b, dir) {
@@ -63,6 +81,7 @@ test('a perfect hook has one damage event and a well-timed B defends without dea
   assert.equal(hit.amount,10);
   assert.equal(duel.stamina(d),90);
   assert.equal(cast('koi','tideMaster',481).rodDuel.damage,null);
+  lastArrow(b);
   until(b,duel.just);
   const fatigue = d.fatigue;
   assert.equal(duel.counter(b,'feed'),true);
@@ -79,6 +98,7 @@ test('compass guards defend without damage and improve the next flick, especiall
   const base = strike(normal,'left');
   function guarded(when) {
     const b = cast(), d = b.rodDuel;
+    lastArrow(b);
     until(b,when);
     blocked(b);
     const {fatigue,damage}=d;
@@ -93,26 +113,25 @@ test('compass guards defend without damage and improve the next flick, especiall
   assert.ok(base<early && early<perfect);
 });
 
-test('one counterattack covers the last guard, run and opening even after a calm flick',()=>{
+test('three hits span the last guard, run and opening even after a calm flick',()=>{
   const b = cast('bass'), d = b.rodDuel;
   until(b,d=>d.elapsed===6);
   strike(b,'up');
-  until(b,duel.pending);
-  assert.equal(d.total,2);
-  assert.ok(duel.counter(b,d.dir));
-  blocked(b);
-  until(b,d=>d.phase==='run');
-  blocked(b);
-  until(b,duel.pending);
-  assert.equal(d.part,1);
-  blocked(b);
+  lastArrow(b);
   assert.ok(duel.counter(b,d.dir));
   strike(b,'right');
+  assert.equal(d.hits,1);
   until(b,d=>d.phase==='run');
-  blocked(b);
+  strike(b,'left');
+  assert.equal(d.notice.effect,'slash2');
   until(b,d=>d.phase==='open');
+  strike(b,'right');
+  assert.equal(d.notice.effect,'slash3');
+  assert.equal(d.hits,3);
+  duel.step(b);
   blocked(b);
   until(b,duel.pending);
+  assert.equal(d.hits,0);
   assert.ok(duel.counter(b,d.dir));
   until(b,d=>d.phase==='open');
   strike(b,'down');
@@ -120,8 +139,8 @@ test('one counterattack covers the last guard, run and opening even after a calm
 
 test('a missed guard leaves no attack during the run and a later hit reports only remaining stamina',()=>{
   const b = cast();
-  until(b,duel.pending);
-  duel.counter(b,'left');
+  lastArrow(b);
+  duel.counter(b,b.rodDuel.dir==='left'?'right':'left');
   assert.equal(b.rodDuel.answer,null);
   blocked(b);
   until(b,d=>d.phase==='run' && !duel.pending(d));

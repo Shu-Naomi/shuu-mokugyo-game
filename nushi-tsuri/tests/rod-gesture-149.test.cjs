@@ -14,7 +14,7 @@ function setup(t,fishId='funa') {
   const events=[];
   q('battleFish').getBoundingClientRect=()=>({left:310,top:90,width:80,height:65});
   w.eval('window.sounds=[];rodSound.play=kind=>sounds.push(kind)');
-  for(const id of ['battleFish','rodStroke','rodGuard']){
+  for(const id of ['battleFish','rodStroke','rodCross','rodGuard']){
     q(id).animate=(frames,params)=>{
       const animation={id,frames,params,cancel(){this.cancelled=true;}};
       events.push(animation);return animation;
@@ -57,7 +57,7 @@ test('a fast swipe owns one pointer, never fires from a control or cancelled inp
   assert.deepEqual(errors,[]);
 });
 
-test('a miss leaves the opening available, a crossing or contact with the fish lands once',t=>{
+test('a miss leaves the opening available for three strokes and one finishing cross',t=>{
   const {w,q,send,events}=setup(t);
   const before=w.eval('battle.rodDuel.fatigue');
   send('pointerdown',12,0);send('pointerup',170,100);
@@ -68,6 +68,19 @@ test('a miss leaves the opening available, a crossing or contact with the fish l
   assert.equal(q('rodDamage').textContent,'−8');
   assert.deepEqual([...w.sounds],['slash']);
   assert.equal(events.filter(e=>e.id==='rodStroke').length,1);
+  // The next stroke may start immediately, but each hit needs its own clock tick.
+  send('pointerdown',470,280);w.rodFightStep();send('pointerup',230,390);
+  assert.equal(q('rodDamage').textContent,'−5');
+  assert.equal(events.filter(e=>e.id==='rodCross').length,0);
+  send('pointerdown',230,410);w.rodFightStep();send('pointerup',470,520);
+  assert.equal(q('rodDamage').textContent,'−8');
+  assert.equal(q('rodChain').textContent,'3 HIT');
+  w.rodFightStep();
+  send('pointerdown',470,550);send('pointerup',230,660);
+  assert.deepEqual([...w.sounds],['slash','slash2','slash3']);
+  assert.equal(events.filter(e=>e.id==='rodStroke').length,3);
+  assert.equal(events.filter(e=>e.id==='rodCross').length,1);
+  assert.equal(events.filter(e=>e.id==='battleFish').length,3);
 });
 
 test('a wrong arrow does not ring or show the shield, an early guard rings once',t=>{
@@ -87,13 +100,17 @@ test('a wrong arrow does not ring or show the shield, an early guard rings once'
   assert.equal(w.sounds.at(-1),'slash');
 });
 
-for(const [fishId,guards] of [['funa',1],['bass',2]]) {
+for(const [fishId,minimum] of [['funa',1],['bass',2]]) {
 test(fishId+': guard prompts suppress swipes, Space counters once, and disabling effects retains the actual number',t=>{
   const {w,q,send,events,errors}=setup(t,fishId);
   w.eval('lakeEffects.reward=0');
   const hp=()=>w.eval('ShuRodDuel.stamina(battle.rodDuel)');
+  w.eval('for(let i=0;i<50&&!ShuRodDuel.pending(battle.rodDuel);i++)rodFightStep()');
+  const guards=w.eval('battle.rodDuel.total');
+  assert.ok(guards>=minimum&&guards<=3);
   for(let part=0;part<guards;part++){
     w.eval('for(let i=0;i<50&&!ShuRodDuel.just(battle.rodDuel);i++)rodFightStep()');
+    assert.equal(w.eval('ShuRodDuel.just(battle.rodDuel)'),true);
     assert.equal(w.eval('battle.rodDuel.total'),guards);
     assert.equal(w.eval('battle.rodDuel.part'),part);
     const atCue=hp();
