@@ -5,7 +5,7 @@ const sound=require('./fixtures/current-game-scripts.cjs').load('rod-sound');
 const {boot}=require('./game-harness.cjs');
 
 test('rod sounds have finite waveforms, quiet endpoints, headroom and distinct streaks',()=>{
-  for(const kind of ['cue','just','miss','feed','good','perfect','slash','riposte','guard','parry','whirlpool','breakthrough']){
+  for(const kind of ['cue','just','miss','feed','good','perfect','slash','slash2','slash3','riposte','guard','parry','whirlpool','breakthrough']){
     for(const chain of [1,2,3,4,5,6,7,8,99]){
       const data=sound.synth(kind,chain);
       const peak=Math.max(...data.map(Math.abs));
@@ -67,7 +67,7 @@ test('one cue per window, one hit per touch, no delayed sounds after pause or mu
         createBufferSource:()=>({connect(){},disconnect(){},start(){sampleCount++},stop(){}})};
       gameAudio.effects={};
       window.d=battle.rodDuel;
-      Object.assign(d,{phase:"tell",progress:.2,dir:"right",notice:null,answer:null,chain:2});
+      Object.assign(d,{phase:"tell",progress:.2,justStart:.5,justEnd:.75,dir:"right",notice:null,answer:null,chain:2});
       lakeEffects.reward=2;rodFeedback();rodFeedback();
       d.progress=.7;rodFeedback();rodFeedback();
     `);

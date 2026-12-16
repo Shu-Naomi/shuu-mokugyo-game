@@ -15,7 +15,7 @@ function fight(t,id='funa'){
   w.eval(fs.readFileSync(path.join(__dirname,'..',scripts.file('rod-panel')),'utf8'));
   const panel=w.ShuRodPanel,q=s=>w.document.querySelector(s),inputs=[];
   const b={f:{id},x:42,y:50,startMeters:20,equipment:{strength:5,control:1,power:20}};
-  const d=duel.begin(b,{species:species.get(id),strength:2});
+  const d=duel.begin(b,{species:species.get(id),strength:2,seed:1500});
   const paint=()=>panel.paint(b,id,0);
   panel.mount(q('#fishScene'),(key,dir)=>{
     inputs.push(key);
@@ -58,17 +58,23 @@ for(const [dir,x,y] of [['up',75,37],['down',68,106],['left',36,70],['right',105
 
 test('each arrow in a bass combo can be parried at the moment of the flick',t=>{
   const {d,inputs,send,until}=fight(t,'bass');
-  for(let part=0;part<2;part++){
-    until(d=>duel.pending(d)&&d.progress>=.55);
+  const points={up:[73,38],down:[73,106],left:[38,72],right:[106,72]};
+  until(duel.pending);
+  const count=d.total;
+  assert.ok(count>=2&&count<=3);
+  for(let part=0;part<count;part++){
+    until(duel.pending);
     assert.equal(d.part,part);
     assert.equal(duel.just(d),false);
     send('down');
     until(duel.just);
-    send('move',73,38,150);send('up',73,20,170);
+    const [x,y]=points[d.dir];
+    send('move',x,y,150);send('up',x,y,170);
     assert.equal(d.notice.effect,'parry');
   }
-  assert.deepEqual(inputs,['up','up']);
-  assert.equal(d.chain,2);
+  assert.deepEqual(inputs.slice(0,2),['up','up']);
+  assert.equal(inputs.length,count);
+  assert.equal(d.chain,count);
 });
 
 test('starting on an unlit key allows a flick, while a lit tap guards immediately',t=>{
@@ -80,10 +86,11 @@ test('starting on an unlit key allows a flick, while a lit tap guards immediatel
   assert.equal(d.notice.effect,'guard');
   until(duel.just);
   assert.equal(d.part,1);
-  send('down',24,72,100,2,arrow('left'));
+  const next=d.dir;
+  send('down',24,72,100,2,arrow(next));
   assert.equal(d.notice.effect,'parry');
   send('up',180,72,130,2);
-  assert.deepEqual(inputs,['right','left']);
+  assert.deepEqual(inputs,['right',next]);
   assert.equal(d.chain,2);
 });
 

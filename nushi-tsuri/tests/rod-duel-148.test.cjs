@@ -11,7 +11,7 @@ const rods = {bamboo:{power:16,control:1}, tideMaster:{power:38,control:1.95}};
 function cast(id, overrides = {}, options = {}) {
   const b = {f:{id}, mood:{}, x:42, y:50, startMeters:25, swimTick:0,
     equipment:fishing.rod({},'tideMaster',rods), ...overrides};
-  duel.begin(b, {species:species.get(id), strength:fishing.fishStrength[id],
+  duel.begin(b, {seed:42, species:species.get(id), strength:fishing.fishStrength[id],
     minimum:fishing.minStrength[id], legend:regional.legendary(id), ...options});
   return b;
 }
@@ -39,18 +39,29 @@ test('all 107 fish can be landed using their advertised sequence without perfect
   const ids = Object.keys(fishing.fishStrength);
   assert.equal(ids.length,107);
   const arrows = {up:'↑',down:'↓',left:'←',right:'→'};
-  for (const id of ids) {
-    const b = cast(id);
-    const first = [];
+  // Replay short and extended opening sequences for each species.
+  for (const id of ids) for (const seed of [42,1500]) {
+    const b = cast(id,{}, {seed});
+    const first = [], move=species.get(id);
+    let seen=0,total=0;
     const outcome = play(b, d=>{
-      if (d.event==='species' && d.cycle===1 && duel.pending(d)) {
-        assert.equal(d.name,species.get(id).name,id);
-        first.push(arrows[d.dir]);
+      if (d.cycle===1 && !d.finale && duel.pending(d)) {
+        if (!seen) total=d.total;
+        assert.equal(d.part,seen++,id);
+        assert.equal(d.total,total,id);
+        assert.ok(d.total>=move.repeat && d.total<=3,id);
+        assert.ok(arrows[d.dir],id);
+        if (d.part<move.repeat) {
+          assert.equal(d.event,'species',id);
+          assert.equal(d.name,move.name,id);
+          first.push(arrows[d.dir]);
+        } else assert.equal(d.event,'flurry',id);
       }
       reel(b);
     });
     assert.equal(outcome,'land',id);
-    assert.deepEqual(first,species.get(id).tip.match(/[↑↓←→]/g),id);
+    assert.equal(seen,total,id);
+    assert.deepEqual(first,move.tip.match(/[↑↓←→]/g),id);
     assert.equal(b.retrieval,1,id);
     assert.equal(duel.counter(b,'feed'),false,id);
     duel.course(b);
@@ -68,21 +79,30 @@ test('ignoring the cues can snap the line, while practice stays safe', () => {
   assert.ok(practice.ten<100);
 });
 
-test('a perfect hook and a late turn extend the chain, but a corrected mistake gets no perfect bonus', () => {
+test('a late turn can still guard after the perfect window closes', () => {
+  const b=cast('bass'), d=b.rodDuel;
+  until(b, d=>d.phase==='run');
+  duel.course(b);
+  assert.ok(b.targetVy<0 && b.mood.danger);
+  assert.ok(duel.pending(d));
+  assert.equal(duel.just(d),false);
+  assert.ok(duel.counter(b,'up'));
+  assert.equal(d.notice.kind,'good');
+});
+
+test('a perfect hook and a timed turn extend the chain, but a corrected mistake gets no perfect bonus', () => {
   const b = cast('bass',{}, {hookMs:480});
   const d = b.rodDuel;
   assert.equal(d.chain,1);
   assert.equal(cast('bass',{}, {hookMs:481}).rodDuel.chain,0);
-  until(b, d=>d.phase==='run');
-  duel.course(b);
-  assert.ok(b.targetVy<0 && b.mood.danger);
-  assert.ok(duel.just(d));
+  until(b, duel.just);
   assert.ok(duel.counter(b,'up'));
   assert.equal(d.chain,2);
   assert.equal(d.notice.kind,'perfect');
   assert.equal(duel.counter(b,'up'),false);
+  const elapsed=d.elapsed;
   assert.equal(duel.step(b),'stop');
-  assert.equal(d.elapsed,0);
+  assert.equal(d.elapsed,elapsed);
   until(b, d=>d.phase==='tell' && d.part===1);
   assert.ok(duel.counter(b,'left'));
   assert.equal(d.chain,0);
@@ -176,7 +196,11 @@ test('the last five metres hold until two of three vortex cues succeed in a sing
     if (d.attempt===1 && d.part===2 && duel.just(d)) assert.ok(duel.counter(b,'feed'));
   });
   assert.equal(result,'land');
-  assert.deepEqual(turns,[['left','down','right'],['right','down','left']]);
+  for (const directions of turns) {
+    assert.equal(directions.length,3);
+    assert.equal(new Set(directions).size,3);
+    assert.ok(directions.every(dir=>['left','right','up','down'].includes(dir)));
+  }
   assert.ok(windows[1]>windows[0]);
   assert.ok(b.rodDuel.vortexCleared);
 });
