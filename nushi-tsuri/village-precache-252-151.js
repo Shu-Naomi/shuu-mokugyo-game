@@ -66,7 +66,7 @@ self.SHU_VILLAGE_PRECACHE = [
   "./timed-rest.js?v=252-32&sha256=5b3d88ed9144bd283419e711711227810270cffebf5305ac13ddf5cb5d578a5f",
   "./village-guide.js?v=252-138&sha256=ee685272ac75db45be5b2c9da3702fa66412c623095b460b7caef8aa17634fe9",
   "./lake-story-252-101.js?v=252-101&sha256=efa2acf30113738b43a792938da8f4f5037619956705f06e077be493d1a7a150",
-  "./lake-research-252-151.js?v=252-151&sha256=f6f0a490d2764260796af1f0e50faaedc297481b87d652836205f4ca1d8a5aff",
+  "./lake-research-252-151.js?v=252-151&sha256=8f1977add17eb908ca8c4658f1d0e17e251de520781b0812e5f0c610aeb09a63",
   "./save-slots.js?v=252-1&sha256=3c3d1b9e847b90c7f9c39470e8b3a35ab43df8b6b15c204a977369f55848aa00",
   "./title-flow.js?v=252-1&sha256=c2f71d4d2bc242c71440d8cf66c6ca4b8f9f4146d4a5617e9a17ff14c40a9496",
   "./nushi-atlas.js?v=202-1&sha256=dab6dc8d7146ccd883604bb0d5ccd9edc5e4c02ebcea24603bf9c5a47376d472",
@@ -115,9 +115,9 @@ self.SHU_VILLAGE_PRECACHE = [
   "./assets/village-reference-254a6ea78adbef4f.png"
 ];
 self.SHU_VILLAGE_ENTRY = "./release-252-151.html";
-self.SHU_VILLAGE_BUILD = "8a74cea35da87ad24aea8cbbe59ef8e5600a13b377d90d6e9373384d59ce61bf";
+self.SHU_VILLAGE_BUILD = "42a3f074fd75450f3ba0fd1be4cd414f10222eb99cfc41787c75b9e0374097c1";
 self.SHU_VILLAGE_DIGESTS = {
-  "index.html": "91769516a20a78266a8045ea45d296e721b5cb9497777876a61b270a525a1844",
+  "index.html": "238679547dec918c54b8f6fb9844e216bad2050a793e9f6d2d48cf26d90f70f2",
   "item-categories.css": "11df933b17adb72198f12fa6ff27f68b3cfaba9c2909e8c35584cb43f2f6b89c",
   "pixel-scenes.css": "9257fc29b5175bdd44965c3703c170a9c7e432093f502dff4c6ad7c1ed5587d6",
   "field-guide.css": "2d5b1ac4cfb4135b1d6c3e7af278df5efffabd54e3140e24fa16b07a3190664d",
@@ -183,7 +183,7 @@ self.SHU_VILLAGE_DIGESTS = {
   "timed-rest.js": "5b3d88ed9144bd283419e711711227810270cffebf5305ac13ddf5cb5d578a5f",
   "village-guide.js": "ee685272ac75db45be5b2c9da3702fa66412c623095b460b7caef8aa17634fe9",
   "lake-story-252-101.js": "efa2acf30113738b43a792938da8f4f5037619956705f06e077be493d1a7a150",
-  "lake-research-252-151.js": "f6f0a490d2764260796af1f0e50faaedc297481b87d652836205f4ca1d8a5aff",
+  "lake-research-252-151.js": "8f1977add17eb908ca8c4658f1d0e17e251de520781b0812e5f0c610aeb09a63",
   "save-slots.js": "3c3d1b9e847b90c7f9c39470e8b3a35ab43df8b6b15c204a977369f55848aa00",
   "title-flow.js": "c2f71d4d2bc242c71440d8cf66c6ca4b8f9f4146d4a5617e9a17ff14c40a9496",
   "nushi-atlas.js": "dab6dc8d7146ccd883604bb0d5ccd9edc5e4c02ebcea24603bf9c5a47376d472",
