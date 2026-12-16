@@ -6978,7 +6978,7 @@
     <section id="game" class="screen game">
       <header class="hud">
         <div id="lessonHeader"><b>サムの釣り教室</b><small>練習専用・セーブなし</small><button type="button" id="lessonExit">タイトルへ</button></div>
-        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-150</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
+        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-151</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
         ><span id="weather" class="hud-weather" role="status" aria-label="今日の天気：晴れ">晴れ</span><span><span class="ui-inline-art" data-ui-art="ui:coin" aria-hidden="true"></span> <b id="money">300</b>円</span
         ><span><i id="hudBaitArt" aria-hidden="true"></i><b id="bait">5</b></span
         ><span id="boatHud" hidden></span><span class="grow"><span class="ui-inline-art" data-ui-art="extra:fishingRod" aria-hidden="true"></span> <b id="rod">竹の竿</b></span
@@ -7940,7 +7940,8 @@
     <script src="rod-water-252-148.js?v=252-148"></script>
     <script src="rod-duel-252-150.js?v=252-150"></script>
     <script src="rod-panel-252-150.js?v=252-150"></script>
-    <script src="rod-sound-252-150.js?v=252-150"></script>
+    <script src="rod-cutin-252-151.js?v=252-151"></script>
+    <script src="rod-sound-252-151.js?v=252-151"></script>
     <script src="white-shark-252-148.js?v=252-148"></script>
     <script src="river-motion-252-124.js?v=252-124"></script>
     <script src="river-fish-252-124.js?v=252-124"></script>
@@ -14556,6 +14557,7 @@
         play: kind => uiAudio.play(kind),
         stop: () => uiAudio.stop(),
       });
+      const rodCutin=ShuRodCutin.create(fishAtlasImage,battleFishArtId);
       const rodSound=ShuRodSound.create(()=>(
         battle?.rodDuel&&battle.phase==="fight"&&!battle.pausedAt&&!document.hidden&&
         s.soundEnabled&&audioOptions.seVolume>0&&gameAudio.unlocked
@@ -25316,6 +25318,7 @@
         backgroundMusic.stop();
         const quiet=battle.rodDuel.phase==="final";
         rodSound.stop();
+        rodCutin.close();
         ShuRodPanel.close($("#fishScene"));
         delete battle.rodDuel;
         if(quiet)applyAudioMix();
@@ -25331,12 +25334,17 @@
       function rodFeedback(){
         const d=battle.rodDuel,notice=d.notice;
         const level=motionPreference?.matches?0:shuFxLevel();
+        const who=ShuFishTells.name(battle,shuFxLevel());
+        const reveal=rodCutin.sync(battle,level,who);
+        if(reveal)rodSound.play(reveal,0,d.dir);
+        else if(d.phase==="final"&&!d.elapsed&&d.soundedAttempt!==d.attempt)rodSound.play("whirlpool");
+        if(d.phase==="final")d.soundedAttempt=d.attempt;
         const pending=ShuRodDuel.pending(d);
         const cue=!pending?null:ShuRodDuel.just(d)?"just":"cue";
         // A cue may be redrawn by the action buttons before the next clock tick.
         if(cue!==d.lastCue){
           d.lastCue=cue;
-          if(cue)rodSound.play(cue,0,d.dir);
+          if(cue&&!reveal)rodSound.play(cue,0,d.dir);
         }
         if(notice&&d.heard!==notice.id){
           d.heard=notice.id;
@@ -25354,7 +25362,7 @@
             if(level===2&&kind!=="good")vibrate(kind==="breakthrough"?[28,38,48]:d.chain>=5?[18,22,21]:21);
           }
         }
-        const help=ShuRodPanel.paint(battle,ShuFishTells.name(battle,shuFxLevel()),level);
+        const help=ShuRodPanel.paint(battle,who,level);
         $("#phaseLabel").textContent=d.name;
         $("#battleMsg").textContent=help;
       }
@@ -25363,7 +25371,6 @@
         const result=ShuRodDuel.step(battle);
         if(wasQuiet!==(d.phase==="final")){
           applyAudioMix();
-          if(!wasQuiet)rodSound.play("whirlpool");
         }
         if(result==="break")return breakFishingLine("糸が切れた……。走り出す前にAを離し、矢印に合わせて竿を動かそう。");
         if(result==="stop")return;
@@ -26930,7 +26937,7 @@
       function pauseBattle(){
         if(battle&&!battle.pausedAt)battle.pausedAt=Date.now();
         if(battle?.rodDuel)backgroundMusic.stop();
-        rodSound.stop();stopFishEscapeAudio();releaseHeldInputs();
+        rodCutin.hide();rodSound.stop();stopFishEscapeAudio();releaseHeldInputs();
       }
       function resumeBattle(){
         if (villageSaveSuspended) return false;
@@ -27446,7 +27453,7 @@
       setInterval(() => fieldWater?.render(), 56);
       setInterval(advanceDogCareScene, 60);
       if (new URLSearchParams(location.search).get("villageReference") !== "1" && "serviceWorker" in navigator)
-        navigator.serviceWorker.register("./sw.js?v=252-150").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=252-151").catch(() => {});
 
       worldLife=ShuWorldLife.create({map:$('#map'),state:()=>s,environment:gameSceneryEnvironment,
         visible:()=>!villageSaveSuspended&&!document.hidden&&!playerHomeIsActive()&&!battle&&!document.querySelector('.modal.open')&&$('#game').classList.contains('active'),walkable:isWalkableWorld});
