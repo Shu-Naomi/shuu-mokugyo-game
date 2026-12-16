@@ -7929,7 +7929,7 @@
     <script src="timed-rest.js?v=252-32"></script>
     <script src="village-guide.js?v=252-138"></script>
     <script src="lake-story-252-101.js?v=252-101"></script>
-    <script src="lake-research-252-149.js?v=252-149"></script>
+    <script src="lake-research-252-151.js?v=252-151"></script>
     <script src="save-slots.js?v=252-1"></script>
     <script src="title-flow.js?v=252-1"></script>
     <script src="nushi-atlas.js?v=202-1"></script>
@@ -7939,7 +7939,7 @@
     <script src="rod-species-252-148.js?v=252-148"></script>
     <script src="rod-water-252-148.js?v=252-148"></script>
     <script src="rod-duel-252-150.js?v=252-150"></script>
-    <script src="rod-panel-252-150.js?v=252-150"></script>
+    <script src="rod-panel-252-151.js?v=252-151"></script>
     <script src="rod-cutin-252-151.js?v=252-151"></script>
     <script src="rod-sound-252-151.js?v=252-151"></script>
     <script src="white-shark-252-148.js?v=252-148"></script>
@@ -22332,7 +22332,7 @@
           const fightHelp = {
             gauge: "Aを押して巻く。張力が上がったらAを離して待とう。 " + giveLine,
             nushi: "魚が走る間はAを離して待つ。糸が緩んだら押して引き、顔を振って抵抗する合図で離そう。左の水面へ寄せるには、魚に合う丈夫な竿が必要。 " + giveLine,
-            rod: "Aで巻く。矢印に合わせ羅針盤でガード（潜行↓、跳ね↑）。魚をなぞるようにフリックで攻撃（スペースキーも可）。「今！」で守ると反撃が強くなる。Bで糸送り。連続成功で巻く速さアップ。"
+            rod: "Aで巻く。羅針盤を矢印の方向にフリックか、矢印をタップしてガード（潜行↓、跳ね↑）。「今！」で守ると反撃強化。魚をフリックかスペースキーで攻撃。Bで糸送り。連続成功で巻く速さアップ。"
           };
           panel.innerHTML=`<div role="group" aria-label="水中ファイト方式"><b>水中ファイト</b>${Object.entries(ShuFishing.modes).map(([key,name])=>`<button data-fight-mode="${key}" data-fight-hint="${hints[key]}" data-fight-help="${fightHelp[key]}" aria-pressed="${s.fightMode===key}">${name}</button>`).join("")}</div><p>${fightHelp[s.fightMode]}</p>
             <div role="group" aria-label="${lureOnly ? "ルアー" : "釣り方"}">${lureOnly ? "" : '<button data-fishing-method="bait" aria-pressed="true">エサ釣り</button>'}${usableLureIds.map(id => `<button data-pick-lure="${id}" data-fishing-method="lure" aria-pressed="${lureOnly && s.selectedLure === id && s.lures[id] > 0}" ${lureRod && s.lures[id] > 0 ? "" : "disabled"}>${lureData[id].shortName}</button>`).join("")}</div><small>ルアーにはルアーロッドが必要。アワセ後は一度Aを離してから引く。</small>
