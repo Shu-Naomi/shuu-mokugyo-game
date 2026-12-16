@@ -5,7 +5,7 @@ const sound=require('./fixtures/current-game-scripts.cjs').load('rod-sound');
 const {boot}=require('./game-harness.cjs');
 
 test('rod sounds have finite waveforms, quiet endpoints, headroom and distinct streaks',()=>{
-  for(const kind of ['cue','just','miss','feed','good','perfect','whirlpool','breakthrough']){
+  for(const kind of ['cue','just','miss','feed','good','perfect','slash','riposte','guard','parry','whirlpool','breakthrough']){
     for(const chain of [1,2,3,4,5,6,7,8,99]){
       const data=sound.synth(kind,chain);
       const peak=Math.max(...data.map(Math.abs));
@@ -77,7 +77,7 @@ test('one cue per window, one hit per touch, no delayed sounds after pause or mu
     key.dispatchEvent(new w.Event('pointerdown',{bubbles:true,cancelable:true}));
     key.dispatchEvent(new w.MouseEvent('click',{bubbles:true,detail:1}));
     run('drawBattle();drawBattle()');
-    assert.deepEqual([...w.events],['cue','just','perfect']);
+    assert.deepEqual([...w.events],['cue','just','parry']);
     assert.equal(w.sampleCount,3);
     assert.equal(run('d.spark.chain'),3);
     assert.match(q('#rodNote').textContent,/PERFECT!.*3連続/);

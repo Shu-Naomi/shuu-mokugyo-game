@@ -12,7 +12,9 @@ function setup(t,fishId='funa') {
     clearInterval(timer);stopBattleFishArt();
     for(let n=0;n<8;n++)rodFightStep();`);
   const events=[];
-  for(const id of ['battleFish','rodStroke']){
+  q('battleFish').getBoundingClientRect=()=>({left:310,top:90,width:80,height:65});
+  w.eval('window.sounds=[];rodSound.play=kind=>sounds.push(kind)');
+  for(const id of ['battleFish','rodStroke','rodGuard']){
     q(id).animate=(frames,params)=>{
       const animation={id,frames,params,cancel(){this.cancelled=true;}};
       events.push(animation);return animation;
@@ -46,13 +48,43 @@ test('a fast swipe owns one pointer, never fires from a control or cancelled inp
   assert.equal(q('rodDamage').textContent,'−8');
   assert.equal(q('rodDamage').hidden,false);
   assert.equal(w.eval('battle.rodDuel.damage.dir'),'right');
-  assert.deepEqual(events.map(e=>e.id),['battleFish','rodStroke']);
-  assert.match(events[0].frames[0].filter,/invert\(1\)/);
+  assert.deepEqual(events.map(e=>e.id).sort(),['battleFish','rodStroke']);
+  assert.match(events.find(e=>e.id==='battleFish').frames[0].filter,/invert\(1\)/);
   send('pointerdown',300,0);send('pointerup',120,170);w.drawBattle();
   assert.equal(before-hp(),8);assert.equal(events.length,2);
   w.endBattle();
   assert.ok(events.every(e=>e.cancelled));assert.ok(q('rodDamage').hidden);
   assert.deepEqual(errors,[]);
+});
+
+test('a miss leaves the opening available, a crossing or contact with the fish lands once',t=>{
+  const {w,q,send,events}=setup(t);
+  const before=w.eval('battle.rodDuel.fatigue');
+  send('pointerdown',12,0);send('pointerup',170,100);
+  assert.equal(w.eval('battle.rodDuel.fatigue'),before);
+  assert.equal(events.length,0);assert.equal(w.sounds.length,0);
+  send('pointerdown',230,150);send('pointerup',470,270);
+  w.drawBattle();w.drawBattle();
+  assert.equal(q('rodDamage').textContent,'−8');
+  assert.deepEqual([...w.sounds],['slash']);
+  assert.equal(events.filter(e=>e.id==='rodStroke').length,1);
+});
+
+test('a wrong arrow does not ring or show the shield, an early guard rings once',t=>{
+  const {w,q,events}=setup(t);
+  w.eval('for(let i=0;i<40&&!ShuRodDuel.pending(battle.rodDuel);i++)rodFightStep()');
+  w.document.querySelector('#rodPad button:not(.lit)').click();
+  assert.ok(!w.sounds.includes('guard'));assert.equal(events.length,0);
+  w.eval('for(let i=0;i<4;i++)rodFightStep()');
+  w.document.querySelector('#rodPad .lit').click();
+  w.drawBattle();w.drawBattle();
+  assert.equal(w.sounds.filter(s=>s==='guard').length,1);
+  assert.equal(events.filter(e=>e.id==='rodGuard').length,1);
+  assert.match(q('rodHelp').textContent,/魚をフリック/);
+  w.dispatchEvent(new w.KeyboardEvent('keydown',{key:' ',bubbles:true}));
+  assert.equal(q('rodDamage').textContent,'−15');
+  assert.ok(events[0].cancelled);
+  assert.equal(w.sounds.at(-1),'slash');
 });
 
 for(const [fishId,guards] of [['funa',1],['bass',2]]) {
@@ -83,6 +115,8 @@ test(fishId+': guard prompts suppress swipes, Space counters once, and disabling
     if(repeat)assert.equal(hp(),before);
   }
   assert.equal(hp(),before-22);
+  assert.equal(w.sounds.filter(k=>k==='parry').length,guards);
+  assert.equal(w.sounds.filter(k=>k==='riposte').length,1);
   assert.equal(q('rodDamage').textContent,'−22');
   assert.ok(!q('rodDamage').hidden);assert.equal(events.length,0);
   w.eval('for(let i=0;i<8;i++)rodFightStep()');
