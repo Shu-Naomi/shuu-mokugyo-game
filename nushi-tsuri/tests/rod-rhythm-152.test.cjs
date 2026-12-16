@@ -4,10 +4,12 @@ const assert=require('node:assert/strict');
 const scripts=require('./fixtures/current-game-scripts.cjs');
 const duel=scripts.load('rod-duel'),species=scripts.load('rod-species');
 
-function cast(seed,practice=false){
+function cast(seed,practice=false,giant=false){
   const b={f:{id:'koi'},practice,equipment:{strength:40,control:1,power:22},
     mood:{},x:42,y:55,startMeters:18};
-  duel.begin(b,{species:species.get('koi'),strength:2.9,seed});
+  const pull=giant?1.75:1;
+  if(giant)b.specimen={tierId:'giant',pullMultiplier:pull};
+  duel.begin(b,{species:species.get('koi'),strength:2.9,seed,pull});
   return b;
 }
 function until(b,ready){
@@ -18,8 +20,8 @@ function until(b,ready){
   assert.fail('Missing cue during '+b.rodDuel.phase);
 }
 
-function wave(seed){
-  const b=cast(seed),d=b.rodDuel,arrows=[];
+function wave(seed,giant=false){
+  const b=cast(seed,false,giant),d=b.rodDuel,arrows=[];
   until(b,duel.pending);
   const count=d.total;
   for(let i=0;i<count;i++){
@@ -51,8 +53,10 @@ function wave(seed){
 
 test('koi varies its follow-ups, direction, rhythm and gold band only between cues',()=>{
   const waves=Array.from({length:36},(_,i)=>wave(i*1973));
-  assert.deepEqual(new Set(waves.map(w=>w.length)),new Set([1,2,3]));
-  const extra=waves.flatMap(w=>w.slice(1));
+  const giants=Array.from({length:36},(_,i)=>wave(i*1973,true));
+  assert.deepEqual(new Set(waves.map(w=>w.length)),new Set([1,2]));
+  assert.ok(giants.some(w=>w.length===3));
+  const extra=giants.flatMap(w=>w.slice(1));
   assert.equal(new Set(extra.map(a=>a.dir)).size,4);
   assert.equal(new Set(extra.map(a=>a.duration)).size,3);
   assert.ok(extra.some(a=>a.justEnd===1));
@@ -61,17 +65,21 @@ test('koi varies its follow-ups, direction, rhythm and gold band only between cu
 });
 
 test('three perfect guards allow a fast three-hit reply with no fourth hit',()=>{
-  const b=cast(1205),d=b.rodDuel;
-  for(const dir of ['up','left','down']){
+  const b=cast(1205,false,true),d=b.rodDuel;
+  for(let i=0;i<3;i++){
     until(b,duel.just);
-    assert.equal(d.dir,dir);
-    assert.equal(duel.counter(b,dir),true);
-    assert.equal(d.notice.effect,'parry');
-    assert.equal(duel.canFlick(b),dir==='down');
+    assert.equal(d.total,3);
+    assert.equal(d.dir,['up','left','down'][i]);
+    assert.equal(duel.counter(b,d.dir),true);
+    assert.equal(d.justChain,i+1);
+    assert.equal(d.notice.effect,i===2?'stun':'parry');
+    assert.equal(duel.canFlick(b),i===2);
   }
-  for(const [dir,effect,amount] of [['right','riposte',22],['left','slash2',9],['right','slash3',13]]){
+  for(const [dir,effect,amount] of [['right','riposte',28],['left','slash2',11],['right','slash3',16]]){
+    const hp=duel.stamina(d);
     assert.equal(duel.flick(b,dir),true);
     assert.equal(d.damage.amount,amount);
+    assert.equal(d.damage.amount,hp-duel.stamina(d));
     assert.equal(d.notice.effect,effect);
     assert.equal(duel.flick(b,dir),false);
     assert.equal(duel.canFlick(b,true),d.hits<3);

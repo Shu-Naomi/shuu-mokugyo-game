@@ -29,11 +29,25 @@ test('touch, keyboard and paused inputs share a clock through the island finale 
     assert.equal(run('battle.f.id'),'kurouzu');
     assert.equal(run('currentSoundScene().music'),'rod-kurouzu');
     w.pressBattleAction();
-    let inputs=0,vortex=0;
-    for(let i=0;i<500&&run('battle.phase==="fight"');i++){
+    let inputs=0,vortex=0,finished=false;
+    const stages=new Set();
+    const flick=()=>w.dispatchEvent(new w.KeyboardEvent('keydown',{key:' ',bubbles:true}));
+    for(let i=0;i<1800&&run('battle.phase==="fight"');i++){
+      const d=run('battle.rodDuel');
+      stages.add(d.stage);
       const arrow=q('#rodPad .lit');
-      if(arrow){
+      if(d.phase==='finish'){
         w.releaseBattleAction();
+        flick();
+        assert.equal(d.phase,'victory');
+        finished=true;
+      }else if(w.ShuRodDuel.pending(d)){
+        assert.ok(arrow,'a genuine guard prompt needs a lit direction');
+        w.releaseBattleAction();
+        if(!w.ShuRodDuel.just(d)){
+          w.advanceRod();
+          continue;
+        }
         if(!inputs){
           const tick=run('battle.rodDuel.tick');
           w.pauseBattle();w.advanceRod();arrow.click();
@@ -54,12 +68,18 @@ test('touch, keyboard and paused inputs share a clock through the island finale 
         }
         assert.equal(run('battle.rodDuel.answer'),'turn');
         assert.equal(q('#rodPad .lit'),null);
-        assert.doesNotMatch(q('#rodChain').textContent,/3\/2/);
-      }else w.pressBattleAction();
+        assert.doesNotMatch(q('#rodChain').textContent,/5\/4/);
+      }else if(d.phase==='open'||d.phase==='calm'){
+        w.pressBattleAction();
+        if(d.phase==='open'&&d.hits<(d.windowKind==='risk'?2:3)&&
+           (!d.hits||d.tick-d.struckAt>=3)&&run('ShuRodDuel.canFlick(battle)')) flick();
+      }else w.releaseBattleAction();
       w.advanceRod();
       assert.ok(run('Number.isFinite(battle.x+battle.y+battle.ten)'));
     }
-    assert.equal(vortex,3);
+    assert.deepEqual([...stages],[1,2,3]);
+    assert.equal(vortex,5);
+    assert.ok(finished);
     assert.equal(run('battle.phase'),'landing');
     assert.equal(run('currentSoundScene().music'),null);
     assert.equal(q('#rodPanel').hidden,true);

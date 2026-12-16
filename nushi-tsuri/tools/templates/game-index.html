@@ -6978,7 +6978,7 @@
     <section id="game" class="screen game">
       <header class="hud">
         <div id="lessonHeader"><b>サムの釣り教室</b><small>練習専用・セーブなし</small><button type="button" id="lessonExit">タイトルへ</button></div>
-        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-152</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
+        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-153</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
         ><span id="weather" class="hud-weather" role="status" aria-label="今日の天気：晴れ">晴れ</span><span><span class="ui-inline-art" data-ui-art="ui:coin" aria-hidden="true"></span> <b id="money">300</b>円</span
         ><span><i id="hudBaitArt" aria-hidden="true"></i><b id="bait">5</b></span
         ><span id="boatHud" hidden></span><span class="grow"><span class="ui-inline-art" data-ui-art="extra:fishingRod" aria-hidden="true"></span> <b id="rod">竹の竿</b></span
@@ -7875,7 +7875,7 @@
     <script src="player-options.js?v=251-9"></script>
     <script src="fortune-capsules.js?v=187-1"></script>
     <script src="music-tracks.js?v=205-1"></script>
-    <script src="soundscape-252-148.js?v=252-148"></script>
+    <script src="soundscape-252-153.js?v=252-153"></script>
     <script src="ui-feedback.js?v=187-1"></script>
     <script src="weather.js?v=169-1"></script>
     <script src="event-ceremony.js?v=186-1"></script>
@@ -7929,19 +7929,19 @@
     <script src="timed-rest.js?v=252-32"></script>
     <script src="village-guide.js?v=252-138"></script>
     <script src="lake-story-252-101.js?v=252-101"></script>
-    <script src="lake-research-252-152.js?v=252-152"></script>
+    <script src="lake-research-252-153.js?v=252-153"></script>
     <script src="save-slots.js?v=252-1"></script>
     <script src="title-flow.js?v=252-1"></script>
     <script src="nushi-atlas.js?v=202-1"></script>
     <script src="fish-additions-252-125.js?v=252-125"></script>
     <script src="fish-correspondence-252-103.js?v=252-103"></script>
     <script src="fish-art-252-146.js?v=252-146"></script>
-    <script src="rod-species-252-148.js?v=252-148"></script>
+    <script src="rod-species-252-153.js?v=252-153"></script>
     <script src="rod-water-252-148.js?v=252-148"></script>
-    <script src="rod-duel-252-152.js?v=252-152"></script>
-    <script src="rod-panel-252-152.js?v=252-152"></script>
-    <script src="rod-cutin-252-152.js?v=252-152"></script>
-    <script src="rod-sound-252-152.js?v=252-152"></script>
+    <script src="rod-duel-252-153.js?v=252-153"></script>
+    <script src="rod-panel-252-153.js?v=252-153"></script>
+    <script src="rod-cutin-252-153.js?v=252-153"></script>
+    <script src="rod-sound-252-153.js?v=252-153"></script>
     <script src="white-shark-252-148.js?v=252-148"></script>
     <script src="river-motion-252-124.js?v=252-124"></script>
     <script src="river-fish-252-124.js?v=252-124"></script>
@@ -12632,9 +12632,11 @@
           const closeUp=strike?.complete && strike.naturalWidth>0;
           const gape=headOn
             ? battle?.sharkShot?.gape ?? Number(element.dataset.rodGape || 0) : 0;
+          const glare=fishId==='kurouzu'&&element.id==='battleFish'&&battle?.rodDuel?.stage===3&&
+            !motionPreference?.matches&&shuFxLevel()>0;
           const key=riverPose
             ? `${artId}|${artAssets[0]}|${fishId}|${Object.values(riverPose).join('|')}|${aquariumLook?.key??''}`
-            : `${artId}|${artAssets[0]}|${spriteCells}|${spriteFrame}|${swimFrame??''}|${resistanceBend}|${swimEffort}|${swimDrive??''}|${flatLift??''}|${tailCurl}|${landingLoad??''}|${gape}|${fishId}${aquariumLook?`|${aquariumLook.key}|${artPose?.yaw??''}`:''}`;
+            : `${artId}|${artAssets[0]}|${spriteCells}|${spriteFrame}|${swimFrame??''}|${resistanceBend}|${swimEffort}|${swimDrive??''}|${flatLift??''}|${tailCurl}|${landingLoad??''}|${gape}|${glare}|${fishId}${aquariumLook?`|${aquariumLook.key}|${artPose?.yaw??''}`:''}`;
           const changed=canvas.dataset.artSpecies!==fishId;
           const width=closeUp ? 896 : 448;
           if(canvas.dataset.atlasKey!==key||canvas.width!==width||canvas.height!==width/2)delete canvas.dataset.artPaintKey;
@@ -12674,6 +12676,7 @@
               ShuWhiteShark.drawLordHead(context,gape,strike,lord,(lip[0]-.5)*448,(lip[1]-.7)*224);
               context.restore();
             }else if(gape)ShuWhiteShark.drawJaws(context,gape,fishId==='kurouzu');
+            if(glare)ShuRodCutin.glare(context,spriteCells,spriteFrame);
             if (element.id === "catchFish") {
               if (riverPose) catchLipCache.set(artId + "/upper", riverPose.lip);
               setHangingFishLip(element, riverPose?.lip ?? paintedCatchLip(context, artId, spriteCells, spriteFrame, Number.isFinite(landingLoad)));
@@ -22332,7 +22335,7 @@
           const fightHelp = {
             gauge: "Aを押して巻く。張力が上がったらAを離して待とう。 " + giveLine,
             nushi: "魚が走る間はAを離して待つ。糸が緩んだら押して引き、顔を振って抵抗する合図で離そう。左の水面へ寄せるには、魚に合う丈夫な竿が必要。 " + giveLine,
-            rod: "Aで巻く。羅針盤を矢印へフリック（潜行↓、跳ね↑）。タップも可。金の帯でガードすると反撃強化。魚をフリックして３連撃（スペースキーも可）。Bで糸送り。連続成功で巻く速さアップ。"
+            rod: "Aで巻く。羅針盤を矢印へフリック（潜行↓、跳ね↑）。タップも可。金でガード。魚をフリック（空白キーも可）。緑は３撃、黄は２撃、赤は守れ。Bで糸送り。金で３連続成功すると崩し、５連で必殺！"
           };
           panel.innerHTML=`<div role="group" aria-label="水中ファイト方式"><b>水中ファイト</b>${Object.entries(ShuFishing.modes).map(([key,name])=>`<button data-fight-mode="${key}" data-fight-hint="${hints[key]}" data-fight-help="${fightHelp[key]}" aria-pressed="${s.fightMode===key}">${name}</button>`).join("")}</div><p>${fightHelp[s.fightMode]}</p>
             <div role="group" aria-label="${lureOnly ? "ルアー" : "釣り方"}">${lureOnly ? "" : '<button data-fishing-method="bait" aria-pressed="true">エサ釣り</button>'}${usableLureIds.map(id => `<button data-pick-lure="${id}" data-fishing-method="lure" aria-pressed="${lureOnly && s.selectedLure === id && s.lures[id] > 0}" ${lureRod && s.lures[id] > 0 ? "" : "disabled"}>${lureData[id].shortName}</button>`).join("")}</div><small>ルアーにはルアーロッドが必要。アワセ後は一度Aを離してから引く。</small>
@@ -23799,7 +23802,7 @@
         const baseY =
           battle.startY + (battle.surfaceY - battle.startY) * progress;
         const nushiRunning=battle.fightMode==="nushi"&&!mood.calm;
-        const lineSpring = battle.rodDuel?.phase==="final" ? 0 :
+        const lineSpring = battle.rodDuel?.finale || battle.rodDuel?.phase==="victory" ? 0 :
           battle.rodDuel?.phase==="run" ? .052 : nushiRunning ? .025 : battle.reeling
           ? 0.24 + progress * 0.08
           : mood.calm
@@ -24652,6 +24655,17 @@
           return {frame:course+(3-course)*front, angle:0, bend:0, approach:front,
             gape:Math.max(0,Math.sin((p-.30)*Math.PI/.40))};
         }
+        if(duel.phase==="finish"){
+          const t=clampBattle(p*4,0,1);
+          return {frame:course+(3-course)*t,angle:0,bend:0,approach:t*.74,gape:t};
+        }
+        if(duel.phase==="brace"||duel.phase==="fake"||duel.phase==="wind"||
+           (duel.phase==="open"&&duel.windowKind==="risk")){
+          const snap=Math.sin(p*Math.PI),side=duel.dir==="right"?1:-1;
+          if(duel.phase==="brace")return {frame:course+(3-course)*snap,angle:0,bend:0,approach:.48*snap,gape:snap};
+          return {frame:course,angle:(duel.phase==="wind"?12:5)*snap,
+            bend:side*snap*(duel.phase==="wind"?.8:1.4)*Math.cos(p*Math.PI*4)};
+        }
         if(duel.phase!=="tell") return null;
         const load=Math.sin(p*Math.PI);
         const shake=Math.sin(p*Math.PI*(duel.motion==="coil"?6:4));
@@ -25303,6 +25317,7 @@
         const id=battle.f.id, moods=fightProfiles[id].moods;
         battle.mood={...(moods.find(m=>m.calm)||moods[0]),id:"rod",scale:1};
         battle.moodTick=0;
+        backgroundMusic.setStage(1);
         ShuRodDuel.begin(battle,{
           species:ShuRodSpecies.get(id),strength:ShuFishing.fishStrength[id]||1.5,
           minimum:ShuFishing.minStrength[id],pull:fishPullMultiplier(),meal:mealTensionMultiplier(),
@@ -25316,6 +25331,7 @@
       function closeRodDuel(){
         if(!battle?.rodDuel)return;
         backgroundMusic.stop();
+        backgroundMusic.setStage(1);
         const quiet=battle.rodDuel.phase==="final";
         rodSound.stop();
         rodCutin.close();
@@ -25339,6 +25355,20 @@
         if(reveal)rodSound.play(reveal,0,d.dir);
         else if(d.phase==="final"&&!d.elapsed&&d.soundedAttempt!==d.attempt)rodSound.play("whirlpool");
         if(d.phase==="final")d.soundedAttempt=d.attempt;
+        if(d.boss&&d.stage===3&&d.phase!=="victory"&&d.phase!=="land"&&
+           d.tick>=(d.nextPulse??0)){
+          d.nextPulse=d.tick+7;
+          rodSound.play("beat",0,null);
+        }
+        if(d.lastPhase!==d.phase){
+          if(d.phase==="fake")rodSound.play("feint",0,d.dir);
+          if(d.phase==="brace"||d.phase==="wind")rodSound.play("risk",0,null);
+          d.lastPhase=d.phase;
+        }
+        if(d.lastWindow!==d.windowKind){
+          if(d.windowKind==="risk")rodSound.play("risk",0,null);
+          d.lastWindow=d.windowKind;
+        }
         const pending=ShuRodDuel.pending(d);
         const cue=!pending?null:ShuRodDuel.just(d)?"just":"cue";
         // A cue may be redrawn by the action buttons before the next clock tick.
@@ -25370,6 +25400,7 @@
       function rodFightStep(){
         const d=battle.rodDuel,wasQuiet=d.phase==="final";
         const result=ShuRodDuel.step(battle);
+        if(d.boss&&d.phase==="shift"&&!d.elapsed)backgroundMusic.setStage(d.stage);
         if(wasQuiet!==(d.phase==="final")){
           applyAudioMix();
         }
@@ -26451,7 +26482,7 @@
             <p>${data.tip}</p>
           </section>
           ${rodMove ? `<section class="fishdex-panel wide fishdex-rod-move" data-dex-sections="tackle">
-            <h3>竿さばき　${rodMove.name}</h3>
+            <h3>竿さばき　${rodMove.name}　★${ShuRodDuel.rankOf(f.id)}</h3>
             <p>${rodMove.tip}</p>
           </section>` : ""}
           <div class="dex-chapter-heading"><h3 id="fishdex-catches">釣果</h3><span>${f.name} · ${count}匹 · ${sizeRecord}</span></div>
@@ -27454,7 +27485,7 @@
       setInterval(() => fieldWater?.render(), 56);
       setInterval(advanceDogCareScene, 60);
       if (new URLSearchParams(location.search).get("villageReference") !== "1" && "serviceWorker" in navigator)
-        navigator.serviceWorker.register("./sw.js?v=252-152").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=252-153").catch(() => {});
 
       worldLife=ShuWorldLife.create({map:$('#map'),state:()=>s,environment:gameSceneryEnvironment,
         visible:()=>!villageSaveSuspended&&!document.hidden&&!playerHomeIsActive()&&!battle&&!document.querySelector('.modal.open')&&$('#game').classList.contains('active'),walkable:isWalkableWorld});

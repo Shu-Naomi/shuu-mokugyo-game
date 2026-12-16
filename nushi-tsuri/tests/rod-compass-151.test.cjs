@@ -70,7 +70,7 @@ test('each arrow in a bass combo can be parried at the moment of the flick',t=>{
     until(duel.just);
     const [x,y]=points[d.dir];
     send('move',x,y,150);send('up',x,y,170);
-    assert.equal(d.notice.effect,'parry');
+    assert.equal(d.notice.effect,part===2?'stun':'parry');
   }
   assert.deepEqual(inputs.slice(0,2),['up','up']);
   assert.equal(inputs.length,count);
