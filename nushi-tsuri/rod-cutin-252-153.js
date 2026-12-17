@@ -99,7 +99,7 @@
   // sheet, so the glints follow the same roll, mirroring and dive as the hook.
   const nearEye=[[0,351,125],[4,340,125],[8,330,127],[16,308,129],[24,277,133],
     [32,246,136],[36,226,137],[40,208,137],[45,191,138],[46,188,138],[47,182,139],[48,178,140]];
-  function glare(c,cells,frame){
+  function glare(c,cells,frame,gold=false,quiet=false){
     const i=cells===7?Math.round(Math.max(0,Math.min(6,frame))*16):0;
     const yaw=Math.min(i,96-i);
     const j=nearEye.findIndex(row=>row[0]>=yaw);
@@ -109,6 +109,20 @@
     c.save();c.scale(k,k);
     if(i>48){c.translate(448,0);c.scale(-1,1);}
     function kindle(cx,cy){
+      if(gold&&quiet){
+        polygon(c,'#ffdc55',cx-11,cy,cx,cy-7,cx+11,cy,cx,cy+7);
+        c.fillStyle='#fffde6';c.fillRect(cx-3,cy-3,6,6);
+        return;
+      }
+      if(gold){
+        const sun=c.createRadialGradient(cx,cy,0,cx,cy,30);
+        sun.addColorStop(0,'#fffbd9');sun.addColorStop(.18,'#ffc94bdb');
+        sun.addColorStop(.48,'#ff942374');sun.addColorStop(1,'#ffa31100');
+        c.fillStyle=sun;c.fillRect(cx-30,cy-30,60,60);
+        polygon(c,'#ffe16e',cx-42,cy+2,cx,cy-4,cx+38,cy-2,cx,cy+4);
+        polygon(c,'#fffde6',cx,cy-19,cx+3,cy-3,cx+18,cy,cx+3,cy+3,cx,cy+19,cx-3,cy+3,cx-18,cy,cx-3,cy-3);
+        return;
+      }
       const bloom=c.createRadialGradient(cx,cy,0,cx,cy,18);
       bloom.addColorStop(0,'#ff1500');bloom.addColorStop(.26,'#fc1012a9');bloom.addColorStop(1,'#ff003300');
       c.fillStyle=bloom;c.fillRect(cx-18,cy-18,36,36);
@@ -365,7 +379,7 @@
           kind==='maelstrom'?'黒潮大渦':d.name;
         paintSea(view.base,view.spray,palette,front);
         lettering(view.words,kind==='victory'?'潮目のぬし':name,move,front, palette,seals[kind]);
-        const end=d.phase==='tell'?Math.min(9,Math.round(d.duration*d.justStart)):
+        const end=d.phase==='tell'?(d.leadTicks||Math.min(9,Math.round(d.duration*d.justStart))):
           kind==='abyss'?8:d.duration-1;
         active={kind,end};
         const wrap=view.wrap;

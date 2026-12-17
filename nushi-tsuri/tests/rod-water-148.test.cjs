@@ -125,3 +125,38 @@ test('impact particles clear on expiry and are absent with effects off or motion
   water.draw(canvas,battle,667,true);
   assert.ok(pixels(canvas).equals(pixels(renderSpark(null,667,true))));
 });
+
+const body=Object.freeze({x:.53,y:.49,width:.27,rotation:0,heading:0,power:1,glint:true});
+function renderWake(change={},pose=body,reduced=false) {
+  const canvas=createCanvas(480,216);
+  const rodDuel=Object.freeze({boss:true,phase:'tell',dir:'right',elapsed:7,leadTicks:5,event:'basic',...change});
+  water.draw(canvas,Object.freeze({x:50,y:50,rodDuel}),700,reduced,pose);
+  return pixels(canvas);
+}
+
+test('Kurouzu leaves a wake behind the visible tail on either flank and through vertical runs',()=>{
+  const still=renderWake({},null);
+  for(const [dir,heading,rotation,dx,dy] of [
+    ['right',0,0,1,0],['left',6,0,-1,0],['up',0,-64,0,-1],['down',6,-64,0,1]
+  ]){
+    const water=renderWake({dir,phase:dy?'run':'tell'},{...body,heading,rotation});
+    let changed=0;
+    for(let i=3;i<water.length;i+=4){
+      if(water[i]===still[i])continue;
+      changed++;
+      const x=(i>>2)%480-480*body.x, y=Math.floor(i/1920)-216*body.y;
+      assert.ok(dx*x+dy*y<0,dir);
+    }
+    assert.ok(changed>100,dir);
+  }
+});
+
+test('Kurouzu never signals a turn early or leaves a misleading terrain cue',()=>{
+  const still=renderWake({},null);
+  for(const change of [{boss:false},{elapsed:4},{phase:'fake'},{feint:true},{answer:'turn'},
+    {dir:'left'},{phase:'open'},{phase:'tell',event:'terrain',terrain:'tide',elapsed:2}]){
+    assert.ok(still.equals(renderWake(change)),JSON.stringify(change));
+  }
+  assert.ok(still.equals(renderWake({},{...body,heading:3})));
+  assert.ok(renderWake({},body,true).equals(renderWake({},null,true)));
+});

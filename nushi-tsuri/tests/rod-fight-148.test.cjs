@@ -32,17 +32,27 @@ test('touch, keyboard and paused inputs share a clock through the island finale 
     let inputs=0,vortex=0,finished=false;
     const stages=new Set();
     const flick=()=>w.dispatchEvent(new w.KeyboardEvent('keydown',{key:' ',bubbles:true}));
+    const pad=q('#rodPad');
+    const swipe=dir=>{
+      const [x,y]={left:[28,72],right:[116,72],up:[72,28],down:[72,116]}[dir];
+      for(const [type,clientX,clientY,ms] of [['down',72,72,0],['move',x,y,80],['up',x,y,100]]){
+        const e=new w.MouseEvent('pointer'+type,{bubbles:true,cancelable:true,clientX,clientY});
+        Object.defineProperties(e,{pointerType:{value:'touch'},pointerId:{value:1},timeStamp:{value:ms}});
+        pad.dispatchEvent(e);
+      }
+    };
     for(let i=0;i<1800&&run('battle.phase==="fight"');i++){
       const d=run('battle.rodDuel');
       stages.add(d.stage);
-      const arrow=q('#rodPad .lit');
+      assert.equal(pad.querySelector('.lit, .rod-ready'),null,'the compass must not give away the guard');
       if(d.phase==='finish'){
         w.releaseBattleAction();
         flick();
         assert.equal(d.phase,'victory');
         finished=true;
       }else if(w.ShuRodDuel.pending(d)){
-        assert.ok(arrow,'a genuine guard prompt needs a lit direction');
+        assert.ok(q('#rodCue').hidden);
+        assert.equal(pad.classList.contains('guard-gold'),w.ShuRodDuel.just(d));
         w.releaseBattleAction();
         if(!w.ShuRodDuel.just(d)){
           w.advanceRod();
@@ -50,7 +60,7 @@ test('touch, keyboard and paused inputs share a clock through the island finale 
         }
         if(!inputs){
           const tick=run('battle.rodDuel.tick');
-          w.pauseBattle();w.advanceRod();arrow.click();
+          w.pauseBattle();w.advanceRod();swipe(d.dir);
           assert.equal(run('currentSoundScene().music'),null);
           assert.equal(run('battle.rodDuel.tick'),tick);
           assert.equal(run('battle.rodDuel.answer'),null);
@@ -61,9 +71,13 @@ test('touch, keyboard and paused inputs share a clock through the island finale 
           assert.equal(q('#rodDistance').textContent,'残り 5m');
           vortex++;
         }
-        if(++inputs%2===0)arrow.click();
+        // Read the same turn and pitch as the painted fish, never the internal
+        // answer or the screen reader's description.
+        const {frame,angle}=run('fightResistancePose(battle.rodDuel)');
+        const right=frame<3;
+        const dir=Math.abs(angle)>45 ? ((angle>0)===right?'down':'up') : right?'right':'left';
+        if(++inputs%2===0)swipe(dir);
         else{
-          const dir=arrow.dataset.rod;
           w.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Arrow'+dir[0].toUpperCase()+dir.slice(1),bubbles:true}));
         }
         assert.equal(run('battle.rodDuel.answer'),'turn');

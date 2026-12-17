@@ -34,12 +34,13 @@ function trial(id,seed,policy){
     if(d.phase==='fake'&&!d.elapsed&&mixed&&random()<.5)duel.counter(b,d.dir);
     b.reeling=!!((d.phase==='open'||d.phase==='calm'||d.answer==='turn')&&!d.finale);
     if(d.phase==='tell'&&!d.answer){
-      if(!d.elapsed){
+      if(d.elapsed===d.leadTicks){
         if(mixed)blockAt=Math.round(4+4*random());
         else if(policy==='early')blockAt=2;
         else if(policy==='timing')blockAt=5;
         else if(careful&&random()<.24)blockAt=3;
         else blockAt=Math.round(d.justStart*d.duration);
+        if(mixed||policy==='early'||policy==='timing'||blockAt===3)blockAt+=d.leadTicks;
         if((mixed&&random()<.105)||(careful&&random()<.035))blockAt=Infinity;
       }
       if(d.elapsed===blockAt){

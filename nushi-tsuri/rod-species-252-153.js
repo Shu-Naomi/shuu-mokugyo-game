@@ -125,7 +125,8 @@
     shumokuzame: move('横振り旋回','sweep','left',2,'広い頭を右から左へ大きく振る。'),
     nishiondenzame: move('深海への帰還','dive','down',3,'ゆったり泳いでから三度深く潜る。'),
     hoojirozame: move('白い牙の急襲','rush','down',1,'正面から一気に距離を詰める。'),
-    kurouzu: move('黒潮突進','rush','down',2,'二度の突進をいなそう。','黒潮大渦は黄なら２撃で止める。早押しと連斬は読まれるぞ。残り5mの深淵喰らいは５回中４回守り、魚をフリック！')
+    kurouzu: Object.freeze({name:'黒潮突進',motion:'rush',dir:'down',repeat:2,
+      tip:'最初は二度潜る。鼻先が向く方へ羅針盤をフリック。目が金に光る瞬間を狙おう。黒潮大渦は黄なら２撃まで。深淵喰らいは５回中４回守って魚をフリック！'})
   };
 
   const fallback = move('横走り','sprint','left',1,'右への動きをいなそう。');

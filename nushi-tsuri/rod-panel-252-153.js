@@ -1,4 +1,4 @@
-// Input and the HUD share one prompt. Arrows describe the player's rod, not the fish.
+// The compass shares one input path. 黒渦 telegraphs with its body instead of a lit key.
 (function(root){
   'use strict';
   const arrows={up:'↑',left:'←',right:'→',down:'↓'};
@@ -232,7 +232,27 @@
     @media(max-width:670px),(max-height:340px){#rodCard{padding:5px 7px}#rodRow{gap:4px}#rodPad{--key:42px}#rodBars{margin:2px 0}#rodCue,#rodNote{top:2%}#rodCue strong{width:19px;height:19px}}
     @media(max-width:690px){#rodIdentity,#rodGuide{gap:4px}#rodRank,#rodLimit,#rodRead{padding-inline:.3em}#rodPanel.can-flick #rodHelp::before{display:none}}
     @media(max-width:605px){#rodRank{display:none}#rodChain:before{display:none}#rodHelp{font-size:11px}}
+    @media(max-width:530px){#rodPanel.rod-reading #rodHelp{white-space:normal;text-wrap:balance}}
     @media(prefers-reduced-motion:reduce){#rodNote.pop,#rodNote.pop b{animation:none}}
+    /* In the black current, keep the four tap zones but never mark a correct one. */
+    #rodCall{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+    #rodPad .rod-abyss-face,#rodPanel.rod-reading #rodPad :is(.rod-standard-face,.rod-key),
+    #rodPanel.rod-reading #rodHelp::before{display:none}
+    #rodPanel.rod-reading #rodPad .rod-abyss-face{display:inline}
+    #rodPad .rod-abyss-face{color:#78d6eb}
+    #rodPad.aiming .rod-abyss-face{color:#eeffff}
+    #rodPad.guard-gold .rod-abyss-face{color:#ffe180}
+    #rodPad .rod-halo{opacity:0;transform-origin:72px 72px}
+    #rodPad.guard-gold .rod-halo{opacity:1;filter:drop-shadow(0 0 3px #ffa919)}
+    #rodPad.guard-gold .rod-crest{filter:drop-shadow(0 0 6px #ffa919)}
+    @media(prefers-reduced-motion:no-preference){
+      #rodPanel.rod-motion #rodPad.guard-gold .rod-halo{animation:rod-halo .36s ease-out}
+    }
+    @keyframes rod-halo{from{transform:scale(.82);opacity:.1}55%{transform:scale(1.04)}to{transform:scale(1);opacity:1}}
+    #rodPanel.rod-reading[data-signal=finish] #rodGuide::after{
+      content:"";position:absolute;left:4%;bottom:1px;height:3px;width:92%;background:#fff1a8;
+      transform:scaleX(var(--left));transform-origin:left;box-shadow:0 0 5px #ffcf5b;border-radius:2px
+    }
   `;
   // The shield and gaps are part of the flick surface, alongside the tap targets.
   function rodPad(){
@@ -255,7 +275,16 @@
           <path fill="#0e537c" d="M72 11 77 20 72 31 67 20Z"/>
           <path fill="#8dfffb" d="M72 14 72 25 68 20Z"/>
         </g>
+        <radialGradient id="rodLagoon" cx=".47" cy=".22" r=".8">
+          <stop stop-color="#1a7691"/><stop offset=".52" stop-color="#0b375c"/><stop offset="1" stop-color="#05132b"/>
+        </radialGradient>
+        <g id="rodGrip">
+          <path d="M57 21Q72 14 87 21" fill="none" stroke="#030e23" stroke-width="10" stroke-linecap="round"/>
+          <path d="M57 20Q72 13 87 20" fill="none" stroke="url(#rodBrass)" stroke-width="6" stroke-linecap="round"/>
+          <path d="M60 23Q72 18 84 23" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        </g>
       </defs>
+      <g class="rod-standard-face">
       <circle cx="72" cy="72" r="61" fill="#061933" stroke="#031124" stroke-width="4"/>
       <circle cx="72" cy="72" r="59.5" fill="none" stroke="url(#rodBrass)" stroke-width="3"/>
       <circle cx="72" cy="72" r="53" fill="none" stroke="#76cfe5" stroke-width="5" stroke-dasharray="1.8 5.14"/>
@@ -272,6 +301,28 @@
         <path fill="#58dfff" d="M72 62 80 65 79 74 72 81Z"/>
         <path fill="#fffadd" d="M72 64 74 70 79 72 74 74 72 79 70 74 65 72 70 70Z"/>
       </g>
+      </g>
+      <g class="rod-abyss-face">
+        <circle cx="72" cy="72" r="60" fill="#041128" stroke="#040f23" stroke-width="4"/>
+        <circle cx="72" cy="72" r="59" fill="none" stroke="url(#rodBrass)" stroke-width="2.6"/>
+        <circle cx="72" cy="72" r="51" fill="none" stroke="currentColor" stroke-width="5" stroke-dasharray="1.25 3.2"/>
+        <circle cx="72" cy="72" r="44" fill="url(#rodLagoon)" stroke="url(#rodBrass)" stroke-width="2"/>
+        <circle cx="72" cy="72" r="40.5" fill="none" stroke="currentColor" opacity=".68"/>
+        <use href="#rodGrip"/><use href="#rodGrip" transform="rotate(90 72 72)"/>
+        <use href="#rodGrip" transform="rotate(180 72 72)"/><use href="#rodGrip" transform="rotate(270 72 72)"/>
+        <g class="rod-crest">
+          <path d="M72 41Q82 49 99 50L96 75Q95 90 72 104 49 90 48 75L45 50Q62 49 72 41Z"
+            fill="url(#rodBrass)" stroke="#001025" stroke-width="3"/>
+          <path d="M72 48Q82 54 93 55L91 74Q90 87 72 97 54 87 53 74L51 55Q62 54 72 48Z"
+            fill="url(#rodBlue)" stroke="#172543" stroke-width="1.8"/>
+          <path d="M72 49Q62 55 52 56L54 74Q55 86 72 96Z" fill="currentColor" opacity=".24"/>
+          <path d="M55 74Q65 76 70 65C75 55 86 58 86 66Q83 62 80 66C75 72 89 70 80 81Q83 72 75 76T58 80Z"
+            fill="currentColor" stroke="#081a34" stroke-width="1.3"/>
+          <path d="M60 82Q70 85 76 80T85 80Q82 86 73 89Z" fill="#f0fbff"/>
+          <path d="M62 58 64 62 68 64 64 65 62 70 61 65 56 64 61 62Z" fill="#fffbd7"/>
+        </g>
+        <circle class="rod-halo" cx="72" cy="72" r="64" fill="none" stroke="currentColor" stroke-width="4"/>
+      </g>
     </svg>`;
     const key=k=>`<button type="button" data-ui-sound="none" data-rod="${k}" aria-label="${labels[k]}ガード" style="--turn:${angles[k]}deg">
       <svg class="rod-key" aria-hidden="true" viewBox="0 0 48 48">
@@ -286,7 +337,7 @@
         </g>
         <path class="rod-spray" d="M4 4 10 -1H38L44 4M0 11V30M48 11V30" stroke="#fff6b2" stroke-width="2.5" fill="none"/>
       </svg></button>`;
-    return '<div id="rodPad" role="group" aria-label="羅針盤でガード。矢印の方向にフリック、または矢印をタップ">'+dial+Object.keys(arrows).map(key).join('')+'</div>';
+    return '<div id="rodPad" role="group">'+dial+Object.keys(arrows).map(key).join('')+'</div>';
   }
   function effects(){
     return `<svg id="rodStroke" aria-hidden="true" viewBox="-125 -55 250 110">
@@ -392,13 +443,13 @@
       if(ui.panel.hidden||ui.guardSwipe||ui.swipe||e.button>0)return;
       e.preventDefault();
       const key=e.target.closest('[data-rod]')?.dataset.rod;
-      // Keep the existing instant tap. On an unlit button, wait to tell a
-      // wrong tap from the start of a flick across the face of the compass.
-      if(key&&key===ui.guardDir){press(key);return;}
+      // The boss rim never answers on touch-down. A flick can begin on any
+      // notch, so all four use the same release-based tap, even a correct one.
+      if(!ui.reading&&key&&key===ui.guardDir){press(key);return;}
       // During a feint, nothing lights. An early guard still reaches the duel
       // engine so a premature tap and a premature flick have the same cost.
-      if(key&&!ui.guardDir){if(ui.warning)press(key);return;}
-      ui.guardSwipe={id:e.pointerId,x:e.clientX,y:e.clientY,key,start:e.timeStamp,
+      if(!ui.reading&&key&&!ui.guardDir){if(ui.warning)press(key);return;}
+      ui.guardSwipe={id:e.pointerId,x:e.clientX,y:e.clientY,key:ui.guardDir||ui.warning?key:null,start:e.timeStamp,
         distance:Math.max(20,dial.clientWidth*.15)};
       dial.classList.add('aiming');
       dial.setPointerCapture?.(e.pointerId);
@@ -412,7 +463,7 @@
       if(travel<8&&!s.moving){
         if(up){
           clearGuard();
-          if(s.key&&ui.guardDir)press(s.key);
+          if(s.key&&(ui.guardDir||ui.warning))press(s.key);
         }
         return;
       }
@@ -495,7 +546,8 @@
       const style=document.createElement('style');style.textContent=css;document.head.append(style);
       const panel=document.createElement('div');panel.id='rodPanel';
       panel.innerHTML=rodPad()+effects()+
-        `<span id="rodDamage" hidden></span><div id="rodCard">
+        `<span id="rodCall" role="status" aria-live="assertive" aria-atomic="true"></span>
+        <span id="rodDamage" hidden></span><div id="rodCard">
           <div id="rodRow">
             <span id="rodIdentity"><span id="rodRank"></span><span id="rodWho"></span><span id="rodRead"></span></span>
             <span id="rodChain"></span><span id="rodDistance"></span>
@@ -508,7 +560,7 @@
       ui={panel,pad:[...panel.querySelectorAll('[data-rod]')],cue:q('rodCue'),note:q('rodNote'),
         dial:q('rodPad'),fish:q('battleFish'),damage:q('rodDamage'),stroke:q('rodStroke'),guard:q('rodGuard'),
         who:q('rodWho'),chain:q('rodChain'),distance:q('rodDistance'),help:q('rodHelp'),
-        rank:q('rodRank'),read:q('rodRead'),limit:q('rodLimit'),
+        rank:q('rodRank'),read:q('rodRead'),limit:q('rodLimit'),call:q('rodCall'),
         strain:q('rodStrain'),stamina:q('rodStamina'),pull:q('pull'),feed:q('wait'),canvas:q('rodWater')};
       ui.cross=ui.stroke.cloneNode(true);
       ui.cross.id='rodCross';
@@ -531,12 +583,27 @@
   function close(scene){
     if(!ui)return;
     cancelFlick();clearHit();ui.ready=false;ui.guardDir=null;ui.warning=null;
+    write(ui.call,'');
     ui.panel.hidden=ui.canvas.hidden=true;scene.classList.remove('duel-rod');
     ui.pull.classList.remove('rod-on','rod-winding','rod-motion');ui.feed.classList.remove('rod-on');
     delete ui.feed.dataset.uiSound;
     ui.canvas.getContext('2d')?.clearRect(0,0,ui.canvas.width,ui.canvas.height);
   }
   function write(el,text){if(el.textContent!==text)el.textContent=text;}
+  function readingMode(enabled){
+    if(ui.reading===enabled)return;
+    ui.reading=enabled;
+    ui.panel.classList.toggle('rod-reading',enabled);
+    ui.dial.setAttribute('aria-label',enabled?
+      '羅針盤を黒渦の鼻先が向く方へフリック、またはその縁をタップ':
+      '羅針盤でガード。矢印の方向にフリック、または矢印をタップ');
+    if(enabled){
+      ui.dial.style.removeProperty('--aim');
+      ui.cue.children[1].style.removeProperty('--heading');
+      write(ui.cue.children[1],'');
+      write(ui.cue.firstElementChild,'');
+    }
+  }
   const warnings={fake:'フェイント！',wind:'溜めている…',brace:'反撃が来る！'};
   const limits={safe:'３連OK',risk:'２撃まで',stop:'攻撃ストップ'};
   function openingSignal(d){
@@ -561,20 +628,21 @@
     if(d.justChain)return 'ジャスト '+d.justChain+'連';
     return d.chain?d.chain+' 連続':'竿さばき';
   }
-  function guide(d,signal,{weak,entry,miss,cue,just,danger,moreGuards,release}){
+  function guide(d,signal,{weak,entry,miss,cue,just,motion,danger,moreGuards,release}){
     if(weak)return d.releaseUntil>d.tick?'もう一度 B で逃がす':'竿の強さ不足・B 2回で逃がす';
     if(d.phase==='land'||d.phase==='victory')return d.phase==='land'?'水面へ！':'黒渦を制した！';
     if(d.phase==='shift')return '第'+d.stage+'形態　'+d.name;
-    if(entry)return d.total+'回中'+d.required+'回、矢印どおりに！';
+    if(entry)return d.total+'回中'+d.required+(d.boss?'回、頭の向きにガード！':'回、矢印どおりに！');
     if(release)return 'いったん A を離そう';
     if(signal==='finish')return '黒渦をフリック！';
+    if(motion)return d.cycle===1&&!d.part?'羅針盤を鼻先の向きへフリック':'頭の向きにフリック　目の光でジャスト！';
     if(signal==='fake')return 'まだ！ 本当の矢印を待とう';
     if(signal==='wind')return 'A を離して矢印を待とう';
     if(signal==='brace')return '攻撃を止めてガードの準備！';
     if(miss)return 'A を離して耐えよう';
     if(cue)return (just?'今！ ':'Aを離し ')+arrows[d.dir]+' フリックでガード';
     if(danger&&d.phase!=='open')return '張りすぎ！ B で糸を送る';
-    if(moreGuards)return '次の矢印もガード！';
+    if(moreGuards)return d.boss?'次の動きを見よう':'次の矢印もガード！';
     if(d.finale)return d.part+1===d.total?'突進をしのごう':'次の合図に備えよう';
     if(signal==='stop')return '３撃目は危険！ A で巻こう';
     if(ui.ready&&d.hits)return 'あと'+((signal==='risk'?2:3)-d.hits)+'撃！ 魚をフリック';
@@ -592,18 +660,27 @@
     const weak=d.weak&&(b.retrieval>=.59||d.releaseUntil>d.tick);
     ui.ready=engine.canFlick(b,true);
     if(!ui.ready)ui.swipe=null;
+    readingMode(!!d.boss);
     const signal=openingSignal(d);
     const warning=warnings[d.phase]?d.phase:null;
     const finish=signal==='finish',transition=d.phase==='shift'||d.phase==='victory';
-    if(signal)ui.panel.dataset.signal=signal;
+    const deceptive=d.boss&&(warning==='fake'||warning==='wind');
+    // Keep one quiet prompt through a cut-in, a feint and the real wind-up.
+    // Only the playable part of the move gets a spoken direction.
+    const motion=deceptive||d.boss&&(cue||d.phase==='tell'&&!d.answer);
+    if(signal&&!deceptive)ui.panel.dataset.signal=signal;
     else delete ui.panel.dataset.signal;
+    if(d.boss&&finish)ui.panel.style.setProperty('--left',1-d.progress);
     const dir=cue?d.dir:null;
     if((ui.guardDir&&ui.guardDir!==dir)||(ui.warning!==warning&&ui.guardSwipe?.moving))clearGuard();
+    if(ui.reading&&ui.guardSwipe&&ui.warning!==warning)ui.guardSwipe.key=null;
     ui.warning=warning;
     ui.guardDir=dir;
-    if(dir)ui.dial.style.setProperty('--aim',angles[dir]+'deg');
+    if(dir&&!d.boss)ui.dial.style.setProperty('--aim',angles[dir]+'deg');
     ui.panel.classList.toggle('can-flick',ui.ready&&signal!=='stop');
-    ui.dial.classList.toggle('guarding',cue);
+    ui.dial.classList.toggle('guarding',!d.boss&&cue);
+    ui.dial.classList.toggle('guard-gold',!!d.boss&&just);
+    write(ui.call,d.boss&&cue?labels[d.dir]+'へガード':'');
     if(d.damage&&d.damage!==d.shownDamage&&d.tick>=4){
       d.shownDamage=d.damage;d.damageUntil=d.tick+7;
       showHit(d.damage,fx,notice?.effect==='ultimate');
@@ -614,7 +691,7 @@
     }
     if(d.tick>=d.damageUntil)ui.damage.hidden=true;
     const moreGuards=d.answer==='turn'&&d.part+1<d.total;
-    const canAct=!warning&&!transition&&!finish&&!d.finale&&signal!=='brace'&&d.phase!=='land';
+    const canAct=!warning&&!motion&&!transition&&!finish&&!d.finale&&signal!=='brace'&&d.phase!=='land';
     const reel=canAct&&!moreGuards&&!b.awaitFightRelease&&!cue&&!miss&&!weak&&(!danger||d.phase==='open');
     const tier=d.justChain>=5||d.ultimate?'star':d.justChain>=3||d.stunned?'gold':'base';
     ui.chain.dataset.tier=d.finale?'base':tier;
@@ -626,24 +703,25 @@
     else delete ui.rank.dataset.stage;
     write(ui.rank,d.rank?'★'+d.rank:'');
     write(ui.who,name);write(ui.distance,'残り '+meter+'m');
-    write(ui.read,d.read&&!transition&&!d.finale?d.read:'');
+    write(ui.read,d.read&&!transition&&!d.finale&&(!d.boss||!!d.answer||notice?.effect==='punish')?d.read:'');
     if(d.hits&&!d.finale&&!transition&&d.phase!=='land')ui.chain.dataset.slices=d.hits;
     else delete ui.chain.dataset.slices;
-    write(ui.chain,streak(d));
+    const move=motion&&!d.finale?d.name+(d.total>1?' '+(d.part+1)+'/'+d.total:''):'';
+    write(ui.chain,move||streak(d));
     ui.strain.style.width=Math.min(100,b.ten)+'%';ui.strain.style.background=danger?'#ff6b5c':b.ten>54?'#ffbd61':'';
     ui.stamina.style.width=engine.stamina(d)+'%';
-    const help=guide(d,signal,{weak,entry,miss,cue,just,danger,moreGuards,release:b.awaitFightRelease});
+    const help=guide(d,signal,{weak,entry,miss,cue,just,motion,danger,moreGuards,release:b.awaitFightRelease});
     write(ui.limit,limits[signal]||'');
     write(ui.help,help);
     ui.pull.classList.toggle('rod-on',reel);ui.feed.classList.toggle('rod-on',canAct&&danger&&!cue&&d.phase!=='open');
     for(const el of ui.pad){
-      const active=el.dataset.rod===d.dir;
+      const active=!d.boss&&el.dataset.rod===d.dir;
       el.classList.toggle('lit',active&&cue);
       el.classList.toggle('rod-fx',!!fx);
       el.classList.toggle('rod-ready',active&&just);
       el.classList.toggle('rod-hit',active&&d.answer==='turn'&&!!notice);
     }
-    ui.cue.hidden=!cue&&!entry&&!warning&&!finish;
+    ui.cue.hidden=!!d.boss||(!cue&&!entry&&!warning&&!finish);
     if(!ui.cue.hidden){
       const premature=warning&&notice?.kind==='miss'&&(d.missed||notice.effect==='punish');
       const prompt=finish?'決めろ！':premature?notice.text:warning?warnings[warning]:entry?(notice?.text||d.name):
@@ -659,7 +737,10 @@
       }
       ui.cue.lastElementChild.style.width=(finish?1-d.progress:d.phase==='run'?1:d.progress)*100+'%';
     }
-    ui.note.hidden=!notice||!ui.cue.hidden||transition;
+    // Clear the field for each movement, but let the player see the result
+    // of a wrong early guard or a greedy third hit.
+    const reading=d.boss&&(motion||entry||warning||finish);
+    ui.note.hidden=!notice||!ui.cue.hidden||transition||(reading&&notice.kind!=='miss'&&notice.kind!=='info');
     if(!ui.note.hidden&&notice.id!==d.painted){
       d.painted=notice.id;
       const [result,action,count]=ui.note.children;

@@ -7937,7 +7937,7 @@
     <script src="fish-correspondence-252-103.js?v=252-103"></script>
     <script src="fish-art-252-146.js?v=252-146"></script>
     <script src="rod-species-252-153.js?v=252-153"></script>
-    <script src="rod-water-252-148.js?v=252-148"></script>
+    <script src="rod-water-252-153.js?v=252-153"></script>
     <script src="rod-duel-252-153.js?v=252-153"></script>
     <script src="rod-panel-252-153.js?v=252-153"></script>
     <script src="rod-cutin-252-153.js?v=252-153"></script>
@@ -12632,8 +12632,11 @@
           const closeUp=strike?.complete && strike.naturalWidth>0;
           const gape=headOn
             ? battle?.sharkShot?.gape ?? Number(element.dataset.rodGape || 0) : 0;
-          const glare=fishId==='kurouzu'&&element.id==='battleFish'&&battle?.rodDuel?.stage===3&&
-            !motionPreference?.matches&&shuFxLevel()>0;
+          const bossEye=fishId==='kurouzu' && element.id==='battleFish' && battle?.rodDuel?.boss;
+          const quietEye=bossEye && (motionPreference?.matches || shuFxLevel()===0);
+          // Keep a small, solid gold iris as a timing cue with effects off.
+          const glare=!bossEye?0:ShuRodDuel.just(battle.rodDuel)?(quietEye?3:2):
+            !quietEye&&battle.rodDuel.stage===3?1:0;
           const key=riverPose
             ? `${artId}|${artAssets[0]}|${fishId}|${Object.values(riverPose).join('|')}|${aquariumLook?.key??''}`
             : `${artId}|${artAssets[0]}|${spriteCells}|${spriteFrame}|${swimFrame??''}|${resistanceBend}|${swimEffort}|${swimDrive??''}|${flatLift??''}|${tailCurl}|${landingLoad??''}|${gape}|${glare}|${fishId}${aquariumLook?`|${aquariumLook.key}|${artPose?.yaw??''}`:''}`;
@@ -12676,7 +12679,7 @@
               ShuWhiteShark.drawLordHead(context,gape,strike,lord,(lip[0]-.5)*448,(lip[1]-.7)*224);
               context.restore();
             }else if(gape)ShuWhiteShark.drawJaws(context,gape,fishId==='kurouzu');
-            if(glare)ShuRodCutin.glare(context,spriteCells,spriteFrame);
+            if(glare)ShuRodCutin.glare(context,spriteCells,spriteFrame,glare>=2,glare===3);
             if (element.id === "catchFish") {
               if (riverPose) catchLipCache.set(artId + "/upper", riverPose.lip);
               setHangingFishLip(element, riverPose?.lip ?? paintedCatchLip(context, artId, spriteCells, spriteFrame, Number.isFinite(landingLoad)));
@@ -22335,7 +22338,7 @@
           const fightHelp = {
             gauge: "Aを押して巻く。張力が上がったらAを離して待とう。 " + giveLine,
             nushi: "魚が走る間はAを離して待つ。糸が緩んだら押して引き、顔を振って抵抗する合図で離そう。左の水面へ寄せるには、魚に合う丈夫な竿が必要。 " + giveLine,
-            rod: "Aで巻く。羅針盤を矢印へフリック（潜行↓、跳ね↑）。タップも可。金でガード。魚をフリック（空白キーも可）。緑は３撃、黄は２撃、赤は守れ。Bで糸送り。金で３連続成功すると崩し、５連で必殺！"
+            rod: "Aで巻く。羅針盤を矢印へフリック（潜行↓、跳ね↑）。タップも可。黒渦は鼻先の向きに、目が金に光ったらガード。魚をフリック（空白キーも可）。緑は３撃、黄は２撃、赤は守れ。Bで糸送り。金で３連続成功すると崩し、５連で必殺！"
           };
           panel.innerHTML=`<div role="group" aria-label="水中ファイト方式"><b>水中ファイト</b>${Object.entries(ShuFishing.modes).map(([key,name])=>`<button data-fight-mode="${key}" data-fight-hint="${hints[key]}" data-fight-help="${fightHelp[key]}" aria-pressed="${s.fightMode===key}">${name}</button>`).join("")}</div><p>${fightHelp[s.fightMode]}</p>
             <div role="group" aria-label="${lureOnly ? "ルアー" : "釣り方"}">${lureOnly ? "" : '<button data-fishing-method="bait" aria-pressed="true">エサ釣り</button>'}${usableLureIds.map(id => `<button data-pick-lure="${id}" data-fishing-method="lure" aria-pressed="${lureOnly && s.selectedLure === id && s.lures[id] > 0}" ${lureRod && s.lures[id] > 0 ? "" : "disabled"}>${lureData[id].shortName}</button>`).join("")}</div><small>ルアーにはルアーロッドが必要。アワセ後は一度Aを離してから引く。</small>
@@ -24607,7 +24610,13 @@
       }
       function battleFishClearMaxY() {
         const view=battleFishViewport();if(!view)return null;
-        const element=$("#battleFish"),pose=battleFishVisualPose(),radians=pose.rotation*Math.PI/180;
+        const element=$("#battleFish");
+        // The projected turn must not push the swimming path up the screen.
+        if(battle.rodDuel?.boss){
+          const span=element.offsetHeight*(battle.renderScale||1)*(battle.specimenVisualScale||1);
+          return Math.max(8,(view.bottom-span/2)*100/view.height);
+        }
+        const pose=battleFishVisualPose(),radians=pose.rotation*Math.PI/180;
         // The shark's brief approach is a camera effect, not a larger collision body.
         const height=Math.max(battle.sharkShot ? 0 : element.getBoundingClientRect().height/view.screenScale,
           (Math.abs(Math.sin(radians))*element.offsetWidth*Math.abs(pose.stretch)+
@@ -24641,6 +24650,10 @@
           x:pose.x*fade,y:pose.y*fade,bend:pose.bend*fade};
       }
       function fightResistancePose(duel) {
+        // A fixed silhouette carries the same direction with motion disabled.
+        if(!duel && battle?.phase==="fight" && battle.fightMode==="rod" && battle.rodDuel?.boss &&
+           matchMedia("(prefers-reduced-motion: reduce)").matches)
+          return ShuRodDuel.readPose(battle.rodDuel,turnHeading(battle.pausedAt||Date.now()),0,true);
         if(!duel) return nushiResistancePose();
         if(battle.whiteShark && !battle.whiteShark.done) return null;
         const at=battle.pausedAt||Date.now();
@@ -24648,6 +24661,10 @@
           ? clampBattle((at-(battle.artTickAt??at))/120,0,1)/duel.duration : 0;
         const p=clampBattle(duel.progress+fraction,0,1);
         const course=turnHeading(at);
+        if(duel.boss){
+          const reading=ShuRodDuel.readPose(duel,course,fraction*duel.duration);
+          if(reading || duel.phase==="tell")return reading;
+        }
         if(duel.phase==="final" && battle.f.id==="kurouzu"){
           // Hold the exact frontal cell so both jaws and the hook stay aligned.
           const t=clampBattle(Math.min(p,1-p)*3.5,0,1);
@@ -24661,7 +24678,7 @@
         }
         if(duel.phase==="brace"||duel.phase==="fake"||duel.phase==="wind"||
            (duel.phase==="open"&&duel.windowKind==="risk")){
-          const snap=Math.sin(p*Math.PI),side=duel.dir==="right"?1:-1;
+          const snap=Math.sin(p*Math.PI),side=duel.boss?Math.cos(course*Math.PI/6):duel.dir==="right"?1:-1;
           if(duel.phase==="brace")return {frame:course+(3-course)*snap,angle:0,bend:0,approach:.48*snap,gape:snap};
           return {frame:course,angle:(duel.phase==="wind"?12:5)*snap,
             bend:side*snap*(duel.phase==="wind"?.8:1.4)*Math.cos(p*Math.PI*4)};
@@ -24698,7 +24715,7 @@
           displayFacing: showingTurn ? 1 : battle.facing || 1,
           stretch: resistance || sandGrounded || fixedHead ? 1 : battle.bodyStretch || 1,
           squash: resistance || sandGrounded || fixedHead ? 1 : battle.bodySquash || 1,
-          rotation: sandGrounded ? 0 : pitch + (battle.turnRoll || 0)+(resistance?.angle||0),
+          rotation: resistance?.reading ? resistance.angle : sandGrounded ? 0 : pitch + (battle.turnRoll || 0)+(resistance?.angle||0),
           specimenScale,
           displayScale: (battle.renderScale || 1) * specimenScale,
         };
@@ -24734,8 +24751,19 @@
           const height=Math.abs(Math.sin(radians))*element.offsetWidth*Math.abs(pose.stretch)+
             Math.abs(Math.cos(radians))*element.offsetHeight*Math.abs(pose.squash);
           if(height)pose.displayScale=Math.min(pose.displayScale,Math.max(.1,(view.bottom-16)/height));
+          if(resistance?.reading){
+            // Keep both the eye and the tail in the playable water. The hook
+            // and the wake share this projection, even against a screen edge.
+            const width=$("#fishScene").clientWidth;
+            const span=Math.abs(Math.cos(radians))*element.offsetWidth+Math.abs(Math.sin(radians))*element.offsetHeight;
+            if(width&&span)pose.displayScale=Math.min(pose.displayScale,(width-12)/span);
+            const rx=span*pose.displayScale/2+4,ry=height*pose.displayScale/2+4;
+            const x=width*battle.x/100,y=view.height*battle.y/100;
+            if(width)pose.offsetX=clampBattle(pose.offsetX,rx-x,width-rx-x);
+            pose.offsetY=clampBattle(pose.offsetY,ry-y,view.bottom-ry-y);
+          }
         }
-        if(battle.edgeLoad && battle.phase==="fight" && !battle.gillWash && !sandGrounded &&
+        if(battle.edgeLoad && battle.phase==="fight" && !battle.gillWash && !sandGrounded && !resistance?.reading &&
           !matchMedia("(prefers-reduced-motion: reduce)").matches){
           const tick=(battle.swimTick||0)+clampBattle(((battle.pausedAt||Date.now())-battle.artTickAt)/120,0,1);
           const load=battle.edgeLoad;
@@ -24775,7 +24803,8 @@
               battleArtLastPaintAt=now;
               if(["fight","escape"].includes(battle.phase))renderBattleFish();
               if(battle.rodDuel&&battle.phase==="fight")
-                ShuRodWater.draw($("#rodWater"),battle,now,shuFxLevel()===0||matchMedia("(prefers-reduced-motion: reduce)").matches);
+                ShuRodWater.draw($("#rodWater"),battle,now,shuFxLevel()===0||matchMedia("(prefers-reduced-motion: reduce)").matches,
+                  paintedFightPoses.get(battle)?.wake);
               if(battle.method==="lure" && ["lure","interest","bite"].includes(battle.phase)
                 && !matchMedia("(prefers-reduced-motion: reduce)").matches){
                 const tickFraction=clampBattle((Date.now()-(battle.artTickAt??Date.now()))/120,0,1);
@@ -24968,6 +24997,15 @@
           delete element.dataset.turnFrom;
         }
         const paintedPose=battleFishVisualPose(shot,resistance);
+        if(resistance?.reading && !shot && !reduced){
+          const scene=$("#fishScene");
+          if(scene.clientWidth&&scene.clientHeight)paintedPose.wake={
+            x:battle.x/100+paintedPose.offsetX/scene.clientWidth,
+            y:battle.y/100+paintedPose.offsetY/scene.clientHeight,
+            width:element.offsetWidth*paintedPose.displayScale/scene.clientWidth,
+            rotation:paintedPose.rotation,heading:resistance.frame,power:resistance.power,glint:resistance.glint
+          };
+        }
         if(battle.phase==="fight")paintedFightPoses.set(battle,paintedPose);
         const { offsetX, offsetY, displayFacing, stretch, squash, rotation,
           specimenScale, displayScale } = paintedPose;
@@ -25404,7 +25442,9 @@
         if(wasQuiet!==(d.phase==="final")){
           applyAudioMix();
         }
-        if(result==="break")return breakFishingLine("糸が切れた……。走り出す前にAを離し、矢印に合わせて竿を動かそう。");
+        if(result==="break")return breakFishingLine(battle.rodDuel.boss
+          ? "糸が切れた……。Aを離し、目が金に光ったら鼻先の向きに羅針盤をフリック。"
+          : "糸が切れた……。走り出す前にAを離し、矢印に合わせて竿を動かそう。");
         if(result==="stop")return;
         if(result==="land"){
           battle.reeling=false;

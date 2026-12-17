@@ -74,7 +74,7 @@
       tick:0,serial:0,cycle:0,part:0,total:1,answer:null,fatigue:0,feedReady:0,
       finale:false,vortexCleared:false,finalHits:0,required:4,attempt:0,lock:0,hitStop:0,
       seed:(seed??Math.floor(Math.random()*4294967296))>>>0,zone:-1,
-      justStart:0,justEnd:0,hits:0,struckAt:-1,windowKind:'safe',
+      leadTicks:0,justStart:0,justEnd:0,hits:0,struckAt:-1,windowKind:'safe',
       memory:{early:[],triples:[]},read:'',feint:false,stunned:false,ultimate:false,
       bendX:0,bendY:0,damage:null
     };
@@ -120,9 +120,16 @@
     const high=d.rank>=5;
     const base=d.finale?(d.part?7:10):reveal?(d.easy?14:d.legend?11:12):
       d.easy?12:d.rank>=4?(d.stage===3?7:8):d.part?8:9;
-    const ticks=base+choose(d,reveal?2:high?4:3)+bonus+retry;
-    const width=(d.easy?5:reveal?4:high?2:3)+Math.floor((bonus+retry)/2);
-    const earliest=Math.max(reveal?5:3,Math.round(ticks*.26));
+    // No input is due behind a banner. The extra beats are outside the
+    // actual read: allow the nose to settle, then open the gold window.
+    const intro=d.boss&&(first||(d.event==='maelstrom'&&!d.part&&!d.maelstromSeen));
+    if(intro&&d.event==='maelstrom')d.maelstromSeen=true;
+    d.leadTicks=intro?5:0;
+    d.side=b.facing===-1?-1:1;
+    const read=base+choose(d,reveal?2:high?4:3)+bonus+retry+(d.boss?2:0);
+    const ticks=d.leadTicks+read;
+    const width=(d.easy?5:reveal?4:high?2:3)+Math.floor((bonus+retry)/2)+(d.boss?1:0);
+    const earliest=d.leadTicks+Math.max(d.boss||reveal?5:3,Math.round(read*.26));
     const latest=ticks-width;
     d.zone=d.zone<0?choose(d,3):(d.zone+1+choose(d,2))%3;
     const start=Math.round(earliest+(latest-earliest)*d.zone/2);
@@ -168,6 +175,7 @@
   function tell(b,next=false){
     const d=b.rodDuel;
     d.answer=null;d.lock=0;d.missed=false;d.hits=0;d.read='';d.windowKind='safe';
+    if(d.boss)d.side=b.facing===-1?-1:1;
     if(!next)wave(b);
     else if(d.event==='species'&&d.part<d.species.repeat)d.dir=reverse[d.dir];
     else{
@@ -194,7 +202,10 @@
     }
     telegraph(b);
   }
-  function pending(d){return !d.answer&&(d.phase==='tell'||(d.phase==='run'&&d.elapsed<=1));}
+  function pending(d){
+    return !d.answer&&((d.phase==='tell'&&d.elapsed>=(d.leadTicks||0))||
+      (d.phase==='run'&&d.elapsed<=1));
+  }
   function just(d){return !d.answer&&d.phase==='tell'&&d.progress>=d.justStart&&d.progress<d.justEnd;}
   function canFlick(b,starting=false){
     const d=b?.rodDuel;
@@ -271,7 +282,9 @@
       if(premature||key!==d.dir){
         resetChain(d);d.lock=d.tick+2;d.missed=true;
         b.ten+=d.rank>=5?18:7;
-        flash(d,premature?'早い！ 矢印を待とう':'逆だ！ 矢印の方向へ','miss',5);
+        const message=d.boss?(premature?'早い！ 目の光を待とう':'逆だ！ 鼻先を見よう'):
+          (premature?'早い！ 矢印を待とう':'逆だ！ 矢印の方向へ');
+        flash(d,message,'miss',5);
         return true;
       }
     }
@@ -381,7 +394,8 @@
     if(d.phase==='land')return 'land';
     const running=d.phase==='run',open=d.phase==='open',active=d.phase==='calm'||open;
     const previous=b.retrieval,shocked=running&&!d.answer;
-    const suspended=['shift','final','finish','victory'].includes(d.phase);
+    const suspended=['shift','final','finish','victory'].includes(d.phase)||
+      (d.phase==='tell'&&d.elapsed<d.leadTicks);
     let distance=d.advance||0;d.advance=0;
     if(shocked){
       const terrain=d.event==='terrain';
@@ -420,6 +434,32 @@
     d.bendX*=.8;d.bendY*=.8;
     return 'move';
   }
+  // The seven native yaw poses run from right profile (0), through head-on
+  // (3), to left profile (6). Keep the vertical turn on one flank throughout.
+  function readPose(d,course,fraction=0,reduced=false){
+    if(!d?.boss)return null;
+    const fake=d.phase==='fake',run=d.phase==='run',tell=d.phase==='tell';
+    const lead=tell?(d.leadTicks||0):0;
+    if(!(fake||run||tell)||d.elapsed<lead)return null;
+    const t=d.elapsed-lead+clamp(fraction,0,1);
+    const ease=n=>{const u=clamp(n,0,1);return u*u*(3-2*u);};
+    const side=d.dir==='left'?-1:d.dir==='right'?1:0;
+    const rise=d.dir==='up'?-1:d.dir==='down'?1:0;
+    const flank=side||d.side||(course>3?-1:1);
+    const yaw=rise ? .45 : .12;
+    const target=flank<0?6-yaw:yaw;
+    // A feint coils and falls back without striking. Hold a real charge
+    // through both late guard ticks, even while changing swimming course.
+    const power=reduced ? 1 : fake ? .86*Math.sin(Math.PI*clamp(t/d.duration,0,1)):
+      run?1-ease(d.answer?t/2:(t-2)/(d.duration-2)):ease(t/2.7);
+    const glint=just(d);
+    const drive=run ? (d.answer ? -.5 : 1) : fake ? 0 : ease((t+lead-d.justStart*d.duration+.4)/1.1);
+    const thrust=reduced?0:power*(drive*19-5);
+    const bend=reduced?0:power*flank*(1.16-2.38*drive+.22*Math.sin(t*1.6));
+    return {reading:true,frame:course+(target-course)*power,
+      angle:flank*(rise?rise*65:-4)*power,bend,x:side*thrust,y:rise*thrust,
+      approach:reduced?0:.085*power,power,glint};
+  }
   // Compute the fish's swimming thrust separately from the spring of the line.
   function course(b){
     const d=b.rodDuel;
@@ -433,10 +473,17 @@
     b.targetVx=sign?sign*surge:sway;
     b.targetVy=d.feint?(d.dir==='up'?2.5:d.dir==='down'?-2.5:0):vertical?vertical*surge:(run?sway:Math.cos(d.tick*.38)*.48);
     if(d.finale||d.phase==='victory'){b.targetVx=(50-b.x)*.22;b.targetVy=(43-b.y)*.22;}
+    if(d.boss&&(pending(d)||run||d.feint)){
+      // Follow the nose (including through the last five metres). A parry
+      // sends the fish recoiling down its actual axis of approach.
+      const forward=d.feint?1.4:run?kick*effort:just(d)?3.5:1.1;
+      b.targetVx=-sign*forward;
+      b.targetVy=sign?0:(d.dir==='up'?-1:1)*forward;
+    }
     if(d.phase==='land')b.targetVx=b.targetVy=0;
     b.calm=!run||!!d.answer;
     Object.assign(b.mood,{motion:'rod',calm:b.calm,danger:!b.calm,name:d.name});
   }
-  root.ShuRodDuel=Object.freeze({begin,rankOf,terrain,step,counter,pending,just,course,stamina,canFlick,flick});
+  root.ShuRodDuel=Object.freeze({begin,rankOf,terrain,step,counter,pending,just,readPose,course,stamina,canFlick,flick});
   if(typeof module==='object'&&module.exports)module.exports=root.ShuRodDuel;
 })(globalThis);

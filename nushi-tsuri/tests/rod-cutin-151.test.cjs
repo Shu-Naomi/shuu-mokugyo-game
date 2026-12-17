@@ -32,7 +32,7 @@ test('all 107 signature names appear on the opening tell only, never during late
     const b=cast(id),d=b.rodDuel;
     let openings=0;
     for(let n=0;n<900&&d.cycle<5;n++){
-      if(duel.pending(d)&&d.elapsed===0){
+      if(d.phase==='tell'&&d.elapsed===0){
         const first=d.cycle===1&&d.part===0;
         const surge=d.boss&&d.event==='maelstrom'&&d.part===0;
         assert.equal(cutin.reveal(d),first?'species':surge?'maelstrom':null,id);
@@ -177,4 +177,16 @@ test('both stings are distinct, finite, below clipping and end quietly before th
   }
   const n=Math.floor(sound.rate*.2);
   assert.notDeepEqual(samples[0].slice(0,n),samples[1].slice(0,n));
+});
+
+test('gold at the near eye stays legible as a solid iris without bloom in quiet mode',()=>{
+  for(const [frame,x] of [[0,351],[6,96]]){
+    for(const quiet of [false,true]){
+      const ctx=createCanvas(448,224).getContext('2d');
+      cutin.glare(ctx,7,frame,true,quiet);
+      const [r,g,,a]=ctx.getImageData(x,125,1,1).data;
+      assert.ok(r>240&&g>200&&a>220);
+      if(quiet)assert.equal(ctx.getImageData(x+15,125,1,1).data[3],0);
+    }
+  }
 });
