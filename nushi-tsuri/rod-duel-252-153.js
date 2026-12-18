@@ -74,7 +74,7 @@
       tick:0,serial:0,cycle:0,part:0,total:1,answer:null,fatigue:0,feedReady:0,
       finale:false,vortexCleared:false,finalHits:0,required:4,attempt:0,lock:0,hitStop:0,
       seed:(seed??Math.floor(Math.random()*4294967296))>>>0,zone:-1,
-      leadTicks:0,justStart:0,justEnd:0,hits:0,struckAt:-1,windowKind:'safe',
+      exhausted:false,chased:false,leadTicks:0,justStart:0,justEnd:0,hits:0,struckAt:-1,windowKind:'safe',
       memory:{early:[],triples:[]},read:'',feint:false,stunned:false,ultimate:false,
       bendX:0,bendY:0,damage:null
     };
@@ -126,15 +126,24 @@
     if(intro&&d.event==='maelstrom')d.maelstromSeen=true;
     d.leadTicks=intro?5:0;
     d.side=b.facing===-1?-1:1;
-    const read=base+choose(d,reveal?2:high?4:3)+bonus+retry+(d.boss?2:0);
+    let read=base+choose(d,reveal?2:high?4:3)+bonus+retry+(d.boss?2:0);
+    // A reroll must never cancel the extra time granted for a retry.
+    if(d.finale&&!d.part){
+      d.firstRushTicks??=read-retry;
+      read=d.firstRushTicks+retry;
+    }
     const ticks=d.leadTicks+read;
     const width=(d.easy?5:reveal?4:high?2:3)+Math.floor((bonus+retry)/2)+(d.boss?1:0);
-    const earliest=d.leadTicks+Math.max(d.boss||reveal?5:3,Math.round(read*.26));
     const latest=ticks-width;
+    // A learned windup delays the strike as well as the approach. The eye
+    // and the gold window still use the same committed clock.
+    const held=d.boss&&d.read==='早押し読み';
+    const minimum=held?6:d.boss||reveal?5:3;
+    const earliest=Math.min(latest,d.leadTicks+Math.max(minimum,Math.round(read*.26)));
     d.zone=d.zone<0?choose(d,3):(d.zone+1+choose(d,2))%3;
     const start=Math.round(earliest+(latest-earliest)*d.zone/2);
     d.justStart=start/ticks;d.justEnd=(start+width)/ticks;
-    d.feint=false;
+    d.feint=false;d.chased=false;
     phase(d,'tell',ticks);
   }
   function wave(b){
@@ -211,7 +220,7 @@
     const d=b?.rodDuel;
     if(!d||b.pausedAt||b.awaitFightRelease||(!starting&&d.struckAt===d.tick))return false;
     if(d.phase==='finish')return true;
-    if(d.finale||d.hits>=3||stamina(d)<=(d.boss?1:0)||d.windowKind==='counter'||(d.weak&&b.retrieval>=.59))return false;
+    if(d.finale||d.exhausted||d.hits>=3||stamina(d)<=(d.boss?1:0)||d.windowKind==='counter'||(d.weak&&b.retrieval>=.59))return false;
     if(d.phase==='calm')return d.cycle!==0||d.elapsed>=6;
     if(d.phase==='open')return true;
     return (d.phase==='tell'||d.phase==='run')&&d.answer==='turn'&&d.part+1===d.total;
@@ -242,6 +251,7 @@
       brace(d);
       return true;
     }
+    if(!d.hits&&guarded&&d.species.tactic==='chase'&&(d.phase!=='open'||d.elapsed<5))d.chased=true;
     const points=strikes[perfect?2:guarded?1:0][d.hits];
     const bonus=d.event==='counter'&&perfect?1.65:d.stunned?1.25:1;
     damage(d,Math.max(1,Math.round(points*d.armor*bonus)),dir);
@@ -324,10 +334,40 @@
     return true;
   }
   function finalRush(d){
-    d.finale=true;d.event='vortex';d.motion='rush';d.name='深淵喰らい';
+    d.exhausted=false;d.finale=true;d.event='vortex';d.motion='rush';d.name='深淵喰らい';
     d.dir=null;d.answer=null;d.notice=null;d.part=0;d.total=5;d.finalHits=0;
     d.hits=0;d.read='';d.windowKind='safe';d.feint=false;
     phase(d,'final',18);
+  }
+  // Each signature has a different best time to switch from attacks to
+  // winding. The follow-up directions may vary, but the species never does.
+  function reelBonus(d){
+    if(d.phase!=='open'||d.answer!=='turn'||d.exhausted)return false;
+    if(d.windowKind==='risk')return d.hits===2;
+    switch(d.species.tactic){
+      case 'lift':return d.elapsed<6;
+      case 'land':return d.elapsed>=5;
+      case 'pair':return d.hits===2;
+      case 'chase':return d.chased;
+      default:return false;
+    }
+  }
+  // At zero stamina no ordinary fish may ready another attack. Hold the
+  // opening until the player winds it in. Weak tackle still stops at 60%.
+  // Black Current loses speed before its final rush but keeps its last HP.
+  function slowDown(b){
+    const d=b.rodDuel;
+    if(d.exhausted||d.finale||d.phase==='land'||d.phase==='victory')return;
+    if(d.boss&&!d.weak){
+      if(d.stage!==3)return;
+      if(d.phase==='open'&&d.answer){
+        const replied=d.hits===(d.windowKind==='risk'?2:3);
+        if(stamina(d)>1&&(b.retrieval<limit(b)-.10||(!replied&&d.elapsed<d.duration-1)))return;
+      }else if(d.phase!=='calm'||b.retrieval<limit(b))return;
+    }else if(stamina(d)>0)return;
+    d.exhausted=true;d.event='spent';d.name='失速';d.answer=null;d.dir=null;
+    d.feint=false;d.windowKind='safe';d.read='';d.lock=0;
+    phase(d,'open',9);
   }
   function endOpening(b){
     const d=b.rodDuel;
@@ -388,9 +428,13 @@
     d.tick++;
     if(d.hitStop){d.hitStop--;return 'stop';}
     if(d.phase==='land')return 'land';
-    d.elapsed++;
-    d.progress=clamp(d.elapsed/d.duration,0,1);
-    if(d.elapsed>=d.duration||(d.answer&&d.phase==='tell'))nextPhase(b);
+    // A last-tick flick can exhaust the fish just before its next move.
+    slowDown(b);
+    d.elapsed=Math.min(d.elapsed+1,d.duration);
+    d.progress=d.elapsed/d.duration;
+    if(d.exhausted){
+      if(d.boss&&!d.weak&&d.elapsed>=d.duration&&b.retrieval>=limit(b))finalRush(d);
+    }else if(d.elapsed>=d.duration||(d.answer&&d.phase==='tell'))nextPhase(b);
     if(d.phase==='land')return 'land';
     const running=d.phase==='run',open=d.phase==='open',active=d.phase==='calm'||open;
     const previous=b.retrieval,shocked=running&&!d.answer;
@@ -406,7 +450,8 @@
       distance-=(d.easy?.002:d.rank>=5?.006:.004)*(drag?2:1);
       if(terrain&&d.terrain==='dark')d.fatigue-=.018;
     }else if(!suspended&&b.reeling){
-      const gain=open?1.63*d.boost:active?1:d.answer?.68:d.easy?.52:.18;
+      const gain=d.exhausted?4.6:open?1.63*d.boost*(reelBonus(d)?1.55:1):
+        active?1:d.answer?.68:d.easy?.52:.18;
       distance+=d.rate*gain*(1+d.fatigue*.36+Math.min(6,d.chain)*.046);
       b.ten+=d.load*(open?-.55:active?.72:d.answer?.38:d.easy?.86:2.05);
     }else{
@@ -431,6 +476,7 @@
     }
     b.retrievalDelta=b.retrieval-previous;
     if(b.retrieval>=1){phase(d,'land',1);return 'land';}
+    slowDown(b);
     d.bendX*=.8;d.bendY*=.8;
     return 'move';
   }
@@ -480,10 +526,10 @@
       b.targetVx=-sign*forward;
       b.targetVy=sign?0:(d.dir==='up'?-1:1)*forward;
     }
-    if(d.phase==='land')b.targetVx=b.targetVy=0;
+    if(d.exhausted||d.phase==='land')b.targetVx=b.targetVy=0;
     b.calm=!run||!!d.answer;
     Object.assign(b.mood,{motion:'rod',calm:b.calm,danger:!b.calm,name:d.name});
   }
-  root.ShuRodDuel=Object.freeze({begin,rankOf,terrain,step,counter,pending,just,readPose,course,stamina,canFlick,flick});
+  root.ShuRodDuel=Object.freeze({begin,rankOf,terrain,step,counter,pending,just,readPose,course,reelBonus,stamina,canFlick,flick});
   if(typeof module==='object'&&module.exports)module.exports=root.ShuRodDuel;
 })(globalThis);

@@ -109,6 +109,8 @@
       clip-path:polygon(0 90%,60% 30%,47% 19%,100% 0,79% 85%,71% 55%)
     }
     /* The limit and text carry the same warning as the color, even with effects off. */
+    #rodPanel[data-signal=spent]{--signal:#80faff}
+    #rodPanel[data-signal=spent] #rodStamina{background:#fff9ca}
     #rodPanel[data-signal=safe]{--signal:#8bffce}
     #rodPanel[data-signal=risk]{--signal:#ffe16d}
     #rodPanel[data-signal=stop],#rodPanel[data-signal=brace]{--signal:#ff9882}
@@ -232,7 +234,7 @@
     @media(max-width:670px),(max-height:340px){#rodCard{padding:5px 7px}#rodRow{gap:4px}#rodPad{--key:42px}#rodBars{margin:2px 0}#rodCue,#rodNote{top:2%}#rodCue strong{width:19px;height:19px}}
     @media(max-width:690px){#rodIdentity,#rodGuide{gap:4px}#rodRank,#rodLimit,#rodRead{padding-inline:.3em}#rodPanel.can-flick #rodHelp::before{display:none}}
     @media(max-width:605px){#rodRank{display:none}#rodChain:before{display:none}#rodHelp{font-size:11px}}
-    @media(max-width:530px){#rodPanel.rod-reading #rodHelp{white-space:normal;text-wrap:balance}}
+    @media(max-width:530px){#rodHelp{white-space:normal;text-wrap:balance}}
     @media(prefers-reduced-motion:reduce){#rodNote.pop,#rodNote.pop b{animation:none}}
     /* In the black current, keep the four tap zones but never mark a correct one. */
     #rodCall{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
@@ -552,7 +554,7 @@
             <span id="rodIdentity"><span id="rodRank"></span><span id="rodWho"></span><span id="rodRead"></span></span>
             <span id="rodChain"></span><span id="rodDistance"></span>
           </div>
-          <div id="rodBars">張り<i><b id="rodStrain"></b></i>魚の体力<i><b id="rodStamina"></b></i></div>
+          <div id="rodBars">張り<i><b id="rodStrain"></b></i>魚の体力<i><b id="rodStamina" role="meter" aria-label="魚の体力" aria-valuemin="0" aria-valuemax="100"></b></i></div>
           <div id="rodGuide" role="status"><span id="rodLimit"></span><span id="rodHelp"></span></div></div>
           <div id="rodCue" hidden><span></span><strong></strong><em></em></div><div id="rodNote" hidden><strong></strong><span></span><b></b></div>`;
       scene.append(panel);
@@ -609,6 +611,7 @@
   function openingSignal(d){
     // A counter can be decided before the engine enters the brace phase.
     // Show it as soon as the last guard lands, without a false attack prompt.
+    if(d.exhausted)return 'spent';
     if(d.phase==='finish')return 'finish';
     if(warnings[d.phase])return d.phase;
     if(d.finale)return '';
@@ -620,6 +623,8 @@
   }
   function streak(d){
     if(d.phase==='victory'||d.phase==='land')return '釣り上げ成功';
+    if(d.exhausted)return '失速';
+    if(d.phase==='final')return '最後の抵抗';
     if(d.phase==='finish')return '決着の一撃';
     if(d.finale)return d.finalHits>=d.required?'突破！ '+d.finalHits+'回':'成功 '+d.finalHits+'/'+d.required;
     if(d.hits)return d.hits+' HIT';
@@ -634,6 +639,7 @@
     if(d.phase==='shift')return '第'+d.stage+'形態　'+d.name;
     if(entry)return d.total+'回中'+d.required+(d.boss?'回、頭の向きにガード！':'回、矢印どおりに！');
     if(release)return 'いったん A を離そう';
+    if(signal==='spent')return d.boss&&!d.weak?'A 長押しで残り５mへ':'A 長押しで一気に巻こう！';
     if(signal==='finish')return '黒渦をフリック！';
     if(motion)return d.cycle===1&&!d.part?'羅針盤を鼻先の向きへフリック':'頭の向きにフリック　目の光でジャスト！';
     if(signal==='fake')return 'まだ！ 本当の矢印を待とう';
@@ -644,7 +650,13 @@
     if(danger&&d.phase!=='open')return '張りすぎ！ B で糸を送る';
     if(moreGuards)return d.boss?'次の動きを見よう':'次の矢印もガード！';
     if(d.finale)return d.part+1===d.total?'突進をしのごう':'次の合図に備えよう';
-    if(signal==='stop')return '３撃目は危険！ A で巻こう';
+    if(signal==='stop')return '３撃目は危険！ A で速巻き';
+    if(d.phase==='open'&&d.answer==='turn'&&signal!=='risk'){
+      if(root.ShuRodDuel.reelBonus(d))return 'A 長押しで速巻き！';
+      if(d.species.tactic==='land'&&d.elapsed<5)return '着水後にAで速巻き';
+      if(d.species.tactic==='pair'&&d.hits<2)return '２撃で止め Aで速巻き';
+      if(d.species.tactic==='chase'&&!d.hits&&d.elapsed<5)return '速攻！ 魚をフリック';
+    }
     if(ui.ready&&d.hits)return 'あと'+((signal==='risk'?2:3)-d.hits)+'撃！ 魚をフリック';
     if(d.hits===3)return '３連斬！ A で巻こう';
     if(ui.ready)return d.answer==='turn'?'魚をフリックで反撃！':'魚をフリックで攻撃！';
@@ -692,7 +704,8 @@
     if(d.tick>=d.damageUntil)ui.damage.hidden=true;
     const moreGuards=d.answer==='turn'&&d.part+1<d.total;
     const canAct=!warning&&!motion&&!transition&&!finish&&!d.finale&&signal!=='brace'&&d.phase!=='land';
-    const reel=canAct&&!moreGuards&&!b.awaitFightRelease&&!cue&&!miss&&!weak&&(!danger||d.phase==='open');
+    const bracing=d.exhausted&&d.boss&&!d.weak&&meter<=5;
+    const reel=canAct&&!bracing&&!moreGuards&&!b.awaitFightRelease&&!cue&&!miss&&!weak&&(!danger||d.phase==='open');
     const tier=d.justChain>=5||d.ultimate?'star':d.justChain>=3||d.stunned?'gold':'base';
     ui.chain.dataset.tier=d.finale?'base':tier;
     ui.panel.classList.toggle('rod-motion',!!fx);
@@ -704,13 +717,16 @@
     write(ui.rank,d.rank?'★'+d.rank:'');
     write(ui.who,name);write(ui.distance,'残り '+meter+'m');
     write(ui.read,d.read&&!transition&&!d.finale&&(!d.boss||!!d.answer||notice?.effect==='punish')?d.read:'');
-    if(d.hits&&!d.finale&&!transition&&d.phase!=='land')ui.chain.dataset.slices=d.hits;
+    if(d.hits&&!d.exhausted&&!d.finale&&!transition&&d.phase!=='land')ui.chain.dataset.slices=d.hits;
     else delete ui.chain.dataset.slices;
     const move=motion&&!d.finale?d.name+(d.total>1?' '+(d.part+1)+'/'+d.total:''):'';
     write(ui.chain,move||streak(d));
     ui.strain.style.width=Math.min(100,b.ten)+'%';ui.strain.style.background=danger?'#ff6b5c':b.ten>54?'#ffbd61':'';
-    ui.stamina.style.width=engine.stamina(d)+'%';
-    const help=guide(d,signal,{weak,entry,miss,cue,just,motion,danger,moreGuards,release:b.awaitFightRelease});
+    const hp=engine.stamina(d);
+    ui.stamina.style.width=hp+'%';
+    ui.stamina.style.minWidth=hp?'3px':'';
+    ui.stamina.setAttribute('aria-valuenow',String(hp));
+    const help=bracing?'最後の抵抗！ A を離そう':guide(d,signal,{weak,entry,miss,cue,just,motion,danger,moreGuards,release:b.awaitFightRelease});
     write(ui.limit,limits[signal]||'');
     write(ui.help,help);
     ui.pull.classList.toggle('rod-on',reel);ui.feed.classList.toggle('rod-on',canAct&&danger&&!cue&&d.phase!=='open');

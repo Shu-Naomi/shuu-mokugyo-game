@@ -26,7 +26,7 @@ test('out-of-order visits and individual dogs are idempotent and affect no game 
 });
 test('only committing a genuinely new adventure starts the guide; another slot remains byte-for-byte intact',()=>{
  const second={...seed(),money:87654},a=boot(null,undefined,{start:false,storage:{[Slots.keys[2]]:second}}),w=a.window;let saved;
- try{const raw=w.localStorage.getItem(Slots.keys[2]);assert.equal(read(w,'Object.hasOwn(s,"villageGuide")'),false);require('./title-test-flow.cjs')(w,{avatar:'girl',name:'湖の旅人',dog:'grey'});assert.equal(read(w,'s.villageGuide.version'),1);assert.equal(w.document.querySelector('#villageGuideOpen').hidden,true);click(w,'#lakeIntroSkip');assert.equal(w.document.querySelector('#villageGuideOpen').hidden,false);assert.match(w.document.querySelector('#villageGuideGoal').textContent,/祖父の家/);saved=JSON.parse(w.localStorage.getItem(saveKey));assert.equal(w.localStorage.getItem(Slots.keys[2]),raw);assert.deepEqual(a.errors,[]);}finally{a.dispose();}
+ try{const raw=w.localStorage.getItem(Slots.keys[2]);assert.equal(read(w,'Object.hasOwn(s,"villageGuide")'),false);require('./title-test-flow.cjs')(w,{avatar:'girl',name:'湖の旅人',dog:'grey'});assert.equal(read(w,'s.villageGuide.version'),1);assert.equal(w.document.querySelector('#villageGuideOpen').hidden,true);click(w,'#lakeIntroSkip');assert.equal(w.document.querySelector('#villageGuideOpen').hidden,false);assert.match(w.document.querySelector('#villageGuideGoal').textContent,/最初の一匹/);assert.equal(w.document.querySelector('#rescueToast.show'),null);saved=JSON.parse(w.localStorage.getItem(saveKey));assert.equal(w.localStorage.getItem(Slots.keys[2]),raw);assert.deepEqual(a.errors,[]);}finally{a.dispose();}
  const b=boot(saved);try{assert.deepEqual(read(b.window,'s.villageGuide'),saved.villageGuide);assert.equal(read(b.window,'s.avatar'),'girl');assert.equal(read(b.window,'s.dog'),'grey');assert.equal(read(b.window,'s.playerName'),'湖の旅人');assert.equal(b.window.document.querySelector('#lakeIntro.open'),null);}finally{b.dispose();}
 });
 test('old adventures and an old pending opening never acquire or force the new guide, including manual map browsing',()=>{
@@ -71,4 +71,32 @@ test('both existing fishing modes keep free training and its exactly-once first 
 test('a failed milestone save keeps usable controls and in-memory progress, then retries without any grant',()=>{
  const a=boot(fresh()),w=a.window,set=w.Storage.prototype.setItem;
  try{const before=stock(w),raw=w.localStorage.getItem(saveKey);w.Storage.prototype.setItem=function(k,v){if(k===saveKey)throw Error('quota');return set.call(this,k,v);};w.open('store');assert.equal(read(w,'s.villageGuide.sam'),true);assert.equal(w.localStorage.getItem(saveKey),raw);w.close();assert.equal(w.document.querySelector('.modal.open'),null);assert.equal(w.document.querySelector('#saveStatus').hidden,false);assert.deepEqual(stock(w),before);w.Storage.prototype.setItem=set;assert.equal(w.save(),true);assert.equal(JSON.parse(w.localStorage.getItem(saveKey)).villageGuide.sam,true);assert.deepEqual(a.errors,[]);}finally{w.Storage.prototype.setItem=set;a.dispose();}
+});
+test('the first catch reminder follows the actual port lane, facing and catch, and can be muted en route',()=>{
+ const a=boot(null,undefined,{start:false,url:'http://localhost/nushi-tsuri/?villageReference=1'}),w=a.window;
+ const guide=w.document.querySelector('#villageGuideOpen'),goal=()=>w.document.querySelector('#villageGuideGoal').textContent;
+ try{
+  require('./title-test-flow.cjs')(w);click(w,'#lakeIntroSkip');
+  // The isolated reference preview starts at the house. Use the live release spawn.
+  w.eval('Object.assign(s,{x:123,y:92,direction:"up"});render()');
+  assert.match(goal(),/最初の一匹.*下/);assert.equal(guide.hidden,false);
+  click(w,'#villageGuideOpen');
+  assert.equal(w.document.querySelector('[data-guide-place][aria-pressed=true]').dataset.guidePlace,'water-river');
+  assert.match(w.document.querySelector('#villageGuideMapGoal').textContent,/祖父の家/);
+  const ring=w.document.querySelector('.guide-place-ring'),bank=[+ring.getAttribute('cx'),+ring.getAttribute('cy')];
+  click(w,'#villageGuideMute');click(w,'#fieldGuideClose');
+  assert.equal(guide.hidden,true);assert.doesNotMatch(w.document.querySelector('#hint').textContent,/最初の一匹/);
+  w.openLakeStory();click(w,'#villageGuideJournal');click(w,'#villageGuideMute');click(w,'#fieldGuideClose');w.close();
+  assert.match(goal(),/下へ一歩/);
+  for(const [step,expected] of [['down',/左/],['left',/左/],['left',/左/],['left',/下/],['down',/左を向こう/],['left',/川辺.*A/]]){
+   w.move(step);assert.match(goal(),expected);
+  }
+  assert.deepEqual(read(w,'[s.x,s.y]'),bank);
+  assert.equal(read(w,'nearbyFishingSpot().waterZone'),'river');
+  w.action();assert.equal(read(w,'battle.phase'),'prep');click(w,'#cancelCastPreparation');
+  assert.match(goal(),/川辺.*A/);
+  w.action();w.eval('battle.f=fish.find(f=>f.id==="funa");battle.phase="fight";caught();hideCatchCard();render()');
+  assert.equal(read(w,'s.caught.funa'),1);assert.match(goal(),/祖父の家/);
+  assert.equal(guide.hasAttribute('data-first-catch'),false);assert.deepEqual(a.errors,[]);
+ }finally{a.dispose();}
 });

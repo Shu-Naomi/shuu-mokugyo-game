@@ -73,10 +73,10 @@ self.SHU_VILLAGE_PRECACHE = [
   "./fish-additions-252-125.js?v=252-125&sha256=82acfbc882c7d9a4b6298224440c0dc62494f294ea82990489d13d8c114ae9c4",
   "./fish-correspondence-252-103.js?v=252-103&sha256=6896276067f831de7128cce7adcf8d6caf81baea4d3f4ccd7f903870a288733f",
   "./fish-art-252-146.js?v=252-146&sha256=0112bd4cf39fd2cd7d0ea60b46148449c976a944d1eb98b9c8b45b65192663a0",
-  "./rod-species-252-153.js?v=252-153&sha256=3cf99fed868e50e1e6822bf6e49ae74692d7a8b99d83d77b0f4995e11278c7b3",
+  "./rod-species-252-153.js?v=252-153&sha256=22e8f143b9300367f2378195df964c4bbf8c548b13d0de4dcc6c9bc6351b45d5",
   "./rod-water-252-153.js?v=252-153&sha256=2072afc678de1938cd8921a97045325f9bbca90ae75c0cb6a0882e4e6385c244",
-  "./rod-duel-252-153.js?v=252-153&sha256=976e022bd88268e014520ce329e03e701dc800451c21ecb7c21b408f8cb1c072",
-  "./rod-panel-252-153.js?v=252-153&sha256=02358ffad3d36dde2a09dc353ddec384116cd8ea6f6a5376c4f8a9421b5a076e",
+  "./rod-duel-252-153.js?v=252-153&sha256=672c0fdda62de037656f0ab48f1eaf67bc52a1c0d329ca9103d97e202ff6f7e2",
+  "./rod-panel-252-153.js?v=252-153&sha256=a963164c81e52f394931c51cda0c797e215d56ca3c5b1981031b29a9811db4e9",
   "./rod-cutin-252-153.js?v=252-153&sha256=e33c7ca77d766dcbccb6ebb1c3fec3edaeb15b65a5d87943903dedd142d20d5a",
   "./rod-sound-252-153.js?v=252-153&sha256=6c882d93c36a08c0f2b2e3a3193a259dec2a231deb8868faab9be4e93866c5b7",
   "./white-shark-252-148.js?v=252-148&sha256=c72cc714d82ccb6c4d623616a859ff23e6d9eb1a230a4a41d86c098ac180594a",
@@ -115,9 +115,9 @@ self.SHU_VILLAGE_PRECACHE = [
   "./assets/village-reference-254a6ea78adbef4f.png"
 ];
 self.SHU_VILLAGE_ENTRY = "./release-252-153.html";
-self.SHU_VILLAGE_BUILD = "2eaaeea1486f9c8f9f357653936879da83786105f1952d4802501cb43726571a";
+self.SHU_VILLAGE_BUILD = "7c58f94ed1f304fc5d5598bd50aca34a4e22906662589d756081a2e187ec0eea";
 self.SHU_VILLAGE_DIGESTS = {
-  "index.html": "95edea32ca4b3eac5bb6bf24f6c2cb278786e0de296018eb3e1974b7a25e4117",
+  "index.html": "a39d13fcd9de64561abb3d693b35f0b8cf83ac050c3c938a5849633d0d81c09b",
   "item-categories.css": "11df933b17adb72198f12fa6ff27f68b3cfaba9c2909e8c35584cb43f2f6b89c",
   "pixel-scenes.css": "9257fc29b5175bdd44965c3703c170a9c7e432093f502dff4c6ad7c1ed5587d6",
   "field-guide.css": "2d5b1ac4cfb4135b1d6c3e7af278df5efffabd54e3140e24fa16b07a3190664d",
@@ -190,10 +190,10 @@ self.SHU_VILLAGE_DIGESTS = {
   "fish-additions-252-125.js": "82acfbc882c7d9a4b6298224440c0dc62494f294ea82990489d13d8c114ae9c4",
   "fish-correspondence-252-103.js": "6896276067f831de7128cce7adcf8d6caf81baea4d3f4ccd7f903870a288733f",
   "fish-art-252-146.js": "0112bd4cf39fd2cd7d0ea60b46148449c976a944d1eb98b9c8b45b65192663a0",
-  "rod-species-252-153.js": "3cf99fed868e50e1e6822bf6e49ae74692d7a8b99d83d77b0f4995e11278c7b3",
+  "rod-species-252-153.js": "22e8f143b9300367f2378195df964c4bbf8c548b13d0de4dcc6c9bc6351b45d5",
   "rod-water-252-153.js": "2072afc678de1938cd8921a97045325f9bbca90ae75c0cb6a0882e4e6385c244",
-  "rod-duel-252-153.js": "976e022bd88268e014520ce329e03e701dc800451c21ecb7c21b408f8cb1c072",
-  "rod-panel-252-153.js": "02358ffad3d36dde2a09dc353ddec384116cd8ea6f6a5376c4f8a9421b5a076e",
+  "rod-duel-252-153.js": "672c0fdda62de037656f0ab48f1eaf67bc52a1c0d329ca9103d97e202ff6f7e2",
+  "rod-panel-252-153.js": "a963164c81e52f394931c51cda0c797e215d56ca3c5b1981031b29a9811db4e9",
   "rod-cutin-252-153.js": "e33c7ca77d766dcbccb6ebb1c3fec3edaeb15b65a5d87943903dedd142d20d5a",
   "rod-sound-252-153.js": "6c882d93c36a08c0f2b2e3a3193a259dec2a231deb8868faab9be4e93866c5b7",
   "white-shark-252-148.js": "c72cc714d82ccb6c4d623616a859ff23e6d9eb1a230a4a41d86c098ac180594a",

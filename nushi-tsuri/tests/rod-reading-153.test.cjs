@@ -135,3 +135,31 @@ test('a wrong swipe misses, a deliberate tap recovers and the next ordinary fish
   assert.match(q('#rodHelp').textContent,/→/);
   assert.equal(q('#rodCall').textContent,'');
 });
+
+test('an exhausted fish calls for winding, then a visible final warning replaces that prompt',t=>{
+  const {q,d,b,paint,start}=scene(t);
+  Object.assign(d,{phase:'open',answer:'turn',stage:3,fatigue:.99,elapsed:0,duration:10,boost:1});
+  b.retrieval=.50;
+  duel.step(b);
+  assert.match(paint(),/長押し.*５m/);
+  assert.equal(q('#rodChain').textContent,'失速');
+  assert.equal(q('#rodStamina').style.width,'1%');
+  assert.equal(q('#rodStamina').style.minWidth,'3px');
+  assert.equal(q('#rodStamina').getAttribute('aria-valuenow'),'1');
+  assert.equal(q('#rodLimit').textContent,'');
+  assert.equal(q('#rodCue').hidden,true);
+  b.retrieval=1-5/b.startMeters;
+  assert.match(paint(),/最後の抵抗.*離そう/);
+  assert.ok(!q('#pull').classList.contains('rod-on'));
+  for(let i=0;i<10&&!d.finale;i++)duel.step(b);
+  assert.equal(d.phase,'final');
+  assert.match(paint(),/頭の向き/);
+  const other=start('koi');
+  other.fatigue=1;
+  duel.step(b);
+  assert.match(paint(),/一気に巻こう/);
+  assert.equal(q('#rodStamina').style.width,'0%');
+  assert.equal(q('#rodStamina').style.minWidth,'');
+  assert.equal(q('#rodStamina').getAttribute('aria-valuenow'),'0');
+  assert.ok(q('#rodCue').hidden);
+});

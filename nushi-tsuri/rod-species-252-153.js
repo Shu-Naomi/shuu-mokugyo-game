@@ -5,11 +5,21 @@
 
   const opposite = { left:'right', right:'left' };
   const arrows = { left:'←', right:'→', up:'↑', down:'↓' };
+  // Players can use A or a flick on every opening. These are optional
+  // ways to get more line out of a species' own counterattack window.
+  const tactics = {
+    lift:'浮かせた直後にAで速巻き。',
+    land:'ガード後、着水を待ってAで速巻き。',
+    pair:'反撃を２撃で止めてAで速巻き。',
+    chase:'ガード直後の一撃で、その後の巻きが速くなる。'
+  };
+  const openings = {anchor:'lift',dive:'lift',leap:'land',sprint:'chase',rush:'chase',sweep:'pair',coil:'pair'};
   function move(name, motion, dir, repeat, tell, extra = '') {
     const turn = opposite[dir] || dir;
     const inputs = [dir,turn,dir].slice(0,repeat).map(key=>arrows[key]).join(' ');
     const tip = tell + (repeat === 1 ? '竿は' + inputs + 'へ。' : '竿は合図ごとに ' + inputs + '。') + extra;
-    return Object.freeze({name,tip,dir,motion,repeat});
+    const tactic=openings[motion];
+    return Object.freeze({name,tip:tip+tactics[tactic],dir,motion,repeat,tactic});
   }
 
   // In fish book order, indexed by the save's species ID.
@@ -126,7 +136,7 @@
     nishiondenzame: move('深海への帰還','dive','down',3,'ゆったり泳いでから三度深く潜る。'),
     hoojirozame: move('白い牙の急襲','rush','down',1,'正面から一気に距離を詰める。'),
     kurouzu: Object.freeze({name:'黒潮突進',motion:'rush',dir:'down',repeat:2,
-      tip:'最初は二度潜る。鼻先が向く方へ羅針盤をフリック。目が金に光る瞬間を狙おう。黒潮大渦は黄なら２撃まで。深淵喰らいは５回中４回守って魚をフリック！'})
+      tip:'最初は二度潜る。鼻先が向く方へ羅針盤をフリック。目が金に光る瞬間を狙おう。黒潮大渦は黄なら２撃で止めて速巻き。失速したらAで残り５mまで寄せよう。深淵喰らいは５回中４回守って魚をフリック！'})
   };
 
   const fallback = move('横走り','sprint','left',1,'右への動きをいなそう。');
