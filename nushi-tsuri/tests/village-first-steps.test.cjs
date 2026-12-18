@@ -100,3 +100,19 @@ test('the first catch reminder follows the actual port lane, facing and catch, a
   assert.equal(guide.hasAttribute('data-first-catch'),false);assert.deepEqual(a.errors,[]);
  }finally{a.dispose();}
 });
+
+test('a random sparkle at the port keeps the first destination and still responds to A',()=>{
+ const a=boot(null,undefined,{start:false}),w=a.window;
+ const hint=()=>w.document.querySelector('#villageGuideGoal').textContent;
+ try {
+  require('./title-test-flow.cjs')(w);click(w,'#lakeIntroSkip');
+  w.eval('ensureForageCycle();s.forageCycle.active={"riverside-04":"worm"};render()');
+  assert.equal(read(w,'nearbyForagePoint().point.id'),'riverside-04');
+  assert.match(hint(),/最初の一匹.*川岸.*Aで拾う/);
+  w.action();
+  assert.equal(read(w,'s.forageCycle.harvested.includes("riverside-04")'),true);
+  assert.match(hint(),/最初の一匹.*川岸/);
+  assert.doesNotMatch(hint(),/拾う/);
+  assert.deepEqual(a.errors,[]);
+ } finally {a.dispose();}
+});

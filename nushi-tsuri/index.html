@@ -19765,7 +19765,10 @@
           : landmark?.fishGame || landmark?.id === "mandy"
           ? landmark.hint
           : foragePoint
-          ? "小さなキラキラがある。Aで拾う。"
+          ? guidingFirstCatch()
+            ? spot ? "最初の一匹　先にAで拾おう。"
+              : firstBankHint(null) + "（Aで拾う）"
+            : "小さなキラキラがある。Aで拾う。"
           : nearPracticePond
           ? practiceComplete
             ? "サムの試し釣り池だ。Aで自由練習する。エサは減らない。"
