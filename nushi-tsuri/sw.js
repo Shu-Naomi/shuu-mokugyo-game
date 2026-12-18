@@ -1,7 +1,7 @@
 // Keep this release suffix, the HUD badge, and the index.html registration in sync.
-const CACHE_NAME = "nushi-tsuri-v252-rod-combo-252-152";
+const CACHE_NAME = "nushi-tsuri-v252-rod-abyss-252-153";
 
-importScripts("./village-precache-252-152.js");
+importScripts("./village-precache-252-153.js");
 const CORE_ASSETS = [
   ...self.SHU_VILLAGE_PRECACHE,
   "./assets/studio-shu.webp",
@@ -86,7 +86,7 @@ const CORE_ASSETS = [
   "./timed-rest.css?v=252-43",
   "./assets/player-girl-front-walk-v252-8.png",
   "./assets/village-fishmarket-v252-8.png",
-  "./lake-research-252-152.js?v=252-152",
+  "./lake-research-252-153.js?v=252-153",
   "./lake-research.css?v=252-6",
   "./village-guide.js?v=252-138",
   "./village-guide.css?v=252-5",
@@ -225,12 +225,12 @@ const CORE_ASSETS = [
   "./nushi-atlas.js?v=202-1",
   "./fish-correspondence-252-103.js?v=252-103",
   "./fish-art-252-146.js?v=252-146",
-  "./rod-species-252-148.js?v=252-148",
-  "./rod-water-252-148.js?v=252-148",
-  "./rod-duel-252-152.js?v=252-152",
-  "./rod-panel-252-152.js?v=252-152",
-  "./rod-cutin-252-152.js?v=252-152",
-  "./rod-sound-252-152.js?v=252-152",
+  "./rod-species-252-153.js?v=252-153",
+  "./rod-water-252-153.js?v=252-153",
+  "./rod-duel-252-153.js?v=252-153",
+  "./rod-panel-252-153.js?v=252-153",
+  "./rod-cutin-252-153.js?v=252-153",
+  "./rod-sound-252-153.js?v=252-153",
   "./white-shark-252-148.js?v=252-148",
   "./assets/kurouzu-strike-252-148.webp",
   "./river-motion-252-124.js?v=252-124",
@@ -289,6 +289,7 @@ const CORE_ASSETS = [
   "./assets/tournament-villagers-v175.png",
   "./music-tracks.js?v=205-1",
   "./soundscape.js?v=186-1",
+  "./soundscape-252-153.js?v=252-153",
   "./assets/audio/music-v204/map-spring.mp3",
   "./assets/audio/music-v204/map-summer.mp3",
   "./assets/audio/music-v204/map-autumn.mp3",

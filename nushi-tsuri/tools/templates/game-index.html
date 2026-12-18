@@ -3678,6 +3678,17 @@
         background: #07182888;
         color: #dceefa;
         font-size: .68rem;
+        font-variant-numeric: tabular-nums;
+      }
+      .fishdex-counts span:first-child {
+        color: #b8eaff;
+      }
+      .fishdex-crown .fishdex-length {
+        display: block;
+        margin: 2px 0;
+        color: #eeffff;
+        font-size: clamp(12px, 1.65vw, 16px);
+        font-variant-numeric: tabular-nums;
       }
       .fishdex-sections {
         display: grid;
@@ -6652,6 +6663,7 @@
       .field-notices > .tournament-hud { pointer-events: auto; white-space: normal; }
       .field-notices > .rescue-toast { display: none; box-shadow: 0 3px 6px #0005; }
       .field-notices > .rescue-toast.show { display: block; transform: none; }
+      #villageGuideOpen[data-first-catch]:not([hidden]) + #hint { display: none; }
       .world.field-menu-active .field-notices { right: calc(min(220px, 30vw) + 22px); }
       .world.field-menu-active .field-notices > .hint,
       .world.field-menu-active .field-notices > .rescue-toast { display: none; }
@@ -6978,7 +6990,7 @@
     <section id="game" class="screen game">
       <header class="hud">
         <div id="lessonHeader"><b>サムの釣り教室</b><small>練習専用・セーブなし</small><button type="button" id="lessonExit">タイトルへ</button></div>
-        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-152</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
+        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-153</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
         ><span id="weather" class="hud-weather" role="status" aria-label="今日の天気：晴れ">晴れ</span><span><span class="ui-inline-art" data-ui-art="ui:coin" aria-hidden="true"></span> <b id="money">300</b>円</span
         ><span><i id="hudBaitArt" aria-hidden="true"></i><b id="bait">5</b></span
         ><span id="boatHud" hidden></span><span class="grow"><span class="ui-inline-art" data-ui-art="extra:fishingRod" aria-hidden="true"></span> <b id="rod">竹の竿</b></span
@@ -7875,7 +7887,7 @@
     <script src="player-options.js?v=251-9"></script>
     <script src="fortune-capsules.js?v=187-1"></script>
     <script src="music-tracks.js?v=205-1"></script>
-    <script src="soundscape-252-148.js?v=252-148"></script>
+    <script src="soundscape-252-153.js?v=252-153"></script>
     <script src="ui-feedback.js?v=187-1"></script>
     <script src="weather.js?v=169-1"></script>
     <script src="event-ceremony.js?v=186-1"></script>
@@ -7929,19 +7941,19 @@
     <script src="timed-rest.js?v=252-32"></script>
     <script src="village-guide.js?v=252-138"></script>
     <script src="lake-story-252-101.js?v=252-101"></script>
-    <script src="lake-research-252-152.js?v=252-152"></script>
+    <script src="lake-research-252-153.js?v=252-153"></script>
     <script src="save-slots.js?v=252-1"></script>
     <script src="title-flow.js?v=252-1"></script>
     <script src="nushi-atlas.js?v=202-1"></script>
     <script src="fish-additions-252-125.js?v=252-125"></script>
     <script src="fish-correspondence-252-103.js?v=252-103"></script>
     <script src="fish-art-252-146.js?v=252-146"></script>
-    <script src="rod-species-252-148.js?v=252-148"></script>
-    <script src="rod-water-252-148.js?v=252-148"></script>
-    <script src="rod-duel-252-152.js?v=252-152"></script>
-    <script src="rod-panel-252-152.js?v=252-152"></script>
-    <script src="rod-cutin-252-152.js?v=252-152"></script>
-    <script src="rod-sound-252-152.js?v=252-152"></script>
+    <script src="rod-species-252-153.js?v=252-153"></script>
+    <script src="rod-water-252-153.js?v=252-153"></script>
+    <script src="rod-duel-252-153.js?v=252-153"></script>
+    <script src="rod-panel-252-153.js?v=252-153"></script>
+    <script src="rod-cutin-252-153.js?v=252-153"></script>
+    <script src="rod-sound-252-153.js?v=252-153"></script>
     <script src="white-shark-252-148.js?v=252-148"></script>
     <script src="river-motion-252-124.js?v=252-124"></script>
     <script src="river-fish-252-124.js?v=252-124"></script>
@@ -12632,9 +12644,14 @@
           const closeUp=strike?.complete && strike.naturalWidth>0;
           const gape=headOn
             ? battle?.sharkShot?.gape ?? Number(element.dataset.rodGape || 0) : 0;
+          const bossEye=fishId==='kurouzu' && element.id==='battleFish' && battle?.rodDuel?.boss;
+          const quietEye=bossEye && (motionPreference?.matches || shuFxLevel()===0);
+          // Keep a small, solid gold iris as a timing cue with effects off.
+          const glare=!bossEye?0:ShuRodDuel.just(battle.rodDuel)?(quietEye?3:2):
+            !quietEye&&battle.rodDuel.stage===3?1:0;
           const key=riverPose
             ? `${artId}|${artAssets[0]}|${fishId}|${Object.values(riverPose).join('|')}|${aquariumLook?.key??''}`
-            : `${artId}|${artAssets[0]}|${spriteCells}|${spriteFrame}|${swimFrame??''}|${resistanceBend}|${swimEffort}|${swimDrive??''}|${flatLift??''}|${tailCurl}|${landingLoad??''}|${gape}|${fishId}${aquariumLook?`|${aquariumLook.key}|${artPose?.yaw??''}`:''}`;
+            : `${artId}|${artAssets[0]}|${spriteCells}|${spriteFrame}|${swimFrame??''}|${resistanceBend}|${swimEffort}|${swimDrive??''}|${flatLift??''}|${tailCurl}|${landingLoad??''}|${gape}|${glare}|${fishId}${aquariumLook?`|${aquariumLook.key}|${artPose?.yaw??''}`:''}`;
           const changed=canvas.dataset.artSpecies!==fishId;
           const width=closeUp ? 896 : 448;
           if(canvas.dataset.atlasKey!==key||canvas.width!==width||canvas.height!==width/2)delete canvas.dataset.artPaintKey;
@@ -12674,6 +12691,7 @@
               ShuWhiteShark.drawLordHead(context,gape,strike,lord,(lip[0]-.5)*448,(lip[1]-.7)*224);
               context.restore();
             }else if(gape)ShuWhiteShark.drawJaws(context,gape,fishId==='kurouzu');
+            if(glare)ShuRodCutin.glare(context,spriteCells,spriteFrame,glare>=2,glare===3);
             if (element.id === "catchFish") {
               if (riverPose) catchLipCache.set(artId + "/upper", riverPose.lip);
               setHangingFishLip(element, riverPose?.lip ?? paintedCatchLip(context, artId, spriteCells, spriteFrame, Number.isFinite(landingLoad)));
@@ -12844,11 +12862,47 @@
       function fishPullMultiplier() {
         return Math.max(0.1, Number(battle?.specimen?.pullMultiplier) || 1);
       }
+      // The original sizeRecords are also used to identify aquarium specimens
+      // and personal-best memories. Keep their meaning and shape unchanged.
+      function restoreMinimumSizes(state) {
+        const records = {};
+        for (const {id} of fish) {
+          const count = Number(state.caught?.[id]);
+          if (!(count > 0)) continue;
+          const saved = state.minSizeRecords?.[id];
+          const maximum = state.sizeRecords[id]?.hundredths;
+          const measured = n => Number.isSafeInteger(n) && n > 0 &&
+            (!maximum || n <= maximum) && fishSizeTierAt(id,n);
+          const first = state.catchMemories[id]?.first?.hundredths;
+          const last = state.fishCatchRecords[id]?.last?.hundredths;
+          const sizes = [saved?.hundredths, first, last].filter(measured);
+          for (const row of state.fishCatchRecords[id]?.wildCatches || [])
+            if (measured(row.hundredths)) sizes.push(row.hundredths);
+          // A crown proves a tier, not a measurement. A lone maximum proves
+          // the minimum only when exactly one catch was made.
+          if (count === 1 && measured(maximum)) sizes.push(maximum);
+          if (!sizes.length) continue;
+          const partial = measured(saved?.hundredths) ? saved.partial === true :
+            count > 1 && !(count === 2 && measured(first) && measured(last));
+          records[id] = {hundredths: sizes.reduce((a,b)=>Math.min(a,b)), partial};
+        }
+        return records;
+      }
       function updateFishSizeRecord(state, specimen) {
-        if (!specimen) return false;
+        if (!Number.isSafeInteger(specimen?.hundredths) ||
+            !fishSizeTierAt(specimen.fishId,specimen.hundredths)) return false;
         if (!state.sizeRecords || typeof state.sizeRecords !== "object")
           state.sizeRecords = {};
         const previous = Number(state.sizeRecords[specimen.fishId]?.hundredths);
+        state.minSizeRecords ??= {};
+        const smallest = state.minSizeRecords[specimen.fishId];
+        if (!smallest || specimen.hundredths < smallest.hundredths) {
+          const partial = smallest?.partial ?? (state.caught?.[specimen.fishId] > 1);
+          state.minSizeRecords[specimen.fishId] = {
+            hundredths: Number.isFinite(previous) ? Math.min(previous, specimen.hundredths) : specimen.hundredths,
+            partial,
+          };
+        }
         if (Number.isFinite(previous) && previous >= specimen.hundredths) return false;
         state.sizeRecords[specimen.fishId] = {
           hundredths: specimen.hundredths,
@@ -12856,13 +12910,10 @@
         };
         return true;
       }
-      function fishSizeRecordText(f) {
-        const record = s.sizeRecords?.[f.id];
-        const hundredths = Number(record?.hundredths);
-        const tier = fishSizeTierById(f.id, record?.tierId);
-        return Number.isFinite(hundredths) && tier
-          ? `最大 ${(hundredths / 100).toFixed(2)}cm（${tier.label}）`
-          : "";
+      function fishSizeRecordText(f, minimum = false) {
+        const record = (minimum ? s.minSizeRecords : s.sizeRecords)?.[f.id];
+        const label = minimum ? "最小" : "最大";
+        return record ? `${label} ${(record.hundredths / 100).toFixed(2)}cm` : `${label} 未記録`;
       }
       function updateFishdexCatchRecord(state, f, specimen, currentBattle) {
         if (!f || !currentBattle || currentBattle.practice)
@@ -13110,6 +13161,7 @@
             caught: {},
             homeAquariumFishId: null,
             sizeRecords: {},
+            minSizeRecords: {},
             fishCrowns: {},
             fishCatchRecords: {},
             catchMemories: {},
@@ -13747,6 +13799,7 @@
         spots: Object.fromEntries(fishingSpots.map(spot=>[spot.id,spot])),
       };
       s.catchMemories = ShuCatchMemories.normalize(s.catchMemories,s,catchMemoryCatalog);
+      s.minSizeRecords = restoreMinimumSizes(s);
       s.fishdexHistory = ShuJournalDex.history(s,validFishdexIds);
       if (s.homeAquariumFishId) {
         // Pin an old tank before another landing can replace this species' records.
@@ -19644,7 +19697,10 @@
           : landmark?.fishGame || landmark?.id === "mandy"
           ? landmark.hint
           : foragePoint
-          ? "小さなキラキラがある。Aで拾う。"
+          ? guidingFirstCatch()
+            ? spot ? "最初の一匹　先にAで拾おう。"
+              : firstBankHint(null) + "（Aで拾う）"
+            : "小さなキラキラがある。Aで拾う。"
           : nearPracticePond
           ? practiceComplete
             ? "サムの試し釣り池だ。Aで自由練習する。エサは減らない。"
@@ -19657,6 +19713,8 @@
                 ? "石造りの湖見橋だ。ここは渡る場所。釣りは岸へ降りてから。"
                 : landmark
                   ? landmark.hint
+                  : guidingFirstCatch()
+                  ? firstBankHint(spot)
                   : spot
                     ? `${{ lake: "湖辺", river: "川辺", sea: "海辺" }[spot.waterZone]}だ。Aで釣る。投げる距離で水中の深さも変わる。`
                     : s.y > 104
@@ -22332,7 +22390,7 @@
           const fightHelp = {
             gauge: "Aを押して巻く。張力が上がったらAを離して待とう。 " + giveLine,
             nushi: "魚が走る間はAを離して待つ。糸が緩んだら押して引き、顔を振って抵抗する合図で離そう。左の水面へ寄せるには、魚に合う丈夫な竿が必要。 " + giveLine,
-            rod: "Aで巻く。羅針盤を矢印へフリック（潜行↓、跳ね↑）。タップも可。金の帯でガードすると反撃強化。魚をフリックして３連撃（スペースキーも可）。Bで糸送り。連続成功で巻く速さアップ。"
+            rod: "Aで巻く。羅針盤を矢印へフリック（潜行↓、跳ね↑）。タップも可。黒渦は鼻先の向きに、目が金に光ったらガード。魚をフリック（空白キーも可）。緑は３撃、黄は２撃、赤は守れ。Bで糸送り。金で３連続成功すると崩し、５連で必殺！"
           };
           panel.innerHTML=`<div role="group" aria-label="水中ファイト方式"><b>水中ファイト</b>${Object.entries(ShuFishing.modes).map(([key,name])=>`<button data-fight-mode="${key}" data-fight-hint="${hints[key]}" data-fight-help="${fightHelp[key]}" aria-pressed="${s.fightMode===key}">${name}</button>`).join("")}</div><p>${fightHelp[s.fightMode]}</p>
             <div role="group" aria-label="${lureOnly ? "ルアー" : "釣り方"}">${lureOnly ? "" : '<button data-fishing-method="bait" aria-pressed="true">エサ釣り</button>'}${usableLureIds.map(id => `<button data-pick-lure="${id}" data-fishing-method="lure" aria-pressed="${lureOnly && s.selectedLure === id && s.lures[id] > 0}" ${lureRod && s.lures[id] > 0 ? "" : "disabled"}>${lureData[id].shortName}</button>`).join("")}</div><small>ルアーにはルアーロッドが必要。アワセ後は一度Aを離してから引く。</small>
@@ -23799,7 +23857,7 @@
         const baseY =
           battle.startY + (battle.surfaceY - battle.startY) * progress;
         const nushiRunning=battle.fightMode==="nushi"&&!mood.calm;
-        const lineSpring = battle.rodDuel?.phase==="final" ? 0 :
+        const lineSpring = battle.rodDuel?.finale || battle.rodDuel?.phase==="victory" ? 0 :
           battle.rodDuel?.phase==="run" ? .052 : nushiRunning ? .025 : battle.reeling
           ? 0.24 + progress * 0.08
           : mood.calm
@@ -24604,7 +24662,13 @@
       }
       function battleFishClearMaxY() {
         const view=battleFishViewport();if(!view)return null;
-        const element=$("#battleFish"),pose=battleFishVisualPose(),radians=pose.rotation*Math.PI/180;
+        const element=$("#battleFish");
+        // The projected turn must not push the swimming path up the screen.
+        if(battle.rodDuel?.boss){
+          const span=element.offsetHeight*(battle.renderScale||1)*(battle.specimenVisualScale||1);
+          return Math.max(8,(view.bottom-span/2)*100/view.height);
+        }
+        const pose=battleFishVisualPose(),radians=pose.rotation*Math.PI/180;
         // The shark's brief approach is a camera effect, not a larger collision body.
         const height=Math.max(battle.sharkShot ? 0 : element.getBoundingClientRect().height/view.screenScale,
           (Math.abs(Math.sin(radians))*element.offsetWidth*Math.abs(pose.stretch)+
@@ -24638,6 +24702,10 @@
           x:pose.x*fade,y:pose.y*fade,bend:pose.bend*fade};
       }
       function fightResistancePose(duel) {
+        // A fixed silhouette carries the same direction with motion disabled.
+        if(!duel && battle?.phase==="fight" && battle.fightMode==="rod" && battle.rodDuel?.boss &&
+           matchMedia("(prefers-reduced-motion: reduce)").matches)
+          return ShuRodDuel.readPose(battle.rodDuel,turnHeading(battle.pausedAt||Date.now()),0,true);
         if(!duel) return nushiResistancePose();
         if(battle.whiteShark && !battle.whiteShark.done) return null;
         const at=battle.pausedAt||Date.now();
@@ -24645,12 +24713,27 @@
           ? clampBattle((at-(battle.artTickAt??at))/120,0,1)/duel.duration : 0;
         const p=clampBattle(duel.progress+fraction,0,1);
         const course=turnHeading(at);
+        if(duel.boss){
+          const reading=ShuRodDuel.readPose(duel,course,fraction*duel.duration);
+          if(reading || duel.phase==="tell")return reading;
+        }
         if(duel.phase==="final" && battle.f.id==="kurouzu"){
           // Hold the exact frontal cell so both jaws and the hook stay aligned.
           const t=clampBattle(Math.min(p,1-p)*3.5,0,1);
           const front=t*t*(3-2*t);
           return {frame:course+(3-course)*front, angle:0, bend:0, approach:front,
             gape:Math.max(0,Math.sin((p-.30)*Math.PI/.40))};
+        }
+        if(duel.phase==="finish"){
+          const t=clampBattle(p*4,0,1);
+          return {frame:course+(3-course)*t,angle:0,bend:0,approach:t*.74,gape:t};
+        }
+        if(duel.phase==="brace"||duel.phase==="fake"||duel.phase==="wind"||
+           (duel.phase==="open"&&duel.windowKind==="risk")){
+          const snap=Math.sin(p*Math.PI),side=duel.boss?Math.cos(course*Math.PI/6):duel.dir==="right"?1:-1;
+          if(duel.phase==="brace")return {frame:course+(3-course)*snap,angle:0,bend:0,approach:.48*snap,gape:snap};
+          return {frame:course,angle:(duel.phase==="wind"?12:5)*snap,
+            bend:side*snap*(duel.phase==="wind"?.8:1.4)*Math.cos(p*Math.PI*4)};
         }
         if(duel.phase!=="tell") return null;
         const load=Math.sin(p*Math.PI);
@@ -24684,7 +24767,7 @@
           displayFacing: showingTurn ? 1 : battle.facing || 1,
           stretch: resistance || sandGrounded || fixedHead ? 1 : battle.bodyStretch || 1,
           squash: resistance || sandGrounded || fixedHead ? 1 : battle.bodySquash || 1,
-          rotation: sandGrounded ? 0 : pitch + (battle.turnRoll || 0)+(resistance?.angle||0),
+          rotation: resistance?.reading ? resistance.angle : sandGrounded ? 0 : pitch + (battle.turnRoll || 0)+(resistance?.angle||0),
           specimenScale,
           displayScale: (battle.renderScale || 1) * specimenScale,
         };
@@ -24720,8 +24803,19 @@
           const height=Math.abs(Math.sin(radians))*element.offsetWidth*Math.abs(pose.stretch)+
             Math.abs(Math.cos(radians))*element.offsetHeight*Math.abs(pose.squash);
           if(height)pose.displayScale=Math.min(pose.displayScale,Math.max(.1,(view.bottom-16)/height));
+          if(resistance?.reading){
+            // Keep both the eye and the tail in the playable water. The hook
+            // and the wake share this projection, even against a screen edge.
+            const width=$("#fishScene").clientWidth;
+            const span=Math.abs(Math.cos(radians))*element.offsetWidth+Math.abs(Math.sin(radians))*element.offsetHeight;
+            if(width&&span)pose.displayScale=Math.min(pose.displayScale,(width-12)/span);
+            const rx=span*pose.displayScale/2+4,ry=height*pose.displayScale/2+4;
+            const x=width*battle.x/100,y=view.height*battle.y/100;
+            if(width)pose.offsetX=clampBattle(pose.offsetX,rx-x,width-rx-x);
+            pose.offsetY=clampBattle(pose.offsetY,ry-y,view.bottom-ry-y);
+          }
         }
-        if(battle.edgeLoad && battle.phase==="fight" && !battle.gillWash && !sandGrounded &&
+        if(battle.edgeLoad && battle.phase==="fight" && !battle.gillWash && !sandGrounded && !resistance?.reading &&
           !matchMedia("(prefers-reduced-motion: reduce)").matches){
           const tick=(battle.swimTick||0)+clampBattle(((battle.pausedAt||Date.now())-battle.artTickAt)/120,0,1);
           const load=battle.edgeLoad;
@@ -24761,7 +24855,8 @@
               battleArtLastPaintAt=now;
               if(["fight","escape"].includes(battle.phase))renderBattleFish();
               if(battle.rodDuel&&battle.phase==="fight")
-                ShuRodWater.draw($("#rodWater"),battle,now,shuFxLevel()===0||matchMedia("(prefers-reduced-motion: reduce)").matches);
+                ShuRodWater.draw($("#rodWater"),battle,now,shuFxLevel()===0||matchMedia("(prefers-reduced-motion: reduce)").matches,
+                  paintedFightPoses.get(battle)?.wake);
               if(battle.method==="lure" && ["lure","interest","bite"].includes(battle.phase)
                 && !matchMedia("(prefers-reduced-motion: reduce)").matches){
                 const tickFraction=clampBattle((Date.now()-(battle.artTickAt??Date.now()))/120,0,1);
@@ -24954,6 +25049,15 @@
           delete element.dataset.turnFrom;
         }
         const paintedPose=battleFishVisualPose(shot,resistance);
+        if(resistance?.reading && !shot && !reduced){
+          const scene=$("#fishScene");
+          if(scene.clientWidth&&scene.clientHeight)paintedPose.wake={
+            x:battle.x/100+paintedPose.offsetX/scene.clientWidth,
+            y:battle.y/100+paintedPose.offsetY/scene.clientHeight,
+            width:element.offsetWidth*paintedPose.displayScale/scene.clientWidth,
+            rotation:paintedPose.rotation,heading:resistance.frame,power:resistance.power,glint:resistance.glint
+          };
+        }
         if(battle.phase==="fight")paintedFightPoses.set(battle,paintedPose);
         const { offsetX, offsetY, displayFacing, stretch, squash, rotation,
           specimenScale, displayScale } = paintedPose;
@@ -25303,6 +25407,7 @@
         const id=battle.f.id, moods=fightProfiles[id].moods;
         battle.mood={...(moods.find(m=>m.calm)||moods[0]),id:"rod",scale:1};
         battle.moodTick=0;
+        backgroundMusic.setStage(1);
         ShuRodDuel.begin(battle,{
           species:ShuRodSpecies.get(id),strength:ShuFishing.fishStrength[id]||1.5,
           minimum:ShuFishing.minStrength[id],pull:fishPullMultiplier(),meal:mealTensionMultiplier(),
@@ -25316,6 +25421,7 @@
       function closeRodDuel(){
         if(!battle?.rodDuel)return;
         backgroundMusic.stop();
+        backgroundMusic.setStage(1);
         const quiet=battle.rodDuel.phase==="final";
         rodSound.stop();
         rodCutin.close();
@@ -25339,6 +25445,20 @@
         if(reveal)rodSound.play(reveal,0,d.dir);
         else if(d.phase==="final"&&!d.elapsed&&d.soundedAttempt!==d.attempt)rodSound.play("whirlpool");
         if(d.phase==="final")d.soundedAttempt=d.attempt;
+        if(d.boss&&d.stage===3&&d.phase!=="victory"&&d.phase!=="land"&&
+           d.tick>=(d.nextPulse??0)){
+          d.nextPulse=d.tick+7;
+          rodSound.play("beat",0,null);
+        }
+        if(d.lastPhase!==d.phase){
+          if(d.phase==="fake")rodSound.play("feint",0,d.dir);
+          if(d.phase==="brace"||d.phase==="wind")rodSound.play("risk",0,null);
+          d.lastPhase=d.phase;
+        }
+        if(d.lastWindow!==d.windowKind){
+          if(d.windowKind==="risk")rodSound.play("risk",0,null);
+          d.lastWindow=d.windowKind;
+        }
         const pending=ShuRodDuel.pending(d);
         const cue=!pending?null:ShuRodDuel.just(d)?"just":"cue";
         // A cue may be redrawn by the action buttons before the next clock tick.
@@ -25370,10 +25490,13 @@
       function rodFightStep(){
         const d=battle.rodDuel,wasQuiet=d.phase==="final";
         const result=ShuRodDuel.step(battle);
+        if(d.boss&&d.phase==="shift"&&!d.elapsed)backgroundMusic.setStage(d.stage);
         if(wasQuiet!==(d.phase==="final")){
           applyAudioMix();
         }
-        if(result==="break")return breakFishingLine("糸が切れた……。走り出す前にAを離し、矢印に合わせて竿を動かそう。");
+        if(result==="break")return breakFishingLine(battle.rodDuel.boss
+          ? "糸が切れた……。Aを離し、目が金に光ったら鼻先の向きに羅針盤をフリック。"
+          : "糸が切れた……。走り出す前にAを離し、矢印に合わせて竿を動かそう。");
         if(result==="stop")return;
         if(result==="land"){
           battle.reeling=false;
@@ -25965,7 +26088,11 @@
             ? "巨大金冠！"
             : "";
         const previousBest = s.sizeRecords?.[f.id]?.hundredths || 0;
+        const previousMinimum = s.minSizeRecords[f.id]?.hundredths;
         const newSizeRecord = updateFishSizeRecord(s, specimen);
+        const newMinimum = previousMinimum != null &&
+          s.minSizeRecords[f.id].hundredths < previousMinimum;
+        const recordDetail = newSizeRecord ? "最大記録！" : newMinimum ? "最小記録！" : "";
         if (specimen) {
           const context = battle.catchContext || {
             gameMinutes: sceneGameMinutes(), weatherId: ShuWeather.forecast(sceneGameMinutes()).id, dogId: s.dog,
@@ -25993,7 +26120,7 @@
           ? ` 調理用の${filletName}も一切れ残した。`
           : "";
         log(specimen
-          ? `${castSpotName(spot)}で【${specimen.tierLabel}】${f.name} ${specimen.cmText}cmを釣り上げた！ ${salePrice}円獲得。${newSizeRecord ? "最大記録！" : ""}${crownDetail}${filletLog}`
+          ? `${castSpotName(spot)}で【${specimen.tierLabel}】${f.name} ${specimen.cmText}cmを釣り上げた！ ${salePrice}円獲得。${recordDetail}${crownDetail}${filletLog}`
           : `${castSpotName(spot)}で${f.name}を釣り上げた！ ${salePrice}円獲得。${filletLog}`);
         const hazardDetail = resolveCatchHazard(f);
         const questDetail = questProgress.ready.length
@@ -26010,7 +26137,7 @@
            first && petCatalog.some(spec=>spec.id===f.id && !ShuPetLife.isLegend(spec)) ? " ・ アスアルの店に同種が入荷" : "");
         const specimenDetail = specimen
             ? `${specimen.tierLabel} ${specimen.cmText}cm ・ ${catchDetail}` +
-            (newSizeRecord ? " ・ 最大記録！" : "") +
+            (recordDetail ? ` ・ ${recordDetail}` : "") +
             (crownDetail ? ` ・ ${crownDetail}` : "") +
             hazardDetail +
             (ShuRegional.legendary(f.id) ? ` ・ ${dogName()}もしっぽぶんぶん！` : "")
@@ -26276,7 +26403,8 @@
         if(!lakeIntroReplay){
           s.lakeStory.introSeen=true;s.lakeStory.introPending=false;ShuLakeIntro.checkpoint(s.lakeStory,0);
           const stored=save();
-          showRescueToast(stored?ShuLakeIntro.objective:"物語の完了は未保存。今の続きはこの画面に残っているよ。",6000);
+          if(!stored)showRescueToast("物語の完了は未保存。今の続きはこの画面に残っているよ。",6000);
+          else if(!ShuVillageGuide.valid(s))showRescueToast(ShuLakeIntro.objective,6000);
         }
         const target=lakeIntroReturn;lakeIntroReturn=null;lakeIntroReplay=false;
         if(target){open(target);$("#lakeStoryReplayIntro").focus({preventScroll:true});}
@@ -26372,10 +26500,18 @@
       }
       function fishdexCrownsMarkup(f) {
         const crowns = s.fishCrowns?.[f.id] || {};
+        const minimum = s.minSizeRecords[f.id];
+        const card = (key,title,record) => {
+          const tier = record && fishSizeTierAt(f.id,record.hundredths);
+          return `<div class="fishdex-crown ${crowns[key] ? "earned" : ""}">
+            <b>${UiExtraArt.get("crown")}</b> ${title}
+            <strong class="fishdex-length">${fishSizeRecordText(f,key==="tiny")}${tier ? "（"+tier.label+"）" : ""}</strong>
+            ${crowns[key] ? "獲得済み" : "未獲得"}</div>`;
+        };
         return `<div class="fishdex-crowns">
-          <div class="fishdex-crown ${crowns.tiny ? "earned" : ""}"><b>${UiExtraArt.get("crown")}</b> 極小金冠<br>${crowns.tiny ? "獲得済み" : "未獲得"}</div>
-          <div class="fishdex-crown ${crowns.giant ? "earned" : ""}"><b>${UiExtraArt.get("crown")}</b> 巨大金冠<br>${crowns.giant ? "獲得済み" : "未獲得"}</div>
-        </div>`;
+          ${card("tiny","極小金冠",minimum)}
+          ${card("giant","巨大金冠",s.sizeRecords[f.id])}
+        </div>${minimum?.partial ? '<small class="fishdex-tackle-note">最小は長さの記録が残っている釣果で比較。</small>' : ""}`;
       }
       function fishdexMemoriesMarkup(f) {
         const e = ShuLakeStory.escape;
@@ -26406,7 +26542,7 @@
         const data = fishEncyclopediaData[f.id];
         const rodMove = globalThis.ShuRodSpecies?.get(f.id);
         const count = Math.max(0, Math.floor(Number(s.caught?.[f.id]) || 0));
-        const sizeRecord = fishSizeRecordText(f) || "最大記録なし";
+        const minimum = fishSizeRecordText(f,true), maximum = fishSizeRecordText(f);
         const stars = "★".repeat(data.rarity) + "☆".repeat(5 - data.rarity);
         const rods = data.rods
           .filter((id) => rodData[id])
@@ -26428,7 +26564,7 @@
             <h3 class="fishdex-name">${f.name}</h3>
             <p class="fishdex-scientific">${data.scientific}</p>
             <div class="fishdex-rarity"><span class="fishdex-stars" aria-label="レア度${data.rarity}">${stars}</span>${data.rarityLabel}</div>
-            <div class="fishdex-counts"><span>釣果 ${count}匹</span><span>${sizeRecord}</span></div>
+            <div class="fishdex-counts"><span>釣果 ${count}匹</span><span>${minimum}</span><span>${maximum}</span></div>
           </div>
         </div>
         <div class="fishdex-sections">
@@ -26451,10 +26587,10 @@
             <p>${data.tip}</p>
           </section>
           ${rodMove ? `<section class="fishdex-panel wide fishdex-rod-move" data-dex-sections="tackle">
-            <h3>竿さばき　${rodMove.name}</h3>
+            <h3>竿さばき　${rodMove.name}　★${ShuRodDuel.rankOf(f.id)}</h3>
             <p>${rodMove.tip}</p>
           </section>` : ""}
-          <div class="dex-chapter-heading"><h3 id="fishdex-catches">釣果</h3><span>${f.name} · ${count}匹 · ${sizeRecord}</span></div>
+          <div class="dex-chapter-heading"><h3 id="fishdex-catches">釣果</h3><span>${f.name} · ${count}匹</span></div>
           ${ShuRegional.legendary(f.id) && count ? `<section class="fishdex-panel wide" data-dex-sections="catches">${lordPrize(f.id)}</section>` : ""}
           <section class="fishdex-panel" data-dex-sections="catches">
             <h3>金の王冠</h3>
@@ -26502,11 +26638,34 @@
           practice:{x:practicePondBounds.entryX,y:practicePondBounds.entryY},
         }),...ShuRural.guideEntries()];
       }
+      function guidingFirstCatch() {
+        return s.mapRegion==="village" && ShuVillageGuide.valid(s) && s.villageGuide.enabled &&
+          !s.tournament && !playerHomeIsActive() && !Object.values(s.caught).some(count=>count>0);
+      }
+      function firstBankHint(spot) {
+        if(!hasFishingBait()&&!hasUsableLureTackle())return "エサ切れだ。村の東のサムの店へ。";
+        if(spot)return `${{lake:"湖辺",river:"川辺",sea:"海辺"}[spot.waterZone]}だ。Aで釣りの準備をしよう。`;
+        for(const [dir,label] of [["left","左"],["right","右"],["up","上"],["down","下"]]){
+          if(fishingWaterNearPlayer(s.x,s.y,dir))return `水辺だ。${label}を向こう。`;
+        }
+        // The east bank is behind a row of houses. Follow the open lane
+        // south of them, then rely on the actual casting check at the bank.
+        if(ShuVillageReference.enabled && s.x>=110 && s.x<=125 && s.y>=91 && s.y<=106){
+          if(s.y<95)return "最初の一匹　下へ一歩、港の道へ。";
+          if(s.x>114 && s.y>98)return "上へ戻って、港の道へ。";
+          if(s.x<=114 && s.y<99)return "川岸まで下へ一歩。";
+          return "左へ進んで、民家川の岸へ。";
+        }
+        if(!ShuVillageReference.enabled && s.x===123 && s.y===92)return "最初の一匹　左の川岸へ。";
+        return "最初の一匹　水辺まで歩いてみよう。";
+      }
       function renderVillageGuideReminder() {
-        const button=$("#villageGuideOpen"),goal=ShuVillageGuide.goal(s);
-        button.hidden=!ShuVillageGuide.visible(s)||!gameStarted||s.mapRegion!=="village"||Boolean(battle)||
+        const button=$("#villageGuideOpen"),first=guidingFirstCatch()&&s.lakeStory?.introSeen===true;
+        button.toggleAttribute("data-first-catch",first);
+        button.hidden=(!first&&!ShuVillageGuide.visible(s))||!gameStarted||s.mapRegion!=="village"||Boolean(battle)||
           playerHomeState.transitioning||rescueInProgress||forageDiscoveryInProgress||Boolean(document.querySelector(".modal.open"))||$("#catchCard").classList.contains("show");
-        if($("#villageGuideGoal").textContent!==goal.text)$("#villageGuideGoal").textContent=goal.text;
+        const text=first?$("#hint").textContent:ShuVillageGuide.goal(s).text;
+        if($("#villageGuideGoal").textContent!==text)$("#villageGuideGoal").textContent=text;
       }
       function recordVillageGuide(event,id) {
         if(!ShuVillageGuide.record(s,event,id))return false;
@@ -26530,8 +26689,15 @@
         fieldGuideReturn=source==="record"?{id:"record",focus:"#fishdexFieldGuide"}:source==="lakeStory"?{id:"lakeStory",focus:"#villageGuideJournal"}:null;
         villageGuideMapOpen=options.guide===true;
         fieldGuideView ||= ShuFieldGuide.create({element:$("#fieldGuide"),life:ShuWorldLife});
-        fieldGuideView.show(ShuFieldGuide.model({...s,home:playerHomeIsActive()},{mountain:ShuMountain,coast:ShuCoast,offshore:ShuOffshore,life:ShuWorldLife,additions:ShuFishAdditions,baits:baitData,hooks:ShuTackle.hooks,lakePolygon:lakeWaterPolygon,villagePlaces:villageGuidePlaces()}));
-        if(villageGuideMapOpen&&s.mapRegion==="village")fieldGuideView.select(ShuVillageGuide.goal(s).place);
+        const model=ShuFieldGuide.model({...s,home:playerHomeIsActive()},{mountain:ShuMountain,coast:ShuCoast,offshore:ShuOffshore,life:ShuWorldLife,additions:ShuFishAdditions,baits:baitData,hooks:ShuTackle.hooks,lakePolygon:lakeWaterPolygon,villagePlaces:villageGuidePlaces()});
+        const first=villageGuideMapOpen&&source!=="lakeStory"&&guidingFirstCatch();
+        if(first){
+          const river=model.entries.find(row=>row.id==="water-river");
+          river.point=ShuVillageReference.enabled?{x:107,y:100}:{x:119,y:92};
+          river.notes.unshift({text:"石橋の南、民家川の東岸。左を向いてAで釣ろう。"});
+        }
+        fieldGuideView.show(model);
+        if(villageGuideMapOpen&&s.mapRegion==="village")fieldGuideView.select(first?"water-river":ShuVillageGuide.goal(s).place);
         $("#fieldGuideClose").textContent=source==="record"?"図鑑へ戻る":source==="lakeStory"?"手帳へ戻る":"散策に戻る";
         renderVillageGuideMap();open("fieldGuide");$("#fieldGuideClose").focus({preventScroll:true});return true;
       }
@@ -27131,7 +27297,7 @@
       $("#villageGuideJournal").onclick=openVillageGuide;
       $("#villageGuideMute").onclick=()=>{
         if(!ShuVillageGuide.valid(s))return;
-        s.villageGuide.enabled=!s.villageGuide.enabled;save();renderVillageGuideMap();renderVillageGuideReminder();
+        s.villageGuide.enabled=!s.villageGuide.enabled;save();renderVillageGuideMap();render();
       };
       document.querySelectorAll("[data-field-menu-target]").forEach((button) =>
         button.onclick = () => openFieldMenuTarget(button.dataset.fieldMenuTarget),
@@ -27454,7 +27620,7 @@
       setInterval(() => fieldWater?.render(), 56);
       setInterval(advanceDogCareScene, 60);
       if (new URLSearchParams(location.search).get("villageReference") !== "1" && "serviceWorker" in navigator)
-        navigator.serviceWorker.register("./sw.js?v=252-152").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=252-153").catch(() => {});
 
       worldLife=ShuWorldLife.create({map:$('#map'),state:()=>s,environment:gameSceneryEnvironment,
         visible:()=>!villageSaveSuspended&&!document.hidden&&!playerHomeIsActive()&&!battle&&!document.querySelector('.modal.open')&&$('#game').classList.contains('active'),walkable:isWalkableWorld});

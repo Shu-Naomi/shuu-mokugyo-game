@@ -159,26 +159,32 @@ test('flicks cannot bypass the weak rod limit, vortex guards, or landing',()=>{
   for(const rod of ['bamboo','tideMaster']) {
     const b = cast('kurouzu',rod), d = b.rodDuel;
     let guards=0, breakthrough=false;
-    for(let i=0;i<600;i++) {
-      if(d.finale) blocked(b);
+    for(let i=0;i<1800;i++) {
       if(d.weak && b.retrieval===.6 && d.phase==='open') break;
-      b.reeling=!duel.pending(d);
-      if(duel.pending(d)) {
-        if(d.finale) guards++;
-        assert.equal(duel.counter(b,d.dir),true);
-        if(d.finale) blocked(b);
-      }
-      const wasFinal=d.finale, hp=duel.stamina(d);
-      const state=duel.step(b);
-      if(wasFinal && d.vortexCleared) {
+      b.reeling=d.phase==='calm'||d.phase==='open';
+      if(d.phase==='finish') {
+        const hp=duel.stamina(d);
+        assert.equal(duel.flick(b,'right'),true);
         assert.equal(d.damage.amount,hp);
         assert.equal(duel.stamina(d),0);
+        assert.equal(d.phase,'victory');
         breakthrough=true;
+        blocked(b);
+      }else{
+        if(d.finale) blocked(b);
+        if(duel.just(d)) {
+          if(d.finale) guards++;
+          assert.equal(duel.counter(b,d.dir),true);
+          if(d.finale) blocked(b);
+        }else if(d.phase==='open'&&d.hits<(d.windowKind==='risk'?2:3)&&duel.canFlick(b)) {
+          assert.ok(duel.flick(b,'right'));
+        }
       }
+      const state=duel.step(b);
       assert.notEqual(state,'break');
       if(state==='land') break;
     }
-    assert.equal(guards,rod==='bamboo'?0:3);
+    assert.equal(guards,rod==='bamboo'?0:5);
     assert.equal(breakthrough,rod==='tideMaster');
     assert.equal(b.retrieval,rod==='bamboo'?.6:1);
     assert.equal(d.phase,rod==='bamboo'?'open':'land');

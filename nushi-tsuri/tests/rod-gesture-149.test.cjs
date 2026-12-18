@@ -131,10 +131,12 @@ test(fishId+': guard prompts suppress swipes, Space counters once, and disabling
     w.dispatchEvent(new w.KeyboardEvent('keydown',{key:' ',repeat,bubbles:true}));
     if(repeat)assert.equal(hp(),before);
   }
-  assert.equal(hp(),before-22);
-  assert.equal(w.sounds.filter(k=>k==='parry').length,guards);
+  const amount=guards===3?28:22;
+  assert.equal(hp(),before-amount);
+  assert.equal(w.sounds.filter(k=>k==='parry').length,Math.min(2,guards));
+  assert.equal(w.sounds.filter(k=>k==='stun').length,guards===3?1:0);
   assert.equal(w.sounds.filter(k=>k==='riposte').length,1);
-  assert.equal(q('rodDamage').textContent,'−22');
+  assert.equal(q('rodDamage').textContent,'−'+amount);
   assert.ok(!q('rodDamage').hidden);assert.equal(events.length,0);
   w.eval('for(let i=0;i<8;i++)rodFightStep()');
   assert.ok(q('rodDamage').hidden);
