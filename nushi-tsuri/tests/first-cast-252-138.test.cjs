@@ -13,13 +13,19 @@ for (const saved of [false,true]) test('title lesson: cancel, complete and enter
   const w=a.window;
   try {
     const before=read(w,'s'), storage=JSON.stringify(w.localStorage);
-    for(const exit of ['#wait','#lessonExit','#catchClose']){
+    for(const stage of ['prep','cast','caught']){
       click(w,'#titlePractice');
       assert.ok(read(w,'battle.practice && battle.tutorial && !gameStarted'));
-      if(exit!=='#wait')w.beginFishing();
-      if(exit==='#catchClose')landFuna(w);
+      if(stage==='prep'){
+        click(w,'#wait');
+        assert.ok(w.document.querySelector('#tackle.open #castFightOptions'));
+        assert.equal(read(w,'battle.phase'),'prep');
+        click(w,'#tackle [data-close]');
+        assert.ok(!w.document.querySelector('#tackle.open'));
+      }else w.beginFishing();
+      if(stage==='caught')landFuna(w);
       assert.equal(w.save(),false);
-      click(w,exit);
+      click(w,stage==='caught'?'#catchClose':'#lessonExit');
       assert.ok(w.document.querySelector('#title.active'));
       assert.equal(read(w,'battle'),null);
       assert.deepEqual(read(w,'s'),before);
