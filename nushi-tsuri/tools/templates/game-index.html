@@ -1933,7 +1933,8 @@
         background-repeat: no-repeat;
         image-rendering: pixelated;
         z-index: 5;
-        transition: left 0.36s linear, top 0.36s linear;
+        /* The map camera follows the confirmed tile; no separate CSS chase. */
+        transition: none;
         will-change: left, top;
       }
       .player.boy {
@@ -14543,6 +14544,10 @@
             src: "assets/audio/dog-pet-bark.mp3",
             volume: .64,
           },
+          rivalDogDeepBark: {
+            src: "assets/audio/dog-bark-before-dig.mp3",
+            volume: .54,
+          },
           rivalDogWhine: {
             src: "assets/audio/dog-friendly-whine-v183.wav",
             volume: .45,
@@ -17357,22 +17362,25 @@
         }
       }
       function stopRivalDogVoice() {
-        stopGameAudioSample("rivalDogBark"); stopGameAudioSample("rivalDogWhine");
+        stopGameAudioSample("rivalDogBark");
+        stopGameAudioSample("rivalDogDeepBark");
+        // Protect against the former synthetic whine during a hot reload.
+        stopGameAudioSample("rivalDogWhine");
       }
-      function playRivalDogVoice(greeting) {
+      function playRivalDogVoice(dogId, greeting) {
+        // Nuzzling and head tilts are quiet: the synthesized whine sounded
+        // like a long "howaa" on phones and distracted from other scenes.
+        if (greeting.sound !== "bark") return false;
         const now = performance.now();
-        if (!s.soundEnabled || document.hidden || now - rivalDogLastSound < 250) return false;
+        if (!s.soundEnabled || document.hidden || now - rivalDogLastSound < 1400) return false;
         stopRivalDogVoice();
-        const id = greeting.sound === "whine" ? "rivalDogWhine" : "rivalDogBark";
+        const id = dogId === "chappie" ? "rivalDogDeepBark" : "rivalDogBark";
         const sample = gameAudioSample(id);
         if (!sample) return false;
-        const whine = greeting.sound === "whine";
-        // Keep the recorded bark intact: changing speed and pitch stretched
-        // Chappie's greeting into a howl and made smaller dogs sound squeaky.
-        sample.playbackRate = whine ? Math.max(.94, Math.min(1.04, greeting.rate)) : 1;
+        sample.playbackRate = 1;
         sample.preservesPitch = true;
         sample.webkitPreservesPitch = true;
-        const played = playGameAudioSample(id);
+        const played = playGameAudioSample(id, {loop:false});
         if (played) rivalDogLastSound = now;
         return played;
       }
@@ -17398,7 +17406,7 @@
         if (!isWalkableWorldSegment(placement.x, placement.y, placement.x + approachX, placement.y + approachY))
           approachX = approachY = 0;
         rivalDogReaction = { id, greeting, placement, approachX, approachY, startedAt: performance.now(), lastPaint: -Infinity };
-        playRivalDogVoice(greeting);
+        playRivalDogVoice(id, greeting);
         if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
           rivalDogReaction = null; return;
         }
@@ -19155,6 +19163,12 @@
         if (!previous) return;
         const progress = previous.animation?.effect.getComputedTiming().progress ?? 0;
         previous.animation?.cancel();
+        // The map camera has already moved to s.x/s.y. Interpolating the
+        // player from a stale tile makes them walk backwards or disappear
+        // behind the viewport, especially with fast boots. Draw their
+        // confirmed tile immediately; the sprite gait still animates.
+        // Dog and home-interior movements retain their existing tween.
+        if (node.id === "player") return;
         if (arriving || previous.space !== space || !node.animate ||
             matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         let remaining = [previous.end];
