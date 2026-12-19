@@ -32,7 +32,15 @@ test('interrupted strides keep both characters on the path across all nine outdo
           frames=f;
           return {cancel(){},effect:{getComputedTiming:()=>({progress:.25})}};
         };
-        for(const [a,b] of [[x,y],[u,y],[u,v]])w.placeFieldFeet(node,a/2.4,b/1.35);
+        for(const [px,py] of [[x,y],[u,y],[u,v]]){
+          w.placeFieldFeet(node,px/2.4,py/1.35);
+          if(id==='player'){
+            assert.equal(frames,undefined,'the camera-followed player never tweens across a bend');
+            assert.equal(node.style.left,px/2.4+'%');
+            assert.equal(node.style.top,py/1.35+'%');
+          }
+        }
+        if(id==='player')continue;
         assert.equal(frames.length,3,region+' '+id);
         const path=Array.from(frames,f=>[parseFloat(f.left)*2.4,parseFloat(f.top)*1.35]);
         assert.ok(Math.hypot(path[1][0]-u,path[1][1]-y)<1e-7);

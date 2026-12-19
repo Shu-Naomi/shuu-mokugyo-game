@@ -35,7 +35,7 @@ test('a saved foot on a former bank corridor resumes on nearby land and the sett
   } finally {resumed.dispose();}
 });
 
-test('on quick turns the player and companion animate along the walked bend instead of crossing the cliff', () => {
+test('on quick turns the player snaps to each step and the companion follows the bend without crossing the cliff', () => {
   const start=[186,34], corner=[190,34], end=[190,38];
   assert.ok(pond.walkableSegment(...start,...corner));
   assert.ok(pond.walkableSegment(...corner,...end));
@@ -51,7 +51,15 @@ test('on quick turns the player and companion animate along the walked bend inst
         frames = keyframes;
         return {cancel(){},effect:{getComputedTiming:()=>({progress:.15})}};
       };
-      for (const [x,y] of [start,corner,end]) w.placeFieldFeet(node,x/2.4,y/1.35);
+      for(const [px,py] of [start,corner,end]){
+        w.placeFieldFeet(node,px/2.4,py/1.35);
+        if(id==='player'){
+          assert.equal(frames,undefined,'the camera-followed player never tweens across a bend');
+          assert.equal(node.style.left,px/2.4+'%');
+          assert.equal(node.style.top,py/1.35+'%');
+        }
+      }
+      if(id==='player')continue;
       assert.equal(frames.length,3);
       const path=Array.from(frames,f=>[parseFloat(f.left)*2.4,parseFloat(f.top)*1.35]);
       for(let i=1;i<path.length;i++) assert.ok(pond.walkableSegment(...path[i-1],...path[i]));
