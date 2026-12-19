@@ -41,6 +41,17 @@ test('title lesson replaces the redundant B quit with a working three-style sele
     assert.equal(read(w,'battle.phase'),'prep','closing the selector returns to the same cast preview');
     assert.equal(w.beginFishing(),undefined,'the game starts the selected mode');
     assert.equal(read(w,'battle.fightMode'),'rod');
+    assert.match(w.document.querySelector('#wait').textContent,/構え直す/);
+    click(w,'#wait');
+    assert.equal(read(w,'battle.phase'),'prep','B recasts instead of quitting the lesson');
+    assert.equal(read(w,'s.fightMode'),'rod','the preferred training style survives the recast');
+    assert.match(w.document.querySelector('#wait').textContent,/釣り方/);
+    click(w,'#wait');
+    click(w,'#castFightOptions [data-fight-mode="nushi"]');
+    assert.equal(read(w,'s.fightMode'),'nushi');
+    w.close();
+    w.beginFishing();
+    assert.equal(read(w,'battle.fightMode'),'nushi','classic mode is also selectable');
     click(w,'#lessonExit');
     assert.equal(w.document.querySelector('#title').classList.contains('active'),true);
     assert.equal(w.document.querySelector('#game').classList.contains('title-practice'),false);
