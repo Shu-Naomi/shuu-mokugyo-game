@@ -21084,6 +21084,15 @@
           ? "B<br><small>釣り方</small>" : "B<br><small>やめる</small>";
         updateTitlePracticeFightLabel();
       }
+      function resetTitlePracticeCast() {
+        if (!titleAdventure || !battle?.practice ||
+            !["cast","cast-flight","wait","bite"].includes(battle.phase)) return false;
+        clearInterval(timer); timer = 0;
+        resetBattleFeedback(); // Retires the landing timer and any cast animation.
+        openPracticePond(); // Keeps the chosen mode and the title save isolated.
+        $("#pull").focus({preventScroll:true});
+        return true;
+      }
       function useFieldItem(id) {
         const item = fieldItemData[id];
         if (!item || (s.items[id] || 0) < 1) {
@@ -22613,7 +22622,8 @@
           : ` ${rodCastProfile(s.selectedRod).name}`;
         updateSurfaceCastAim(battle.cast);
         $("#pull").innerHTML = "A<br><small>ここへ投げる</small>";
-        $("#wait").innerHTML = "B<br><small>やめる</small>";
+        $("#wait").innerHTML = titleAdventure && practice
+          ? "B<br><small>構え直す</small>" : "B<br><small>やめる</small>";
         battleTick();
         drawBattle();
         render();
@@ -22807,7 +22817,7 @@
           : "着水した。小さな揺れは待とう。「合わせる！」でA。";
         $("#pull").innerHTML = '待とう<br><small class="bait-wait">まだ早い</small>';
         $("#wait").innerHTML = battle.practice
-          ? "B<br><small>練習終了</small>"
+          ? titleAdventure ? "B<br><small>構え直す</small>" : "B<br><small>練習終了</small>"
           : "B<br><small>仕掛け回収</small>";
         vibrate([28, 25, 48]);
         return true;
@@ -25273,7 +25283,8 @@
           : " アタリ待ち";
         $("#battleMsg").textContent = message;
         $("#pull").innerHTML = '待とう<br><small class="bait-wait">まだ早い</small>';
-        $("#wait").innerHTML = "B<br><small>練習終了</small>";
+        $("#wait").innerHTML = titleAdventure
+          ? "B<br><small>構え直す</small>" : "B<br><small>練習終了</small>";
       }
       function syncBitePhase(now = Date.now()) {
         if (!battle || !["wait", "bite"].includes(battle.phase)) return false;
@@ -25718,6 +25729,8 @@
           return open("tackle");
         }
         if (["landing","escape"].includes(battle.phase)) return;
+        if (battle.practice && titleAdventure && ["cast","cast-flight","wait","bite"].includes(battle.phase))
+          return resetTitlePracticeCast();
         if (battle.phase === "cast") {
           log(battle.practice
             ? "サム「投点を選び直したくなったら、またいつでも始めよう」"
