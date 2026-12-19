@@ -121,23 +121,23 @@
   const dogGreetings = {
     crow: { rate: 1.08, tempo: 1.15, lines: [
       { sound: "bark", action: "perk", text: "「ワンッ！」クローはすっと立ち、こちらを見て小さくしっぽを振った。" },
-      { sound: "silent", action: "nuzzle", text: "クローがそっと手元へ鼻を寄せる。なでると、片耳を倒して甘えてきた。" },
-      { sound: "silent", action: "tilt", text: "首をかしげたクロー。こちらの返事を聞くと、行儀よくおすわりした。" },
+      { sound: "whine", action: "nuzzle", text: "「クゥーン」クローがそっと手元へ鼻を寄せる。なでると、片耳を倒して甘えてきた。" },
+      { sound: "bark", action: "tilt", text: "「ワン！」首をかしげたクロー。こちらの返事を聞くと、行儀よくおすわりした。" },
     ] },
     cloud: { rate: 1.16, tempo: 1.05, lines: [
       { sound: "bark", action: "hop", text: "「ワンッ！」クラウドが軽く弾んでご挨拶。白い尾先と銀色の札が揺れている。" },
-      { sound: "silent", action: "nuzzle", text: "クラウドがそっと近づき、手に頬を寄せた。なでられて、目元がやわらいだ。" },
-      { sound: "silent", action: "bow", text: "クラウドが前かがみになり、遊びに誘っている。しっぽが楽しそうだ。" },
+      { sound: "whine", action: "nuzzle", text: "「クゥーン」クラウドがそっと近づき、手に頬を寄せた。なでられて、目元がやわらいだ。" },
+      { sound: "bark", action: "bow", text: "「ワン！」クラウドが前かがみになり、遊びに誘っている。しっぽが楽しそうだ。" },
     ] },
     jamie: { rate: .93, tempo: .85, lines: [
       { sound: "bark", action: "perk", text: "「ワン！」ジェイミーが立ち上がり、太いしっぽを振って迎えてくれた。" },
-      { sound: "silent", action: "nuzzle", text: "ジェイミーが体を寄せて、なでてほしそうに見上げている。ゆっくりなでると、ご満悦だ。" },
-      { sound: "silent", action: "tilt", text: "ジェイミーが首をかしげておすわり。もう少し一緒にいたいみたいだ。" },
+      { sound: "whine", action: "nuzzle", text: "「クゥーン」ジェイミーが体を寄せて、なでてほしそうに見上げている。ゆっくりなでると、ご満悦だ。" },
+      { sound: "whine", action: "tilt", text: "「クゥン」ジェイミーが首をかしげておすわり。もう少し一緒にいたいみたいだ。" },
     ] },
     chappie: { rate: .80, tempo: .65, lines: [
       { sound: "bark", action: "perk", text: "「ワフッ！」チャッピーがゆったり立ち上がり、大きなしっぽを振って迎えてくれた。" },
-      { sound: "silent", action: "nuzzle", text: "チャッピーが静かに鼻を寄せてきた。首元をなでると、安心したように体を傾けた。" },
-      { sound: "silent", action: "nod", text: "チャッピーは落ち着いてうなずくように頭を下げ、おすわり。サムの店番も頼もしい。" },
+      { sound: "whine", action: "nuzzle", text: "「クゥーン」チャッピーが静かに鼻を寄せてきた。首元をなでると、安心したように体を傾けた。" },
+      { sound: "bark", action: "nod", text: "「ワン」チャッピーは落ち着いてうなずくように頭を下げ、おすわり。サムの店番も頼もしい。" },
     ] },
   };
   const dogReactionDuration = 2600;

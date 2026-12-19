@@ -2,7 +2,7 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const {createCanvas,loadImage}=require('@napi-rs/canvas');
-const R=require('../rival-anglers.js'),T=require('../tournament.js');
+const R=require('../rival-anglers-252-154.js'),T=require('../tournament.js');
 const {boot,seed,read}=require('./game-harness.cjs');
 const progress=w=>read(w,'({money:s.money,hp:s.hp,baits:s.baits,items:s.items,caught:s.caught,clock:s.gameMinutes,dog:s.dog,affinity:s.dogAffinity,tournament:s.tournament})');
 function controlledReactions(w){
