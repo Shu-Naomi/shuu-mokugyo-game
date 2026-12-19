@@ -6913,6 +6913,12 @@
       #game #lessonHeader {display:flex;align-items:center;gap:12px;width:100%;padding:0;border:0;background:none}
       #lessonHeader small {color:#cbeadf}
       #lessonExit {margin-left:auto;min-height:30px;padding:3px 12px}
+      /* Title lessons already have an exit in the header. The tackle modal
+         is only a three-way fight-mode picker, never a gear/shop screen. */
+      #game.title-practice #tackle .cast-tackle-nav [data-cast-tackle]:not([data-cast-tackle="fight"]),
+      #game.title-practice #tackle #castTackleSummary,
+      #game.title-practice #tackle .cast-tackle-footer {display:none!important}
+      #game.title-practice #tackle [data-fight-mode] {min-height:44px}
       #fightHint {display:inline-block;padding:2px 7px;border-radius:4px;background:#baffce;color:#092633;font-size:14px;line-height:1.3}
       #fightHint[hidden] {display:none}
       #fightHint[data-action="pause"] {background:#ffe18a}
@@ -21007,6 +21013,12 @@
       }
       // Use the regular pond controls without starting or writing an adventure.
       let titleAdventure = null;
+      function updateTitlePracticeFightLabel() {
+        if (!titleAdventure || !battle?.practice || battle.phase !== "prep") return;
+        const name = ShuFishing.modes[s.fightMode] || ShuFishing.modes.gauge;
+        $("#phaseLabel").textContent = ` ${battle.tutorial ? "初回講習" : "自由練習"}・${name}`;
+        $("#battleMsg").textContent = `サム「${name}で練習するぞ。Aで始めて、狙いたい所でもう一度Aだ」`;
+      }
       function startTitlePractice() {
         if (gameStarted || titleAdventure || battle || villageSaveSuspended) return;
         const practice = JSON.parse(JSON.stringify(s));
@@ -21082,7 +21094,18 @@
         $("#pull").innerHTML = tutorial
           ? "A<br><small>講習開始</small>"
           : "A<br><small>練習開始</small>";
-        $("#wait").innerHTML = "B<br><small>やめる</small>";
+        $("#wait").innerHTML = titleAdventure
+          ? "B<br><small>釣り方</small>" : "B<br><small>やめる</small>";
+        updateTitlePracticeFightLabel();
+      }
+      function resetTitlePracticeCast() {
+        if (!titleAdventure || !battle?.practice ||
+            !["cast","cast-flight","wait","bite"].includes(battle.phase)) return false;
+        clearInterval(timer); timer = 0;
+        resetBattleFeedback(); // Retires the landing timer and any cast animation.
+        openPracticePond(); // Keeps the chosen mode and the title save isolated.
+        $("#pull").focus({preventScroll:true});
+        return true;
       }
       function useFieldItem(id) {
         const item = fieldItemData[id];
@@ -22335,6 +22358,7 @@
       let castTackleCategory = "bait";
       function setCastTackleCategory(category) {
         if (!["method","bait","hook","rod","fight"].includes(category)) return;
+        if (titleAdventure) category = "fight";
         const lureOnly = ShuFishing.rodMethod(s.selectedRod) === "lure";
         const baitCategories = ["bait","hook"];
         if (lureOnly && baitCategories.includes(category)) category = "method";
@@ -22358,7 +22382,15 @@
         save();
         if (result.ok) window.ShuTownRewards?.rod(action, s.rodLevels.starGazer, s.soundEnabled, s.money - moneyBefore);
       }
+      function chooseFightMode(mode) {
+        if (!Object.hasOwn(ShuFishing.modes, mode)) return;
+        s.fightMode = mode;
+        renderTackle();
+        if (titleAdventure) updateTitlePracticeFightLabel();
+        else save();
+      }
       function renderTackle() {
+        $("#castTackleTitle").textContent = titleAdventure ? "練習する釣り方" : "仕掛けを選ぶ";
         releaseBagLayout();
         renderBlackCurrentTackle();
         const focused = $("#tackle").contains(document.activeElement) ? document.activeElement : null;
@@ -22409,7 +22441,7 @@
           panel.innerHTML=`<div role="group" aria-label="水中ファイト方式"><b>水中ファイト</b>${Object.entries(ShuFishing.modes).map(([key,name])=>`<button data-fight-mode="${key}" data-fight-hint="${hints[key]}" data-fight-help="${fightHelp[key]}" aria-pressed="${s.fightMode===key}">${name}</button>`).join("")}</div><p>${fightHelp[s.fightMode]}</p>
             <div role="group" aria-label="${lureOnly ? "ルアー" : "釣り方"}">${lureOnly ? "" : '<button data-fishing-method="bait" aria-pressed="true">エサ釣り</button>'}${usableLureIds.map(id => `<button data-pick-lure="${id}" data-fishing-method="lure" aria-pressed="${lureOnly && s.selectedLure === id && s.lures[id] > 0}" ${lureRod && s.lures[id] > 0 ? "" : "disabled"}>${lureData[id].shortName}</button>`).join("")}</div><small>ルアーにはルアーロッドが必要。アワセ後は一度Aを離してから引く。</small>
             ${s.rodCopies.starGazer>1?`<div class="rod-duplicates"><b>星見の竿 ${s.rodCopies.starGazer}本 · 強化＋${s.rodLevels.starGazer}</b><button data-rod-duplicate="sell">余分な一本を売る · 12000円</button><button data-rod-duplicate="upgrade" ${s.rodLevels.starGazer>=5?"disabled":""}>一本を重ねて強化</button><small>選ばなければ保管。最後の一本は残るよ。</small></div>`:""}`;
-          panel.querySelectorAll("[data-fight-mode]").forEach(b=>b.onclick=()=>{s.fightMode=b.dataset.fightMode;renderTackle();save();});
+          panel.querySelectorAll("[data-fight-mode]").forEach(b=>b.onclick=()=>chooseFightMode(b.dataset.fightMode));
           panel.querySelectorAll("[data-rod-duplicate]").forEach(button => button.onclick = useDuplicateRod);
         }
         const castDuel = $("#inventoryTackleSummary").nextElementSibling;
@@ -22418,7 +22450,7 @@
         $("#castFightOptions").innerHTML = `<div class="cast-fight-buttons">${groups[0].innerHTML}</div><p>${castDuel.querySelector("p").textContent}</p>`;
         $("#castRodDuplicates").innerHTML = castDuel.querySelector(".rod-duplicates")?.outerHTML || "";
         $("#castBaitHint").textContent = hookPreparationProblem(s.selectedBait, s.selectedHook) || "所持数と得意な魚を見て選ぼう。餌を消費するのは投げた時だよ。";
-        $("#tackle").querySelectorAll("[data-fight-mode]").forEach(b => b.onclick = () => { s.fightMode=b.dataset.fightMode;renderTackle();save(); });
+        $("#tackle").querySelectorAll("[data-fight-mode]").forEach(b => b.onclick = () => chooseFightMode(b.dataset.fightMode));
         document.querySelectorAll("[data-fishing-method]").forEach(button => button.onclick = () => {
           const lureId = button.dataset.pickLure;
           if (lureId) {
@@ -22604,7 +22636,8 @@
           : ` ${rodCastProfile(s.selectedRod).name}`;
         updateSurfaceCastAim(battle.cast);
         $("#pull").innerHTML = "A<br><small>ここへ投げる</small>";
-        $("#wait").innerHTML = "B<br><small>やめる</small>";
+        $("#wait").innerHTML = titleAdventure && practice
+          ? "B<br><small>構え直す</small>" : "B<br><small>やめる</small>";
         battleTick();
         drawBattle();
         render();
@@ -22798,7 +22831,7 @@
           : "着水した。小さな揺れは待とう。「合わせる！」でA。";
         $("#pull").innerHTML = '待とう<br><small class="bait-wait">まだ早い</small>';
         $("#wait").innerHTML = battle.practice
-          ? "B<br><small>練習終了</small>"
+          ? titleAdventure ? "B<br><small>構え直す</small>" : "B<br><small>練習終了</small>"
           : "B<br><small>仕掛け回収</small>";
         vibrate([28, 25, 48]);
         return true;
@@ -25264,7 +25297,8 @@
           : " アタリ待ち";
         $("#battleMsg").textContent = message;
         $("#pull").innerHTML = '待とう<br><small class="bait-wait">まだ早い</small>';
-        $("#wait").innerHTML = "B<br><small>練習終了</small>";
+        $("#wait").innerHTML = titleAdventure
+          ? "B<br><small>構え直す</small>" : "B<br><small>練習終了</small>";
       }
       function syncBitePhase(now = Date.now()) {
         if (!battle || !["wait", "bite"].includes(battle.phase)) return false;
@@ -25692,6 +25726,15 @@
         if (document.querySelector(".modal.open")) return backAction();
         if (!battle) return;
         if (battle.phase === "prep") {
+          if (battle.practice && titleAdventure) {
+            // The top "タイトルへ" already exits the standalone lesson.
+            // B selects a fight style instead of abruptly ending the lesson.
+            renderTackle();
+            setCastTackleCategory("fight");
+            open("tackle");
+            $("#castFightOptions").querySelector(`[data-fight-mode="${s.fightMode}"]`)?.focus({preventScroll:true});
+            return;
+          }
           if (battle.practice) {
             log("サム「気が向いたら、いつでも試しにおいで」");
             return endBattle();
@@ -25700,6 +25743,8 @@
           return open("tackle");
         }
         if (["landing","escape"].includes(battle.phase)) return;
+        if (battle.practice && titleAdventure && ["cast","cast-flight","wait","bite"].includes(battle.phase))
+          return resetTitlePracticeCast();
         if (battle.phase === "cast") {
           log(battle.practice
             ? "サム「投点を選び直したくなったら、またいつでも始めよう」"
