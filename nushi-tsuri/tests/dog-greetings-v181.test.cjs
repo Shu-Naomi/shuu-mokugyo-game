@@ -2,13 +2,13 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const {createCanvas,loadImage}=require('@napi-rs/canvas');
-const R=require('../rival-anglers.js'),T=require('../tournament.js');
+const R=require('../rival-anglers-252-154.js'),T=require('../tournament.js');
 const {boot,seed,read}=require('./game-harness.cjs');
 const progress=w=>read(w,'({money:s.money,hp:s.hp,baits:s.baits,items:s.items,caught:s.caught,clock:s.gameMinutes,dog:s.dog,affinity:s.dogAffinity,tournament:s.tournament})');
 function controlledReactions(w){
   let now=1000;const plays=[];
   Object.defineProperty(w.performance,'now',{value:()=>now,configurable:true});
-  for(const id of ['rivalDogBark','rivalDogWhine']){
+  for(const id of ['rivalDogBark','rivalDogDeepBark']){
     const sample=w.gameAudioSample(id);
     sample.play=function(){this.paused=false;plays.push({id,rate:this.playbackRate,pitch:this.preservesPitch,webkitPitch:this.webkitPreservesPitch});return Promise.resolve();};
   }
@@ -35,6 +35,7 @@ test('each dog answers actual A presses with its voice and three reactions, with
     for(const dog of R.dogs){
       approach(w,dog.id);w.action();
       const voiceCount=clock.plays.length;
+      assert.equal(clock.plays.at(-1).id,dog.id==='chappie'?'rivalDogDeepBark':'rivalDogBark');
       assert.equal(clock.plays.at(-1).rate,1,'a greeting bark keeps its recorded speed');
       assert.equal(clock.plays.at(-1).pitch,true);
       assert.equal(clock.plays.at(-1).webkitPitch,true);
@@ -43,19 +44,18 @@ test('each dog answers actual A presses with its voice and three reactions, with
       assert.equal(clock.plays.length,voiceCount,'an image load/redraw must not bark again');
       const lines=new Set();
       for(let turn=0;turn<3;turn++){
+        const previousSoundCount=clock.plays.length;
         if(turn){clock.advance(400);w.document.querySelector('#tournamentTalkMore').click();}
         lines.add(w.document.querySelector('#tournamentTalkLine').textContent);
         clock.advance(650);
-        const played=clock.plays.at(-1),greeting=R.dogGreeting(dog.id,turn);
-        assert.equal(played.id,greeting.sound==='whine'?'rivalDogWhine':'rivalDogBark');
-        assert.equal(played.pitch,true);assert.equal(played.webkitPitch,true);
-        if(greeting.sound==='bark')assert.equal(played.rate,1,'every bark stays natural, including the third greeting');
+        const greeting=R.dogGreeting(dog.id,turn);
         const node=w.document.querySelector(`[data-rival="${dog.id}"]`);
-        assert.equal(node.dataset.reaction,R.dogGreeting(dog.id,turn).action);
+        assert.equal(node.dataset.reaction,greeting.action);
+        if(turn){
+          assert.equal(greeting.sound,'silent','affection and head tilts have no synthetic whine');
+          assert.equal(clock.plays.length,previousSoundCount,'no repeated sound on quiet reactions');
+        }else assert.equal(clock.plays.length,voiceCount);
         if(turn===1){
-          assert.equal(clock.plays.at(-1).id,'rivalDogWhine');
-          assert.ok(clock.plays.at(-1).rate>=.94&&clock.plays.at(-1).rate<=1.04);
-          assert.equal(w.gameAudioSample('rivalDogWhine').preservesPitch,true);
           assert.ok(Number(node.style.getPropertyValue('--greeting-heart'))>0);
           const state=read(w,'rivalDogReaction');
           assert.ok(Math.hypot(state.approachX,state.approachY)<=1.250001);
@@ -78,9 +78,11 @@ test('rapid input, mute, closing and backgrounding cannot pile up or leave greet
     approach(w,'jamie');w.action();const initial=clock.plays.length;
     for(let i=0;i<15;i++)w.action();
     assert.equal(clock.plays.length,initial,'rapid taps do not create an audio pile-up');
-    clock.advance(300);w.action();assert.equal(clock.plays.length,initial+1);
+    clock.advance(300);w.action();assert.equal(clock.plays.length,initial,'nuzzle does not bark');
+    clock.advance(400);w.action();assert.equal(clock.plays.length,initial,'head tilt does not bark');
+    clock.advance(1400);w.action();assert.equal(clock.plays.length,initial+1,'bark is allowed after cooldown');
     w.setSoundEnabled(false);assert.equal(w.gameAudioSampleIsPlaying('rivalDogBark'),false);
-    assert.equal(w.gameAudioSampleIsPlaying('rivalDogWhine'),false);
+    assert.equal(w.gameAudioSampleIsPlaying('rivalDogDeepBark'),false);
     clock.advance(400);w.action();assert.equal(clock.plays.length,initial+1);
     assert.notEqual(read(w,'rivalDogReaction'),null,'silent greetings still move');
     w.close();assert.equal(clock.pending(),false);assert.equal(read(w,'rivalDogReaction'),null);
@@ -88,7 +90,7 @@ test('rapid input, mute, closing and backgrounding cannot pile up or leave greet
     Object.defineProperty(w.document,'hidden',{value:true,configurable:true});
     w.document.dispatchEvent(new w.Event('visibilitychange'));
     assert.equal(clock.pending(),false);assert.equal(read(w,'rivalDogReaction'),null);
-    for(const id of ['rivalDogBark','rivalDogWhine'])assert.equal(w.gameAudioSampleIsPlaying(id),false);
+    for(const id of ['rivalDogBark','rivalDogDeepBark'])assert.equal(w.gameAudioSampleIsPlaying(id),false);
     const count=clock.plays.length;
     Object.defineProperty(w.document,'hidden',{value:false,configurable:true});
     w.document.dispatchEvent(new w.Event('visibilitychange'));w.renderRivalTalk(false);
@@ -168,7 +170,7 @@ test('all animated poses retain transparent margins and recognizable artwork',as
   if(process.env.DOG_QA_PATH)fs.writeFileSync(process.env.DOG_QA_PATH,sheet.toBuffer('image/png'));
 });
 
-test('the friendly whine is a short, unclipped offline asset',()=>{
+test('the old whine stays in the offline archive without being played by rival greetings',()=>{
   const file='assets/audio/dog-friendly-whine-v183.wav',data=fs.readFileSync(path.join(__dirname,'..',file));
   assert.equal(data.toString('ascii',0,4),'RIFF');assert.equal(data.readUInt32LE(24),24000);
   const duration=data.readUInt32LE(40)/2/24000;assert.ok(duration>.5&&duration<1.2);
