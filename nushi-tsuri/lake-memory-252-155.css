@@ -36,3 +36,23 @@
   .memory-spread{grid-template-columns:minmax(0,.91fr) minmax(0,1fr)}
   #memoryText{padding-right:5px}
 }
+#lakeStory .memory-actions #memoryTrack{
+  position:relative;display:grid;grid-template-columns:auto auto;align-items:center;
+  column-gap:12px;min-width:0;min-height:42px;overflow:hidden;
+  padding:3px 13px 5px;background:#112e36;color:#fff3d0;text-align:left;
+  line-height:1.15;border-color:#c1ad78;box-shadow:none
+}
+#memoryTrack b{font-size:15px;letter-spacing:.08em}
+#memoryTrack small{font-size:10px;font-weight:500;color:#e8cd93}
+#memoryTrack span{grid-area:1/2/3/3;color:#ffdc83;font-size:12px}
+#memoryTrack::after{content:"";position:absolute;bottom:0;left:0;height:3px;width:var(--played,0%);background:#ffd678}
+#lakeStory .memory-actions #memoryTrack:disabled{opacity:1}
+@media(max-width:650px){
+ #lakeStory .memory-actions #memoryTrack{padding-inline:7px;column-gap:6px}
+ #memoryTrack b{font-size:13px;letter-spacing:0}
+ #memoryTrack span{font-size:11px}
+}
+@media(max-width:490px){
+ .memory-actions{flex-wrap:wrap}
+ #lakeStory .memory-actions #memoryTrack{order:-1;flex-basis:100%;justify-content:center}
+}

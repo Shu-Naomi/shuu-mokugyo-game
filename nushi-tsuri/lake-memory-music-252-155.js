@@ -49,7 +49,7 @@
     };
   }
   let current=null;
-  function stop(){
+  function stopBox(){
     const part=current;
     if(!part)return;
     current=null;
@@ -62,10 +62,10 @@
       try{source.stop(now+.065);}catch(_){source.disconnect();}
     }
   }
-  function play(context,destination){
+  function playBox(context,destination){
     if(!destination||context?.state!=='running')return false;
     if(current?.ctx===context&&current.destination===destination)return true;
-    stop();
+    stopBox();
     try{
       const {box,felt,bow}=instruments(context);
       const bus=context.createGain(),voices=new Set();
@@ -101,9 +101,176 @@
       note(box,30,84,.063);
       return true;
     }catch(_){
+      stopBox();
+      return false;
+    }
+  }
+  // The player stays alive from the answer at the door to the very last line.
+  // Use a media source to stream the long recording through the game's BGM bus.
+  // No decoded full-length PCM buffer, looping or separate speaker output.
+  const recording=root.document?.querySelector('meta[name="lake-ending-track"]')?.content;
+  const artist="すかいのっく";
+  let song=null, download=null;
+  // Fetch a single complete MP3. A cached HTTP 200 cannot satisfy all of
+  // WebKit's Range requests, but a local Blob supports seeking and replay.
+  function prepare(){
+    if(!recording||recording.startsWith("data:"))return;
+    if(!download){
+      const controller=new AbortController();
+      const task=download={controller};
+      task.ready=root.fetch(recording,{signal:controller.signal})
+        .then(response=>{
+          if(!response.ok)throw Error("Ending track unavailable");
+          return response.blob();
+        })
+        .then(blob=>{
+          if(download===task)task.blob=blob;
+          return blob;
+        }).catch(()=>{if(download===task)download=null;return null;});
+    }
+    return download.blob||download.ready;
+  }
+  function release(){
+    stop();
+    download?.controller.abort();
+    download=null;
+  }
+  function display(){
+    const control=root.document?.getElementById("memoryTrack");
+    if(!control)return;
+    const audio=song?.audio;
+    const label=!audio||song.suspended?"消音":song.failed?"再試行":audio.ended?"もう一度":
+      song.held||song.blocked?"再生":song.starting?"読込中":"一時停止";
+    control.querySelector("small").textContent="真エンディング曲";
+    control.querySelector("b").textContent=artist;
+    control.querySelector("span").textContent=label;
+    control.setAttribute("aria-label","真エンディング曲　"+artist+"　"+label);
+    control.disabled=!audio||song.suspended;
+    const position=audio?.duration>0?Math.min(1,audio.currentTime/audio.duration):0;
+    control.style.setProperty("--played",100*position+"%");
+  }
+  function show(active){
+    const control=root.document?.getElementById("memoryTrack");
+    if(!control)return;
+    control.hidden=!(active&&recording);
+    if(!control.hidden)display();
+  }
+  function pause(t){
+    t.request++;
+    t.starting=false;
+    t.audio.pause();
+    display();
+  }
+  async function start(t){
+    const request=++t.request;
+    t.starting=true;
+    t.held=t.blocked=t.failed=false;
+    display();
+    const live=()=>t===song&&request===t.request;
+    const fail=err=>{
+      if(!live())return;
+      t.starting=false;
+      t.blocked=err?.name==="NotAllowedError";
+      t.failed=!t.blocked;
+      display();
+    };
+    try{
+      if(!t.audio.hasAttribute("src")){
+        if(recording.startsWith("data:"))t.audio.src=recording;
+        else{
+          const ready=prepare();
+          const blob=ready instanceof Blob?ready:await ready;
+          if(!live())return;
+          if(!blob)throw Error("Ending track unavailable");
+          t.audio.src=t.url=URL.createObjectURL(blob);
+        }
+      }
+      await t.audio.play();
+      if(live()){t.starting=false;display();}
+    }catch(error){fail(error);}
+  }
+  function toggle(){
+    const t=song;
+    if(!t||t.suspended)return;
+    if(t.failed){
+      if(t.url)URL.revokeObjectURL(t.url);
+      t.url=null;
+      t.retried=false;
+      download=null;
+      t.audio.removeAttribute("src");
+      start(t);
+    }
+    else if(t.audio.ended||t.held||t.blocked){
+      if(t.audio.ended)t.audio.currentTime=0;
+      start(t);
+    }else{t.held=true;pause(t);}
+  }
+  function suspend(){
+    if(!song)return stopBox();
+    song.suspended=true;
+    pause(song);
+  }
+  function stop(){
+    stopBox();
+    const t=song;
+    if(!t)return;
+    song=null;
+    t.request++;
+    t.audio.ontimeupdate=t.audio.onended=t.audio.onplaying=t.audio.onerror=null;
+    t.audio.pause();
+    t.node.disconnect();
+    t.audio.removeAttribute("src");
+    t.audio.load();
+    if(t.url)URL.revokeObjectURL(t.url);
+    display();
+  }
+  function play(context,destination){
+    if(!recording)return playBox(context,destination);
+    if(!destination||context?.state!=="running")return false;
+    if(song?.context===context&&song.destination===destination){
+      if(song.suspended){
+        song.suspended=false;
+        if(!song.held&&!song.failed&&!song.audio.ended)start(song);
+        else display();
+      }
+      return true;
+    }
+    stop();
+    try{
+      const audio=new root.Audio();
+      const node=context.createMediaElementSource(audio);
+      const t=song={audio,node,context,destination,request:0};
+      node.connect(destination);
+      audio.loop=false;
+      audio.ontimeupdate=audio.onended=display;
+      audio.onerror=()=>{
+        if(song!==t)return;
+        // Some media backends can fail the first local open transiently.
+        // Retry once from the cached bytes, never restart an audible song.
+        if(!t.retried&&!t.played&&!t.suspended&&!t.held&&t.url){
+          t.retried=true;
+          URL.revokeObjectURL(t.url);
+          t.url=null;
+          audio.removeAttribute("src");
+          start(t);
+          return;
+        }
+        t.failed=true;
+        t.starting=false;
+        display();
+      };
+      audio.onplaying=()=>{
+        if(song!==t)return;
+        t.played=true;
+        t.starting=false;
+        display();
+      };
+      start(t);
+      return true;
+    }catch(_){
       stop();
       return false;
     }
   }
-  root.ShuLakeMemoryMusic={play,stop};
+  root.ShuLakeMemoryMusic={play,stop,suspend,toggle,show,prepare,release};
 })(globalThis);

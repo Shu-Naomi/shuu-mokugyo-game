@@ -14617,8 +14617,9 @@
         };
       const backgroundMusic = ShuSoundscape.createMusicPlayer();
       let lakeMemory=null, memoryMusicStarted=false;
-      function stopLakeMemoryMusic(){
-        if(memoryMusicStarted)ShuLakeMemoryMusic.stop();
+      function stopLakeMemoryMusic(suspend=false){
+        if(!suspend)ShuLakeMemoryMusic.stop();
+        else if(memoryMusicStarted)ShuLakeMemoryMusic.suspend();
         memoryMusicStarted=false;
       }
       const uiAudio = ShuUiFeedback.createPlayer({
@@ -14820,7 +14821,7 @@
         stopFishEscapeAudio();
         uiFeedback.stop();
         rodSound.stop();
-        stopLakeMemoryMusic();
+        stopLakeMemoryMusic(true);
         backgroundMusic.stop(.02);
         let stopped = stopRainSound();
         for (const id of Object.keys(gameAudio.media))
@@ -15002,7 +15003,7 @@
            (battle?.phase==="landing"&&!battle.practice&&battle.f?.id==="starNushi"&&!s.caught.starNushi)){
           backgroundMusic.stop(.08);
           stopWildlifeSound();stopRainSound();
-          if(!lakeMemory?.music||!enabled)stopLakeMemoryMusic();
+          if(!lakeMemory?.music||!enabled)stopLakeMemoryMusic(!!lakeMemory?.music);
           else if(!memoryMusicStarted)memoryMusicStarted=ShuLakeMemoryMusic.play(gameAudio.context,gameAudio.music);
           return memoryMusicStarted;
         }
@@ -26554,6 +26555,7 @@
         const onward=id==="photo"&&ShuLakeStory.byId.ending.when(s);
         const next=scene.last?(onward?"星の帰る場所へ":id==="photo"?"夜の湖の手がかり":"手帳に戻る"):"次へ　›";
         if(first){
+          if(id==="ending"&&s.soundEnabled)ShuLakeMemoryMusic.prepare();
           journal.classList.add("reading-memory");
           for(const el of journal.querySelectorAll(".lake-journal-tabs,#lakeStoryIndex,#lakeStoryReplayIntro,#villageGuideJournal"))el.hidden=true;
           article.innerHTML=`<section class="memory-spread">
@@ -26561,8 +26563,10 @@
             <div class="memory-paper"><h3 id="lakeStoryPageTitle"></h3><div id="memoryText" aria-live="polite" aria-atomic="true">
               <b id="memorySpeaker"></b><p id="memoryLine"></p></div></div></section>
             <footer class="memory-actions"><button id="memoryIndex" type="button">目次へ</button>
+            <button id="memoryTrack" type="button" hidden><small></small><b></b><span></span></button>
             <button id="memoryPrev" type="button">‹　前へ</button><button id="memoryNext" type="button"></button></footer>`;
           $("#memoryIndex").onclick=()=>renderLakeStory(id);
+          $("#memoryTrack").onclick=ShuLakeMemoryMusic.toggle;
           $("#memoryPrev").onclick=()=>moveLakeMemory(-1);
           $("#memoryNext").onclick=()=>moveLakeMemory(1);
         }
@@ -26576,6 +26580,7 @@
         $("#memorySpeaker").textContent=scene.speaker;
         $("#memoryLine").textContent=scene.line;
         $("#memoryText").scrollTop=0;
+        ShuLakeMemoryMusic.show(scene.music);
         $("#memoryPrev").disabled=!index;
         $("#memoryNext").textContent=next;
         $("#lakeStoryStatus").textContent=(save()?"祖父が残した白い頁":"未保存　空き容量を確認してね")+"　"+(index+1)+" / "+scene.total;
@@ -26599,7 +26604,8 @@
         journal.classList.remove("reading-memory");
         for(const el of journal.querySelectorAll(".lake-journal-tabs,#lakeStoryIndex,#lakeStoryReplayIntro,#villageGuideJournal"))el.hidden=false;
         delete $("#lakeStoryPage").dataset.scene;
-        stopLakeMemoryMusic();
+        ShuLakeMemoryMusic.release();
+        memoryMusicStarted=false;
         if(resume&&journal.classList.contains("open"))syncSceneSound();
       }
       function renderLakeStory(id = s.lakeStory.selected,illustrate=false) {

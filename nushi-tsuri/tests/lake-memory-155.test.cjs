@@ -218,7 +218,7 @@ test('a late reader can go back through all 19 frames, replay the finale, mute a
   const seen=[];
   let starts=0,stops=0;
   w.ShuLakeMemoryMusic.play=()=>{starts++;return true;};
-  w.ShuLakeMemoryMusic.stop=()=>{stops++;};
+  w.ShuLakeMemoryMusic.suspend=()=>{stops++;};
   w.eval('gameAudio.unlocked=true');
   for(let i=0;i<19;i++){
     if(i)click('memoryNext');
