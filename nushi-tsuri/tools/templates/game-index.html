@@ -7956,11 +7956,11 @@
     <script src="fish-correspondence-252-103.js?v=252-103"></script>
     <script src="fish-art-252-146.js?v=252-146"></script>
     <script src="rod-species-252-153.js?v=252-153"></script>
-    <script src="rod-water-252-153.js?v=252-153"></script>
+    <script src="rod-water-252-154.js?v=252-154"></script>
     <script src="rod-duel-252-153.js?v=252-153"></script>
-    <script src="rod-panel-252-153.js?v=252-153"></script>
-    <script src="rod-cutin-252-153.js?v=252-153"></script>
-    <script src="rod-sound-252-153.js?v=252-153"></script>
+    <script src="rod-panel-252-154.js?v=252-154"></script>
+    <script src="rod-cutin-252-154.js?v=252-154"></script>
+    <script src="rod-sound-252-154.js?v=252-154"></script>
     <script src="white-shark-252-148.js?v=252-148"></script>
     <script src="river-motion-252-124.js?v=252-124"></script>
     <script src="river-fish-252-124.js?v=252-124"></script>
@@ -12655,6 +12655,7 @@
           const quietEye=bossEye && (motionPreference?.matches || shuFxLevel()===0);
           // Keep a small, solid gold iris as a timing cue with effects off.
           const glare=!bossEye?0:ShuRodDuel.just(battle.rodDuel)?(quietEye?3:2):
+            !quietEye&&battle.rodDuel.phase==="finish"?4:
             !quietEye&&battle.rodDuel.stage===3?1:0;
           const key=riverPose
             ? `${artId}|${artAssets[0]}|${fishId}|${Object.values(riverPose).join('|')}|${aquariumLook?.key??''}`
@@ -12698,7 +12699,7 @@
               ShuWhiteShark.drawLordHead(context,gape,strike,lord,(lip[0]-.5)*448,(lip[1]-.7)*224);
               context.restore();
             }else if(gape)ShuWhiteShark.drawJaws(context,gape,fishId==='kurouzu');
-            if(glare)ShuRodCutin.glare(context,spriteCells,spriteFrame,glare>=2,glare===3);
+            if(glare)ShuRodCutin.glare(context,spriteCells,spriteFrame,glare===2||glare===3,glare===3,glare===4);
             if (element.id === "catchFish") {
               if (riverPose) catchLipCache.set(artId + "/upper", riverPose.lip);
               setHangingFishLip(element, riverPose?.lip ?? paintedCatchLip(context, artId, spriteCells, spriteFrame, Number.isFinite(landingLoad)));
@@ -14746,7 +14747,7 @@
       }
       function applyAudioMix() {
         const context = gameAudio.context;
-        if (context) for (const [bus, level] of [[gameAudio.music, audioOptions.bgmVolume / 100 * (gameAudio.jingleFocus ? .16 : 1) * ShuFishTells.music() * (battle?.rodDuel?.phase==="final"?0:1)], [gameAudio.effects, audioOptions.seVolume / 100]]) {
+        if (context) for (const [bus, level] of [[gameAudio.music, audioOptions.bgmVolume / 100 * (gameAudio.jingleFocus ? .16 : 1) * ShuFishTells.music() * (rodQuiet(battle?.rodDuel)?0:1)], [gameAudio.effects, audioOptions.seVolume / 100]]) {
           if (!bus) continue;
           const now = context.currentTime;
           bus.gain.cancelScheduledValues(now);
@@ -15209,6 +15210,10 @@
         if (!battle || battle.phase !== "fight") return false;
         if(active&&!battle.reeling)ShuFishing.acceptPull(battle,Date.now());
         if(!active)ShuFishing.releasePull(battle,Date.now());
+        if(!active&&battle.rodDuel){
+          ShuRodPanel.release(battle);
+          rodSound.rush(0);
+        }
         battle.reeling = Boolean(active);
         syncFightReelSound();
         return true;
@@ -24903,7 +24908,7 @@
               if(["fight","escape"].includes(battle.phase))renderBattleFish();
               if(battle.rodDuel&&battle.phase==="fight")
                 ShuRodWater.draw($("#rodWater"),battle,now,shuFxLevel()===0||matchMedia("(prefers-reduced-motion: reduce)").matches,
-                  paintedFightPoses.get(battle)?.wake);
+                  paintedFightPoses.get(battle)?.wake,Math.min(shuFxLevel(),shuWaterLevel()));
               if(battle.method==="lure" && ["lure","interest","bite"].includes(battle.phase)
                 && !matchMedia("(prefers-reduced-motion: reduce)").matches){
                 const tickFraction=clampBattle((Date.now()-(battle.artTickAt??Date.now()))/120,0,1);
@@ -25096,6 +25101,8 @@
           delete element.dataset.turnFrom;
         }
         const paintedPose=battleFishVisualPose(shot,resistance);
+        if(battle.rodDuel&&!shot&&!reduced&&!sandGrounded&&battle.phase==="fight"&&shuFxLevel())
+          ShuRodPanel.accent(battle,paintedPose,performance.now());
         if(resistance?.reading && !shot && !reduced){
           const scene=$("#fishScene");
           if(scene.clientWidth&&scene.clientHeight)paintedPose.wake={
@@ -25466,11 +25473,15 @@
         if(id===ShuWhiteShark.id)backgroundMusic.rewind(currentSoundScene().music);
         syncSceneSound();
       }
+      function rodQuiet(d){
+        return d?.phase==="final"||d?.phase==="finish";
+      }
       function closeRodDuel(){
         if(!battle?.rodDuel)return;
         backgroundMusic.stop();
         backgroundMusic.setStage(1);
-        const quiet=battle.rodDuel.phase==="final";
+        const quiet=rodQuiet(battle.rodDuel);
+        ShuRodPanel.release(battle);
         rodSound.stop();
         rodCutin.close();
         ShuRodPanel.close($("#fishScene"));
@@ -25480,7 +25491,9 @@
       function rodInput(key,dir,angle){
         if(!battle?.rodDuel||battle.phase!=="fight"||document.hidden||battle.pausedAt||
            villageSaveSuspended||document.querySelector(".modal.open"))return;
+        const quiet=rodQuiet(battle.rodDuel);
         const result=key==="flick"?ShuRodDuel.flick(battle,dir,angle):ShuRodDuel.counter(battle,key);
+        if(quiet!==rodQuiet(battle.rodDuel))applyAudioMix();
         if(result==="release")return lose("今の竿では寄せきれない。糸を緩めて魚を逃がした。");
         if(result)drawBattle();
         return result;
@@ -25493,7 +25506,7 @@
         if(reveal)rodSound.play(reveal,0,d.dir);
         else if(d.phase==="final"&&!d.elapsed&&d.soundedAttempt!==d.attempt)rodSound.play("whirlpool");
         if(d.phase==="final")d.soundedAttempt=d.attempt;
-        if(d.boss&&d.stage===3&&d.phase!=="victory"&&d.phase!=="land"&&
+        if(d.boss&&d.stage===3&&d.phase!=="finish"&&d.phase!=="victory"&&d.phase!=="land"&&
            d.tick>=(d.nextPulse??0)){
           d.nextPulse=d.tick+7;
           rodSound.play("beat",0,null);
@@ -25527,19 +25540,26 @@
             const fish=$("#battleFish").getBoundingClientRect(),water=$("#rodWater").getBoundingClientRect();
             const x=water.width&&fish.width?(fish.left+fish.width/2-water.left)*100/water.width:battle.x;
             const y=water.height&&fish.height?(fish.top+fish.height/2-water.top)*100/water.height:battle.y;
-            d.spark={x,y,at:performance.now(),dir:direction,kind,chain:d.chain,level};
-            if(level===2&&kind!=="good")vibrate(kind==="breakthrough"?[28,38,48]:d.chain>=5?[18,22,21]:21);
+            const strike=d.damage?.at===d.tick?d.damage.strike||0:0;
+            d.spark={x,y,at:performance.now(),dir:direction,kind,chain:d.chain,level,effect:notice.effect,strike};
+            if(level===2){
+              if(kind==="breakthrough")vibrate([28,38,48]);
+              else if(strike===3)vibrate([16,22,24]);
+              else if(kind==="perfect")vibrate(notice.effect==="parry"?27:d.chain>=5?[18,22,21]:21);
+            }
           }
         }
         const help=ShuRodPanel.paint(battle,who,level);
+        rodSound.rush(ShuRodPanel.rush(battle));
         $("#phaseLabel").textContent=d.name;
         $("#battleMsg").textContent=help;
       }
       function rodFightStep(){
-        const d=battle.rodDuel,wasQuiet=d.phase==="final";
+        const d=battle.rodDuel,wasQuiet=rodQuiet(d);
+        const previous=battle.retrieval,bonus=d.advance||0;
         const result=ShuRodDuel.step(battle);
         if(d.boss&&d.phase==="shift"&&!d.elapsed)backgroundMusic.setStage(d.stage);
-        if(wasQuiet!==(d.phase==="final")){
+        if(wasQuiet!==rodQuiet(d)){
           applyAudioMix();
         }
         if(result==="break")return breakFishingLine(battle.rodDuel.boss
@@ -25553,6 +25573,7 @@
           battle.y+=(battle.surfaceY-battle.y)*.55;
           if(Math.hypot(battle.x-battle.surfaceX,battle.y-battle.surfaceY)<2)return surfaceCatch();
         }else{
+          ShuRodPanel.track(battle,previous,bonus);
           ShuRodDuel.course(battle);
           moveBattleFish(battle.mood);
           advanceUnderwaterTravel();
@@ -25890,11 +25911,12 @@
           battle.rodDuel?(!battle.reeling&&battle.calm):battle.calm);
         const anchor = battleMouthAndHook();
         const rod=battle.rodDuel;
+        const kick=rod&&!motionPreference?.matches&&shuFxLevel()?ShuRodPanel.kick(rod,performance.now()):0;
         const linePath = $("#linePath");
         linePath.setAttribute(
           "d",
           battle.phase === "landing" ? `M 150 48 Q 162 42 ${anchor.lineX} ${anchor.lineY}`
-            : rod ? `M 150 48 Q ${240+rod.bendX*132} ${(slack?155:76)+rod.bendY*108} ${anchor.lineX} ${anchor.lineY}`
+            : rod ? `M 150 48 Q ${240+rod.bendX*(132+kick*60)} ${(slack?155:76)+rod.bendY*(108+kick*44)} ${anchor.lineX} ${anchor.lineY}`
             : slack ? `M 150 48 Q 250 118 190 205 Q 270 310 ${anchor.lineX} ${anchor.lineY}`
             : `M 150 48 Q 285 150 ${anchor.lineX} ${anchor.lineY}`,
         );
