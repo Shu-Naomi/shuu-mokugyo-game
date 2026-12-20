@@ -1,0 +1,39 @@
+name: Village journey
+on:
+  push:
+    branches: [feat/village-journey-252-156]
+  pull_request:
+    paths:
+      - 'nushi-tsuri/*-252-156.js'
+      - 'nushi-tsuri/tools/templates/game-index.html'
+      - 'nushi-tsuri/tests/*156*.cjs'
+      - '.github/workflows/village-journey.yml'
+permissions:
+  contents: read
+concurrency:
+  group: journey-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+jobs:
+  journey:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: nushi-tsuri/tests
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: node --test --test-concurrency=2 *-156.test.cjs lake-intro-v215.test.cjs canal-crustaceans.test.cjs save-slots-v207.test.cjs rod-impact-154.test.cjs sam-purchase-quantity.test.cjs
+      - if: always()
+        run: npm install --no-save --no-package-lock playwright@1.63.0 && npx playwright install --with-deps chromium && bash install-ci-fonts.sh
+      - if: always()
+        run: node browser-journey-156.cjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: journey-review
+          path: nushi-tsuri/tests/opening-review/journey/
+          retention-days: 10

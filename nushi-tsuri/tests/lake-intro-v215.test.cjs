@@ -16,7 +16,11 @@ test('a new adventure opens the short opening scenes, blocks world inputs, and h
   assert.match(w.document.querySelector('#lakeIntroPaper').textContent,/家と三匹/);
   assert.equal(w.document.querySelector('#lakeIntroNext').textContent,'村へ出かける');
   w.document.querySelector('#lakeIntroNext').click();assert.equal(shown(w),false);
-  assert.equal(w.document.querySelector('.controls').inert,false);assert.equal(w.document.activeElement.id,'menu');
+  assert.equal(w.document.querySelector('.controls').inert,false);
+  assert.equal(w.document.activeElement.dataset.journey,'learn');
+  w.document.querySelector('[data-journey="skip"]').click();
+  assert.equal(read(w,'s.journey.lesson'),'skip');
+  assert.equal(w.document.querySelector('.modal.open'),null);
   assert.deepEqual(resources(w),before);assert.equal(read(w,'s.lakeStory.introSeen'),true);assert.equal(read(w,'s.lakeStory.introPending'),false);
   assert.equal(read(w,'ShuLakeStory.chapters(s).length'),1);assert.deepEqual(read(w,'s.lakeStory.read'),[]);
   assert.deepEqual(app.errors,[]);
