@@ -7063,6 +7063,21 @@
         #journey button {min-height:31px;padding:4px 7px}
         #journeyButtons {padding:4px}
       }
+      /* Keep the HUD one line high as the boat meter and a longer balance appear. */
+      @media (orientation:landscape) and (max-width:830px) {
+        #game .hud {gap:4px;padding-inline:5px;white-space:nowrap}
+        #game .hud>span {padding-inline:4px}
+        #game .hud>.grow {min-width:0;overflow:hidden;text-overflow:ellipsis}
+        #game .hud>#menu {min-width:max-content}
+        #game .hud:has(#boatHud:not([hidden])) #gameRelease,
+        #game .hud:has(#saveStatus:not([hidden])) #gameRelease {display:none}
+      }
+      @media (orientation:landscape) and (max-width:695px) {
+        #game .hud {font-size:10.5px}
+        #game .hud:has(#boatHud:not([hidden]))>b:first-of-type,
+        #game .hud:has(#saveStatus:not([hidden]))>b:first-of-type {display:none}
+      }
+      #journeyNotes b+p+details summary {font-size:.91em;min-height:30px;color:#356558}
       #store.journal-store .journal-header #samLesson {background:#f9d47d;color:#292717;font-weight:bold}
       #store #samLesson[hidden] {display:none!important}
       #questBoard .quest-card .quest-notes {background:#25504a;color:white;margin-top:4px;padding:3px 8px;font-size:clamp(11px,1.6vw,14px)}
@@ -20511,7 +20526,7 @@
         }
         if(lesson){
           actions.append(portrait("sam"));
-          say("サム「おかえり」","その竿、覚えとるよ。おじいさんが毎朝、ここで糸を結び直しとった。どうじゃ、一投だけ一緒にやってみるかい？");
+          say("サム「おかえり」","その竿、覚えとるよ。毎朝ここで、おじいさんが糸を結び直しとった。一投、一緒にやってみるかい？");
           button("サムに教わる","learn",()=>{
             j.lesson="learn";save();openPracticePond({fromShop:true});
           });
@@ -20540,7 +20555,9 @@
             });
           }
         }else if(!j.reported){
-          say("一　フナを三匹","村の湖の浅場か、橋を下りた川岸でミミズを使おう。練習池の魚は数えないよ。売ったあとでも記録は残る。");
+          say("一　フナを三匹",j.funa===3
+            ? shop?"サム「ほう、三匹とも釣ったのかい。どんな場所で竿を出したんじゃ？」":"三匹の記録がそろった。サムの店の「旅・売却」で報告しよう。"
+            :"村の湖の浅場か、橋を下りた川岸でミミズを使おう。練習池の魚は数えないよ。売ったあとでも記録は残る。");
           if(j.funa===3 && shop)button("フナ3匹を報告","report",()=>{
             j.reported=true;s.baits.worm=(s.baits.worm||0)+5;
             record("サム「三匹とも顔が違ったじゃろう。人も同じじゃ。次は村の三人の話を聞いてみい」　ミミズ ×5");
@@ -20604,15 +20621,20 @@
             for(const [k,q] of Object.entries(J.requests)){
               const done=j.helped.includes(k), known=Object.hasOwn(j.requests,k);
               add(notes,"b",(done?"✓ ":"◇ ")+q.name+"　"+(done?"報告済み":J.ready(j,k)?"報告へ":known?j.requests[k]+" / "+q.goal:"話を聞く"));
-              if(known)add(notes,"p",q.hint);
+              if(known){
+                add(notes,"p",q.hint);
+                const memo=document.createElement("details");notes.append(memo);
+                add(memo,"summary","聞いた話");add(memo,"p",q.ask);
+                if(done)add(memo,"p",q.thanks);
+              }
             }
           }
-          if(j?.pass && j.wins.includes("sam") && !j.trial){
+          if(j?.pass && j.wins.includes("sam") && !j.trial && !J.requests[origin]){
             add(notes,"h3","一対一の腕試し　"+j.wins.length+" / 4");
             for(const [id,p] of Object.entries(J.rivals)){
               if(!J.unlocked(j,id)){add(notes,"p",p.name+"　"+p.place+"で出会う");continue;}
               const row=document.createElement("details");
-              row.open=origin===id || (!shop&&id!=="sam"&&!j.wins.includes(id)&&!notes.querySelector("details[open]"));
+              row.open=origin===id || (origin==="field"&&id!=="sam"&&!j.wins.includes(id)&&!notes.querySelector("details[open]"));
               const label=add(row,"summary",(j.wins.includes(id)?"★ ":"◇ ")+p.name+"　"+p.place);
               label.prepend(portrait(id));notes.append(row);
               add(row,"p",p.line);add(row,"p",journeyTrialInfo(id));
@@ -20626,7 +20648,7 @@
             add(notes,"p","サムの店「旅・売却」か港の魚屋で買い取ってもらえるよ。");
           }else add(notes,"h3","自動売却　利用中");
           const bear=bearNote();if(bear)add(notes,"p",bear);
-          if(j?.helped.length===3 && j.pass){
+          if(j?.helped.length===3 && j.pass && !J.requests[origin]){
             const archive=document.createElement("details");notes.append(archive);
             add(archive,"summary","村で聞いた話");
             for(const [k,q] of Object.entries(J.requests)){add(archive,"b",q.name);add(archive,"p",q.ask);add(archive,"p",q.thanks);}
