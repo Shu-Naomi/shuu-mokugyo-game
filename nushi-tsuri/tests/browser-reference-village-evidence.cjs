@@ -212,6 +212,11 @@ async function run(){
    // Match the real dispatcher, not merely a broad overlapping entrance box.
    const predicate=`(x,y,d)=>{const old=[s.x,s.y,s.direction];s.x=x;s.y=y;s.direction=d;const ok=(${facility})&&!ShuOffshore.atPier(s)&&!ShuRural.atVillageGate(x,y)&&!ShuMountain.atVillageGate(x,y)&&!activeLandingDock()&&!nearbyRival()&&!nearbyTournamentNpc();[s.x,s.y,s.direction]=old;return ok;}`;
    await walk(id,predicate);const before=await resources();await screenshot(id+'-front');await press('#action');await advance(100);
+   if(id==='watermill'){
+    await page.locator('#asualHouse.open').waitFor();
+    await screenshot('watermill-reception');
+    await press('#asualHouse [data-asual="fish"]');await advance(100);
+   }
    await page.locator('#'+modal+'.open').waitFor();
    if(modal==='locationInterior')assert.equal(await evaluate('activeLocationId'),id);
    if(modal==='villageFishGames')assert.equal(await page.locator('#'+modal).getAttribute('data-game'),id==='west-shrine'?'race':'cards');

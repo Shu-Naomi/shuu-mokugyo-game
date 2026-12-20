@@ -12,7 +12,12 @@ module.exports=async function villageInn(url,mobile=false,options={}){
  const state=()=>value('({x:s.x,y:s.y,direction:s.direction})');
  const progress=()=>value('({money:s.money,hp:s.hp,time:s.gameMinutes,caught:s.caught,baits:s.baits,items:s.items,ingredients:s.cookingIngredients,meals:s.preparedMeals,equipment:s.equipment,pet:s.petLife,story:s.lakeStory,quests:s.questCompletions,memories:s.catchMemories,records:s.fishCatchRecords,mode:s.fightMode})');
  const shot=name=>page.screenshot({path:path.join(dir,viewport.width+'x'+viewport.height+'-'+name+'.png')});
- async function start(){await require('./browser-start-adventure.cjs')(page,mobile);await page.clock.runFor(240);if(await page.locator('#lakeIntroSkip').isVisible()){await press('#lakeIntroSkip');await page.clock.runFor(240);}await page.waitForFunction(()=>document.querySelector('#worldPixels').style.backgroundImage==='none');await page.evaluate(()=>{Math.random=()=>.999999;});}
+ async function start(){await require('./browser-start-adventure.cjs')(page,mobile);await page.clock.runFor(240);if(await page.locator('#lakeIntroSkip').isVisible()){await press('#lakeIntroSkip');await page.clock.runFor(240);}
+  // A migrated inn save has no lesson. A fresh start must make the choice.
+  if(await page.evaluate(()=>Boolean(s.journey && !s.journey.lesson)))
+   await require('./browser-start-adventure.cjs').chooseSolo(page,mobile);
+  assert.equal(await page.locator('#journey.open').count(),0);
+  await page.waitForFunction(()=>document.querySelector('#worldPixels').style.backgroundImage==='none');await page.evaluate(()=>{Math.random=()=>.999999;});}
  async function walkTo(target){
   const predicate=`(x,y,d)=>Math.hypot(x-${target.x},y-${target.y})<=1&&d===${JSON.stringify(target.direction)}`;
   const route=await page.evaluate(planVillageRoute,{predicate,destination:target});

@@ -7065,7 +7065,7 @@
       }
       /* Keep the HUD one line high as the boat meter and a longer balance appear. */
       @media (orientation:landscape) and (max-width:830px) {
-        #game .hud {gap:4px;padding-inline:5px;white-space:nowrap}
+        #game .hud {min-width:0;gap:4px;padding-inline:5px;white-space:nowrap}
         #game .hud>span {padding-inline:4px}
         #game .hud>.grow {min-width:0;overflow:hidden;text-overflow:ellipsis}
         #game .hud>#menu {min-width:max-content}
@@ -28830,7 +28830,7 @@
       setInterval(() => fieldWater?.render(), 56);
       setInterval(advanceDogCareScene, 60);
       if (new URLSearchParams(location.search).get("villageReference") !== "1" && "serviceWorker" in navigator)
-        navigator.serviceWorker.register("./sw.js?v=252-153").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=252-156").catch(() => {});
 
       worldLife=ShuWorldLife.create({map:$('#map'),state:()=>s,environment:gameSceneryEnvironment,
         visible:()=>!villageSaveSuspended&&!document.hidden&&!playerHomeIsActive()&&!battle&&!document.querySelector('.modal.open')&&$('#game').classList.contains('active'),walkable:isWalkableWorld});

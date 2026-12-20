@@ -205,12 +205,16 @@ for(const facility of [
  }finally{resumed.dispose();}
 });
 
-test('Asuar retains his pet-shop door and the right shrine retains offerings, fortune and shrine music',()=>{
+test('Asual retains the pet-shop door and the right shrine retains offerings, fortune and shrine music',()=>{
  const app=boot({...seed(),items:{starGrapes:2},soundEnabled:false}),w=app.window;
  try{
   assert.deepEqual(read(w,'worldLandmarks.find(p=>p.id==="watermill").interaction'),{left:191,right:204,top:31.2,bottom:37.5});
   for(let i=0;i<2;i++){
    stand(w,198,33);const before=progress(w);w.action();
+   assert.ok(w.document.querySelector('#asualHouse.open'));
+   assert.deepEqual(progress(w),before,'visiting the front room does not charge for a purchase');
+   w.document.querySelector('#asualHouse [data-asual="fish"]').click();
+   assert.equal(w.document.querySelector('#asualHouse.open'),null);
    assert.ok(w.document.querySelector('#petLifeModal.open'));assert.equal(read(w,'petUi.mode'),'shop');
    assert.match(w.document.querySelector('#petLifeModal').textContent,/アスアル/);
    assert.deepEqual(progress(w),before);w.close();assert.equal(w.document.querySelector('.modal.open'),null);

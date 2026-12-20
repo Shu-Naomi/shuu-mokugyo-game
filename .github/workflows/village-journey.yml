@@ -1,7 +1,5 @@
 name: Village journey
 on:
-  push:
-    branches: [feat/village-journey-252-156]
   pull_request:
     paths:
       - 'nushi-tsuri/*-252-156.js'
@@ -25,8 +23,12 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version: '22'
+      - name: Verify reproducible release assets
+        run: |
+          node ../tools/build-village-production.cjs
+          git diff --exit-code --stat -- ../index.html ../current-release.json ../release-252-156.html ../village-precache-252-156.js
       - run: npm install --no-audit --no-fund
-      - run: node --test --test-concurrency=2 *-156.test.cjs lake-intro-v215.test.cjs canal-crustaceans.test.cjs save-slots-v207.test.cjs rod-impact-154.test.cjs sam-purchase-quantity.test.cjs
+      - run: node --test --test-concurrency=2 *-156.test.cjs lake-intro-v215.test.cjs canal-crustaceans.test.cjs save-slots-v207.test.cjs rod-impact-154.test.cjs sam-purchase-quantity.test.cjs pet-life-integration.test.cjs aquarium-breeding-v188.test.cjs village-first-steps.test.cjs village-facility-fronts.test.cjs
       - if: always()
         run: npm install --no-save --no-package-lock playwright@1.63.0 && npx playwright install --with-deps chromium && bash install-ci-fonts.sh
       - if: always()

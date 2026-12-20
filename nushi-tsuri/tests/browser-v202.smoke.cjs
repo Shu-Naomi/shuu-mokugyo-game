@@ -286,7 +286,8 @@ async function saveSlotSmoke(url,mobile){
     console.log('SAVE_SLOT_SCREENSHOT '+(mobile?'mobile':'desktop')+' data:image/jpeg;base64,'+(await page.screenshot({type:'jpeg',quality:75})).toString('base64'));
     await press('[data-title-panel="slots"] [data-title-back]');await launch(2,{avatar:'girl',dog:'grey'});assert.equal(await stored(saveKey),oldBytes);
     await page.locator('#lakeIntro.open').waitFor({state:'visible'});await press('#lakeIntroSkip');
-    const fresh=await current(2);assert.equal(fresh.money,300);assert.equal(fresh.dog,'grey');assert.equal(fresh.avatar,'girl');assert.deepEqual(fresh.caught,{});
+    await require('./browser-start-adventure.cjs').chooseSolo(page,mobile);
+    const fresh=await current(2);assert.equal(fresh.journey.lesson,'skip');assert.equal(fresh.money,300);assert.equal(fresh.dog,'grey');assert.equal(fresh.avatar,'girl');assert.deepEqual(fresh.caught,{});
     await page.evaluate(()=>{s.money=8888;s.items.fishBento=4;save();});const secondBytes=await currentRaw(2);
     await selection();await launch(1);
     assert.equal(await page.evaluate(()=>s.money),4321);assert.equal(await page.evaluate(()=>s.dog),'shuu');assert.equal(await currentRaw(2),secondBytes);
@@ -311,7 +312,8 @@ async function saveSlotSmoke(url,mobile){
     await page.reload({waitUntil:'domcontentloaded'});await ready();
     deleted=await record(2);assert.equal(deleted.deleted,true);assert.equal(deleted.exists,false,'deleted generation must not resurrect');
     await launch(2,{isNew:true,avatar:'boy',dog:'shuu'});await page.locator('#lakeIntro.open').waitFor({state:'visible'});await press('#lakeIntroSkip');
-    const recreated=await current(2);assert.equal(recreated.money,300);assert.equal(recreated.dog,'shuu');assert.equal(recreated.avatar,'boy');assert.deepEqual(recreated.caught,{});
+    await require('./browser-start-adventure.cjs').chooseSolo(page,mobile);
+    const recreated=await current(2);assert.equal(recreated.journey.lesson,'skip');assert.equal(recreated.money,300);assert.equal(recreated.dog,'shuu');assert.equal(recreated.avatar,'boy');assert.deepEqual(recreated.caught,{});
     assert.equal(await currentRaw(1),firstBeforeDelete);await originalsUnchanged();
     await selection();await launch(1);assert.equal(await page.evaluate(()=>s.money),11111);await originalsUnchanged();
     await selection();

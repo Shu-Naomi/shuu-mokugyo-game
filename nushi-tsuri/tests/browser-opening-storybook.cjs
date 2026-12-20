@@ -57,7 +57,7 @@ module.exports=async function storybook(url,screen){
    assert.notEqual(panels.find(x=>x.id==='sam').hash,panels.find(x=>x.id==='refusal').hash,'refusal needs a different held-diary composition');
    assert.notEqual(panels.find(x=>x.id==='retort').hash,panels.find(x=>x.id==='puppies').hash,'nose peek and threshold are distinct story beats');
    assert.notEqual(panels.find(x=>x.id==='puppies').hash,panels.find(x=>x.id==='cling').hash,'threshold and nuzzle are distinct story beats');
-   await next();assert.equal(await page.locator('#lakeIntro.open').count(),0);assert.equal(await page.evaluate(()=>s.lakeStory.introSeen),true);assert.equal(await page.evaluate(()=>document.querySelector('.controls').inert),false);assert.equal(await stats(),before);
+   await next();await enter.chooseSolo(page,mobile);assert.equal(await page.locator('#lakeIntro.open').count(),0);assert.equal(await page.evaluate(()=>s.lakeStory.introSeen),true);assert.equal(await page.evaluate(()=>document.querySelector('.controls').inert),false);assert.equal(await stats(),before);
    await page.reload();await enter(page,mobile,{slot:1,isNew:false});assert.equal(await page.locator('#lakeIntro.open').count(),0);
    await press('#menu');await press('[data-field-menu-target="story"]');const story=await page.evaluate(()=>JSON.stringify(s.lakeStory));await press('#lakeStoryReplayIntro');
    // Text reveal remains user-paced: first press reveals, second advances.

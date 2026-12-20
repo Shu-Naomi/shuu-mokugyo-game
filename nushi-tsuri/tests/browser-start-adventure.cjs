@@ -17,3 +17,18 @@ module.exports=async function startAdventure(page,mobile=false,options={}){
  await press('#titleCharacterNext');if(options.dog)await press(`[data-dog="${options.dog}"]`);
  await press('#titleDogsNext');await press('#start');await page.locator('#game.active').waitFor({state:'visible'});
 };
+
+// Only call on first completion of the prologue. Replaying the story from
+// the notebook must return there without making another lesson choice.
+module.exports.chooseSolo = async function chooseSolo(page, mobile) {
+ const assert = require('node:assert/strict');
+ const panel = page.locator('#journey.open');
+ assert.equal(await page.locator('#lakeIntro.open').count(), 0);
+ assert.equal(await panel.locator('[data-journey="learn"]').isVisible(), true);
+ const solo = panel.locator('[data-journey="skip"]');
+ assert.equal(await solo.isVisible(), true);
+ await solo[mobile ? 'tap' : 'click']();
+ assert.equal(await page.evaluate(() => s.journey.lesson), 'skip');
+ assert.equal(await page.locator('.modal.open').count(), 0);
+ assert.match(await page.locator('#rescueToast.show').textContent(), /フナを3匹/);
+};

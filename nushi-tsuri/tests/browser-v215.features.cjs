@@ -26,7 +26,8 @@ module.exports=async function run(url,mobile=false){
   await page.waitForTimeout(350);
   console.log('V215_INTRO_SCREENSHOT '+JSON.stringify({mobile,scene:'puppies',base64:(await page.screenshot({type:'jpeg',quality:82})).toString('base64')}));
   while(await page.evaluate(()=>lakeIntroIndex)!==await page.evaluate(()=>ShuLakeIntro.pages.length-1))await page.locator('#lakeIntroNext').click();assert.match(await page.locator('#lakeIntroPaper').innerText(),/家と三匹|サムの店/);assert.equal(await page.locator('#lakeIntroNext').innerText(),'村へ出かける');
-  await page.locator('#lakeIntroNext').click();await page.locator('#lakeIntro.open').waitFor({state:'hidden'});assert.equal(await resources(),before);
+  await page.locator('#lakeIntroNext').click();await page.locator('#lakeIntro.open').waitFor({state:'hidden'});
+  await require('./browser-start-adventure.cjs').chooseSolo(page,mobile);assert.equal(await resources(),before);
   assert.equal(await page.locator('.controls').evaluate(el=>el.inert),false);assert.equal(await page.evaluate(()=>s.lakeStory.introSeen),true);
   await page.reload({waitUntil:'load'});await require('./browser-start-adventure.cjs')(page,mobile);assert.equal(await page.locator('#lakeIntro.open').count(),0);
   await page.locator('#menu').click();await page.locator('[data-field-menu-target="story"]').click();
@@ -43,7 +44,8 @@ module.exports=async function run(url,mobile=false){
   await second.goto(url,{waitUntil:'load'});await second.waitForFunction(()=>globalThis.ShuVillageReleaseGate?.started);
   const firstGeneration=await second.evaluate(()=>ShuVillageProductionSession.inspectRecovery(1).generationRaw);
   await require('./browser-start-adventure.cjs')(second,mobile,{slot:2});await second.locator('#lakeIntro.open').waitFor({state:'visible'});
-  await second.locator('#lakeIntroSkip').click();assert.equal(await second.evaluate(key=>localStorage.getItem(key),saveKey),first);
+  await second.locator('#lakeIntroSkip').click();
+  await require('./browser-start-adventure.cjs').chooseSolo(second,mobile);assert.equal(await second.evaluate(key=>localStorage.getItem(key),saveKey),first);
   assert.equal(await second.evaluate(()=>ShuSaveSlots.create().read(2).data.lakeStory.introSeen),true);
   assert.equal(await second.evaluate(()=>ShuVillageProductionSession.inspectRecovery(1).generationRaw),firstGeneration,'slot2 intro preserves migrated slot1');
   assert.equal(await second.evaluate(key=>localStorage.getItem(key+'-slot2'),saveKey),null,'new slot2 does not write legacy namespace');

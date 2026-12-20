@@ -48,7 +48,8 @@ module.exports=async function aquariumUI(url,mobile=false,options={}){
    }
    await ready();
    assert.equal(await page.evaluate(()=>nearbyWorldLandmark(s.x,s.y,s.direction)?.id),'watermill');
-   await press('#action');await page.locator('#petLifeModal.open').waitFor({state:'visible'});
+   await press('#action');await press('#asualHouse.open [data-asual="fish"]');
+   await page.locator('#petLifeModal.open').waitFor({state:'visible'});
    await press('[data-pet-action="aquarium"]');
   }
   async function artFits(){
