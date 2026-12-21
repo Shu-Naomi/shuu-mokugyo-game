@@ -8036,7 +8036,7 @@
               </div>
             </div>
             <footer class="dog-care-footer">
-              <button id="dogCarePet">ナデナデする<small>なつき度＋8・一日3回</small></button>
+              <button id="dogCarePet">ナデナデする<small>一日3回</small></button>
               <button id="dogCareBrush">ブラッシング<small>毛並みに沿って</small></button>
               <button id="dogCareCall">おいで！<small>一緒に遊ぶ</small></button>
               <button id="dogCareTrain">芸を練習する<small>芸＋15・一日1回</small></button>
@@ -22261,6 +22261,10 @@
           [0, "顔なじみ"],
         ].find(([minimum]) => amount >= minimum)?.[1] || "顔なじみ";
       }
+      function dogAffinityPreview(dogId, amount) {
+        // Calculate on a private counter so the preview respects the cap without awarding points.
+        return ShuPetLife.addAffinity({dogAffinity:{[dogId]:s.dogAffinity[dogId]}},dogId,amount);
+      }
       function addDogAffinity(dogId, amount) {
         return ShuPetLife.addAffinity(s,dogId,amount);
       }
@@ -22875,6 +22879,7 @@
         $("#dogCareFrisbees").setAttribute("aria-label",`芸 ${tricks.level}/10段階`);
         setIconText($("#dogCareTrickPoints"), tricks.points===1000 ? "" : ItemObjectArt.get("starFrisbee"), tricks.points===1000 ? "MAX" : ` 次の段階 ${tricks.progress}%`);
         $("#dogCareTrickFill").style.width=`${tricks.progress}%`;
+        $("#dogCareTrain small").textContent = tricks.points === ShuPetLife.TRICK_MAX ? "芸は満点" : `芸＋${Math.min(15,ShuPetLife.TRICK_MAX-tricks.points)}・一日1回`;
         $("#dogCareTrain").disabled=busy||ShuPetLife.dogDay(s,dogId,gameClockAt(s.gameMinutes).dayIndex).trained||tricks.points===1000;
         $("#dogCareMessage").textContent = dogCareStatusMessage || profile.greeting;
         $("#dogCareCatchBest").textContent = showPettingProgress
@@ -22891,7 +22896,7 @@
               : item.crafted ? "手作り" : "星みくじ限定";
             const status = treated ? "今日はおやつ済み" : `×${count}`;
             return `<button class="dog-care-card ${treated ? "played" : ""}" data-give-dog-treat="${id}" ${dogItemUnavailable(dogId,id) ? "disabled" : ""}>` +
-              `<i>${item.icon}</i><span><b>${item.name}</b><small>${source}／好感度＋${item.affection}</small></span><strong>${status}</strong></button>`;
+              `<i>${item.icon}</i><span><b>${item.name}</b><small>${source}／好感度＋${dogAffinityPreview(dogId,item.affection)}</small></span><strong>${status}</strong></button>`;
           }).join("");
         const playedToday = dogPlayedToday(dogId);
         $("#dogCareToys").innerHTML = Object.entries(dogCareData)
@@ -22906,12 +22911,12 @@
               : playedToday ? "今日は別のおもちゃ" : item.action;
             const bonus = item.motion === "catch" ? "／2成功＋2・全成功＋4" : "";
             return `<button class="dog-care-card ${playedToday ? "played" : ""}" data-play-dog-toy="${id}" ${dogItemUnavailable(dogId,id) ? "disabled" : ""}>` +
-              `<i>${item.icon}</i><span><b>${item.name}</b><small>${source}／好感度＋${item.affection}／芸＋10${bonus}</small></span><strong>${status}</strong></button>`;
+              `<i>${item.icon}</i><span><b>${item.name}</b><small>${source}／好感度＋${dogAffinityPreview(dogId,item.affection)}／芸＋10${bonus}</small></span><strong>${status}</strong></button>`;
           }).join("");
         const grooming=["pet","brush"].includes(dogCareScene.mode);
         $("#dogCarePet").disabled = busy&&!grooming;
         const petsLeft = 3 - ShuPetLife.dogDay(s,dogId,gameClockAt(s.gameMinutes).dayIndex).pets;
-        $("#dogCarePet small").textContent = petsLeft ? `なつき度＋8・あと${petsLeft}回` : "今日はお世話済み";
+        $("#dogCarePet small").textContent = petsLeft ? `なつき度＋${dogAffinityPreview(dogId,8)}・あと${petsLeft}回` : "今日はお世話済み";
         $("#dogCareBrush").disabled=busy&&!grooming;
         $("#dogCareBrush").setAttribute("aria-pressed",String(careTool==="brush"));
         $("#dogCarePet").setAttribute("aria-pressed",String(careTool==="pet"));
@@ -23076,8 +23081,9 @@
       function trainDogCare() {
         const dogId=dogCareSelectedId;
         if(dogCareIsBusy()||!dogProfileData[dogId]||s.dogTricks[dogId]>=1000)return false;
+        const beforeTricks=s.dogTricks[dogId],beforeAffinity=s.dogAffinity[dogId];
         if(!ShuPetLife.train(s,dogId,gameClockAt(s.gameMinutes).dayIndex))return false;
-        dogCareStatusMessage=`${dogProfileData[dogId].name}とお手・伏せを練習した！ 芸＋15・なつき度＋5`;
+        dogCareStatusMessage=`${dogProfileData[dogId].name}とお手・伏せを練習した！ 芸＋${s.dogTricks[dogId]-beforeTricks}・なつき度＋${s.dogAffinity[dogId]-beforeAffinity}`;
         playGameAudioSample("dogPetBark",{restart:true});setDogCareScene("train",dogId,null,2400);save();return true;
       }
       function takeDogFishing() {
@@ -23350,7 +23356,7 @@
           .map(([id, item]) => {
             const source = item.crafted ? "手作り" : item.foraged ? "採集" : "犬のおやつ";
             return `<div class="inventory-card" data-bag-dog-item="${id}"><i>${item.icon}</i>` +
-            `<span><b>${item.name}</b><br><small>${source}／好感度＋${item.affection}</small></span>` +
+            `<span><b>${item.name}</b><br><small>${source}／好感度＋${dogAffinityPreview(s.dog,item.affection)}</small></span>` +
             `<div class="inventory-card-actions"><strong>×${s.dogTreats[id] || 0}</strong>${bagCareAction(id,"あげる")}</div></div>`;
           })
           .join("");

@@ -111,7 +111,14 @@ async function run(browser, url, width, height, touch, count = 12) {
     await startAdventure(page, touch);
     if (await button('#lakeIntroSkip').isVisible()) await press(button('#lakeIntroSkip'));
     await press(button('#menu'));
-    await press(button('[data-field-menu-target="items"]'));
+    // The sliding menu uses discrete animation steps. Two identical animation
+    // frames can still be followed by a sideways jump during a touch.
+    const menu = button('#fieldMenu.show');
+    await menu.evaluate(async el => {
+      await Promise.all(el.getAnimations().map(animation => animation.finished));
+    });
+    await press(menu.locator('[data-field-menu-target="items"]'));
+    assert.equal(await page.evaluate(() => document.querySelector('.modal.open')?.id), 'inventory');
     await press(button('#inventory.open #openPetAquarium'));
     await button('#petTankStage').waitFor();
     if (count === 12 && process.env.AQUARIUM_SCREENSHOT_DIR) await page.screenshot({

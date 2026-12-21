@@ -38,7 +38,9 @@ function server(){return http.createServer((req,res)=>{try{const name=decodeURIC
 // A native village input faces the requested direction even when a final
 // collision check rejects its movement. Kept self-contained for page.evaluate.
 function villageStep(direction) {
-  const next = ShuWorldLife.moveTarget(s.x, s.y, direction, 4, isWalkableWorld, ShuVillageReference.enabled);
+  const dx = direction==='right' ? 1 : direction==='left' ? -1 : 0;
+  const ramp = dx && typeof bridgeApproach==='function' && bridgeApproach(s.x,s.y,dx,4);
+  const next = ramp || ShuWorldLife.moveTarget(s.x, s.y, direction, 4, isWalkableWorld, ShuVillageReference.enabled);
   return isWalkableWorldSegment(s.x, s.y, next.x, next.y) ? next : {x:s.x, y:s.y};
 }
 function villageDestination(id) {
@@ -58,7 +60,8 @@ function planVillageRoute(route) {
   const start = {x:s.x, y:s.y, parent:-1, direction:s.direction};
   if (goal(start.x, start.y, start.direction)) return [];
 
-  // All positions in a run share the starting point's quarter-unit offset.
+  // Keep the search bounded by quarter-unit cells. The bridge ramp can change
+  // the fractional offset, so cache actual walkability at exact coordinates.
   // Outgoing moves depend only on the position. Facing still matters to the
   // goal, including when a tap turns the player in front of a blocked door.
   const directions = ['up','right','down','left'];
@@ -66,7 +69,7 @@ function planVillageRoute(route) {
   const visited = new Map([[key(start.x,start.y), 1 << directions.indexOf(start.direction)]]);
   const ground = new Map(), queue = [start];
   function walkable(x,y) {
-    const point = key(x,y);
+    const point = x+','+y;
     if (!ground.has(point)) ground.set(point,isWalkableWorld(x,y));
     return ground.get(point);
   }
@@ -89,7 +92,9 @@ function planVillageRoute(route) {
           (d==='right' && ShuRural.atVillageGate(p.x,p.y)) ||
           (d==='up' && p.y<=6 && ShuMountain.atVillageGate(p.x,p.y))) continue;
 
-      let n = ShuWorldLife.moveTarget(p.x,p.y,d,4,walkable,ShuVillageReference.enabled);
+      const dx = d==='right' ? 1 : d==='left' ? -1 : 0;
+      const ramp = dx && typeof bridgeApproach==='function' && bridgeApproach(p.x,p.y,dx,4);
+      let n = ramp || ShuWorldLife.moveTarget(p.x,p.y,d,4,walkable,ShuVillageReference.enabled);
       if (!isWalkableWorldSegment(p.x,p.y,n.x,n.y)) n = p;
       if (isAtPlayerHomeMapEntrance(n.x,n.y)) continue;
       const point = key(n.x,n.y), seen = visited.get(point) || 0, facing = 1 << i;

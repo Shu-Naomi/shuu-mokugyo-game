@@ -104,3 +104,18 @@ test('petting a dog shows the actual gain, remaining uses and three-dog progress
     assert.deepEqual(a.errors,[]);
   }finally{a.dispose();}
 });
+
+test('care preview and lesson report respect both caps without previewing a real reward',()=>{
+  const a=boot(),w=a.window;
+  try{
+    w.eval('playerHomeState.area="interior";s.dogAffinity.grey=ShuPetLife.DOG_MAX-1;s.dogTricks.grey=ShuPetLife.TRICK_MAX-2;openDogCare("grey")');
+    for(const [id,gain] of [['dogCarePet',1],['dogCareTrain',2]])
+      assert.ok(w.document.getElementById(id).textContent.includes('＋'+gain));
+    assert.equal(read(w,'s.dogAffinity.grey'),read(w,'ShuPetLife.DOG_MAX-1'));
+    click(w,'#dogCareTrain');
+    assert.match(w.document.querySelector('#dogCareMessage').textContent,/芸＋2・なつき度＋1/);
+    assert.equal(read(w,'s.dogAffinity.grey'),read(w,'ShuPetLife.DOG_MAX'));
+    assert.equal(read(w,'s.dogTricks.grey'),read(w,'ShuPetLife.TRICK_MAX'));
+    assert.deepEqual(a.errors,[]);
+  }finally{a.dispose();}
+});

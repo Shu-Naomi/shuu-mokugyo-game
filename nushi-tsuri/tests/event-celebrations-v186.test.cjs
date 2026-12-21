@@ -137,7 +137,10 @@ test('masters and their dogs attend only their tournament, including old gatheri
     click(w,'[data-tournament-action="finish"]');assert.equal(read(w,'currentTournamentNpcPlacements().length'),0);assert.deepEqual(read(w,'currentRivalPlacements().map(p=>p.id)'),['chappie']);
     const state=saved(w);state.tournamentGathering=legacy;app.dispose();app=boot(state);w=app.window;
     assert.equal(w.document.querySelector('#tournamentNpcLayer').hidden,true);assert.equal(read(w,'currentTournamentNpcPlacements().length'),0);
-    w.eval('s.x=199;s.y=36;render()');click(w,'#action');assert.match(w.document.querySelector('#petLifeTitle').textContent,/アスアル/);
+    w.eval('s.x=199;s.y=36;render()');click(w,'#action');
+    assert.ok(w.document.querySelector('#asualHouse.open [data-rival-art="asual"]'));
+    click(w,'#asualHouse.open [data-asual="fish"]');
+    assert.match(w.document.querySelector('#petLifeModal.open #petLifeTitle').textContent,/アスアル/);
     assert.ok(w.document.querySelector('#petLifeModal [data-rival-art="asual"]'));const money=read(w,'s.money');click(w,'[data-pet-buy="moroko"]');assert.ok(read(w,'s.money')<money);
     assert.deepEqual(app.errors,[]);
   }finally{app.dispose();}

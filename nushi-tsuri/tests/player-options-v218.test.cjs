@@ -12,6 +12,8 @@ test('new adventures choose a name and gender, save once, and keep gender after 
  const app=boot(null,undefined,{start:false}),w=app.window;let saved;
  try{
   enter(w,{avatar:'girl',name:'直美'});click(w,'#lakeIntroSkip');
+  click(w,'#journey.open [data-journey="skip"]');
+  assert.equal(read(w,'s.journey.lesson'),'skip');
   assert.equal(read(w,'s.playerName'),'直美');assert.equal(read(w,'s.avatar'),'girl');
   assert.ok(w.openOptions());const original=read(w,'({money:s.money,baits:s.baits,caught:s.caught,dog:s.dog})');
   for(const value of ['なおみ','星の旅人','直美♡']){rename(w,value);assert.equal(read(w,'s.playerName'),value);assert.equal(read(w,'s.avatar'),'girl');}

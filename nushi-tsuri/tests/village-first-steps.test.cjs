@@ -100,9 +100,15 @@ test('the first catch reminder follows the actual port lane, facing and catch, a
   assert.equal(guide.hidden,true);assert.doesNotMatch(w.document.querySelector('#hint').textContent,/最初の一匹/);
   w.openLakeStory();click(w,'#villageGuideJournal');click(w,'#villageGuideMute');click(w,'#fieldGuideClose');w.close();
   assert.match(goal(),/下へ一歩/);
-  for(const [step,expected] of [['down',/左/],['left',/左/],['left',/左/],['left',/下/],['down',/左を向こう/],['left',/川辺.*A/]]){
+  for(const [step,expected] of [['down',/左/],['left',/左/],['left',/左/],['left',/川辺.*A/]]){
    w.move(step);assert.match(goal(),expected);
   }
+  // The diagonal ray reaches the river one row north of the map pin.
+  // Follow the first prompt immediately, then check the original bank too.
+  assert.deepEqual(read(w,'[s.x,s.y,nearbyFishingSpot()?.waterZone]'),[111,96,'river']);
+  w.action();assert.equal(read(w,'battle.phase'),'prep');click(w,'#cancelCastPreparation');
+  w.move('down');assert.match(goal(),/左を向こう/);
+  w.move('left');assert.match(goal(),/川辺.*A/);
   assert.deepEqual(read(w,'[s.x,s.y]'),bank);
   assert.equal(read(w,'nearbyFishingSpot().waterZone'),'river');
   w.action();assert.equal(read(w,'battle.phase'),'prep');click(w,'#cancelCastPreparation');

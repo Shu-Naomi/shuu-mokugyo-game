@@ -34,6 +34,11 @@ const ids=['shuu','riku','grey'];
 function state(){const s={money:100000,caught:{nushi:1,moroko:1,koi:1,aji:1},dogAffinity:{shuu:50}};P.normalize(s,catalog,ids,0);return s;}
 const copy=x=>JSON.parse(JSON.stringify(x));
 const click=(w,q)=>{const b=w.document.querySelector(q);assert.ok(b,q);assert.equal(b.disabled,false,q);b.click();};
+function enterFishShop(w){
+ click(w,'#action');
+ click(w,'#asualHouse.open [data-asual="fish"]');
+ assert.ok(w.document.querySelector('#petLifeModal.open [data-pet-buy="moroko"]'));
+}
 
 test('v182 saves keep six individual tanks, sizes, feed dates, contest results and friendship through repeated migration',()=>{
  const s=state();for(let i=0;i<6;i++)P.acquire(s,'moroko',catalog,0,i);
@@ -69,7 +74,7 @@ test('a full aquarium can rehome one ordinary fish and adopt the unique nushi in
 test('rehome requires confirming the selected specimen; cancel, fish changes, double clicks and reload are safe',()=>{
  const app=boot({...seed(),caught:{...seed().caught,moroko:1},money:20000,x:199,y:36}),w=app.window;let saved;
  try{
-  click(w,'#action');for(let i=0;i<5;i++)click(w,'[data-pet-buy="moroko"]');click(w,'[data-pet-action="aquarium"]');
+  enterFishShop(w);for(let i=0;i<5;i++)click(w,'[data-pet-buy="moroko"]');click(w,'[data-pet-action="aquarium"]');
   click(w,'[data-pet-action="records"]');click(w,'[data-pet-panel-tab="manage"]');click(w,'[data-pet-action="rehome"]');assert.equal(read(w,'s.petLife.fish.length'),5);
   click(w,'[data-pet-action="rehome-cancel"]');assert.equal(read(w,'s.petLife.fish.length'),5);
   click(w,'[data-pet-action="rehome"]');click(w,'[data-pet-action="panel-close"]');click(w,'.pet-fish-roster [data-pet-inspect]');
@@ -124,7 +129,7 @@ test('UI buys five residents, feeds once with five synchronized bites, moves a f
  const step=ms=>{now+=ms;const pending=[...frames.values()];frames.clear();pending.forEach(fn=>fn(now));};
  let bites=0;w.gameAudioSample('fishFeed').play=function(){this.paused=false;bites++;return Promise.resolve();};
  try{
-  click(w,'#action');for(let i=0;i<5;i++)click(w,'[data-pet-buy="moroko"]');
+  enterFishShop(w);for(let i=0;i<5;i++)click(w,'[data-pet-buy="moroko"]');
   assert.equal(w.document.querySelector('[data-pet-buy="moroko"]').disabled,true);
   click(w,'[data-pet-action="aquarium"]');step(50);assert.equal(w.document.querySelectorAll('[data-pet-fish]').length,5);
   click(w,'[data-pet-action="feed"]');for(let i=0;i<42;i++)step(100);
@@ -142,7 +147,7 @@ test('silent and reduced-motion feeding still saves care, without late sounds af
  const app=boot({...seed(),caught:{...seed().caught,moroko:1},x:199,y:36,soundEnabled:false},{petTankStage:[360,205]}),w=app.window;let bites=0;
  try{
   w.matchMedia=()=>({matches:true});w.gameAudioSample('fishFeed').play=()=>{bites++;return Promise.resolve();};
-  click(w,'#action');click(w,'[data-pet-buy="moroko"]');click(w,'[data-pet-action="aquarium"]');click(w,'[data-pet-action="feed"]');
+  enterFishShop(w);click(w,'[data-pet-buy="moroko"]');click(w,'[data-pet-action="aquarium"]');click(w,'[data-pet-action="feed"]');
   assert.equal(bites,0);assert.equal(read(w,'s.petLife.food'),9);
   Object.defineProperty(w.document,'hidden',{value:true,configurable:true});w.document.dispatchEvent(new w.Event('visibilitychange'));
   assert.equal(w.gameAudioSampleIsPlaying('fishFeed'),false);assert.deepEqual(app.errors,[]);
@@ -163,7 +168,16 @@ test('four new seasonal loops and pet sounds decode, avoid clipping and ship wit
   const file='assets/audio/'+name,data=fs.readFileSync(path.join(root,file));let peak=0;
   for(let i=44;i<data.length;i+=2)peak=Math.max(peak,Math.abs(data.readInt16LE(i)));
   assert.ok(peak>5000&&peak<24000);assert.equal(data.readInt16LE(44),0);assert.equal(data.readInt16LE(data.length-2),0);
-  assert.ok(assets.includes('./'+file));assert.ok(html.includes(file));
+  assert.ok(assets.includes('./'+file));
+  // The old whine remains cached for older builds. Current dogs use recorded barks.
+  assert.equal(html.includes(file),name==='fish-feed-v183.wav',file);
+ }
+ for(const [cue,name] of [['rivalDogBark','dog-pet-bark.mp3'],['rivalDogDeepBark','dog-bark-before-dig.mp3']]){
+  const file='assets/audio/'+name;
+  assert.ok(assets.includes('./'+file));
+  assert.equal(html.match(new RegExp(cue+':\\s*\\{\\s*src:\\s*"([^"]+)"'))?.[1],file);
+  const pcm=execFileSync('ffmpeg',['-v','error','-i',path.join(root,file),'-f','s16le','-ac','1','-ar','8000','pipe:1']);
+  assert.ok(new Int16Array(pcm.buffer,pcm.byteOffset,pcm.length/2).some(n=>Math.abs(n)>100),file+' decodes to audible PCM');
  }
  pinnedPageAsset(html,assets,currentScripts.file('aquarium-life'));
  assert.ok(html.includes('sample.preservesPitch = true'));

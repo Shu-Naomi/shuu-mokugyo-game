@@ -1,6 +1,7 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const T = require("../tournament.js");
+const T = require("../tournament-252-156.js");
+const legacy = require("../tournament.js");
 const { boot, seed, read, saveKey } = require("./game-harness.cjs");
 const funa = hundredths => ({ fishId: "funa", hundredths });
 const click = (w, selector) => {
@@ -25,8 +26,9 @@ function catchFish(w, id, hundredths) {
 }
 function continueCatch(w) { w.hideCatchCard(); w.maybePresentTournament(); }
 
-test("nine attempts, five slots, explicit swaps/releases and final choice before scoring", () => {
-  const t = T.create("lakeFuna", 700);
+test("legacy nine attempts, five slots, explicit swaps/releases and final choice before scoring", () => {
+  const t = T.normalize(legacy.create("lakeFuna", 700));
+  assert.equal(T.maxCasts(t), 9);
   for (let i = 0; i < 5; i++) {
     assert.equal(T.commitCast(t, "lake"), true);
     assert.equal(T.commitCast(t, "lake"), false, "one resource commit per attempt");
@@ -78,11 +80,13 @@ test("time and venue are definition-driven, including a night event in another w
   assert.equal(T.sceneMinutes(null, 800), 800);
 });
 
-test("real nine-cast flow keeps ordinary catches, fixed morning, saved ninth-fish choice and normal return", () => {
+test("resuming a paid nine-cast save keeps ordinary catches, fixed morning, saved ninth-fish choice and normal return", () => {
   const original = { ...seed(), gameMinutes: 1435, baits: { worm: 20 }, activeMeal: { id: "shellSoup", expiresAt: 1450 } };
-  let app = boot(original), w = app.window;
+  // Use the actual previous format. A new entry now scores the top five automatically.
+  const tournament = legacy.create("lakeFuna", original.gameMinutes, 33);
+  let app = boot({ ...original, tournament, money: original.money - legacy.entryFee(tournament) }), w = app.window;
   try {
-    enter(w);
+    assert.equal(read(w, "ShuTournament.maxCasts(s.tournament)"), 9);
     assert.equal(read(w, "s.money"), original.money - 3000, "entry fee is paid once");
     w.eval('cast(fishingSpotById("lake-shallow")); beginFishing(); wait();');
     assert.equal(read(w, "s.tournament.casts"), 0, "pre-throw cancellation costs nothing");
@@ -149,20 +153,23 @@ test("real nine-cast flow keeps ordinary catches, fixed morning, saved ninth-fis
   } finally { app.dispose(); }
 });
 
-test("loading during the final throw consumes that paid attempt once and reaches results with zero catches", () => {
-  let app = boot({ ...seed(), baits: { worm: 12 } }), w = app.window;
+test("loading during the twelfth throw consumes that paid attempt once and reaches results with zero catches", () => {
+  let app = boot({ ...seed(), baits: { worm: 15 } }), w = app.window;
   try {
     enter(w);
-    for (let i = 0; i < 8; i++) { launch(w); w.wait(); }
+    assert.equal(read(w, "s.money"), seed().money - 3000);
+    assert.equal(read(w, "ShuTournament.maxCasts(s.tournament)"), 12);
+    for (let i = 0; i < 11; i++) { launch(w); w.wait(); }
     launch(w);
     const saved = JSON.parse(w.localStorage.getItem(saveKey));
+    assert.equal(saved.tournament.casts, 12);
     assert.equal(saved.tournament.inFlight, true);
     app.dispose(); app = boot(saved); w = app.window;
     assert.equal(read(w, "s.tournament.phase"), "result");
     assert.equal(read(w, "s.tournament.inFlight"), false);
     assert.equal(read(w, "s.tournament.creel.length"), 0);
     assert.equal(read(w, "s.baits.worm"), 3);
-    assert.equal(read(w, "s.gameMinutes"), 590);
+    assert.equal(read(w, "s.gameMinutes"), 620);
     assert.deepEqual(read(w, "s.caught"), saved.caught);
     click(w, '[data-tournament-action="finish"]');
     assert.equal(read(w, "s.tournament"), null);

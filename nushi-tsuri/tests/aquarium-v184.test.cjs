@@ -107,7 +107,8 @@ test('portable tank renders continuous turns through all seven headings without 
  const step=()=>{now+=100;const pending=[...callbacks.values()];callbacks.clear();pending.forEach(fn=>fn(now));};
  const click=selector=>w.document.querySelector(selector).click();
  try{
-  click('#action');click('[data-pet-buy="moroko"]');click('[data-pet-action="aquarium"]');
+  click('#action');click('#asualHouse.open [data-asual="fish"]');
+  click('[data-pet-buy="moroko"]');click('[data-pet-action="aquarium"]');
   const stateBefore=read(w,'s.petLife'),frames=new Set();
   for(let tick=0;tick<330;tick++){
    step();const el=w.document.querySelector('[data-pet-fish]');

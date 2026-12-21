@@ -163,16 +163,21 @@ test("repeated paid wins retain one trophy and the first victory date", () => {
     const first = read(w, "s.tournamentRecords.lakeFuna.firstWinAt");
     offer(w); click(w, '[data-tournament-action="start"]');
     assert.equal(read(w, "s.money"), 8500);
-    // Complete a second entered round through the real tournament rules.
-    w.eval(`for(let i=0;i<9;i++) {
+    // First win is from a nine-throw save. New entries apply the twelve-throw rules.
+    assert.equal(read(w, "ShuTournament.maxCasts(s.tournament)"), 12);
+    w.eval(`for(let i=0;i<12;i++) {
       ShuTournament.commitCast(s.tournament,"lake");
-      ShuTournament.finishCast(s.tournament,i<5?{fishId:"funa",hundredths:3000}:null);
-    } s.gameMinutes+=90; maybePresentTournament();`);
+      ShuTournament.finishCast(s.tournament,{fishId:"funa",hundredths:2900+i*10});
+    } s.gameMinutes+=120; maybePresentTournament();`);
+    assert.equal(read(w, "s.tournament.phase"), "result");
+    assert.equal(read(w, "s.tournament.pending"), null);
+    assert.deepEqual(read(w, "s.tournament.creel.map(f=>f.hundredths)"), [3010,3000,2990,2980,2970]);
     click(w, '[data-tournament-action="finish"]');
     assert.equal(read(w, "s.money"), 10000);
     assert.equal(read(w, "s.tournamentRecords.lakeFuna.wins"), 2);
     assert.equal(read(w, "s.tournamentRecords.lakeFuna.played"), 2);
     assert.equal(read(w, "s.tournamentRecords.lakeFuna.firstWinAt"), first);
+    assert.equal(read(w, "s.tournamentRecords.lakeFuna.last.at"), first + 120);
     offer(w); click(w, '[data-tournament-action="records"]');
     assert.equal(w.document.querySelectorAll(".tournament-trophy:not(.locked)").length, 1);
     assert.match(w.document.querySelector(".tournament-trophy").textContent, /優勝2回/);

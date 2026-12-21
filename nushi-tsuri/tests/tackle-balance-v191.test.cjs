@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const Balance=currentScripts.load('tackle-balance');
-const Art=require('../tackle-art.js');
+const Art=currentScripts.load('tackle-art');
 const {boot,seed,read,saveKey}=require('./game-harness.cjs');
 
 function fixedCatches(window,spot='lake-mid',bait='corn',hook='small',casts=1000){
@@ -129,7 +129,12 @@ test('21 unique pixel icons appear for all bait, hooks, small tackle, collectibl
 
 test('release references and offline cache contain both pixel and balance modules',()=>{
   const root=path.join(__dirname,'..'),html=fs.readFileSync(path.join(root,'index.html'),'utf8'),sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
-  for(const url of [currentScripts.url('tackle-balance'),'tackle-art.js?v=252-82']){
-    assert.ok(html.includes(url));assert.ok(sw.includes('./'+url));
+  const cache=fs.readFileSync(path.join(root,sw.match(/importScripts\("(.+?)"\)/)[1]),'utf8');
+  for(const name of ['tackle-balance','tackle-art']){
+    const url=currentScripts.url(name);
+    const digest=require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(root,currentScripts.file(name)))).digest('hex');
+    assert.ok(html.includes('src="'+url+'&amp;sha256='+digest+'"'),url);
+    assert.ok(cache.includes('"./'+url+'&sha256='+digest+'"'),url);
+    assert.ok(sw.includes('"./'+url+'"'),url);
   }
 });
