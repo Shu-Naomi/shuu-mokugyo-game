@@ -6799,6 +6799,7 @@
     <link rel="stylesheet" href="pet-life.css?v=252-84" />
     <link rel="stylesheet" href="lake-story.css?v=206-1" />
     <link rel="stylesheet" href="lake-research.css?v=252-6" />
+    <link rel="stylesheet" href="lake-memory-252-155.css?v=252-155" />
     <link rel="stylesheet" href="lake-intro.css?v=252-44" />
     <link rel="stylesheet" href="timed-rest.css?v=252-43" />
     <link rel="stylesheet" href="save-slots.css?v=207-1" />
@@ -7171,7 +7172,7 @@
             </button>
             <button type="button" data-field-menu-target="story">
               <span class="field-menu-icon" aria-hidden="true">✦</span>
-              <span class="field-menu-label">湖の手帳<small>物語・祖父の釣り帳</small></span>
+              <span class="field-menu-label">湖の手帳<small id="storyMenuNote">物語・祖父の釣り帳</small></span>
             </button>
             <button id="lakeCampMenu" type="button" data-field-menu-target="lakeCamp" hidden><span class="field-menu-icon" aria-hidden="true">☾</span><span class="field-menu-label">湖畔でキャンプ<small>指定した時刻まで休む</small></span></button>
             <button id="petNotebookMenu" type="button" data-field-menu-target="petNotebook" hidden><span class="field-menu-icon" aria-hidden="true">▤</span><span class="field-menu-label">育成ノート<small>育てた魚種・いまの一匹</small></span></button>
@@ -7947,7 +7948,9 @@
     <script src="lake-intro.js?v=252-138"></script>
     <script src="timed-rest.js?v=252-32"></script>
     <script src="village-guide.js?v=252-138"></script>
-    <script src="lake-story-252-101.js?v=252-101"></script>
+    <script src="lake-story-252-155.js?v=252-155"></script>
+    <script src="lake-memory-art-252-155.js?v=252-155"></script>
+    <script src="lake-memory-music-252-155.js?v=252-155"></script>
     <script src="lake-research-252-153.js?v=252-153"></script>
     <script src="save-slots.js?v=252-1"></script>
     <script src="title-flow.js?v=252-1"></script>
@@ -14613,6 +14616,12 @@
           unlockPromise: null,
         };
       const backgroundMusic = ShuSoundscape.createMusicPlayer();
+      let lakeMemory=null, memoryMusicStarted=false;
+      function stopLakeMemoryMusic(suspend=false){
+        if(!suspend)ShuLakeMemoryMusic.stop();
+        else if(memoryMusicStarted)ShuLakeMemoryMusic.suspend();
+        memoryMusicStarted=false;
+      }
       const uiAudio = ShuUiFeedback.createPlayer({
         audio: () => ({ context: gameAudio.context, destination: gameAudio.effects }),
       });
@@ -14812,6 +14821,7 @@
         stopFishEscapeAudio();
         uiFeedback.stop();
         rodSound.stop();
+        stopLakeMemoryMusic(true);
         backgroundMusic.stop(.02);
         let stopped = stopRainSound();
         for (const id of Object.keys(gameAudio.media))
@@ -14987,6 +14997,16 @@
       function syncSceneSound() {
         const scene = currentSoundScene();
         const enabled = s.soundEnabled && !document.hidden && gameAudio.unlocked;
+        // Hold the silence through the photograph and the question at the door.
+        // Audio-unlock retries must not restart the one-shot ending arrangement.
+        if(lakeMemory||$("#catchCard").dataset.firstStar==="yes"||
+           (battle?.phase==="landing"&&!battle.practice&&battle.f?.id==="starNushi"&&!s.caught.starNushi)){
+          backgroundMusic.stop(.08);
+          stopWildlifeSound();stopRainSound();
+          if(!lakeMemory?.music||!enabled)stopLakeMemoryMusic(!!lakeMemory?.music);
+          else if(!memoryMusicStarted)memoryMusicStarted=ShuLakeMemoryMusic.play(gameAudio.context,gameAudio.music);
+          return memoryMusicStarted;
+        }
         // The audio context is opened only by the existing audio-unlock path.
         backgroundMusic.set(enabled && battle?.phase!=="escape" ? scene.music : null, gameAudio.context, gameAudio.music)
           .then(() => { if (typeof document !== "undefined") renderSoundToggle(); });
@@ -19834,6 +19854,11 @@
         clearTimeout(fieldMenuTimer);
         fieldMenuTimer = 0;
         if (!canShowFieldMenu()) return false;
+        const note=$("#storyMenuNote");
+        const next=ShuLakeStory.nextStory(s);
+        note.textContent=s.lakeStory.bookmark?"物語の続きから":next==="ending"&&!s.lakeStory.homeSeen?"最終章を読む":
+          next==="photo"&&!s.lakeStory.photoSeen?"机の引き出しを開ける":next==="confluence"?"三つの水音":
+          ShuLakeStory.unread(s).length?"新しい物語あり":"物語・祖父の釣り帳";
         $("#fieldMenu").classList.add("show");
         $("#fieldMenu").setAttribute("aria-hidden", "false");
         $("#menu").setAttribute("aria-expanded", "true");
@@ -24331,6 +24356,10 @@
           "special-giant",
           "special-nushi",
         );
+        if(card.dataset.firstStar){
+          delete card.dataset.firstStar;
+          syncSceneSound();
+        }
         delete card.dataset.specialCatch;
         delete card.dataset.lord;
         delete card.dataset.fanfare;
@@ -25961,7 +25990,7 @@
         closeRodDuel();
         endWhiteSharkFight();
         battle.phase = "landing";
-        if(battle.fightMode==="rod")syncSceneSound();
+        if(battle.fightMode==="rod"||battle.f.id==="starNushi")syncSceneSound();
         $("#fightHint").hidden = true;
         battle.reeling = false;
         stopFightReelSound();
@@ -26157,6 +26186,7 @@
         }
         const spot = fishingSpotById(battle.spot);
         const first = !s.caught[f.id];
+        const firstFish=first&&!Object.values(s.caught).some(count=>Number(count)>0);
         ShuJournalDex.recordCatch(s.fishdexHistory, f.id, first);
         if (first || s.fishdexHistory.sort === "last") pendingDiscovery = true;
         s.caught[f.id] = (s.caught[f.id] || 0) + 1;
@@ -26241,10 +26271,17 @@
         );
         window.ShuCatchReward?.show(s, f, specimen, {first, previousBest, newSizeRecord, newCrown:fishdexResult.newCrown});
         window.ShuTownRewards?.caught(salePrice, first ? f.id : null, s.soundEnabled);
-        const storyChapter = ShuLakeStory.catchChapter(f.id);
-        if(first && storyChapter){
-          $("#catchStoryButton").dataset.storyChapter = storyChapter;
-          $("#catchStoryButton").hidden = false;
+        const storyChapter=ShuLakeStory.catchChapter(f.id)||(firstFish?"rivals":null);
+        if(first&&storyChapter){
+          const offer=$("#catchStoryButton");
+          offer.dataset.storyChapter=storyChapter;
+          offer.textContent=storyChapter==="ending"?"星の帰る場所を読む":
+            storyChapter==="rivals"?"サムに話す":"湖の手帳に記す";
+          offer.hidden=false;
+          if(storyChapter==="ending"){
+            $("#catchCard").dataset.firstStar="yes";
+            syncSceneSound();
+          }
         }
       }
       $("#fastTravelGo").onclick = takeFastTravel;
@@ -26333,8 +26370,11 @@
         }
         if (id === "lakeStory") {
           releaseHeldInputs();
-          renderLakeStory();
-          $("#lakeStoryClose").focus({preventScroll:true});
+          const story=s.lakeStory;
+          const resume=story.bookmark?.id===story.selected;
+          const premiere=story.selected==="photo"?!story.photoSeen:story.selected==="ending"&&!story.homeSeen;
+          renderLakeStory(story.selected,lakeJournalMode==="story"&&(resume||premiere));
+          if(!lakeMemory)$("#lakeStoryClose").focus({preventScroll:true});
         }
         eventCeremonies?.sync();
         syncSceneSound();
@@ -26363,7 +26403,7 @@
         const closingFieldGuide = $("#fieldGuide").classList.contains("open");
         const closingStory = $("#lakeStory").classList.contains("open");
         const storyTarget = closingStory ? lakeStoryReturn : null;
-        if(closingStory)lakeStoryReturn=null;
+        if(closingStory){lakeStoryReturn=null;leaveLakeMemory(false);}
         petUi?.stop();
         if (!openModals.length) return;
         const returnToShop = $("#tournamentTalk").classList.contains("open") && rivalTalkReturn === "store";
@@ -26500,11 +26540,76 @@
         lakeJournalMode = "story";
         const available = ShuLakeStory.chapters(s);
         const selected = available.find(p=>p.id===id)?.id ||
-          (id ? s.lakeStory.selected : ShuLakeStory.unread(s)[0]?.id) || s.lakeStory.selected;
+          (id ? s.lakeStory.selected : ShuLakeStory.nextStory(s));
         ShuLakeStory.markRead(s,selected);
         save(); open("lakeStory"); return true;
       }
-      function renderLakeStory(id = s.lakeStory.selected) {
+      function drawLakeMemory(id,index){
+        const scene=ShuLakeStory.remember(s,id,index,lakeMemory?.includePhoto);
+        if(!scene)return false;
+        const journal=$("#lakeStory"),article=$("#lakeStoryPage");
+        const first=!lakeMemory;
+        lakeMemory={id,...scene};
+        const page=ShuLakeStory.byId[id];
+        const caption={nap:"湖畔で祖父の腕を枕に眠る幼い孫",star:"星空を映す湖から跳ねる銀のひれのヌシ",home:"朝の光の中、三匹が迎える家"};
+        const onward=id==="photo"&&ShuLakeStory.byId.ending.when(s);
+        const next=scene.last?(onward?"星の帰る場所へ":id==="photo"?"夜の湖の手がかり":"手帳に戻る"):"次へ　›";
+        if(first){
+          if(id==="ending"&&s.soundEnabled)ShuLakeMemoryMusic.prepare();
+          journal.classList.add("reading-memory");
+          for(const el of journal.querySelectorAll(".lake-journal-tabs,#lakeStoryIndex,#lakeStoryReplayIntro,#villageGuideJournal"))el.hidden=true;
+          article.innerHTML=`<section class="memory-spread">
+            <div class="memory-image"><canvas id="memoryArt" width="320" height="180" role="img"></canvas></div>
+            <div class="memory-paper"><h3 id="lakeStoryPageTitle"></h3><div id="memoryText" aria-live="polite" aria-atomic="true">
+              <b id="memorySpeaker"></b><p id="memoryLine"></p></div></div></section>
+            <footer class="memory-actions"><button id="memoryIndex" type="button">目次へ</button>
+            <button id="memoryTrack" type="button" hidden><small></small><b></b><span></span></button>
+            <button id="memoryPrev" type="button">‹　前へ</button><button id="memoryNext" type="button"></button></footer>`;
+          $("#memoryIndex").onclick=()=>renderLakeStory(id);
+          $("#memoryTrack").onclick=ShuLakeMemoryMusic.toggle;
+          $("#memoryPrev").onclick=()=>moveLakeMemory(-1);
+          $("#memoryNext").onclick=()=>moveLakeMemory(1);
+        }
+        const canvas=$("#memoryArt");
+        if(article.dataset.scene!==scene.art){
+          canvas.setAttribute("aria-label",caption[scene.art]);
+          ShuLakeMemoryArt.paint(canvas,scene.art,s);
+          article.dataset.scene=scene.art;
+        }
+        $("#lakeStoryPageTitle").textContent=page.title;
+        $("#memorySpeaker").textContent=scene.speaker;
+        $("#memoryLine").textContent=scene.line;
+        $("#memoryText").scrollTop=0;
+        ShuLakeMemoryMusic.show(scene.music);
+        $("#memoryPrev").disabled=!index;
+        $("#memoryNext").textContent=next;
+        $("#lakeStoryStatus").textContent=(save()?"祖父が残した白い頁":"未保存　空き容量を確認してね")+"　"+(index+1)+" / "+scene.total;
+        $("#memoryNext").focus({preventScroll:true});
+        syncSceneSound();
+        return true;
+      }
+      function moveLakeMemory(step){
+        if(!lakeMemory||!$("#lakeStory").classList.contains("open"))return;
+        const {id,index,last}=lakeMemory;
+        if(step===1&&last){
+          if(id==="photo"&&ShuLakeStory.byId.ending.when(s))return renderLakeStory("ending",true);
+          return renderLakeStory(id);
+        }
+        drawLakeMemory(id,index+step);
+      }
+      function leaveLakeMemory(resume=true){
+        if(!lakeMemory)return;
+        lakeMemory=null;
+        const journal=$("#lakeStory");
+        journal.classList.remove("reading-memory");
+        for(const el of journal.querySelectorAll(".lake-journal-tabs,#lakeStoryIndex,#lakeStoryReplayIntro,#villageGuideJournal"))el.hidden=false;
+        delete $("#lakeStoryPage").dataset.scene;
+        ShuLakeMemoryMusic.release();
+        memoryMusicStarted=false;
+        if(resume&&journal.classList.contains("open"))syncSceneSound();
+      }
+      function renderLakeStory(id = s.lakeStory.selected,illustrate=false) {
+        leaveLakeMemory(!illustrate);
         const research=lakeJournalMode==="research";
         $("#lakeStoryReading").hidden=research;$("#lakeResearchPanel").hidden=!research;
         $("#lakeStoryMemories").setAttribute("aria-pressed",String(!research));
@@ -26517,17 +26622,33 @@
           return;
         }
         const available=ShuLakeStory.chapters(s),page=available.find(p=>p.id===id)||available[0];
-        ShuLakeStory.markRead(s,page.id);save();
+        ShuLakeStory.markRead(s,page.id);
+        const episode=page.id==="photo"||page.id==="ending";
+        const unfinished=episode&&!(page.id==="photo"?s.lakeStory.photoSeen:s.lakeStory.homeSeen);
+        if(illustrate&&episode&&drawLakeMemory(page.id,ShuLakeStory.position(s,page.id)))return;
+        save();
         const e=ShuLakeStory.escape,index=available.indexOf(page),left=ShuLakeStory.unread(s).length;
-        $("#lakeStoryStatus").textContent = `${available.length}篇の思い出${left ? ` ・ 未読${left}篇` : ""}${ShuLakeStory.completed(s) ? " ・ 物語を読み終えた" : ""}`;
+        $("#lakeStoryStatus").textContent = `${available.length}篇の思い出${left ? ` ・ 未読${left}篇` : ""}${s.lakeStory.homeSeen ? " ・ 物語を読み終えた" : ""}`;
         $("#lakeStoryIndex").innerHTML = available.map(p=>`<button type="button" data-story-page="${p.id}" aria-pressed="${p.id===page.id}">${s.lakeStory.read.includes(p.id)?"":"<span class=\"story-unread\">未読</span>"}${e(p.title)}<small>${e(p.place)}</small></button>`).join("");
         $("#lakeStoryPage").innerHTML = `<p class="lake-story-place">${e(page.place)}</p><h3 id="lakeStoryPageTitle">${e(page.title)}</h3>
+          ${episode?`<button class="memory-replay" data-story-page="${page.id}">${s.lakeStory.bookmark?.id===page.id?"続きから読む":"絵物語を読む"}</button>`:""}
           ${page.art?`<img class="lake-story-scene" src="${page.art}" alt="${e(page.place)}の景色">`:""}
-          ${ShuLakeStory.prose(page,dogName()).map(p=>`<p>${e(p)}</p>`).join("")}
-          <blockquote>${e(page.quote)}<small>― ${e(page.speaker)}</small></blockquote>
+          ${unfinished?"<p>ここに、読みかけの頁を挟んでおこう。</p>":
+            ShuLakeStory.prose(page,dogName()).map(p=>`<p>${e(p)}</p>`).join("")+
+            `<blockquote>${e(page.quote)}<small>― ${e(page.speaker)}</small></blockquote>`}
           <footer class="lake-story-footer"><button data-story-page="${available[index-1]?.id||""}" ${index===0?"disabled":""}>前の頁</button>
             <button data-story-page="${available[index+1]?.id||""}" ${index===available.length-1?"disabled":""}>次の頁</button></footer>`;
+        const nav=$("#lakeStoryIndex"),current=nav.querySelector('[aria-pressed="true"]');
+        if(current)nav.scrollTop+=current.getBoundingClientRect().top-nav.getBoundingClientRect().top-8;
+        const forward=$("#lakeStoryPage .lake-story-footer button:last-child");
+        if(storyShoreTicket&&["stream-memory","coast-memory","cave-memory"].includes(page.id)&&ShuLakeStory.byId.confluence.when(s)){
+          forward.dataset.storyPage="confluence";
+          forward.textContent="三つの水音へ";
+        }
+        if(page.id==="confluence")forward.textContent="机の引き出しを開ける";
         $("#lakeStoryPage").scrollTop=0;
+        $("#lakeStoryPage").focus({preventScroll:true});
+        if(illustrate)syncSceneSound();
       }
       function closeLakeStory() {
         close();
@@ -27344,6 +27465,11 @@
         else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
       };
       $("#lakeStory").onkeydown = event => {
+        if(lakeMemory&&["z","ArrowRight","ArrowLeft"].includes(event.key)){
+          event.preventDefault();event.stopPropagation();
+          if(!event.repeat)moveLakeMemory(event.key==="ArrowLeft"?-1:1);
+          return;
+        }
         if(event.key!=="Tab")return;
         const controls=[...$("#lakeStory").querySelectorAll("button:not(:disabled), select:not(:disabled), article[tabindex]")].filter(n=>!n.closest("[hidden]"));
         const first=controls[0],last=controls[controls.length-1];
@@ -27353,7 +27479,7 @@
       $("#lakeStory").onclick = event => {
         const button=event.target.closest("[data-story-page]");
         if(!button || button.disabled || !button.dataset.storyPage)return;
-        renderLakeStory(button.dataset.storyPage);$("#lakeStoryPage").focus({preventScroll:true});
+        renderLakeStory(button.dataset.storyPage,true);
       };
       $("#soundToggle").onclick = () => setSoundEnabled(!s.soundEnabled);
       $("#action").onclick = action;
@@ -27478,6 +27604,16 @@
           return;
         }
         if ($("#catchCard").classList.contains("show")) {
+          if(e.key==="Tab"&&!$("#catchStoryButton").hidden){
+            e.preventDefault();
+            (document.activeElement===$("#catchStoryButton")?$("#catchClose"):$("#catchStoryButton")).focus({preventScroll:true});
+            return;
+          }
+          if(["Enter"," ","z"].includes(e.key)&&e.target===$("#catchStoryButton")&&!e.target.hidden){
+            e.preventDefault();
+            if(!e.repeat)e.target.click();
+            return;
+          }
           if (["z", "x", "Enter", "Escape"].includes(e.key)) {
             uiFeedback.cue(["x", "Escape"].includes(e.key) ? "back" : "confirm", e);
             continueAfterCatch();

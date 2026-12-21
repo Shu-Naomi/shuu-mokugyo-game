@@ -1,0 +1,58 @@
+/* A fold-out illustration between the pages of the lake journal. */
+#lakeStory.reading-memory [hidden]{display:none!important}
+#lakeStory.reading-memory .lake-story-header{padding:5px 14px;background:#142935;border-bottom:1px solid #aa925b}
+#lakeStory.reading-memory .lake-story-header>div:first-child{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 14px}
+#lakeStory.reading-memory #lakeStoryStatus{color:#f0dcaa;letter-spacing:.04em}
+#lakeStory.reading-memory #lakeStoryReading{display:flex;min-height:0}
+#lakeStory.reading-memory #lakeStoryPage{
+  --night:#142b37;--gold:#ffe6a2;display:grid;grid-template-rows:minmax(0,1fr) auto;
+  min-width:0;flex:1;padding:0;overflow:hidden;outline:0;
+  background:radial-gradient(ellipse at 20% 15%,#456354,transparent 75%),var(--night);
+}
+#lakeStory.reading-memory #lakeStoryPage[data-scene=nap]{background:radial-gradient(ellipse at 18% 20%,#92643b,transparent 73%),#39252a}
+#lakeStory.reading-memory #lakeStoryPage[data-scene=star]{background:radial-gradient(ellipse at 16% 30%,#244682,transparent 75%),#0e1736}
+.memory-spread{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);align-items:center;gap:clamp(12px,2vw,30px);min-height:0;padding:clamp(9px,2.1vh,24px) clamp(12px,2.1vw,36px)}
+.memory-image{display:flex;align-items:center;justify-content:center;min-height:0;height:100%}
+#memoryArt{display:block;aspect-ratio:16/9;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;image-rendering:pixelated;
+  box-shadow:0 0 0 2px #dfbd79,0 0 0 5px #08142077,0 6px 14px #060e22a6}
+.memory-paper{display:flex;flex-direction:column;align-self:stretch;min-height:0;min-width:0;color:#fff8e6;justify-content:center}
+#lakeStoryPage .memory-paper h3{color:var(--gold);font-size:clamp(16px,2.45vw,29px);margin:0 0 9px;padding:0 0 7px;border-bottom:1px solid #f0d79866;letter-spacing:.05em}
+#memoryText{overflow:auto;min-height:0;overscroll-behavior:contain}
+#memorySpeaker{color:#f3d49a;font-size:clamp(13px,1.75vw,19px);overflow-wrap:anywhere}
+#memorySpeaker:before{content:'✦';margin-right:.5em}
+#lakeStoryPage #memoryLine{font-size:clamp(14px,1.97vw,22px);line-height:1.65;margin:6px 0;white-space:pre-line;overflow-wrap:anywhere;text-shadow:0 1px 2px #071621}
+.memory-actions{display:flex;justify-content:flex-end;align-items:center;padding:6px 14px;gap:10px;background:#0717258f;border-top:1px solid #ae9c7280}
+#lakeStory .memory-actions button,#lakeStory .memory-replay{min-height:42px;min-width:90px;padding:5px 12px;box-shadow:0 2px 0 #051622;color:#283635;font-size:15px}
+#lakeStory .memory-actions button:not(#memoryNext){border:1px solid #c9b078;background:#19384b;color:#fff2cb}
+#lakeStory #memoryIndex{margin-right:auto}
+#lakeStory #memoryPrev:disabled{opacity:.45}
+#lakeStory #memoryNext{min-width:135px;background:linear-gradient(#fff0be,#e3b15f)}
+#lakeStory .memory-replay{margin:2px 0 8px}
+@media(min-width:780px) and (min-height:370px){#memoryArt{width:100%;height:auto;max-height:none}.memory-image{max-width:calc((100vh - 174px)*1.7778);margin:auto;width:100%}}
+@media(max-width:620px) and (orientation:portrait){.memory-spread{grid-template-columns:1fr;grid-template-rows:40% minmax(0,1fr)}}
+@media(max-width:620px){#lakeStory .memory-actions button,#lakeStory #memoryNext{min-width:0;font-size:13px;padding:4px 10px}.memory-actions{gap:5px;padding:5px 8px}}
+@media(max-height:350px){#lakeStory.reading-memory .lake-story-header{padding:2px 8px}.memory-actions{padding:3px 9px}#lakeStoryPage .memory-paper h3{font-size:16px;margin-bottom:4px;padding-bottom:4px}#lakeStoryPage #memoryLine{line-height:1.35;margin:1px 0}}
+@media(max-height:350px) and (orientation:landscape){
+  .memory-spread{grid-template-columns:minmax(0,.91fr) minmax(0,1fr)}
+  #memoryText{padding-right:5px}
+}
+#lakeStory .memory-actions #memoryTrack{
+  position:relative;display:grid;grid-template-columns:auto auto;align-items:center;
+  column-gap:12px;min-width:0;min-height:42px;overflow:hidden;
+  padding:3px 13px 5px;background:#112e36;color:#fff3d0;text-align:left;
+  line-height:1.15;border-color:#c1ad78;box-shadow:none
+}
+#memoryTrack b{font-size:15px;letter-spacing:.08em}
+#memoryTrack small{font-size:10px;font-weight:500;color:#e8cd93}
+#memoryTrack span{grid-area:1/2/3/3;color:#ffdc83;font-size:12px}
+#memoryTrack::after{content:"";position:absolute;bottom:0;left:0;height:3px;width:var(--played,0%);background:#ffd678}
+#lakeStory .memory-actions #memoryTrack:disabled{opacity:1}
+@media(max-width:650px){
+ #lakeStory .memory-actions #memoryTrack{padding-inline:7px;column-gap:6px}
+ #memoryTrack b{font-size:13px;letter-spacing:0}
+ #memoryTrack span{font-size:11px}
+}
+@media(max-width:490px){
+ .memory-actions{flex-wrap:wrap}
+ #lakeStory .memory-actions #memoryTrack{order:-1;flex-basis:100%;justify-content:center}
+}
