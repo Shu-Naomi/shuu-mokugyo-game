@@ -77,7 +77,10 @@ async function testJourney(mode, shot=async()=>{}) {
   for(const id of ["liao","dancer","asual"]){
     openJourney();const b=document.querySelector('[data-journey="trial-'+id+'"]');
     check(b,"rival "+id);b.closest("details").open=true;
-    if(id==="liao")await shot("rivals");
+    if(id==="liao"){
+      b.scrollIntoView({block:"nearest",behavior:"instant"});
+      await shot("rivals");
+    }
     act("trial-"+id);
     for(const _ of journeyTrialRule(id).sizes)reel("koi");
   }
@@ -115,18 +118,35 @@ async function testJourney(mode, shot=async()=>{}) {
       const ctx=await browser.newContext({viewport:{width,height},hasTouch:true});
       const page=await ctx.newPage(),errors=[];
       page.on('pageerror',err=>errors.push(err.message));
+      const ready=async()=>{
+        await page.waitForFunction(()=>window.ShuVillageRuntimeReady);
+        // A programmatic click can reach the title through the studio logo.
+        // Wait for the same unobstructed view a player has before navigating.
+        await page.locator('#studio-launch').waitFor({state:'detached'});
+        await page.locator('#title.active').waitFor({state:'visible'});
+      };
       await page.exposeFunction('journeyEvidence',async name=>{
+        await page.locator('#journey.open').waitFor({state:'visible'});
+        const heading=page.locator('#journeyHead');
+        assert.equal(await heading.textContent(),{
+          lesson:'旅のはじまり',report:'サムの釣具屋',requests:'釣り宿の主人',rivals:'旅の手帳'
+        }[name]);
+        await page.evaluate(()=>document.fonts.ready);
+        assert.ok(await heading.evaluate(el=>{
+          const r=el.getBoundingClientRect();
+          return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+        }),name+' heading is visible and unobstructed');
         await page.screenshot({path:path.join(dir,width+'-'+name+'.png')});
       });
       await page.goto('http://127.0.0.1:'+server.address().port+'/journey-review.html');
-      await page.waitForFunction(()=>window.ShuVillageRuntimeReady);
+      await ready();
       await page.evaluate(testJourney.toString().replace('async function testJourney','window.runRoute=async function testJourney'));
       const results=await page.evaluate(mode=>window.runRoute(mode,window.journeyEvidence),mode);
       console.log(width,mode,results);
       if(mode==='skip'){
         assert.equal(results.special,3);
         await page.reload();
-        await page.waitForFunction(()=>window.ShuVillageRuntimeReady);
+        await ready();
         assert.equal(await page.evaluate(testJourney,"resume"),"resume");
         await page.locator('#menu').tap();
         await page.locator('[data-field-menu-target="journey"]').tap();
