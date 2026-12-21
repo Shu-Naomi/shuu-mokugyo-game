@@ -23,7 +23,10 @@ module.exports=async function research(url,screen){
   },{key,other,legacy,fresh});
   await page.clock.install({time:new Date('2026-10-27T01:00:00Z')});await page.clock.pauseAt('2026-10-27T01:00:01Z');
   await page.goto(url,{waitUntil:'load',timeout:90000});await enter(page,mobile,{slot:1,isNew:fresh,avatar:'girl',dog:'grey',name:'祖父の村の旅人'});
-  if(fresh)await press('#lakeIntroSkip');else assert.equal(await page.locator('#lakeIntro.open').count(),0);
+  if(fresh){
+   await press('#lakeIntroSkip');
+   await enter.chooseSolo(page,mobile);
+  }else assert.equal(await page.locator('#lakeIntro.open').count(),0);
   await page.evaluate(()=>{window.researchPointers=[];document.addEventListener('pointerdown',e=>researchPointers.push({id:e.target.closest('button,select')?.id,type:e.pointerType}));});
   const otherRaw=await page.evaluate(k=>localStorage.getItem(k),other);
   await menu('story');await press('#lakeStoryResearch');await page.evaluate(()=>document.fonts.ready);
