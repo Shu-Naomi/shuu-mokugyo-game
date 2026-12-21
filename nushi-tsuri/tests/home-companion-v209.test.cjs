@@ -57,7 +57,7 @@ test('staying home survives reload, stops absent-dog rewards and preserves a sep
  }finally{resumed.dispose();}
 });
 
-test('care redraws show petting, chewing and a run home without repeating training or item rewards',()=>{
+test('care redraws show petting, chewing, giving a paw and lying down without repeating training or item rewards',()=>{
  const app=boot({...seed(),dogTreats:{samBiscuit:3}}),w=app.window;
  const original=w.Date.now;let now=10000;w.Date.now=()=>now;
  try{
@@ -68,8 +68,11 @@ test('care redraws show petting, chewing and a run home without repeating traini
    assert.match(w.document.querySelector('#dogCareSceneLabel').textContent,/目を細め/);assert.deepEqual(read(w,'s'),petState);
    now+=read(w,'dogCareScene.duration')+100;w.advanceDogCareScene();
    click(w,'#dogCareTrain');const trained=read(w,'s');
-   w.drawDogCareScene(now+200);assert.match(w.document.querySelector('#dogCareSceneLabel').textContent,/走って/);
-   w.drawDogCareScene(now+1800);assert.match(w.document.querySelector('#dogCareSceneLabel').textContent,/戻ろう/);
+   assert.equal(trained.dogTricks[id]-petState.dogTricks[id],15);
+   assert.equal(trained.dogAffinity[id]-petState.dogAffinity[id],2);
+   w.drawDogCareScene(now+200);assert.match(w.document.querySelector('#dogCareSceneLabel').textContent,/お手/);
+   w.drawDogCareScene(now+1800);assert.match(w.document.querySelector('#dogCareSceneLabel').textContent,/伏せ/);
+   w.drawDogCareScene(now+2200);assert.match(w.document.querySelector('#dogCareSceneLabel').textContent,/上手/);
    assert.deepEqual(read(w,'s'),trained);assert.equal(w.trainDogCare(),false);
    now+=2600;w.advanceDogCareScene();assert.equal(w.trainDogCare(),false,'one training reward per dog/day');
    click(w,'[data-give-dog-treat="samBiscuit"]');const fed=read(w,'s');

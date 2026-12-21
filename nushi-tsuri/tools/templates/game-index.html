@@ -1791,8 +1791,27 @@
         background-repeat: no-repeat;
         image-rendering: pixelated;
       }
-      .map.v54-map > :not(#player):not(#dog):not(#petScene):not(#forageLayer):not(#tournamentNpcLayer):not(#rivalLayer):not(#worldPixels):not(#coastPixels):not(#mountainPixels):not(#pondCollisionOverlay):not(#offshorePixels):not(#offshoreShip):not(#boatVisual):not(#worldLifeLayer):not(#ruralSign):not(#shiokakureContour):not(#mandyCatSprite) {
+      .map.v54-map > :not(#player):not(#dog):not(#petScene):not(#forageLayer):not(#tournamentNpcLayer):not(#rivalLayer):not(#worldPixels):not(#coastPixels):not(#mountainPixels):not(#pondCollisionOverlay):not(#offshorePixels):not(#offshoreShip):not(#boatVisual):not(#worldLifeLayer):not(#ruralSign):not(#shiokakureContour):not(#mandyCatSprite):not(#streamBear) {
         display: none !important;
+      }
+      #map.v54-map.mountain #streamBear:not([hidden]) {
+        display:block !important; position:absolute; pointer-events:none;
+        width:clamp(42px,4.2%,84px); height:auto;
+        transform:translate(-50%,-95%); image-rendering:pixelated;
+      }
+      #bearLine { margin:0; line-height:1.5; }
+      #bearPortrait { display:block; width:100%; height:100%; image-rendering:pixelated; }
+      #mandyCatSprite.strolling { background:none; animation:none; }
+      #mandyStride { position:absolute; bottom:0; left:-30%; width:160%; height:auto; image-rendering:pixelated; }
+      @media(max-height:380px) and (min-width:600px) and (orientation:landscape) {
+        #aquariumModal.journal-ui .aq-home-pager {left:34%;width:26%;font-size:12px}
+        #aquariumModal.journal-ui .aquarium-heading {gap:5px}
+        #aquariumModal.journal-ui .aquarium-heading button {padding-inline:7px;font-size:13px}
+        #aquariumModal.journal-ui .aquarium-heading h2 {font-size:15px}
+      }
+      @media(max-width:599px) {
+        #aquariumModal .aquarium-heading {gap:4px;flex-wrap:wrap}
+        #aquariumModal .aquarium-heading button {padding:4px 6px;font-size:12px}
       }
       #mandyCatSprite {
         position: absolute;
@@ -1823,10 +1842,20 @@
         position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1;
         image-rendering: pixelated; pointer-events: none;
       }
+      /* Camera and feet share one clock. A separate CSS pan makes each
+         confirmed step appear to move forward and then slide backwards. */
+      .map.v54-map { transition: none !important; }
+      .map.v54-map .world-life-building.walk-in-front { z-index: 2 !important; }
+      .map.v54-map .world-life-building::before {
+        content: ""; position: absolute; z-index: -2; left: -3%; bottom: -5%;
+        width: 106%; height: 14%; pointer-events: none;
+        background: linear-gradient(#1b180ab3 55%,#3525107a 55% 76%,#39291745 76%);
+        clip-path: polygon(6% 0,94% 0,94% 16%,98% 16%,98% 32%,100% 32%,100% 66%,95% 66%,95% 82%,86% 82%,86% 100%,14% 100%,14% 82%,5% 82%,5% 66%,0 66%,0 32%,2% 32%,2% 16%,6% 16%);
+      }
       .map.region-arrival,
       .map > #player, .map > #dog { transition: none !important; }
       .map.v54-map #mountainPixels { display: none; }
-      .map.v54-map.mountain > :not(#player):not(#dog):not(#mountainPixels):not(#pondCollisionOverlay):not(#worldLifeLayer) { display: none !important; }
+      .map.v54-map.mountain > :not(#player):not(#dog):not(#mountainPixels):not(#pondCollisionOverlay):not(#worldLifeLayer):not(#streamBear) { display: none !important; }
       .map.v54-map.mountain #worldPixels { display: none !important; }
       .map.v54-map.mountain #mountainPixels {
         display: block !important; position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1;
@@ -4776,6 +4805,7 @@
       .fish-tackle.bait-shell .bait-shell-shape,
       .fish-tackle.bait-crab .bait-crab-shape,
       .fish-tackle.bait-liveMinnow .bait-minnow-shape,
+      .fish-tackle.bait-starBond .bait-nushi-shape,
       .fish-tackle.bait-nushiSecret .bait-nushi-shape {
         display: block;
       }
@@ -6809,6 +6839,15 @@
     <link rel="stylesheet" href="event-ceremony.css?v=186-1" />
     <link rel="stylesheet" href="fortune-capsules.css?v=185-1" />
       <link rel="stylesheet" href="fishing-duel.css?v=252-82" />
+    <style>
+      #lurePreview[data-soft="yes"] {
+        width: clamp(42px, 6vw, 66px);
+        height: clamp(24px, 3.5vw, 39px);
+        /* Anchor the line to the jig eye rather than the middle of the tail. */
+        transform: translate(-10%, -32%);
+      }
+      #lurePreview[data-soft="yes"] svg { overflow: visible; }
+    </style>
     <link rel="stylesheet" href="catch-memories.css?v=229-1" />
     <link rel="stylesheet" href="compact-ui.css?v=252-64" />
     <link rel="stylesheet" href="offshore-island.css?v=252-71" />
@@ -6824,7 +6863,7 @@
       #dogCare[data-away="true"] .dog-care-content {grid-row:3}
       #dogCare[data-away="true"] .dog-care-footer {grid-row:4}
       #dogCare .dog-care-footer button[hidden],#dogCare #dogCareDogs[hidden]{display:none!important}
-      #dogCare[data-away="false"] .dog-care-footer {grid-template-columns:repeat(5,minmax(0,1fr))}
+      #dogCare[data-away="false"] .dog-care-footer {grid-template-columns:repeat(6,minmax(0,1fr))}
       #dogCare .dog-care-footer button[aria-pressed="true"]{border-color:#ffe294;box-shadow:inset 0 0 0 2px #885218}
       #dogCareStage:not(.catch-active) {touch-action:none;cursor:pointer;user-select:none}
       #dogCare #dogCareSceneLabel {text-align:center}
@@ -6832,7 +6871,55 @@
       #dogCare .dog-care-heading h2 {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
       #dogCare .dog-care-footer button {min-width:0}
       #dogCare .dog-care-footer button:disabled {opacity:.55}
-      #map #dog {touch-action:manipulation}
+      #map #dog {touch-action:manipulation;cursor:pointer}
+      #map #dog:not(.idle-dig)::before,.home-dog::before {content:"";position:absolute;bottom:-3%;left:17%;width:66%;height:12%;border-radius:50%;background:#20142452;pointer-events:none;z-index:-1}
+      #map #dog[hidden] {display:none!important}
+      #map #dog:not([hidden])::after {pointer-events:none}
+      #dogCare[data-away="false"] .dog-care-footer {grid-template-columns:repeat(6,minmax(0,1fr))}
+      #dogCare #dogCareStage [data-care-trick] {position:absolute;left:5px;bottom:6px;z-index:2;min-height:44px;min-width:48px;font-size:13px;padding:3px 7px;background:linear-gradient(#3b676b,#1f424c);color:#fff5ca;border:2px solid #f6d77e;border-radius:6px}
+      #dogCare #dogCareStage [data-care-trick="伏せ"]{left:auto;right:5px}
+      #dogCare #dogCareStage [data-care-trick][hidden]{display:none}
+      @media(max-width:830px){
+        #dogCare[data-away="false"] .dog-care-footer button {font-size:12px;line-height:15px;padding:1px 3px}
+        #dogCare[data-away="false"] .dog-care-footer button small{display:none}
+      }
+      #asualHouse {inset:2% 3%;max-width:1060px;margin:auto;box-sizing:border-box;padding:7px 10px 10px;background:linear-gradient(125deg,#164b51,#0d2e3b);border:4px double #eac486;color:#fff2c7;overflow:auto}
+      #asualHouse.open {display:grid;grid-template:44px minmax(176px,1fr)/minmax(0,43%) minmax(0,1fr);gap:8px 10px}
+      #asualHouse header {display:flex;align-items:center;gap:12px;grid-column:1/-1}
+      #asualHouse header b {margin-left:auto;font-size:14px;color:#fee499}
+      #asualHouse h2 {margin:0;font-size:clamp(15px,2.15vw,22px);color:#fff4cc}
+      #asualHouse button {min-height:44px;font-size:13px;color:#262535;background:linear-gradient(#f7dfa2,#c8915b);border:1px solid #9b6940;box-shadow:inset 0 1px #fff4cb,0 2px #211c2b;border-radius:6px}
+      #asualTrial[hidden]{display:none!important}
+      #asualHouse #asualTrial{background:#337176;border-color:#eab55a;color:#fff4ce}
+      #asualHouse button:focus-visible {outline:2px solid #f9e265;outline-offset:1px}
+      #asualHouse .asual-interior {display:grid;grid-template-rows:minmax(0,1fr) auto;border:2px solid #c09258;border-radius:7px;overflow:hidden;background:#302436}
+      #asualHouse .asual-room {position:relative;min-height:0;overflow:hidden;isolation:isolate}
+      #asualBackdrop {position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+      #asualHouse [data-rival-art] {position:absolute;bottom:9%;left:9%;width:41%;height:85%;object-fit:contain;object-position:center bottom;filter:drop-shadow(2px 3px 0 #34283b66)}
+      #asualHouse [data-rival-art="cloud"] {bottom:2%;left:39%;width:45%;height:44%}
+      #asualHouse .asual-glass {position:absolute;left:50%;top:19%;height:33%;width:42%;overflow:hidden;pointer-events:none}
+      #asualDisplayFish {display:block;position:absolute;left:8%;top:19%;height:60%;width:58%;image-rendering:pixelated;animation:asual-swim 12s linear infinite}
+      #asualDisplayFish canvas,#asualDisplayFish img {width:100%!important;height:100%!important;object-fit:contain}
+      @keyframes asual-swim {0%{transform:translate(55%,0)}46%{transform:translate(-8%,10%)}50%{transform:translate(-8%,10%) scaleX(-1)}96%{transform:translate(55%,0) scaleX(-1)}}
+      @media(prefers-reduced-motion:reduce){#asualDisplayFish{animation:none}}
+      #asualLine {padding:7px 10px;margin:0;line-height:1.45;font-size:clamp(12px,1.65vw,16px);background:#122932;color:#fff3cf;border-top:2px solid #bf8e53}
+      #asualDesks {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:6px 7px}
+      #asualDesks button {display:flex;gap:6px;align-items:center;text-align:left;min-width:0;padding:2px 7px;font-size:clamp(12px,1.65vw,17px);font-weight:bold;background:linear-gradient(#f7f1c9,#e1cea2);border:1px solid #f1d496;line-height:1.2}
+      #asualDesks [data-asual="shark"] {background:linear-gradient(#2d7480,#1a4b61);color:#fdf1be;border-color:#81c6be}
+      #asualDesks button:is(:hover,:focus-visible,:active){background:#ffeb9f;color:#372a21;border-color:#ffca5d}
+      #asualDesks .journal-icon,#asualDesks .journal-icon svg {display:block;width:clamp(22px,3vw,32px);height:clamp(22px,3vw,32px);flex-shrink:0}
+      @media(max-height:365px){
+        #asualHouse {inset:1% 2%;padding:2px 6px 5px}
+        #asualHouse.open {gap:5px}
+        #asualDesks {gap:4px;grid-auto-rows:minmax(44px,1fr)}
+        #asualDesks button {font-size:12px;padding:1px 4px;gap:4px}
+        #asualLine {font-size:11px;padding:5px}
+      }
+      #petLifeModal.compact-pet-shop .pet-heading {background:linear-gradient(90deg,#194259,#267572);color:#ffedbc}
+      #petLifeModal.compact-pet-shop .pet-tabs button {background:linear-gradient(#377977,#24545a);border:1px solid #376560;color:#fff6d2}
+      #petLifeModal.compact-pet-shop .pet-tabs button[aria-pressed=true]{background:linear-gradient(#f7e8b8,#eec774);color:#312416;border-color:#b7874c}
+      #petLifeModal.compact-pet-shop .compact-product-select[aria-selected=true]{background:#cce8d6!important;border-color:#377977!important}
+
       #abyssCast:not([hidden]) {position:absolute;z-index:7;right:4%;top:clamp(62px,14%,85px);min-height:44px;
         font-size:clamp(13px,2.5vh,20px);background:linear-gradient(#154454,#071629);border:2px solid #8de4df;
         color:#e9fffd;text-shadow:0 2px #02111d;box-shadow:0 3px #04101d}
@@ -6930,6 +7017,68 @@
         #back::after,#wait::before {content:"[X]"}
         #pull::before,#wait::before {display:inline;margin-right:4px}
       }
+      #journey {
+        inset: 5px max(5px, calc((100% - 870px) / 2));
+        background: #102b38; color:#ffedbd; z-index:110; overflow:hidden;
+        padding:8px; font-size:clamp(13px,1.85vw,17px);
+      }
+      #journey.open {display:grid;grid-template-rows:auto minmax(0,1fr);gap:7px}
+      #journey [hidden] {display:none!important}
+      #journey header {display:flex;gap:10px;align-items:center}
+      #journeyHead {font-size:1.15em;margin:0;white-space:nowrap}
+      #journeyMoney {margin-left:auto;color:#ffdc87;font-variant-numeric:tabular-nums}
+      #journey main {display:grid;grid-template-columns:1.12fr 1fr;gap:8px;min-height:0}
+      #journey main>section {border:1px solid #bc9c53;background:#f8ebc8;color:#392c21;
+        border-radius:5px;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto}
+      #journeyNotes,#journeyLeft {overflow:auto;overscroll-behavior:contain;padding:10px 12px;line-height:1.52}
+      #journeyNotes {background:#e5eedc;border:1px solid #b0c7a2;color:#183c34;border-radius:5px}
+      #journey p {margin:3px 0 7px}
+      #journey h3 {font-size:1.06em;margin:0 0 5px;letter-spacing:.02em}
+      #journeyNotes h3 {color:#125648;border-bottom:1px solid #92b39f}
+      #journeyNotes b {display:block}
+      #journey summary {display:flex;gap:8px;align-items:center;cursor:pointer;font-weight:700;min-height:38px}
+      #journey summary:after {content:"＋";margin-left:auto}
+      #journey details[open]>summary:after {content:"−"}
+      #journey details {border-bottom:1px solid #adc0a4;padding:3px 0}
+      #journey details[open] {padding-bottom:6px}
+      #journey canvas {background:#526f6b;border-radius:3px;box-shadow:0 0 0 2px #a78952;image-rendering:pixelated}
+      #journeyActions canvas {float:left;width:clamp(54px,9vw,85px);margin:4px 12px 5px 2px}
+      #journeyNotes canvas {width:33px;height:33px}
+      #journeyNotes .journey-funa {display:flex;justify-content:center;gap:8px;margin:4px auto}
+      #journeyNotes .journey-funa span {display:block;width:min(8vw,76px);aspect-ratio:288/190;
+        background:url("assets/fish-funa-v124.png") 0% 0% / 1200% 100% no-repeat;image-rendering:pixelated}
+      #journeyNews {padding:6px 9px;background:#204f48;color:#fff3cb;border-radius:4px;margin:0 0 6px}
+      #journeyButtons {padding:6px;display:flex;gap:6px;flex-wrap:wrap;max-height:40vh;overflow:auto}
+      #journeyButtons:empty {display:none}
+      #journey button,#samJourney {font-weight:700;color:#352818;background:linear-gradient(#ffeab2,#e7b55e);
+        font-size:inherit;border:1px solid #98642f;padding:6px 11px;border-radius:5px;box-shadow:0 2px 0 #87502b;min-height:34px}
+      #journey button:disabled {opacity:.65;filter:grayscale(1)}
+      #journeyButtons button {flex:1 1 auto}
+      #journeyButtons button:first-child:not(:disabled) {background:#286153;color:#fff6cd;box-shadow:0 2px 0 #103a34;border-color:#235244}
+      #journey :focus-visible {outline:3px solid #53cbe3;outline-offset:-3px}
+      #journey #journeyClose {background:#ffdf96}
+      @media(max-height:355px) {
+        #journey {padding:4px;gap:4px;font-size:13px}
+        #journey header {gap:6px} #journey #journeyHead {font-size:14px}
+        #journeyNotes,#journeyLeft {padding:6px 9px;line-height:1.38}
+        #journey button {min-height:31px;padding:4px 7px}
+        #journeyButtons {padding:4px}
+      }
+      /* Keep the HUD one line high as the boat meter and a longer balance appear. */
+      @media (orientation:landscape) and (max-width:830px) {
+        #game .hud {min-width:0;gap:4px;padding-inline:5px;white-space:nowrap}
+        #game .hud>span {padding-inline:4px}
+        #game .hud>.grow {min-width:0;overflow:hidden;text-overflow:ellipsis}
+        #game .hud>#menu {min-width:max-content}
+        #game .hud:has(#boatHud:not([hidden])) #gameRelease,
+        #game .hud:has(#saveStatus:not([hidden])) #gameRelease {display:none}
+      }
+      @media (orientation:landscape) and (max-width:695px) {
+        #game .hud {font-size:10.5px}
+        #game .hud:has(#boatHud:not([hidden]))>b:first-of-type,
+        #game .hud:has(#saveStatus:not([hidden]))>b:first-of-type {display:none}
+      }
+      #journeyNotes b+p+details summary {font-size:.91em;min-height:30px;color:#356558}
       #store.journal-store .journal-header #samLesson {background:#f9d47d;color:#292717;font-weight:bold}
       #store #samLesson[hidden] {display:none!important}
       #questBoard .quest-card .quest-notes {background:#25504a;color:white;margin-top:4px;padding:3px 8px;font-size:clamp(11px,1.6vw,14px)}
@@ -6998,7 +7147,7 @@
     <section id="game" class="screen game">
       <header class="hud">
         <div id="lessonHeader"><b>サムの釣り教室</b><small>練習専用・セーブなし</small><button type="button" id="lessonExit">タイトルへ</button></div>
-        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-153</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
+        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-156</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
         ><span id="weather" class="hud-weather" role="status" aria-label="今日の天気：晴れ">晴れ</span><span><span class="ui-inline-art" data-ui-art="ui:coin" aria-hidden="true"></span> <b id="money">300</b>円</span
         ><span><i id="hudBaitArt" aria-hidden="true"></i><b id="bait">5</b></span
         ><span id="boatHud" hidden></span><span class="grow"><span class="ui-inline-art" data-ui-art="extra:fishingRod" aria-hidden="true"></span> <b id="rod">竹の竿</b></span
@@ -7103,7 +7252,8 @@
           <div id="forageLayer" class="forage-layer" aria-hidden="true"></div>
           <div id="tournamentNpcLayer" class="tournament-npc-layer" aria-label="湖畔の大会参加者" hidden></div>
           <div id="rivalLayer" class="tournament-npc-layer" aria-label="名手と相棒犬" hidden></div>
-          <div id="mandyCatSprite" role="img" aria-label="縁側の黒猫マンディ" hidden></div>
+          <div id="mandyCatSprite" role="img" aria-label="釣り宿の黒猫、月陽（マンディ）" hidden><canvas id="mandyStride" width="32" height="20" hidden></canvas></div>
+          <canvas id="streamBear" width="32" height="32" role="img" aria-label="星見渓流のクマ" hidden></canvas>
           <div id="player" class="player"><canvas class="player-sprite" id="playerSprite" width="92" height="116" aria-hidden="true"></canvas></div>
           <div id="dog" class="companion canvas-dog"><canvas id="dogSprite" width="320" height="320"></canvas></div>
           <div id="petScene" class="pet-scene" aria-hidden="true"><canvas id="petSceneCanvas" width="200" height="160"></canvas></div>
@@ -7125,6 +7275,7 @@
         <div id="aquariumModal" class="modal aquarium-modal journal-ui" role="dialog" aria-modal="true" aria-labelledby="aquariumTitle">
           <header class="aquarium-heading">
             <h2 id="aquariumTitle">自宅の水槽</h2>
+            <button id="homeSharkTank" type="button" hidden>サメ専用水槽</button>
             <button id="homePetAquarium" type="button">飼育水槽を開く</button>
             <button class="close" data-close>閉じる</button>
           </header>
@@ -7173,6 +7324,10 @@
             <button type="button" data-field-menu-target="story">
               <span class="field-menu-icon" aria-hidden="true">✦</span>
               <span class="field-menu-label">湖の手帳<small id="storyMenuNote">物語・祖父の釣り帳</small></span>
+            </button>
+            <button type="button" data-field-menu-target="journey">
+              <span class="field-menu-icon" aria-hidden="true"><span class="ui-inline-art" data-ui-art="ui:book"></span></span>
+              <span class="field-menu-label">旅の手帳<small id="journeyNext"></small></span>
             </button>
             <button id="lakeCampMenu" type="button" data-field-menu-target="lakeCamp" hidden><span class="field-menu-icon" aria-hidden="true">☾</span><span class="field-menu-label">湖畔でキャンプ<small>指定した時刻まで休む</small></span></button>
             <button id="petNotebookMenu" type="button" data-field-menu-target="petNotebook" hidden><span class="field-menu-icon" aria-hidden="true">▤</span><span class="field-menu-label">育成ノート<small>育てた魚種・いまの一匹</small></span></button>
@@ -7465,6 +7620,13 @@
           </div>
           <footer class="field-guide-footer"><div class="field-guide-note-menu"><span id="fieldGuideNoteLabel"></span><button id="fieldGuideNotesNext" type="button" hidden>次の魚</button></div><p id="fieldGuideNote" aria-live="polite"></p></footer>
         </section>
+        <section class="modal" id="journey" role="dialog" aria-modal="true" aria-labelledby="journeyHead">
+          <header><h2 id="journeyHead"></h2><span id="journeyAim"></span><b id="journeyMoney"></b>
+            <button id="journeyClose" type="button">戻る</button></header>
+          <main><section><div id="journeyLeft"><div id="journeyNews" role="status" hidden></div>
+            <div id="journeyActions"></div></div><div id="journeyButtons"></div></section>
+            <aside id="journeyNotes" aria-label="手帳の記録"></aside></main>
+        </section>
         <section class="modal lake-intro-modal" id="lakeIntro" role="dialog" aria-modal="true" aria-labelledby="lakeIntroTitle" tabindex="-1">
           <header class="lake-intro-header">
             <div><h2 id="lakeIntroTitle">旅のはじまり</h2><p id="lakeIntroProgress" aria-live="polite">1 / 16</p></div>
@@ -7698,6 +7860,14 @@
             </footer>
           </div>
         </div>
+        <section class="modal tournament-talk-modal" id="bearTalk" role="dialog" aria-modal="true" aria-labelledby="bearTitle" aria-describedby="bearLine">
+          <div class="tournament-talk-face"><canvas id="bearPortrait" width="32" height="32" aria-hidden="true"></canvas></div>
+          <div class="tournament-talk-message">
+            <header class="tournament-talk-heading"><h2 id="bearTitle">星見渓流のクマ</h2></header>
+            <p id="bearLine" aria-live="polite"></p>
+            <footer class="tournament-talk-actions"><button type="button" id="bearOffer"></button><button type="button" id="bearBack" class="tournament-secondary" data-close>またね</button></footer>
+          </div>
+        </section>
         <section class="modal tournament-talk-modal" id="tournamentTalk" role="dialog" aria-modal="true" aria-labelledby="tournamentTalkName" aria-describedby="tournamentTalkLine">
           <div class="tournament-talk-face"><canvas id="tournamentTalkPortrait" width="160" height="160" aria-hidden="true"></canvas></div>
           <div class="tournament-talk-message">
@@ -7741,6 +7911,19 @@
             <button id="tackleAbyssCast" type="button" hidden>黒渦を狙う<small aria-live="polite"></small></button>
           </footer>
         </div>
+        <section class="modal" id="asualHouse" role="dialog" aria-labelledby="asualTitle">
+          <header><h2 id="asualTitle">水車の家　アスアルの店</h2><b id="asualMoney"></b><button data-asual="trial" id="asualTrial" type="button" hidden>腕試し</button><button type="button" data-close>外へ出る</button></header>
+          <div class="asual-interior">
+            <div class="asual-room">
+              <canvas width="192" height="120" id="asualBackdrop" aria-hidden="true"></canvas>
+              <canvas width="144" height="192" data-rival-art="asual" aria-label="アスアル"></canvas>
+              <canvas width="128" height="96" data-rival-art="cloud" aria-label="クラウド"></canvas>
+              <div class="asual-glass" aria-hidden="true"><span id="asualDisplayFish"></span></div>
+            </div>
+            <p id="asualLine"></p>
+          </div>
+          <nav id="asualDesks" aria-label="アスアルの店の案内"></nav>
+        </section>
         <div class="modal dog-care-modal" id="dogCare" aria-label="ワンコのお世話">
           <div class="dog-care-shell">
             <header class="dog-care-heading">
@@ -7753,6 +7936,8 @@
               <section class="dog-care-hero">
               <div class="dog-care-stage" id="dogCareStage">
                 <canvas id="dogCareSceneCanvas" width="320" height="180" aria-label="ワンコを撫でる・食べる・走って戻るモーション"></canvas>
+                <button type="button" data-care-trick="お手">お手</button>
+                <button type="button" data-care-trick="伏せ">伏せ</button>
                 <button class="dog-care-catch-button" id="dogCareCatchButton" hidden>キャッチ！<small>光ったら画面をタップ</small></button>
               </div>
                 <div class="dog-care-stage-label" id="dogCareSceneLabel">のんびり待機中</div>
@@ -7784,7 +7969,7 @@
               </div>
             </div>
             <footer class="dog-care-footer">
-              <button id="dogCarePet">ナデナデする<small>なつき度＋4・一日3回</small></button>
+              <button id="dogCarePet">ナデナデする<small>一日3回</small></button>
               <button id="dogCareBrush">ブラッシング<small>毛並みに沿って</small></button>
               <button id="dogCareCall">おいで！<small>一緒に遊ぶ</small></button>
               <button id="dogCareTrain">芸を練習する<small>芸＋15・一日1回</small></button>
@@ -7905,7 +8090,7 @@
     <script src="fish-motion-252-144.js?v=252-144"></script>
     <script src="aquarium-life-252-145.js?v=252-145"></script>
     <script src="compact-ui-252-148.js?v=252-148"></script>
-    <script src="pet-life-ui-252-128.js?v=252-128"></script>
+    <script src="pet-life-ui-252-156.js?v=252-156"></script>
     <script src="riao-league-252-145.js?v=252-145"></script>
     <script src="riao-table-252-141.js?v=252-141"></script>
     <script src="village-fish-cards-252-141.js?v=252-141"></script>
@@ -7919,7 +8104,7 @@
       <div class="ferry-window"><h2 id="offshoreFerryTitle">漁師の渡し船 · 潮風島</h2>
         <div class="ferry-layout"><canvas class="ferry-picture" id="offshoreFerryPicture" width="540" height="198" role="img" aria-label="船長タツの漁船"></canvas>
           <div><p id="offshoreFerryLine"></p><small id="offshoreFerryNote"></small><small id="offshoreFerryStatus" role="status"></small>
-            <div class="ferry-actions"><button id="offshoreFerryGo" type="button">往復800円で潮風島へ</button><button id="offshoreFerryCancel" class="ferry-cancel" type="button">やめる</button></div>
+            <div class="ferry-actions"><button id="offshoreFerryGo" type="button">往復800円で潮風島へ</button><button id="islandSharkCup" type="button" hidden>サメ大会受付</button><button id="offshoreFerryCancel" class="ferry-cancel" type="button">やめる</button></div>
           </div></div>
       </div>
     </section>
@@ -7942,11 +8127,12 @@
     <script src="field-guide-252-115.js?v=252-115"></script>
     <script src="rural-canals-252-127.js?v=252-127"></script>
     <script src="pond-collision-252-105.js?v=252-105"></script>
-    <script src="mountain-region-252-142.js?v=252-142"></script>
+    <script src="mountain-region-252-156.js?v=252-156"></script>
     <script src="pond-collision-view-252-127.js?v=252-127"></script>
     <script src="regional-nushi-252-142.js?v=252-142"></script>
     <script src="lake-intro.js?v=252-138"></script>
     <script src="timed-rest.js?v=252-32"></script>
+    <script src="journey-252-156.js?v=252-156"></script>
     <script src="village-guide.js?v=252-138"></script>
     <script src="lake-story-252-155.js?v=252-155"></script>
     <script src="lake-memory-art-252-155.js?v=252-155"></script>
@@ -7967,7 +8153,7 @@
     <script src="white-shark-252-148.js?v=252-148"></script>
     <script src="river-motion-252-124.js?v=252-124"></script>
     <script src="river-fish-252-124.js?v=252-124"></script>
-    <script src="tackle-art.js?v=252-82"></script>
+    <script src="tackle-art-252-156.js?v=252-156"></script>
     <script src="item-art.js?v=252-28"></script>
     <script src="item-object-art.js?v=252-28"></script>
     <script src="ui-pixel-art.js?v=252-28"></script>
@@ -7979,15 +8165,15 @@
     <script src="journal-aquarium-252-117.js?v=252-117"></script>
     <script src="rival-anglers-252-154.js?v=252-154"></script>
     <script src="tournament-npcs.js?v=252-55"></script>
-    <script src="tournament.js?v=180-1"></script>
+    <script src="tournament-252-156.js?v=252-156"></script>
     <script src="pixel-world.js?v=165-1"></script>
     <script src="pixel-cast.js?v=247-1"></script>
     <script src="scene-layers-252-132.js?v=252-132"></script>
     <script src="layered-scenery-252-143.js?v=252-143"></script>
-    <script src="field-water-252-132.js?v=252-132"></script>
+    <script src="field-water-252-156.js?v=252-156"></script>
     <script src="stream-foam-252-130.js?v=252-130"></script>
-    <script src="fishing-water-252-132.js?v=252-132"></script>
-    <script src="shu-companion-252-142.js?v=252-142"></script>
+    <script src="fishing-water-252-156.js?v=252-156"></script>
+    <script src="shu-companion-252-156.js?v=252-156"></script>
     <script src="fish-tells-252-142.js?v=252-142"></script>
     <script src="catch-reward-252-128.js?v=252-128"></script>
     <script src="town-rewards-252-128.js?v=252-128"></script>
@@ -8598,6 +8784,12 @@
           { id: "coast-reef-deep", zone: "sea", depth: "deep", name: "岩礁の小島・沖", role: "沖のマダイと岩陰のアイナメ",
             weights: {kawahagi:.10, isaki: .20, madai: .28, ainame: .18, kurodai: .16, kasago: .10, suzuki: .08 } },
           ...ShuMountain.spots,
+          ...["shallow","mid","deep"].map((depth,i)=>({
+            id:"mountain-ricePaddy-"+depth, zone:"lake", depth,
+            name:"田んぼ・"+["あぜ際","稲の間","水の落ち口"][i],
+            role:"ミミズとハリ小でザリガニを狙おう。",
+            weights:[{zarigani:.78,dojo:.16,funa:.06},{zarigani:.59,dojo:.31,funa:.1},{zarigani:.41,dojo:.42,funa:.17}][i],
+          })),
           ...ShuOffshore.spots,
         ],
         baitData = {
@@ -12295,6 +12487,8 @@
       });
       ShuFishAdditions.install({fish,fishMouthProfiles,fishMotionProfiles,fishLifeProfiles,
         fightProfiles,fishSizeProfiles,fishEncyclopediaData,fishingSpots,tackle:ShuTackle});
+      fishEncyclopediaData.zarigani.locations+="／田んぼ（あぜ際〜水の落ち口）";
+      fishEncyclopediaData.zarigani.tip+=" 田園の南口から左のあぜ道で下を向いても狙えるよ。";
       ShuTackle.species.kurouzu={band:"large",recommendedHook:"large",baits:{liveMinnow:1}};
       fightProfiles.kurouzu.intro="黒渦が海底から迫る！ 走る間は糸を送り、止まったら巻こう。";
       fish.push(ShuRegional.fish.find(f=>f.id==="shiokakure"));
@@ -13138,6 +13332,8 @@
           ? { id: value.id, expiresAt }
           : null;
       }
+      // Not a regular shop or tackle item. Journey inventory owns the count.
+      Object.defineProperty(baitData,"starBond",{value:{name:"星結びの餌",bite:1.8}});
       const hadStoredSave = loadedSaveSlot.ok && loadedSaveSlot.exists;
       let s = Object.assign(
           {
@@ -13259,7 +13455,7 @@
         eventCeremonies = null,
         dogCareSelectedId = null,
         dogCareStatusMessage = "",
-        fieldGreeting=null, greetingIndex=0, careTool="pet",careTouch=null,
+        fieldGreeting=null, greetingIndex={shuu:0,riku:0,grey:0}, careTool="pet",careTouch=null,
         fortuneRevealInProgress = false,
         fortuneCapsules = null,
         playerHomeTransitionTimer = 0,
@@ -13805,7 +14001,7 @@
       }
       s.gameMinutes = normalizeGameMinutes(s.gameMinutes);
       const catchMemoryCatalog = {
-        sizes: fishSizeProfiles, rods: rodData, baits: {...baitData,...lureData},
+        sizes: fishSizeProfiles, rods: rodData, baits: {...baitData,...lureData,starBond:baitData.starBond},
         hooks: ShuTackle.hooks, dogs: dogProfileData, weather: ShuWeather.types,
         spots: Object.fromEntries(fishingSpots.map(spot=>[spot.id,spot])),
       };
@@ -13969,7 +14165,7 @@
         s.baits = { worm: s.bait ?? 5, river: 0, paste: 0 };
       for (const id of Object.keys(baitData))
         s.baits[id] = Math.max(0, Math.floor(Number(s.baits[id]) || 0));
-      if (!baitData[s.selectedBait]) s.selectedBait = "worm";
+      if (!baitData[s.selectedBait] || s.selectedBait==="starBond") s.selectedBait = "worm";
       // Old adventures already owned every hook. Only an absent field is a
       // legacy save; malformed current ownership must not unlock paid tackle.
       if (hadStoredSave && !Object.hasOwn(loadedSaveSlot.data, "ownedHooks"))
@@ -14015,6 +14211,9 @@
       s.avatar = ShuPlayerOptions.gender(s.avatar);
       s.playerName = ShuPlayerOptions.name(s.playerName);
       ShuLakeStory.normalize(s);
+      if(s.journey?.version===1)
+        s.journey=ShuJourney.normalize(s.journey,fish.map(f=>f.id),normalizeJourneyTrial);
+
       recordHarborVisit(false);
       if(Object.hasOwn(s,"villageGuide"))s.villageGuide=ShuVillageGuide.normalize(s.villageGuide);
       function save() {
@@ -14558,10 +14757,6 @@
             src: "assets/audio/dog-bark-before-dig.mp3",
             volume: .54,
           },
-          rivalDogWhine: {
-            src: "assets/audio/dog-friendly-whine-v183.wav",
-            volume: .45,
-          },
           fishFeed: { src: "assets/audio/fish-feed-v183.wav", volume: .40 },
           dogBark: {
             src: "assets/audio/dog-bark-before-dig.mp3",
@@ -14963,7 +15158,7 @@
         return ShuSoundscape.selectScene({
           active: $("#game").classList.contains("active"),
           season: ShuPixel.calendar(sceneGameMinutes()).season,
-          tournament: s.tournament?.id, contest: petUi?.music,
+          tournament: s.tournament?.id === "seaShark" ? "lakeMasters" : s.tournament?.id, contest: petUi?.music,
           fishing: Boolean(battle), phase: battle?.phase,
           fightMode: battle?.fightMode, fishId: battle?.f?.id,
           legendary: battle?.rodDuel?.legend, paused: Boolean(battle?.pausedAt),
@@ -15529,6 +15724,7 @@
           .find(dock=>ShuCoast.near(s,s.boatActive?(dock.approach || dock.water):dock.land,dock.radius)) || null;
       }
       function boardBoat() {
+        if(s.mapRegion==="village" && journeyGate())return false;
         if (!s.equipment.vehicle || !s.ownedVehicles.includes(s.equipment.vehicle)) {
           showRescueToast("船を出すには、星見港の舟屋でタライかボートを買って装備しよう。");
           return false;
@@ -15542,6 +15738,7 @@
         s.direction=dock.id==="reef"?"right":"left";
         dogWorldPosition=null;
         log(`${vehicleData[s.equipment.vehicle].name}に乗り、${dock.name}から漕ぎ出した。`);
+        journeyVisit();
         render();save();return true;
       }
       function landBoat() {
@@ -15564,6 +15761,7 @@
         render();save();
       }
       function openOffshoreFerry() {
+        if(s.mapRegion==="village" && journeyGate())return false;
         if(!ShuOffshore.atPier(s) || battle || s.boatActive) return false;
         const returning=s.mapRegion===ShuOffshore.id;
         $("#offshoreFerryTitle").textContent=returning?"潮風島から星見港へ":"漁師の渡し船 · 潮風島";
@@ -15572,10 +15770,12 @@
         const go=$("#offshoreFerryGo");go.textContent=returning?"港へ戻る · 支払い済み":"往復800円で潮風島へ";
         go.disabled=!returning&&(s.tournament || s.money<ShuOffshore.fare);
         $("#offshoreFerryStatus").textContent=!returning&&s.tournament?"大会が終わったら渡ろう。":!returning&&s.money<ShuOffshore.fare?`所持金 ${s.money}円。往復800円が必要だよ。`:returning?"釣った魚も、そのまま港へ持ち帰れる。":"西の磯はイシガキダイ、入り江はアカハタ、東の潮目はシマアジを狙えるよ。";
+        $("#islandSharkCup").hidden = !returning || Boolean(s.tournament);
         ShuOffshore.paintShip($("#offshoreFerryPicture"),returning);
         open("offshoreFerry");releaseHeldInputs();$("#offshoreFerryCancel").focus({preventScroll:true});return true;
       }
       function takeOffshoreFerry() {
+        if(s.mapRegion==="village" && journeyGate())return false;
         if(!$("#offshoreFerry").classList.contains("open") || battle) return false;
         const returning=s.mapRegion===ShuOffshore.id,result=ShuOffshore.voyage(s,returning);
         if(!result.ok){$("#offshoreFerryStatus").textContent=result.reason;return false;}
@@ -15588,6 +15788,7 @@
         log(returning?"船長タツの漁船で星見港へ戻った。帰りの運賃は支払い済み。":"往復800円を払い、船長タツの漁船で潮風島へ渡った。帰りもこの船で戻れる。");
         const map=$("#map");map.classList.add("region-arrival");hideFieldMenu();render();map.getBoundingClientRect();map.classList.remove("region-arrival");
         if(firstVisit)showRescueToast("行き先に「潮風島の船着き場」が加わった。");
+        journeyVisit();
         save();return true;
       }
       function openOffshoreRest() {
@@ -15676,6 +15877,7 @@
       function fastTravelDestinations() {
         const visited = s.lakeStory.visited;
         const places = [{id:"village", region:"village", name:"村の西口", ...PLAYER_HOME_MAP_RETURN}];
+        if(journeyLocked())return places;
         for (const [id, region] of Object.entries(ShuMountain.regions)) {
           if (visited[id]) places.push({id, region:id, name:region.name, ...region.entry});
         }
@@ -15812,6 +16014,7 @@
         return travelMountain(true,{region:ShuRural.id,...ShuRural.entry});
       }
       function travelMountain(entering, destination=null) {
+        if(entering && s.mapRegion==="village" && journeyGate())return false;
         const fromRegion=s.mapRegion;
         if (entering && s.tournament) {
           showRescueToast("大会が終わったら、村の外へ出かけよう。");
@@ -15821,12 +16024,13 @@
         clearInterval(playerWalkInterval); playerWalkInterval=0;
         playerWalking=false; dogWalking=false; playerAnimFrame=0;
         $("#player").classList.remove("walking"); $("#dog").classList.remove("walking");
+        releaseHeldInputs();
         const target=destination || {region:entering?"stream":"village",...(entering?ShuMountain.entry:ShuMountain.villageReturn)};
         s.mapRegion=target.region;s.boatActive=false;
         const firstVisit = ShuLakeStory.visit(s,target.region);
         Object.assign(s,{x:target.x,y:target.y,direction:target.direction});
         dogWorldPosition=null;
-        log(s.mapRegion===ShuRural.id?"北東の水車から畦道を進み、田園の用水路へやってきた。南の道を戻れば村へ帰れる。"
+        log(s.mapRegion===ShuRural.id?"北東の水車から畦道を進み、田園の用水路へやってきた。左のあぜ道から下向きに投げると、田んぼでザリガニが釣れる。村へは南の道だ。"
           :fromRegion===ShuRural.id&&s.mapRegion==='village'?"畦道を戻り、村の北東の水車前へ帰ってきた。"
           :s.mapRegion==="village"?"山道を下り、村の北口へ戻った。":`山道を進み、${ShuMountain.regionData(s.mapRegion).name}へやってきた。`);
         const mapElement=$("#map");
@@ -15837,7 +16041,205 @@
         mapElement.getBoundingClientRect();
         mapElement.classList.remove("region-arrival");
         if(firstVisit)showRescueToast(`行き先に「${ShuMountain.regionData(s.mapRegion).name}」が加わった。`);
+        journeyVisit();
         save(); return true;
+      }
+      // Side paths off the main journey. A paddy is a solid field: only a
+      // cast looking across a low berm can reach the flooded interior.
+      function paddyCast(x,y,direction) {
+        if(s.mapRegion!==ShuRural.id || !ShuMountain.walkable(x,y,ShuRural.id) ||
+            ShuMountain.onBridge(x,y,ShuRural.id))return null;
+        const X=x*ShuRural.size[0]/240,Y=y*ShuRural.size[1]/135;
+        // Source coordinates of the three low banks; the eastern retaining
+        // wall and the mill, sluice and bridge still block a cast.
+        const index=direction==="up" && X>=692&&X<=989 && Y>=277&&Y<=373 ? 0
+          :direction==="down" && X>=260&&X<=578 && Y>=535&&Y<=598 ? 1
+          :direction==="down" && X>=965&&X<=1140 && Y>=530&&Y<=615 ? 2 : -1;
+        if(index<0)return null;
+        const points=ShuRural.paddies[index], sign=index===0?-1:1;
+        for(let d=.5;d<=16;d+=.5){
+          const wy=y+sign*d;
+          let inside=false;
+          for(let i=0,j=points.length-1;i<points.length;j=i++){
+            const [a,b]=points[i],[c,e]=points[j];
+            if((b>wy)!==(e>wy)&&x<(c-a)*(wy-b)/(e-b)+a)inside=!inside;
+          }
+          if(inside)return {x,y:wy,zone:"lake",type:"ricePaddy"};
+        }
+        return null;
+      }
+
+      // One reserved fish at a time. A fish offered to the bear must not
+      // simultaneously become sale stock, a fillet or a tournament entry.
+      function reserveBearFish(f,specimen,trip) {
+        if(s.streamBear?.step!=="waiting" || s.mapRegion!=="stream" ||
+            trip?.mountainType!=="stream" || trip.practice || trip.tournamentCast || trip.trialCast ||
+            s.tournament || s.journey?.trial || ShuRegional.legendary(f.id) || specimen?.mutation ||
+            !Number.isSafeInteger(specimen?.hundredths) || specimen.hundredths<3000)return false;
+        s.streamBear={step:"carrying",id:f.id,size:specimen.hundredths};
+        return true;
+      }
+      function bearNote() {
+        const task=s.streamBear;
+        if(task?.step==="waiting")return "渓流のクマ　川で30cm以上の魚を1匹。最初の1匹を取り置く。ぬし・変異個体・大会・腕試しは対象外。";
+        if(task?.step==="carrying")return "渓流のクマ　"+(fish.find(f=>f.id===task.id)?.name||"魚")+" "+(task.size/100).toFixed(2)+"cmを取り置き中。星見渓流の南口から北へ、橋の手前で渡そう。";
+        if(task?.step==="done")return "渓流のクマ　大物を届けた。田園の南口から左のあぜ道で、下を向いてミミズとハリ小を使うとザリガニが釣れる。";
+        return "";
+      }
+      function bearExchange() {
+        const previous=s.streamBear, count=s.baits.river, start=!previous;
+        if(start)s.streamBear={step:"waiting"};
+        else if(previous.step==="carrying"){
+          s.streamBear={step:"done"};
+          s.baits.river=(count||0)+5;
+        }else return false;
+        if(save())return true;
+        if(start)delete s.streamBear;else s.streamBear=previous;
+        if(count===undefined)delete s.baits.river;else s.baits.river=count;
+        return false;
+      }
+      function nearStreamBear() {
+        return s.mapRegion==="stream" && Math.hypot(s.x-148,s.y-96)<=8;
+      }
+      function openBearTalk() {
+        const offer=$("#bearOffer"),line=$("#bearLine"),back=$("#bearBack");
+        const task=s.streamBear?.step;
+        const done="田園でザリガニを探すなら、南口から左へ。あぜ道から下を向いて、ミミズにハリ小だぞ。";
+        line.textContent=task==="done" ? "おっ、釣り友だち！　"+done
+          :task==="carrying" ? "いい匂いだ！　おなかをすかせた子グマに、その"+(fish.find(f=>f.id===s.streamBear.id)?.name||"魚")+"、"+(s.streamBear.size/100).toFixed(2)+"cmの一匹をくれるかい？"
+          :task==="waiting" ? "川の深場でミミズにハリ中を試してみな。おれの分は一匹でいいぞ。"
+          : "ここの川で30cm以上の魚を一匹くれないか？　最初の一匹を売らずに取っといてくれ。ぬし、珍しい色の魚、大会や腕試しの魚は除くよ。お礼に川虫を五匹やるぞ。";
+        offer.hidden=!!task && task!=="carrying";
+        offer.textContent=task==="carrying"?"一匹渡す":"引き受ける";
+        offer.onclick=()=>{
+          if(offer.hidden || !$("#bearTalk").classList.contains("open") || !nearStreamBear() ||
+             task!==s.streamBear?.step)return;
+          if(!bearExchange()){
+            line.textContent="保存できなかった。持ち物はそのままだよ。もう一度試そう。";return;
+          }
+          offer.hidden=true;
+          line.textContent=task==="carrying"
+            ? "ありがとう！　これ、川虫を五匹。"+done
+            : "助かるよ。釣れたら、またこの道を通ってくれ。";
+          log(bearNote());back.focus({preventScroll:true});
+          render();
+        };
+        $("#bearTalk").onkeydown=e=>{
+          if(["a","A","z"].includes(e.key)&&e.target.tagName==="BUTTON"){
+            e.preventDefault();e.stopPropagation();if(!e.repeat)e.target.click();
+          }else if(e.key==="Tab"){
+            e.preventDefault();(offer.hidden||e.target===offer?back:offer).focus({preventScroll:true});
+          }
+        };
+        open("bearTalk");
+        (offer.hidden?back:offer).focus({preventScroll:true});
+        return true;
+      }
+      function renderStreamBear() {
+        const sprite=$("#streamBear");
+        sprite.hidden=s.mapRegion!=="stream";
+        if(sprite.hidden)return;
+        sprite.style.zIndex=s.y>96?"4":"6";
+        if(sprite.dataset.drawn)return;
+        sprite.style.left=worldToMapX(148)+"%";sprite.style.top=worldToMapY(96)+"%";
+        // Pixel rows share a palette between the portrait and the field.
+        const rows=[
+          "....####............####....",
+          "...#DHHH##........##HHHD#...",
+          "..#HMMMHH##########HHMMMH#..",
+          "..#HMDMMHHHHHHHHHHHHMMDMH#..",
+          "..#HMDDMHHHHHHHHHHHHMDDMH#..",
+          "...#DMMHHHHHHHHHHHHHHMMD#...",
+          "....#MMHHHHHHHHHHHHHHMM#....",
+          "...#MMHHHHHHHHHHHHHHHHMM#...",
+          "...#MMHHHLHHHHHHHHLHHHMM#...",
+          "..#MMHHHLLLHHHHHHLLLHHHMM#..",
+          "..#MMHHH##HHHHHHHH##HHHMM#..",
+          "..#MMHHHW#HHHLLHHHW#HHHMM#..",
+          "..#MMHHH##HLLLLLLH##HHHMM#..",
+          "..#MMMHHHHLL####LLHHHHMMM#..",
+          "...#MMHHHLLL####LLLHHHMM#...",
+          "...#DMMHHLLL###LLLLHHMMD#...",
+          "....#DMMMMLLL#LLLLMMMMD#....",
+          "...#MDMMMMML#L#LLMMMMDMM#...",
+          "..#MMHDDDDMMMMMMMMDDDDHMM#..",
+          "..#MHHMMDDDDDDDDDDDDMMHHM#..",
+          ".#DMHHHMMLLMMMMMMLLMMHHHMD#.",
+          ".#DMHHHMMLLLLLLLLLLMMHHHMD#.",
+          ".#DDMHHDMMLLLLLLLLMMDHHMDD#.",
+          ".#DDMMMDMMMMLLLLMMMMDMMMDD#.",
+          "..##DDD#DMMMMMMMMMMD#DDD##..",
+          "..#HHHM#DMMMMMMMMMMD#MHHH#..",
+          ".#HMMMD#DDMMMMMMMMDD#DMMMH#.",
+          ".#DDDDD##############DDDDD#.",
+          "..#####..............#####.."];
+        const ink={"#":"#241927",D:"#462c2d",M:"#69402e",H:"#955932",L:"#eab973",W:"#fff9cd"};
+        const c=sprite.getContext("2d");
+        c.fillStyle="#19151c75";c.fillRect(2,27,28,3);c.fillRect(5,30,22,1);
+        rows.forEach((line,y)=>[...line].forEach((key,x)=>{
+          if(ink[key]){c.fillStyle=ink[key];c.fillRect(x+2,y+1,1,1);}
+        }));
+        $("#bearPortrait").getContext("2d").drawImage(sprite,0,0);
+        sprite.dataset.drawn="1";
+      }
+
+      function paintMandyWalk(canvas,left,frame) {
+        const c=canvas.getContext("2d");
+        c.clearRect(0,0,32,20);
+        c.save();
+        if(left){c.translate(32,0);c.scale(-1,1);}
+        function rect(color,x,y,w,h){c.fillStyle=color;c.fillRect(x,y,w,h);}
+        const edge="#120f20",fur="#282238",light="#514567",gold="#f8b950";
+        rect("#19132366",5,18,22,2);
+        const swing=[0,1,0,-1][frame];
+        for(let i=0;i<4;i++){
+          const x=[9,12,19,22][i],dx=i===0||i===3?swing:-swing;
+          rect(edge,x,13,3,4);rect(edge,x+dx,16,3,2);rect(i%2?light:fur,x+dx,18,4,1);
+        }
+        c.translate(0,frame%2);
+        for(const [x,y] of [[8,10],[6,9],[5,7],[4,5],[3,3],[4,2],[6,2+swing]]){
+          rect(edge,x-1,y-1,4,4);rect(fur,x,y,2,2);
+        }
+        rect(edge,7,8,17,7);rect(fur,8,9,15,5);rect(light,9,8,12,1);rect(fur,10,7,10,1);
+        rect(edge,19,5,11,6);rect(edge,20,10,8,3);
+        for(const x of [19,26]){
+          rect(edge,x,1,2,5);rect(edge,x+2,3,2,3);rect("#81526a",x+1,3,1,2);
+        }
+        rect(fur,20,6,9,4);rect(fur,21,10,6,1);rect(light,20,5,7,1);
+        rect(gold,22,7,2,1);rect(gold,27,7,2,1);rect("#c47870",25,9,1,1);
+        rect(light,17,10,5,1);rect(light,28,10,4,1);rect(light,20,11,2,1);
+        c.restore();
+      }
+      function strollMandy() {
+        if(!gameStarted || s.mapRegion!=="village" || battle || document.hidden ||
+           playerHomeIsActive() || fieldMenuIsOpen() || document.querySelector(".modal.open") ||
+           $("#catchCard").classList.contains("show"))return;
+        const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+        // Stay put when someone approaches to talk. The inn door retains
+        // priority even when the cat passes in front of it.
+        if(!reduced && Math.hypot(s.x-mandyMarker.x,s.y-mandyMarker.y)<5 && nearbyWorldLandmark()?.id==="mandy")return;
+        const tick=mandyTick=reduced?0:(mandyTick+1)%450;
+        if(tick>0 && tick<180)return;
+        const stride=$("#mandyStride");
+        if(!tick){
+          Object.assign(mandyMarker,mandyPorch,{facing:"up"});
+          mandySprite.style.left=worldToMapX(mandyPorch.x)+"%";
+          mandySprite.style.top=worldToMapY(mandyPorch.y)+"%";
+          mandySprite.style.zIndex="3";mandySprite.classList.remove("strolling");
+          stride.hidden=true;return;
+        }
+        const t=Math.min(tick-180,450-tick,105)/105*(mandyTrail.length-1);
+        const i=Math.min(mandyTrail.length-2,Math.floor(t)), u=t-i;
+        const from=mandyTrail[i],to=mandyTrail[i+1];
+        const x=from.x+(to.x-from.x)*u,y=from.y+(to.y-from.y)*u;
+        Object.assign(mandyMarker,{x,y,interaction:null,facing:null,radius:5});
+        mandySprite.style.left=worldToMapX(x)+"%";mandySprite.style.top=worldToMapY(y)+"%";
+        mandySprite.style.zIndex=s.y>y?"4":"6";
+        if(tick>=285&&tick<=345){
+          mandySprite.classList.remove("strolling");stride.hidden=true;return;
+        }
+        stride.hidden=false;mandySprite.classList.add("strolling");
+        paintMandyWalk(stride,(to.x<from.x)!==(tick>345),tick%4);
       }
       function mountainAction() {
         const exit=ShuMountain.exitAt(s.x,s.y,s.mapRegion);
@@ -15846,6 +16248,7 @@
         if(building)return openWorldBuilding(building);
         const spot=nearbyFishingSpot();
         if(spot){cast(spot);return true;}
+        if(nearStreamBear())return openBearTalk();
         const landmark=ShuMountain.landmarkAt(s.x,s.y,s.mapRegion);
         if(landmark)log(landmark.message);
         else showRescueToast(ShuMountain.onBridge(s.x,s.y,s.mapRegion)
@@ -16088,6 +16491,17 @@
           mainShrineApproachBounds,danRaceFront,samShopApproachBounds,samShopInteractionBounds,
           questBoardInteractionBounds,riaoShopFront,structureBounds}=ShuVillageReference.geometry);
         worldLandmarks=worldLandmarks.map(landmark=>({...landmark,...ShuVillageReference.landmarks[landmark.id]}));
+        // The painted doorstep can continue north into a recessed opening.
+        // Include the last legal quarter-step at the wall, not just the road.
+        samShopInteractionBounds = ShuVillageReference.rect(1299,1357,545,620);
+        const porches = {
+          yaoya: ShuVillageReference.rect(518,568,484,531),
+          "main-shrine": ShuVillageReference.rect(1256,1330,348,429),
+        };
+        for (const door of worldLandmarks) if (porches[door.id]) {
+          door.interaction = porches[door.id];
+          door.facing = null;
+        }
         const riao=worldLandmarks.find(p=>p.id==='riao-tcg-shop');
         riao.hint='リアオの魚TCGショップ（右上のカード看板）。Aで魚札の卓につく。';
         const board=worldLandmarks.find(p=>p.id==='quest-board');
@@ -16106,8 +16520,13 @@
         : { x: 53.4, y: 28.9, interaction: { left: 51.4, right: 56.9, top: 31.1, bottom: 36 } };
       worldLandmarks.push({
         id: "mandy", ...mandyPorch, radius: 7, facing: "up",
-        hint: "縁側の黒猫マンディだ。Aで話しかける。",
+        hint: "釣り宿の黒猫、月陽（マンディ）だ。Aで話しかける。",
       });
+      const mandyMarker=worldLandmarks.find(p=>p.id==="mandy");
+      const mandyTrail=ShuVillageReference.enabled
+        ? [[285,184],[285,207],[242,207],[242,256],[308,257],[367,262],[402,271]].map(([x,y])=>ShuVillageReference.anchor(x,y))
+        : [mandyPorch,{x:53.4,y:35},{x:59,y:37},{x:69,y:41},{x:75,y:44}];
+      let mandyTick=0;
       const mandySprite = $("#mandyCatSprite");
       mandySprite.style.left = `${worldToMapX(mandyPorch.x)}%`;
       mandySprite.style.top = `${worldToMapY(mandyPorch.y)}%`;
@@ -16154,7 +16573,7 @@
               { id: "map-exit", x: 94, y: 80,
                 interaction: { left: 88, right: 98, top: 69, bottom: 82.5 } },
               { id: "front-door", x: 52, y: 67,
-                interaction: { left: 47, right: 57, top: 61, bottom: 72.5 } },
+                interaction: { left: 45, right: 59, top: 61, bottom: 76 } },
             ],
           },
           interior: {
@@ -16318,6 +16737,7 @@
         }
         if (battle?.bridgeView) return battle.bridgeView;
         if (battle?.offshoreType) return "offshore-" + battle.offshoreType;
+        if(battle?.mountainType==="ricePaddy")return "mountain-canalBackwater";
         return battle?.practice ? "pond" : battle?.mountainType ? `mountain-${battle.mountainType}` : battle?.waterZone === "sea"
           ? battle.coastType ? `coast-${battle.coastType}`
             : battle.castLocale || seaCastLocaleAtWorld(battle.playerX, battle.playerY)
@@ -16362,6 +16782,7 @@
         renderShiokakure();
         if (villageSaveSuspended) return false;
         worldLife?.render(performance.now(),true);
+        sortMountainDoorsteps();
         const env = gameSceneryEnvironment();
         if (s.mapRegion === ShuOffshore.id && !battle) {
           const key=`offshore:${env.key}`;
@@ -16452,7 +16873,8 @@
           y >= bounds.top && y <= bounds.bottom;
       }
       function isAtSamShopEntrance(x = s.x, y = s.y) {
-        return inWorldRect(x, y, samShopInteractionBounds);
+        return inWorldRect(x, y, samShopInteractionBounds) &&
+          (!ShuVillageReference.enabled || (s.mapRegion === "village" && isWalkableWorld(x,y)));
       }
       function isOnLakeDock(x, y) {
         if(ShuVillageReference.enabled)return pointInPolygon(x,y,ShuVillageReference.geometry.lakeDockPolygon);
@@ -16496,11 +16918,25 @@
         const dy = (y - practicePondBounds.centerY) / practicePondBounds.radiusY;
         return dx * dx + dy * dy < 1;
       }
-      function isNearPracticePond(x = s.x, y = s.y) {
-        return Math.hypot(
-          x - practicePondBounds.entryX,
-          y - practicePondBounds.entryY,
-        ) < 9;
+      function isNearPracticePond(x = s.x, y = s.y, direction = s.direction) {
+        if (s.mapRegion !== "village" || !Number.isFinite(x) || !Number.isFinite(y)) return false;
+        const pond = practicePondBounds;
+        // Keep the easy lesson entrance. The other three banks used to be
+        // ignored because practice water never enters the real catch pool.
+        if (Math.hypot(x - pond.entryX, y - pond.entryY) < 9) return true;
+        if (Math.abs(x - pond.centerX) > pond.radiusX + 9 ||
+            Math.abs(y - pond.centerY) > pond.radiusY + 9 ||
+            !isWalkableWorld(x,y)) return false;
+        const [dx,dy] = {up:[0,-1], right:[1,0], down:[0,1], left:[-1,0]}[direction] || [0,0];
+        for (const slope of [0,-.375,.375,-.75,.75]) {
+          for (let d = .5; d <= 8; d += .5) {
+            const px = x + d * (dx - dy*slope), py = y + d * (dy + dx*slope);
+            if (isBlockedStructure(px,py) || ShuSceneLayers.propSolid(px,py)) break;
+            if (isPracticePondWater(px,py)) return true;
+            if (!isWalkableWorld(px,py)) break;
+          }
+        }
+        return false;
       }
       function isBlockedStructure(x, y) {
         if(ShuVillageReference.enabled)return ShuVillageReference.blocked(x,y);
@@ -16852,6 +17288,10 @@
         setDialogue($("#locationDialogue"),interior.dialogue + (storyLine ? "\n\n" + storyLine : ""));
         $("#locationActionLabel").textContent = interior.actionLabel;
         $("#locationActionCost").textContent = interior.actionCost;
+        if(id==="fish-market" && ShuJourney.sum(s.journey).count){
+          $("#locationActionLabel").textContent="魚を売る";
+          $("#locationActionCost").textContent=ShuJourney.sum(s.journey).count+"匹";
+        }
         $("#locationAction").hidden = interior.service === false ||
           Boolean(interior.goods?.length);
         $("#locationNote").textContent = interior.note;
@@ -16946,6 +17386,12 @@
       }
       function isAtPlayerHomeMapEntrance(x = s.x, y = s.y) {
         return inWorldRect(x, y, PLAYER_HOME_MAP_ENTRY);
+      }
+      function atGardenPath() {
+        if (s.mapRegion !== "village" || !ShuVillageReference.enabled) return false;
+        const gate = PLAYER_HOME_MAP_ENTRY;
+        return s.x <= gate.right + 4 && s.y >= gate.top - 1 && s.y <= gate.bottom + 1 &&
+          isWalkableWorldSegment(s.x,s.y,gate.right,Math.max(gate.top,Math.min(gate.bottom,s.y)));
       }
       function isPlayerHomePositionWalkable(
         area = playerHomeState.area,
@@ -17228,8 +17674,15 @@
         const sceneWidth = Math.min(Math.max(1, width), Math.max(1, height) * 2);
         return { width: sceneWidth, height: sceneWidth / 2 };
       }
-      function renderPlayerHome() {
-        syncSceneSound();
+      function heldStrideMs() {
+        if (playerHomeState.area === "exterior") return trailBootsActive() ? 145 : 225;
+        return trailBootsActive() ? 180 : 360;
+      }
+      function renderPlayerHome(stepping = false) {
+        // Garden steps only change the avatar and its hint. Repainting the
+        // scenery, indoor aquarium and dogs on every pad repeat forces layout.
+        const gardenStep = stepping && playerHomeState.area === "exterior";
+        if (!gardenStep) syncSceneSound();
         const areaElement = $("#playerHomeArea");
         if (!areaElement) return false;
         const active = playerHomeIsActive();
@@ -17239,24 +17692,26 @@
             (x,y)=>homeFeetClear(area,x,y));
           else syncCollisionView(s.boatActive ? "boat" : s.mapRegion,s.x,s.y,false,isWalkableWorld);
         }
-        areaElement.className = `player-home-area${active ?
-          ` active ${playerHomeState.area}` : ""}`;
-        areaElement.setAttribute("aria-hidden", String(!active));
-        if (active) {
-          const size = playerHomeSceneSize(areaElement.clientWidth || innerWidth,
-            areaElement.clientHeight || $("#world").clientHeight || innerHeight);
-          $("#playerHomeScene").style.width = `${size.width}px`;
-          $("#playerHomeScene").style.height = `${size.height}px`;
-          paintHomeScenery();
+        if (!gardenStep) {
+          areaElement.className = `player-home-area${active ?
+            ` active ${playerHomeState.area}` : ""}`;
+          areaElement.setAttribute("aria-hidden", String(!active));
+          if (active) {
+            const size = playerHomeSceneSize(areaElement.clientWidth || innerWidth,
+              areaElement.clientHeight || $("#world").clientHeight || innerHeight);
+            $("#playerHomeScene").style.width = `${size.width}px`;
+            $("#playerHomeScene").style.height = `${size.height}px`;
+            paintHomeScenery();
+          }
+          renderHomeAquarium();
+          renderHomeDogs();
         }
-        renderHomeAquarium();
-        renderHomeDogs();
         if (!active) return false;
         const data = playerHomeAreaData[playerHomeState.area];
         areaElement.setAttribute("aria-label", data.label);
         const player = $("#homePlayer");
         const area = playerHomeState.area;
-        placeMovingFeet(player,area,playerHomeState.x,playerHomeState.y,1,1,300,
+        placeMovingFeet(player,area,playerHomeState.x,playerHomeState.y,1,1,area === "exterior" ? heldStrideMs() : 300,
           (a,b) => clearFootPath(a.x,a.y,b.x,b.y,(x,y) => homeFeetClear(area,x,y),.125));
         const direction = s.direction;
         const facing = direction === "up"
@@ -17283,6 +17738,7 @@
         playerWalkInterval = 0;
         playerWalking = false;
         playerAnimFrame = 0;
+        releaseHeldInputs();
         playerHomeState.transitioning = true;
         stopHomeDogAnimation();
         const fade = $("#areaFade");
@@ -17358,6 +17814,7 @@
           .filter(p=>!(petUi?.active && petUi.mode==="shop" && p.id==="cloud"));
       }
       function nearbyRival() {
+        if (ShuVillageReference.enabled && s.direction === "up" && isAtSamShopEntrance()) return null;
         if (s.mapRegion !== "village" || playerHomeIsActive() || battle) return null;
         const facing = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[s.direction] || [0, 1];
         return currentRivalPlacements().map(p => ({ ...p, distance: Math.hypot(p.x - s.x, p.y - s.y) }))
@@ -17395,8 +17852,6 @@
       function stopRivalDogVoice() {
         stopGameAudioSample("rivalDogBark");
         stopGameAudioSample("rivalDogDeepBark");
-        // Protect against the former synthetic whine during a hot reload.
-        stopGameAudioSample("rivalDogWhine");
       }
       function playRivalDogVoice(dogId, greeting) {
         // Nuzzling and head tilts are quiet: the synthesized whine sounded
@@ -17586,7 +18041,9 @@
         if (t?.version === 1) return "";
         const d = ShuTournament.definition(t || tournamentEntryId);
         const rows = t ? ShuTournament.standings(t) : [];
-        return `<div class="tournament-participants" aria-label="大会の参加者">${(ShuTournamentNpcs.venues[d.id] || []).map(p => {
+        return `<div class="tournament-participants" aria-label="大会の参加者">${(d.id === "seaShark"
+          ? d.npcProfiles.map(({id}) => ({id, place:"夕潮サメ大会"}))
+          : ShuTournamentNpcs.venues[d.id] || []).map(p => {
           const npc = ShuTournamentNpcs.byId(p.id), row = rows.find(r => r.id === p.id);
           return `<div class="tournament-participant"><canvas width="96" height="128" data-tournament-portrait="${p.id}" aria-hidden="true"></canvas><div><b>${npc.name}</b><small>${p.place}</small><small>${row ? `${row.count}匹 · ${ShuTournament.cm(row.total)} cm` : npc.role}</small>${npc.dogId ? `<small class="rival-dog-name">相棒 ${ShuRivals.dogById(npc.dogId).name}</small>` : ""}</div></div>`;
         }).join("")}</div>`;
@@ -17638,13 +18095,18 @@
             ` 残り${ShuTournament.remaining(t)}分・${remainingCasts}投 ｜ ビク ${t.creel.length}/${d.capacity}`);
           hud.setAttribute("aria-label", `${hud.textContent}。大会ビクを開く`);
         }
-        $("#tournamentOfferStatus").textContent = d ? "参加中 · ビクを見る" : "フナ大会・名手挑戦 受付中";
+        $("#tournamentOfferStatus").textContent = d ? "参加中 · ビクを見る" : "フナ・名手挑戦・サメ大会";
       }
       function tournamentSummary(t) {
         const score = ShuTournament.score(t.creel);
+        if (t.id === "seaShark") {
+          const species = fish.find(row => row.id === t.creel[0]?.fishId);
+          return `<div class="tournament-summary"><div><small>残り時間 / 投数</small><b>${ShuTournament.remaining(t)}分 / ${ShuTournament.maxCasts(t) - t.casts}投</b></div><div><small>最大のサメ</small><b>${species?.name || "記録なし"}</b></div><div><small>全長</small><b>${species ? ShuTournament.cm(score.largest) + " cm" : "—"}</b></div></div>`;
+        }
         return `<div class="tournament-summary"><div><small>残り時間 / 投数</small><b>${ShuTournament.remaining(t)}分 / ${ShuTournament.maxCasts(t) - t.casts}投</b></div><div><small>ビク ${score.count}/${ShuTournament.definition(t).capacity}匹 · 合計</small><b>${ShuTournament.cm(score.total)} cm</b></div><div><small>ビクの最大魚</small><b>${ShuTournament.cm(score.largest)} cm</b></div></div>`;
       }
       function tournamentCreel(t) {
+        if (t.id === "seaShark") return "";
         const capacity = ShuTournament.definition(t).capacity;
         return `<ol class="tournament-creel" aria-label="大会ビクの魚">${Array.from({ length: capacity }, (_, i) =>
           `<li><small>${i + 1}匹目</small><b>${t.creel[i] ? `${ShuTournament.cm(t.creel[i].hundredths)} cm` : "空き"}</b></li>`).join("")}</ol>`;
@@ -17680,7 +18142,7 @@
           const record = s.tournamentRecords[d.id], last = record.last;
           return `<section class="tournament-record"><h3>${d.name}</h3>
             <div class="tournament-trophy${record.wins ? "" : " locked"}">${tournamentTrophyIcon()}<div><b>${d.trophyName}</b><small>${record.wins ? `獲得済み · 優勝${record.wins}回` : "まだ未獲得 · 最後まで競って1位を目指そう"}</small>${record.firstWinAt !== null ? `<small>初優勝：${gameClockLabel(record.firstWinAt)}</small>` : ""}</div></div>
-            <div class="tournament-summary"><div><small>出場 / 完走</small><b>${record.played}回 / ${record.completed}回</b></div><div><small>最高順位</small><b>${record.bestRank ? `${record.bestRank}位` : "—"}</b></div><div><small>最高合計</small><b>${record.completed ? `${ShuTournament.cm(record.bestTotal)} cm` : "—"}</b></div></div>
+            <div class="tournament-summary"><div><small>出場 / 完走</small><b>${record.played}回 / ${record.completed}回</b></div><div><small>最高順位</small><b>${record.bestRank ? `${record.bestRank}位` : "—"}</b></div><div><small>${d.id === "seaShark" ? "最大のサメ" : "最高合計"}</small><b>${record.completed ? `${ShuTournament.cm(record.bestTotal)} cm` : "—"}</b></div></div>
             <p class="tournament-note">${last ? `前回：${gameClockLabel(last.at)} · ${last.reason === "complete" ? "完走" : last.reason === "rescue" ? "療養で終了" : "途中終了"} · ${last.rank}位 · ${last.count}匹 / ${ShuTournament.cm(last.total)} cm` : "賞品付きの大会を終えると、ここに成績が残るよ。"}</p>
             <p class="tournament-note">トロフィーは初優勝で一つ獲得。再優勝は優勝回数に残り、賞金とエサは毎大会受け取れるよ。最高記録は完走した大会で更新する。</p></section>`;
         }).join("");
@@ -17690,10 +18152,22 @@
         return owned.map(d => `<div class="inventory-card"><i>${tournamentTrophyIcon()}</i><span><b>${d.trophyName}</b><br><small>${d.name} · 優勝${s.tournamentRecords[d.id].wins}回</small></span><strong>獲得済み</strong></div>`).join("") ||
           `<div class="inventory-card inventory-empty"><i>${UiExtraArt.get("trophy")}</i><span><b>大会トロフィーはまだない</b><br><small>サムの大会で優勝すると手に入る。</small></span></div>`;
       }
+      function tournamentEntryBlock(d) {
+        if (s.journey?.trial) return "腕試しを終えてから大会に出よう。";
+        if (d.id === "seaShark" && s.journey && !s.journey.pass) return "サムの店で通行証を手に入れたら参加できるよ。";
+        if (d.id !== "seaShark" && s.mapRegion === ShuOffshore.id) return "湖の大会は港へ戻ってから参加しよう。";
+        return "";
+      }
+      function tournamentRuleText(d) {
+        if (d.id === "seaShark") return "3投で最も長いサメ1匹を自動計量。種類は問わない。潮見浜の沖は活き小魚とハリ大でオオメジロザメを狙おう。潮風島で挑むなら先に渡って、島の船着き場で受付だよ。";
+        if (d.autoBest) return "12投で大きい順に5匹の合計を競うよ。大きなフナを釣ると自動で入れ替え。5匹未満でも計量できるよ。";
+        return `${d.capacity + 1}匹目からは入れ替えかリリースを選べるよ。${d.capacity}匹未満でも計量できる。`;
+      }
       function renderTournament(view = tournamentView) {
         tournamentView = view;
         const t = s.tournament;
         const d = ShuTournament.definition(t || tournamentEntryId);
+        const sharks = d.id === "seaShark";
         $("#tournamentTitle").textContent = !t && view === "records" ? "大会の記録・トロフィー" : t?.phase === "result" ? `${d.name} · 結果` : d.name;
         const closeButton = $("#tournamentClose");
         closeButton.hidden = Boolean(t?.pending);
@@ -17702,19 +18176,21 @@
         if (!t && view === "records") {
           markup = `${tournamentRecordsMarkup()}<div class="tournament-actions"><button data-tournament-action="entry">大会の受付へ戻る</button><button class="tournament-secondary" data-tournament-action="close">閉じる</button></div>`;
         } else if (!t) {
-          const fee = ShuTournament.entryFee(d), canAfford = Number.isFinite(s.money) && s.money >= fee;
+          const fee = ShuTournament.entryFee(d), block = tournamentEntryBlock(d);
+          const canAfford = Number.isFinite(s.money) && s.money >= fee;
           markup = `<nav class="tournament-select" aria-label="参加する大会">${Object.values(ShuTournament.definitions).map(event => `<button class="tournament-secondary" data-tournament-select="${event.id}" aria-pressed="${event.id === d.id}">${event.name}</button>`).join("")}</nav>
-            ${tournamentHost(d.id === "lakeMasters" ? "あの名手三人を相手にするか。リアオの理屈も、見事な釣果で黙らせてみせい！" : `湖畔にみんなが集まっとるぞ。今日は${d.fishName}の大きさで腕を競おう！`)}
+            ${tournamentHost(sharks ? "夕潮に背びれが立つぞ。三投で一番大きなサメを釣るんじゃ！" : d.id === "lakeMasters" ? "あの名手三人を相手にするか。リアオの理屈も、見事な釣果で黙らせてみせい！" : `湖畔にみんなが集まっとるぞ。今日は${d.fishName}の大きさで腕を競おう！`)}
             <div class="tournament-entry-fee"><strong>参加費 ${fee.toLocaleString("ja-JP")}円</strong> · 所持金 ${s.money.toLocaleString("ja-JP")}円
-              <small${canAfford ? "" : ' class="insufficient"'}>${canAfford ? "参加ボタンを押すと参加費を支払って開始するよ。" : `あと${Math.max(0, fee - s.money).toLocaleString("ja-JP")}円で参加できるよ。通常の釣りや依頼で貯めてこよう。`}</small></div>
-            <div class="tournament-actions"><button data-tournament-action="start"${canAfford ? "" : " disabled"}>${fee.toLocaleString("ja-JP")}円で${d.id === "lakeMasters" ? "名手挑戦" : "フナ大会"}に参加</button><button class="tournament-secondary" data-tournament-action="records">大会の記録・トロフィー</button><button class="tournament-secondary" data-tournament-action="close">あとで参加する</button></div>
+              <small${canAfford && !block ? "" : ' class="insufficient"'}>${block || (canAfford ? "参加費は開始時に支払い。途中終了でも戻らないよ。" : `あと${Math.max(0, fee - s.money).toLocaleString("ja-JP")}円で参加できるよ。通常の釣りや依頼で貯めてこよう。`)}</small></div>
+            <p class="tournament-new-fish">${tournamentRuleText(d)}${d.targetBoost > 1 ? " 大会中だけ、釣り場と仕掛けに合う対象魚のアタリが増えるよ。" : ""}</p>
+            <div class="tournament-actions"><button data-tournament-action="start"${canAfford && !block ? "" : " disabled"}>${fee.toLocaleString("ja-JP")}円で${sharks ? "サメ大会" : d.id === "lakeMasters" ? "名手挑戦" : "フナ大会"}に参加</button><button class="tournament-secondary" data-tournament-action="records">大会の記録・トロフィー</button><button class="tournament-secondary" data-tournament-action="close">あとで参加する</button></div>
             ${d.id === "lakeMasters" ? '<p class="tournament-note">名手との上級勝負。相手の最終合計は120〜169cmが目安。賞金・エサは通常大会と同じで、初優勝では専用の「星湖名手杯」を獲得するよ。</p>' : ""}
             ${tournamentParticipants()}
-            <div class="tournament-rules"><div><small>対象魚 / 会場</small><b>${d.fishName}</b><small>${d.venue}</small></div><div><small>制限時間</small><b>${d.duration}分・最大${ShuTournament.maxCasts(d)}投</b><small>1投${d.castMinutes}分（ゲーム内）</small></div><div><small>競う記録</small><b>最大${d.capacity}匹の合計サイズ</b><small>同点なら最大魚を比較</small></div></div>
-            <p>大会中は${d.periodLabel}の釣り場に固定。釣り上げた${d.fishName}を専用ビクへ入れ、${d.capacity + 1}匹目からは入れ替えかリリースを選べるよ。${d.capacity}匹未満でも計量できる。</p>
+            <div class="tournament-rules"><div><small>対象魚 / 会場</small><b>${d.fishName}</b><small>${d.venue}</small></div><div><small>制限時間</small><b>${d.duration}分・最大${ShuTournament.maxCasts(d)}投</b><small>1投${d.castMinutes}分（ゲーム内）</small></div><div><small>競う記録</small><b>${sharks ? "最大の1匹" : `最大${d.capacity}匹の合計サイズ`}</b><small>${sharks ? "同じ長さなら同順位" : "同点なら最大魚を比較"}</small></div></div>
+            <p>大会中の釣り場は${d.periodLabel}に固定。対象魚だけを専用ビクに記録するよ。</p>
             <p class="tournament-note">空振り・投げた後の回収も1投。投げる前の準備や移動では時間を使わない。大会を終えると、参加前の時計から使った時間だけ進んだ日常に戻る。</p>
-            <p class="tournament-note">あなたと${d.id === "lakeMasters" ? "名手" : "村人"}${d.npcProfiles.length}人の計${d.npcProfiles.length + 1}人で勝負。湖畔では相手のほうを向いてAで話しかけられる。釣果・図鑑・売却代金はいつもどおり残るよ。</p>
-            <p class="tournament-note">いつものエサを使うよ。フナには練り餌やトウモロコシがおすすめ。</p>
+            <p class="tournament-note">あなたと${d.id !== "lakeFuna" ? "名手" : "村人"}${d.npcProfiles.length}人の計${d.npcProfiles.length + 1}人で勝負。${sharks ? "名手の記録は大会ビクで確認できるよ。" : "湖畔では相手のほうを向いてAで話しかけられる。"}釣った魚は普段どおり図鑑と釣果にも残るよ。</p>
+            <p class="tournament-note">${sharks ? "潮風島なら東の潮目の中層や深場が狙い目。大物向けの竿を忘れずに。" : "フナには練り餌やトウモロコシがおすすめ。"}</p>
             ${tournamentPrizeTable(d)}`;
         } else if (t.pending) {
           const total = ShuTournament.score(t.creel).total;
@@ -17733,13 +18209,13 @@
             ${tournamentRewardMarkup(t)}
             ${tournamentSummary(t)}${tournamentCreel(t)}
             <div class="tournament-table-wrap"><table class="tournament-table"><thead><tr><th>順位</th><th>選手</th><th>匹数</th><th>合計 cm</th><th>最大 cm</th></tr></thead><tbody>${rows.map(row => `<tr${row.id === "player" ? " data-player" : ""}><td>${row.rank}位</td><td>${row.name}</td><td>${row.count}</td><td>${ShuTournament.cm(row.total)}</td><td>${ShuTournament.cm(row.largest)}</td></tr>`).join("")}</tbody></table></div>
-            ${tournamentHost(player.count === 0 ? "魚が気まぐれな日もあるさ。エサや深さを変えて、また挑んでみよう" : player.rank === 1 ? "見事な釣果じゃ！ また一緒に腕を競おう" : "いい勝負だったな。次はもっと大きなフナを狙おう")}
-            <p class="tournament-note">合計サイズ → 最大魚の順で比較。両方同じなら同順位。${t.version === 1 ? "この大会は参加時のサムの参考記録と比較するよ。" : t.id === "lakeMasters" ? "結果を閉じると、名手たちと相棒犬はそれぞれの仕事へ戻るよ。" : "結果を閉じた後も、湖畔のみんなに挨拶できるよ。"}</p>
+            ${tournamentHost(player.count === 0 ? "魚が気まぐれな日もあるさ。エサや深さを変えて、また挑んでみよう" : player.rank === 1 ? "見事な釣果じゃ！ また一緒に腕を競おう" : "いい勝負だったな。次はもっと大きな一匹を狙おう")}
+            <p class="tournament-note">${sharks ? "最大のサメの長さで比較。同じなら同順位。" : "合計サイズ → 最大魚の順で比較。両方同じなら同順位。"}${t.version === 1 ? "この大会は参加時のサムの参考記録と比較するよ。" : t.id !== "lakeFuna" ? "結果を閉じると、名手たちと相棒犬はそれぞれの仕事へ戻るよ。" : "結果を閉じた後も、湖畔のみんなに挨拶できるよ。"}</p>
             <div class="tournament-actions"><button data-tournament-action="finish">${ShuTournament.resultReward(t)?.eligible ? "成績と賞品を保存して日常へ戻る" : "大会を終えて日常へ戻る"}</button></div>`;
         } else if (view === "withdraw") {
           markup = `${tournamentSummary(t)}<p>ここまでの釣果で大会を終了する？ 残りの投数は使わず、ビクの記録を計量するよ。</p>${ShuTournament.entryFee(t) ? `<p class="tournament-note">途中終了は順位賞・優勝記録の対象外。1投以上なら参加賞は受け取れる。参加費は戻らないよ。</p>` : ""}<div class="tournament-actions"><button data-tournament-action="withdraw">ここで大会を終了する</button><button class="tournament-secondary" data-tournament-action="creel">大会を続ける</button></div>`;
         } else {
-          markup = `${tournamentSummary(t)}${tournamentCreel(t)}${tournamentParticipants(t)}<p>${d.venue}で${d.fishName}を釣ろう。釣り場は${d.periodLabel}で固定。${d.capacity + 1}匹目からは入れ替えを選べるよ。</p><p class="tournament-note">釣った魚は通常の釣果と図鑑にも残る。投げた時だけエサと10分を消費するよ。</p><div class="tournament-actions"><button data-tournament-action="close">釣りを続ける</button><button class="tournament-secondary" data-tournament-action="confirm-withdraw">ここまでで計量する</button></div>`;
+          markup = `${tournamentSummary(t)}${tournamentCreel(t)}${tournamentParticipants(t)}<p>${d.venue}で${d.fishName}を釣ろう。釣り場は${d.periodLabel}で固定。${tournamentRuleText(d)}</p><p class="tournament-note">釣った魚は通常の釣果と図鑑にも残る。投げた時だけエサと10分を消費するよ。</p><div class="tournament-actions"><button data-tournament-action="close">釣りを続ける</button><button class="tournament-secondary" data-tournament-action="confirm-withdraw">ここまでで計量する</button></div>`;
         }
         if (t?.phase === "active" && !t.pending && view !== "withdraw")
           markup += tournamentHost("まだ竿はしまわんぞ。最後の一投まで、水の様子を読んでみい。", true);
@@ -17752,7 +18228,7 @@
       function openTournament() {
         if (battle || $("#catchCard").classList.contains("show")) return;
         close();
-        if (!s.tournament) tournamentEntryId = "lakeFuna";
+        if (!s.tournament) tournamentEntryId = s.mapRegion === ShuOffshore.id ? "seaShark" : "lakeFuna";
         renderTournament(s.tournament ? "creel" : "entry");
         open("tournamentModal");
       }
@@ -17781,7 +18257,7 @@
         const record = ShuTournament.score(s.tournament.creel);
         const name = ShuTournament.definition(s.tournament).name;
         const nextRecords = ShuTournament.recordResult(s.tournamentRecords, s.tournament, s.gameMinutes);
-        s.tournamentGathering = s.tournament.id === "lakeMasters" ? null : ShuTournament.gathering(s.tournament, s.gameMinutes);
+        s.tournamentGathering = s.tournament.id === "lakeFuna" ? ShuTournament.gathering(s.tournament, s.gameMinutes) : null;
         // Money, items, records and retirement of the result share one save.
         // Closing twice or reloading can never claim a completed result again.
         s.money += reward.money;
@@ -17814,6 +18290,8 @@
           if (s.tournament || battle || tournamentView !== "entry") return;
           const definition = ShuTournament.definition(tournamentEntryId);
           if (!definition) return;
+          const block = tournamentEntryBlock(definition);
+          if (block) { renderTournament("entry"); showRescueToast(block); return; }
           const fee = ShuTournament.entryFee(definition);
           if (!Number.isFinite(s.money) || s.money < fee) {
             renderTournament("entry");
@@ -17823,11 +18301,11 @@
           s.tournament = ShuTournament.create(definition.id, s.gameMinutes, Date.now());
           s.money -= fee;
           s.tournamentGathering = null;
-          log(`参加費${fee.toLocaleString("ja-JP")}円を支払って${definition.name}に参加！ 湖畔の${definition.npcProfiles.length}人と${definition.duration}分・最大${ShuTournament.maxCasts(definition)}投で勝負。ビクへ最大${definition.capacity}匹を集めよう。`);
+          log(`参加費${fee.toLocaleString("ja-JP")}円を支払って${definition.name}に参加！ ${definition.npcProfiles.length}人と${definition.duration}分・最大${ShuTournament.maxCasts(definition)}投で勝負。ビクへ最大${definition.capacity}匹を集めよう。`);
           close();
           render();
           save();
-          showRescueToast(`${definition.name}開始！ 湖へ向かおう。大会ビクで残り時間を確認できるよ。`, 4200, UiExtraArt.get("fishingRod"));
+          showRescueToast(`${definition.name}開始！ ${definition.id === "seaShark" ? (s.mapRegion === ShuOffshore.id ? "東の潮目へ向かおう。" : "潮見浜の沖を狙おう。") : "湖へ向かおう。"}大会ビクで残り時間を確認できるよ。`, 4200, UiExtraArt.get("fishingRod"));
         } else if (action === "close") close();
         else if (!s.tournament && (action === "records" || action === "entry")) renderTournament(action);
         else if (action === "finish") finishTournamentResults();
@@ -17997,6 +18475,7 @@
         return specimen.measured ? ShuPetLife.cm(specimen.length) + "cm" : "体長の記録なし";
       }
       function renderAquariumControls() {
+        $("#homeSharkTank").hidden=!s.petLife.sharkTank;
         const choices = aquariumDisplayChoices();
         const current = displayedAquariumSpecimen();
         const currentName = current?.nickname || ShuAquariumMutations.mutationForm(current)?.title || fish.find(f => f.id === current?.species)?.name;
@@ -18287,14 +18766,14 @@
             drawHomePlayer();
           }, 90);
         }
-        renderPlayerHome();
+        renderPlayerHome(true);
         clearTimeout(walkTimer);
         walkTimer = setTimeout(() => {
           playerWalking = false;
           playerAnimFrame = 0;
           clearInterval(playerWalkInterval);
           playerWalkInterval = 0;
-          renderPlayerHome();
+          renderPlayerHome(true);
         }, 305);
         return moved;
       }
@@ -18349,6 +18828,12 @@
         ShuJournalShop.render($("#store"),{state:s,save,items:products,money:s.money,buy:(item,count)=>transactions[item.type](item.id,count)});
         const header = $("#store .journal-header");
         if (header) {
+          if(!$("#samJourney")){
+            const journal=document.createElement("button");
+            journal.id="samJourney";journal.type="button";journal.textContent="旅・売却";
+            journal.onclick=()=>openJourney("sam");
+            header.querySelector("[data-journal-services]").before(journal);
+          }
           if (!$("#samLesson")) {
             const lesson = document.createElement("button");
             lesson.id = "samLesson";
@@ -18775,6 +19260,7 @@
           setLocationDialogue("鈴を鳴らして手を合わせた。暗い湖面に、一筋の星明かりが落ちた気がした。");
           log("星占い神社で次の一投を祈った。魚の動きが穏やかになる御加護を受けた。");
         } else if (activeLocationId === "fish-market") {
+          if(ShuJourney.sum(s.journey).count)return openJourney("fish-market");
           setLocationDialogue("「今日は沖から冷たい潮が入った。港なら岸壁の影、浜なら深い色の境目を狙うといい」");
           log("港の魚屋で水揚げを見た。海は水色が濃く変わる境目が狙い目らしい。");
         }
@@ -19045,7 +19531,7 @@
         $("#castMarker").style.left = `${distance}%`;
         if (battle.phase === "cast") {
           const aim = `${castDepthName(depth)}・約${castMetersForDistance(distance, battle.practice)}m`;
-          if (battle.blackCurrent) {
+          if (battle.blackCurrent || battle.starBond) {
             if (depth === "deep") battle.missedDeep = false;
             const action = $("#pull small"), label = depth === "deep" ? "ここへ投げる" : "深場を待つ";
             if (action && action.textContent !== label) action.textContent = label;
@@ -19082,6 +19568,7 @@
         window.ShuFishingWater?.start(() => battle, shuWaterLevel, gameSceneryEnvironment);
         const illustratedClass = battle.practice
           ? "art-sam-pond"
+          : battle.mountainType==="ricePaddy" ? "art-mountain art-mountain-canalBackwater"
           : battle.mountainType ? `art-mountain art-mountain-${battle.mountainType}`
           : zone === "sea"
             ? `art-sea art-sea-${castLocale}`
@@ -19098,6 +19585,7 @@
           ? "SAM'S TRY POND・水面"
           : battle.streamBridgeDirection ? streamBridgeLabel()
           : battle.offshoreType ? `${ShuOffshore.names[battle.offshoreType]}・海面`
+          : battle.mountainType==="ricePaddy" ? "田んぼ・あぜ際の水面"
           : battle.mountainType ? `${ShuMountain.names[battle.mountainType]}・水面`
           : battle.coastType ? `${ShuCoast.docks[battle.coastType].name}・海面` : {
               lake: "星降る湖・湖面",
@@ -19122,6 +19610,10 @@
         if(!isWalkableWorld(playerX,playerY))return null;
         if(s.mapRegion===ShuOffshore.id)return ShuOffshore.fishingWater(playerX,playerY,direction);
         if(s.mapRegion==="coast")return ShuCoast.fishingWater(playerX,playerY,direction);
+        if(s.mapRegion==="ruralCanals"){
+          const paddy=paddyCast(playerX,playerY,direction);
+          if(paddy)return paddy;
+        }
         if(ShuMountain.isRegion(s.mapRegion))return ShuMountain.fishingWater(playerX,playerY,direction,s.mapRegion);
         // A bridge remains a crossing, never an invisible fishing hotspot.
         if (!isWalkableWorld(playerX, playerY) || isOnRiverBridgeSpan(playerX, playerY)) return null;
@@ -19150,6 +19642,19 @@
             }
             const zone = waterZoneAtWorld(x, y);
             if (zone) return { zone, x, y };
+          }
+        }
+        // A four-way facing can miss a slanted shoreline by a few pixels.
+        // Try the near diagonals only after preserving the original priority.
+        for (const slope of [-.625, .625, -1, 1]) {
+          if (!waterZoneAtWorld(playerX + (dx + sideX*slope)*5.5, playerY + (dy + sideY*slope)*5.5)) continue;
+          for (let d = .25; d <= 5.5; d += .25) {
+            const x = playerX + (dx + sideX*slope)*d;
+            const y = playerY + (dy + sideY*slope)*d;
+            if (isBlockedStructure(x,y) || ShuSceneLayers.propSolid(x,y) || isOnRiverBridgeSpan(x,y)) break;
+            const zone = waterZoneAtWorld(x,y);
+            if (zone) return {zone,x,y};
+            if (isPracticePondWater(x,y)) break;
           }
         }
         return null;
@@ -19459,27 +19964,25 @@
       function drawPartnerPose(ctx,t,paw){
         if(!petSceneImage.complete||!petSceneImage.naturalWidth)return false;
         const index=(s.avatar==='girl'?3:0)+dogIds.indexOf(s.dog);
-        const frame=()=>ctx.drawImage(petSceneImage,index*200,0,200,160,0,0,200,160);
+        const frame=()=>ctx.drawImage(petSceneImage,index*200,0,s.dog==="riku"?178:200,160,0,0,s.dog==="riku"?178:200,160);
         const ease=dogCareEase(t*4)*(1-dogCareEase((t-.73)/.27));
-        const shiba=s.dog==='shuu';
+        const riku=s.dog==="riku",grey=s.dog==="grey";
         ctx.save();ctx.imageSmoothingEnabled=true;
-        if(!shiba){
-          frame();ctx.restore();return true;
-        }
         const clip=(points)=>{ctx.beginPath();for(const [x,y] of points)ctx.lineTo(x,y);ctx.closePath()};
         // The two avatars have different sleeve seams. Bend shoulder and elbow together to
         // meet the rising forepaw with the open palm, in the 200 x 160 cell.
         const girl=s.avatar==='girl',sy=girl?80:84;
-        const tail=[[8,112],[41,112],[44,134],[39,154],[8,157]];
-        const arm=[[78,74],[83,65],[97,65],[114,74],[118,74],[123,88],[107,94],[91,81],[77,75]];
-        const leg=[[78,125],[92,123],[97,146],[97,160],[82,160],[80,150],[78,140]];
+        const tail=riku?[[10,131],[33,131],[36,152],[27,156],[10,156]]:[[8,112],[41,112],[44,134],[39,154],[8,157]];
+        const arm=riku?[[65,73],[69,65],[90,65],[109,73],[115,73],[119,89],[104,95],[85,81],[65,76]]:[[78,74],[83,65],[97,65],[114,74],[118,74],[123,88],[107,94],[91,81],[77,75]];
+        const leg=riku?[[71,125],[85,122],[91,150],[89,160],[76,160],[73,145]]:[[78,125],[92,123],[97,146],[97,160],[82,160],[80,150],[78,140]];
         ctx.save();ctx.beginPath();ctx.rect(0,0,200,160);
         for(const parts of [tail,...(paw?[arm,leg]:[])]){
           ctx.moveTo(...parts[0]);for(const p of parts.slice(1))ctx.lineTo(...p);ctx.closePath();
         }
         ctx.clip("evenodd");frame();ctx.restore();
-        ctx.save();ctx.translate(42,143);ctx.rotate(Math.sin(t*Math.PI*8)*.19*ease);
-        ctx.translate(-42,-143);clip(tail);ctx.clip();frame();ctx.restore();
+        const pivot=riku?34:42;
+        ctx.save();ctx.translate(pivot,143);ctx.rotate(Math.sin(t*Math.PI*8)*.19*ease);
+        ctx.translate(-pivot,-143);clip(tail);ctx.clip();frame();ctx.restore();
         if(paw){
           ctx.lineJoin=ctx.lineCap="round";
           const path=(d,color,width)=>{
@@ -19492,8 +19995,8 @@
           // Solve the two links in sprite coordinates. The hand clears the
           // muzzle en route, then cups the paw just above the bent knee.
           const v=dogCareEase((t-.03)/.18)*(1-dogCareEase((t-.76)/.21));
-          const shoulder=[130,sy-10],arc=Math.sin(Math.PI*ease);
-          const wrist=[94+17*ease+18*arc,sy-9+(119-sy)*ease+4*arc];
+          const shoulder=[riku?121:130,sy-10],arc=Math.sin(Math.PI*ease);
+          const wrist=[(riku?85:94)+17*ease+18*arc,sy-9+(119-sy)*ease+4*arc];
           const dx=wrist[0]-shoulder[0],dy=wrist[1]-shoulder[1],d=Math.hypot(dx,dy);
           const reach=(d*d+25*25-23*23)/(2*d),bend=Math.sqrt(Math.max(0,625-reach*reach));
           const elbow=[shoulder[0]+(dx*reach+dy*bend)/d,shoulder[1]+(dy*reach-dx*bend)/d];
@@ -19513,9 +20016,11 @@
           path([[wx-12,wy-2],[wx-7,wy]],"#ffe3a9",2);
           line([shoulder,cuff],13,...(girl?["#4b1a13","#a12913","#eb4429"]:["#152829","#096058","#14887d"]));
           const extend=dogCareEase((ease-.89)/.11);
+          // Border collie and black Shiba use their own leg origin and coat.
+          if(riku)ctx.translate(-9,0);
           const joint=[83+4*v,136-15*v],ankle=[86+7*extend,146-30*v-6*extend],foot=[87+4*v+10*extend,153-43*v-5*extend];
-          line([[81,123],joint,ankle],9,"#532911","#974114","#d7782d");
-          line([ankle,foot,[foot[0]+2,foot[1]]],8,"#592910","#d89962","#ffe7bf");
+          line([[81,123],joint,ankle],9,...(riku||grey?["#120f12","#211f22","#3d393a"]:["#532911","#974114","#d7782d"]));
+          line([ankle,foot,[foot[0]+2,foot[1]]],8,...(riku?["#30231e","#b9a99f","#fff5e7"]:["#592910","#d89962","#ffe7bf"]));
           for(const x of [1,4])path([[foot[0]+x,foot[1]+1],[foot[0]+x,foot[1]+3]],"#b97750",1);
         }
         ctx.restore();return true;
@@ -19537,6 +20042,7 @@
         const dogIndex = { shuu: 0, riku: 1, grey: 2 }[dogName];
         const sceneIndex = (s.avatar === "girl" ? 3 : 0) + dogIndex;
         const sourceX = sceneIndex * 200;
+        const pairWidth=dogName==="riku"?178:200;
         const setup = {
           shuu: { clear: [18, 116, 22, 41], pivot: [48, 140], angle: 12 },
           riku: { clear: [11, 132, 17, 27], pivot: [38, 146], angle: 15 },
@@ -19547,7 +20053,7 @@
 
         ctx.imageSmoothingEnabled = false;
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(petSceneImage, sourceX, 0, 200, 160, 0, 0, 200, 160);
+        ctx.drawImage(petSceneImage, sourceX, 0, pairWidth, 160, 0, 0, pairWidth, 160);
         ctx.clearRect(...setup.clear);
         ctx.save();
         ctx.translate(...setup.pivot);
@@ -19555,7 +20061,7 @@
         ctx.translate(-setup.pivot[0], -setup.pivot[1]);
         tracePetTail(ctx, dogName);
         ctx.clip();
-        ctx.drawImage(petSceneImage, sourceX, 0, 200, 160, 0, 0, 200, 160);
+        ctx.drawImage(petSceneImage, sourceX, 0, pairWidth, 160, 0, 0, pairWidth, 160);
         ctx.restore();
         if (dogName === "riku") {
           // Both Riku cells contain one detached opaque island at the far
@@ -19582,6 +20088,64 @@
         petSceneFrame = (petSceneFrame + 1) % 8;
         drawPetScene();
       }
+      // The logical tile remains authoritative for collision, actions and
+      // saves. Offset the camera and the sprite by the same fraction of the
+      // confirmed stride so the avatar stays centered while the land scrolls.
+      // Never pan from a previous region, a recovered save or an old viewport.
+      let fieldCamera = null, cameraFrame = 0, fieldStepFrom = null;
+      function followFieldStep(map, player, cx, cy, width, height) {
+        const from = fieldStepFrom;
+        fieldStepFrom = null;
+        const last = fieldCamera;
+        const here = {x:s.x,y:s.y,cx,cy,width,height,region:s.mapRegion,boat:s.boatActive};
+        const sameMap = last && last.region === here.region && last.boat === here.boat &&
+          last.width === width && last.height === height && !map.classList.contains("region-arrival") &&
+          !playerHomeIsActive() && !playerHomeState.transitioning && !battle;
+        if (sameMap && last.x===s.x && last.y===s.y && last.cx===cx && last.cy===cy) return;
+        fieldCamera = here;
+        if (cameraFrame) cancelAnimationFrame(cameraFrame);
+        cameraFrame = 0;
+        map.style.translate = player.style.translate = "";
+        if (!sameMap || !from || last.x!==from.x || last.y!==from.y || here.boat ||
+            !globalThis.CSS?.supports?.("translate","1px") ||
+            matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const start = performance.now();
+        const duration = heldStrideMs();
+        // Keep an open turn fluid, without replaying a chain of old steps
+        // on quick reversals or drawing a chord across a solid corner.
+        const origin = last.visible && isWalkableWorldSegment(last.visible.x,last.visible.y,s.x,s.y)
+          ? last.visible : last;
+        const px = width/WORLD_WIDTH, py = height/WORLD_HEIGHT;
+        function tick(now) {
+          const t = Math.min(1,Math.max(0,(now-start)/duration));
+          if (t === 1 || document.hidden || battle || playerHomeState.transitioning) {
+            map.style.translate = player.style.translate = "";
+            here.visible = null;
+            cameraFrame = 0;
+            return;
+          }
+          const dx = (origin.x-here.x)*(1-t), dy = (origin.y-here.y)*(1-t);
+          const ux = (origin.cx-cx)*(1-t), uy = (origin.cy-cy)*(1-t);
+          here.visible = {x:here.x+dx,y:here.y+dy,cx:cx+ux,cy:cy+uy};
+          map.style.translate = (-ux*px)+"px "+(-uy*py)+"px";
+          player.style.translate = (dx*px)+"px "+(dy*py)+"px";
+          cameraFrame = requestAnimationFrame(tick);
+        }
+        tick(start);
+      }
+      function sortMountainDoorsteps() {
+        // The stone sill is below the facade. Draw the player in front as
+        // soon as the feet clear its solid base, including the shop edges.
+        if (!worldLife || !ShuMountain.isRegion(s.mapRegion)) return;
+        for (const b of ShuWorldLife.buildings) {
+          if (b.region !== s.mapRegion) continue;
+          const node = worldLife.layer.querySelector('[data-world-life="'+b.id+'"]');
+          if (!node) continue;
+          const wall = ShuWorldLife.footprint(b);
+          node.classList.toggle("walk-in-front", s.y > wall.bottom ||
+            ((s.x < wall.left || s.x > wall.right) && s.y >= wall.top));
+        }
+      }
       function render() {
         $("#game").classList.toggle("trail-boots-equipped", trailBootsActive());
         $("#lakeCampMenu").hidden = !canCampAtLake();
@@ -19594,6 +20158,7 @@
         mapElement.classList.toggle("offshore",offshore);
         $("#ruralSign").hidden=ShuVillageReference.enabled||s.mapRegion!=="village";
         mandySprite.hidden = s.mapRegion !== "village";
+        renderStreamBear();
         $("#mountainPixels").dataset.region=mountain?s.mapRegion:"inactive";
         const ferry=$("#offshoreShip");ferry.hidden=!(offshore||(!ShuVillageReference.enabled&&s.mapRegion==="village"));
         if(!ferry.hidden){const point=offshore?{x:118,y:104}:{x:214,y:119};ferry.style.left=`${worldToMapX(point.x)}%`;ferry.style.top=`${worldToMapY(point.y)}%`;ShuOffshore.paintShip(ferry,offshore);}
@@ -19638,6 +20203,7 @@
         mapElement.style.transform =
           `translate3d(${-cameraX / WORLD_SCALE_X}%, ${-cameraY / WORLD_SCALE_Y}%, 0)`;
         const boatVisual=$("#boatVisual"), player=$("#player");
+        followFieldStep(mapElement, player, cameraX, cameraY, mapWidth, mapHeight);
         if (coast&&s.boatActive) {
           footMotions.get(player)?.animation?.cancel();
           footMotions.delete(player);
@@ -19725,10 +20291,13 @@
               : ShuMountain.onBridge(s.x,s.y,s.mapRegion)
                 ? (spot && ShuMountain.regionData(s.mapRegion).bridgeCastHint) || ShuMountain.regionData(s.mapRegion).bridgeHint || "木の橋だ。釣りは岸へ降りてから。"
               : ShuWorldLife.nearby(s) ? `${ShuWorldLife.nearby(s).name}だ。Aで中へ入る。`
+              : spot?.mountainType==="ricePaddy" ? "田んぼだ。Aで釣る。ザリガニならミミズとハリ小であぜ際へ。"
+              : !spot && nearStreamBear() ? "クマがこっちを見ている。Aで話しかける。"
               : spot && ShuRural.names[spot.mountainType] ? `${ShuRural.data.notes[spot.mountainType]} 水へ向いてAで釣る。`
               : spot ? `${ShuMountain.names[spot.mountainType]}だ。水へ向いてAで釣る。${spot.mountainType==="stream"?"イワナはミミズ＋ハリ中で狙えるよ。":['pond','highPond'].includes(spot.mountainType)?"ワカサギは川虫＋ハリ小で中層を狙おう。":spot.mountainType==="highMarsh"?"岸際はハリ小で小魚、中層は活き小魚＋ハリ大でライギョを。":spot.mountainType==="marsh"?"ドジョウはミミズ＋ハリ小で岸際を狙おう。":"距離で深さを狙い分けよう。"}`
               : ShuMountain.landmarkAt(s.x,s.y,s.mapRegion) ? `${ShuMountain.landmarkAt(s.x,s.y,s.mapRegion).name}だ。Aで先へ進む。`
               : `${ShuMountain.regionData(s.mapRegion).name}。水辺で釣り、来た道の入口から戻れる。`
+          : atGardenPath() ? "自宅への小道だ。Aか左へ進むと庭先へ。"
           : ShuRural.atVillageGate(s.x,s.y) ? "田園への畦道だ。Aか右へ進むと、用水路と水車小屋へ。帰りは田園の南口へ。"
           : ShuMountain.atVillageGate(s.x,s.y) ? "北の山道だ。Aか上へ進むと星見渓流へ。"
           : !s.equipment.vehicle && activeLandingDock()
@@ -19739,9 +20308,11 @@
           ? `${ShuRivals.character(rival.id).name}がいる。Aで挨拶する。`
           : tournamentNpc
           ? `${ShuTournamentNpcs.byId(tournamentNpc.id).name}がいる。Aで話しかける。`
+          : journeyLocked() && (landmark?.fishGame || landmark?.petShop)
+          ? "準備中。サムの店で旅の通行証を買うと開店するよ。"
           : landmark?.fishGame || landmark?.id === "mandy"
           ? landmark.hint
-          : foragePoint
+          : foragePoint && !(ShuVillageReference.enabled && (landmark || isAtSamShopEntrance()))
           ? guidingFirstCatch()
             ? spot ? "最初の一匹　先にAで拾おう。"
               : firstBankHint(null) + "（Aで拾う）"
@@ -19851,6 +20422,7 @@
           !$("#catchCard").classList.contains("show");
       }
       function showFieldMenu() {
+        journeyMenu();
         clearTimeout(fieldMenuTimer);
         fieldMenuTimer = 0;
         if (!canShowFieldMenu()) return false;
@@ -19876,11 +20448,247 @@
         if (fieldMenuIsOpen()) hideFieldMenu();
         else showFieldMenu();
       }
+      // The journal remembers information. Transactions only take place at the counter.
+      function journeyLocked(){
+        return !!s.journey && !s.journey.pass;
+      }
+      function journeyGate(){
+        if(!journeyLocked())return false;
+        showRescueToast("遠出には旅の通行証が必要だよ。メニューの「旅の手帳」で次の約束を確認しよう。",4000);
+        return true;
+      }
+      function journeyShopReady(){
+        if(!journeyLocked())return true;
+        showRescueToast("ただいま準備中。サムとの腕試しを終え、旅の通行証を買うと開店するよ。",4000);
+        return false;
+      }
+      function journeyMenu(){
+        $("#journeyNext").textContent=ShuJourney.summary(s.journey);
+      }
+      function journeyVisit(){
+        const j=s.journey;
+        if(!j?.pass || !j.wins.includes("sam"))return;
+        for(const id of ShuJourney.ids.slice(1)){
+          const person=ShuJourney.rivals[id];
+          if(!j.met.includes(id) && person.areas.includes(s.mapRegion)){
+            j.met.push(id);
+            log(person.line);
+            showRescueToast(person.name+"と出会った。「旅の手帳」から腕試しを申し込めるよ。",4500);
+          }
+        }
+      }
+      function journeyRequestAt(id){
+        const j=s.journey;
+        return !!j?.reported && Object.hasOwn(ShuJourney.requests,id) &&
+          (!Object.hasOwn(j.requests,id) || ShuJourney.ready(j,id));
+      }
+      function enterJourneyPlace(landmark){
+        if(journeyRequestAt(landmark.interior))return openJourney(landmark.interior);
+        return openLocationInterior(landmark);
+      }
+      function openJourney(origin="field", notice=""){
+        if(!gameStarted || villageSaveSuspended || battle || $("#catchCard").classList.contains("show"))return;
+        const modal=$("#journey");
+        if(!modal.classList.contains("open")){
+          if(document.querySelector(".modal.open"))close();
+          if(document.querySelector(".modal.open"))return;
+          releaseHeldInputs();
+          open("journey");
+        }
+        const J=ShuJourney, j=s.journey, shop=origin==="sam", market=origin==="fish-market";
+        const lesson=!!j&&!j.lesson;
+        const actions=$("#journeyActions"), notes=$("#journeyNotes"), controls=$("#journeyButtons");
+        
+        const back=()=>{
+          close();
+          if(shop){renderSamShop();open("store");}
+          else if(J.requests[origin])openLocationInterior(origin);
+          else $("#menu").focus({preventScroll:true});
+        };
+        const sum=J.sum(j);
+        const title=lesson?"旅のはじまり":shop?"サムの釣具屋":J.requests[origin]?.name||"旅の手帳";
+        $("#journeyHead").textContent=title;
+        $("#journeyClose").textContent=shop||market?"店内へ":J.requests[origin]?"中へ":"戻る";
+        $("#journeyClose").hidden=lesson;
+        $("#journeyClose").onclick=back;
+        $("#journeyMoney").textContent=s.money.toLocaleString("ja-JP")+"円";
+        $("#journeyAim").textContent=J.summary(j);
+        $("#journeyNews").textContent=notice;
+        $("#journeyNews").hidden=!notice;
+        actions.replaceChildren(); notes.replaceChildren(); controls.replaceChildren();
+        function add(parent,tag,txt,cls=""){
+          const node=document.createElement(tag); node.className=cls;
+          node.textContent=txt; parent.append(node); return node;
+        }
+        function say(label,txt){
+          add(actions,"h3",label); add(actions,"p",txt);
+        }
+        function button(label,key,fn,disabled=false,parent=controls){
+          const btn=add(parent,"button",label);
+          btn.type="button"; btn.dataset.journey=key; btn.disabled=disabled;
+          btn.onclick=()=>{
+            if(!modal.classList.contains("open")||!btn.isConnected||btn.disabled||villageSaveSuspended)return;
+            fn();
+          };
+        }
+        function record(message){
+          log(message);render();
+          openJourney(origin,message);
+        }
+        function portrait(id){
+          const canvas=document.createElement("canvas");
+          canvas.width=canvas.height=80;
+          canvas.setAttribute("aria-label",J.rivals[id].name);
+          const atlas=ensureRivalAtlas(id);
+          const paint=()=>ShuRivals.drawPortrait(canvas,atlas,id);
+          if(!paint())atlas.addEventListener("load",paint,{once:true});
+          return canvas;
+        }
+        function start(id){
+          if(!J.unlocked(j,id)||j.trial||s.tournament||!journeyStartTrial(id))return;
+          log(J.rivals[id].name+"と腕試しを始めた。"+journeyTrialInfo(id));
+          close();render();showRescueToast(journeyTrialInfo(id),5000);
+        }
+        if(lesson){
+          actions.append(portrait("sam"));
+          say("サム「おかえり」","その竿、覚えとるよ。毎朝ここで、おじいさんが糸を結び直しとった。一投、一緒にやってみるかい？");
+          button("サムに教わる","learn",()=>{
+            j.lesson="learn";save();openPracticePond({fromShop:true});
+          });
+          button("自分で釣ってみる","skip",()=>{
+            j.lesson="skip";save();close();render();
+            showRescueToast("村の湖や川でフナを3匹釣り、サムの店へ。釣った魚はサムか港の魚屋に持ち込もう。",6000);
+          });
+        }else if(!j){
+          say("あの日の約束","前からの冒険では、遠出・お店・自動売却は今までどおり。サムの店で村のお願いを始められるよ。");
+          if(shop)button("物語を始める","join",()=>{
+            const fresh=J.fresh(true);fresh.funa=Math.min(3,Math.max(0,Math.floor(Number(s.caught.funa)||0)));
+            s.journey=fresh;record("これまでのフナの記録を手帳に写した。");
+          });
+        }else if(J.requests[origin] && journeyRequestAt(origin)){
+          const ask=J.requests[origin];
+          if(!Object.hasOwn(j.requests,origin)){
+            say(ask.name,ask.ask);add(actions,"b",ask.hint);
+            button("お願いを引き受ける","accept",()=>{
+              j.requests[origin]=0;record(ask.name+"の話を手帳に書き留めた。");
+            });
+          }else{
+            say(ask.name,"「どうだった？　手帳を見せてくれるかい」");
+            button("釣りの記録を見せる","deliver",()=>{
+              if(!J.ready(j,origin))return;
+              j.helped.push(origin);s.money+=ask.pay;record(ask.thanks+"　お礼 "+ask.pay+"円");
+            });
+          }
+        }else if(!j.reported){
+          say("一　フナを三匹",j.funa===3
+            ? shop?"サム「ほう、三匹とも釣ったのかい。どんな場所で竿を出したんじゃ？」":"三匹の記録がそろった。サムの店の「旅・売却」で報告しよう。"
+            :"村の湖の浅場か、橋を下りた川岸でミミズを使おう。練習池の魚は数えないよ。売ったあとでも記録は残る。");
+          if(j.funa===3 && shop)button("フナ3匹を報告","report",()=>{
+            j.reported=true;s.baits.worm=(s.baits.worm||0)+5;
+            record("サム「三匹とも顔が違ったじゃろう。人も同じじゃ。次は村の三人の話を聞いてみい」　ミミズ ×5");
+          });
+        }else if(j.helped.length<3){
+          say("二　村の三つの声","釣り宿、港の魚屋、星占い神社を訪ねよう。話を聞いてから釣った魚の記録を、その人に見せに戻ろう。");
+        }else if(j.trial){
+          actions.append(portrait(j.trial.id));
+          say("一対一の腕試し",journeyTrialInfo(j.trial.id));
+          button("腕試しをやめる","abandon",()=>{
+            controls.replaceChildren();
+            button("棄権する","quit",()=>{j.trial=null;record("腕試しを中断した。また挑めるよ。");});
+            button("続ける","resume",()=>openJourney(origin));
+          });
+        }else if(!j.wins.includes("sam")){
+          actions.append(portrait("sam"));say("三　最初のライバル",J.rivals.sam.line);
+          add(actions,"p",journeyTrialInfo("sam"));
+          if(shop)button("サムに挑む","trial-sam",()=>start("sam"),!!s.tournament);
+          else add(actions,"b","サムの店で「旅・売却」を選ぼう。");
+        }else if(!j.pass){
+          say("四　村の外へ","サム「これでおぬしも旅の釣り人じゃ。店に通行証を置いておいたよ。向こう岸の連中にもよろしくな」");
+          if(shop)button("通行証　500円","pass",()=>{
+            if(s.money<500||j.pass)return;
+            s.money-=500;j.pass=true;
+            record("魚レース、魚札、ペットショップが開店。渓流・田園・海への旅が始まった！");
+          },s.money<500);
+        }else{
+          const final=j.wins.length===4;
+          say(final?"五　水底に星が降る":"四　旅先の釣り人",final
+            ? s.caught.starNushi?"四人の印の横に、大きな星を描いた。あの日の一匹は「湖の手帳」に残っている。"
+              :"渓流・沿岸・地底湖のヌシも釣ったら、夜の星降る湖へ。エサ竿とハリ大で「星降るヌシを狙う」を選び、深場まで投げよう。"
+            :"渓流、田園、沿岸や潮風島で釣り人に出会おう。四人に勝つと、星降るヌシに挑める。");
+          add(actions,"b","星結びの餌 ×"+j.special+"　勝つたびに1個");
+          if(final)add(actions,"p",[["streamNushi","渓流"],["coastNushi","沿岸"],["caveNushi","地底湖"]].map(([k,n])=>(s.caught[k]?"✓ ":"○ ")+n).join("　"));
+          if(!j.auto)add(actions,"p",J.offerAuto(j)?"サムの店で自動売却を購入できる。":"旅先の一人に勝つとサムの店に自動売却が並ぶ。");
+        }
+        if(j && !lesson && !J.automatic(j) && (shop||market) && sum.count){
+          button("全て売る　"+sum.count+"匹・"+sum.total.toLocaleString("ja-JP")+"円","sell",()=>{
+            const sale=J.sum(j);if(!sale.count)return;
+            j.bag={};s.money+=sale.total;
+            record(sale.count+"匹を"+sale.total.toLocaleString("ja-JP")+"円で買い取ってもらった。");
+          });
+        }
+        if(shop&&J.offerAuto(j))button("自動売却　10万円","auto",()=>{
+          if(s.money<100000||!J.offerAuto(j))return;
+          s.money-=100000;j.auto=true;
+          const left=J.sum(j);j.bag={};s.money+=left.total;
+          record("自動売却を購入。"+(left.count?"手持ちも"+left.total+"円で売却。":"")+"次の一匹から釣った場で精算される。");
+        },s.money<100000);
+        if(s.tournament && j?.helped.length===3)add(actions,"p","大会が終わると腕試しができるよ。");
+        if(lesson){
+          add(notes,"h3","最初の約束");
+          const shoal=add(notes,"div","","journey-funa");
+          shoal.setAttribute("aria-label","フナ3匹");
+          for(let i=0;i<3;i++)add(shoal,"span","");
+          add(notes,"p","どちらを選んでも、村の湖や川でフナを3匹釣ってサムに報告しよう。");
+          add(notes,"p","釣った魚はサムか港の魚屋で売れる。メニューの「旅の手帳」に記録が残るよ。");
+        }else{
+          if(j?.reported && (j.helped.length<3 || !j.pass || J.requests[origin])){
+            add(notes,"h3","村のお願い　"+j.helped.length+" / 3");
+            for(const [k,q] of Object.entries(J.requests)){
+              const done=j.helped.includes(k), known=Object.hasOwn(j.requests,k);
+              add(notes,"b",(done?"✓ ":"◇ ")+q.name+"　"+(done?"報告済み":J.ready(j,k)?"報告へ":known?j.requests[k]+" / "+q.goal:"話を聞く"));
+              if(known){
+                add(notes,"p",q.hint);
+                const memo=document.createElement("details");notes.append(memo);
+                add(memo,"summary","聞いた話");add(memo,"p",q.ask);
+                if(done)add(memo,"p",q.thanks);
+              }
+            }
+          }
+          if(j?.pass && j.wins.includes("sam") && !j.trial && !J.requests[origin]){
+            add(notes,"h3","一対一の腕試し　"+j.wins.length+" / 4");
+            for(const [id,p] of Object.entries(J.rivals)){
+              if(!J.unlocked(j,id)){add(notes,"p",p.name+"　"+p.place+"で出会う");continue;}
+              const row=document.createElement("details");
+              row.open=origin===id || (origin==="field"&&id!=="sam"&&!j.wins.includes(id)&&!notes.querySelector("details[open]"));
+              const label=add(row,"summary",(j.wins.includes(id)?"★ ":"◇ ")+p.name+"　"+p.place);
+              label.prepend(portrait(id));notes.append(row);
+              add(row,"p",p.line);add(row,"p",journeyTrialInfo(id));
+              button(j.wins.includes(id)?"もう一度挑む":"腕試しを申し込む","trial-"+id,()=>start(id),!!s.tournament,row);
+            }
+          }
+          if(!J.automatic(j)||sum.count){
+            add(notes,"h3","持ち帰る魚　"+sum.count+"匹");
+            for(const [id,row] of Object.entries(j.bag))
+              add(notes,"p",(fish.find(f=>f.id===id)?.name||id)+" ×"+row.count+"　"+row.total.toLocaleString("ja-JP")+"円");
+            add(notes,"p","サムの店「旅・売却」か港の魚屋で買い取ってもらえるよ。");
+          }else add(notes,"h3","自動売却　利用中");
+          const bear=bearNote();if(bear)add(notes,"p",bear);
+          if(j?.helped.length===3 && j.pass && !J.requests[origin]){
+            const archive=document.createElement("details");notes.append(archive);
+            add(archive,"summary","村で聞いた話");
+            for(const [k,q] of Object.entries(J.requests)){add(archive,"b",q.name);add(archive,"p",q.ask);add(archive,"p",q.thanks);}
+          }
+        }
+        if(!lesson && !controls.children.length && !shop && !J.requests[origin])button("釣りに戻る","back",back);
+        modal.querySelector("button:not([hidden]):not(:disabled)")?.focus({preventScroll:true});
+        $("#journeyLeft").scrollTop=notes.scrollTop=controls.scrollTop=0;
+      }
       function openFieldMenuTarget(target) {
         hideFieldMenu();
         if (target === "record") open("record");
         else if (target === "fastTravel") openFastTravel();
         else if (target === "story") openLakeStory();
+        else if (target === "journey") openJourney();
         else if (target === "lakeCamp") openTimedRest("camp");
         else if (target === "petNotebook") petUi.open("notebook");
         else if (target === "tackle") openInventory("tackle");
@@ -19892,6 +20700,31 @@
       }
       function trailBootsActive() {
         return s.equipment.feet === "trailBoots" && !s.boatActive;
+      }
+      // The stone bridge has 26 source pixels of clear width between
+      // the rail feet. A four-unit stride is almost 28 pixels. Let a
+      // horizontal approach just outside either edge follow the ramp.
+      function bridgeApproach(x,y,dx,stride) {
+        if (s.mapRegion === "village" && !ShuVillageReference.enabled) return null;
+        if (s.mapRegion !== "village" && s.mapRegion !== "stream") return null;
+        const deck = s.mapRegion === "stream" ? ShuMountain.bridge : riverBridgeBounds;
+        const entry = dx > 0 ? deck.left : deck.right;
+        const distance = dx*(entry-x);
+        if (distance < -3.5 || distance > stride + 1) return null;
+        const top = deck.top + (s.mapRegion === "stream" ? .1 : .9);
+        const bottom = deck.bottom - (s.mapRegion === "stream" ? .1 : 1.5);
+        const ty = Math.max(top,Math.min(bottom,y));
+        const diff = ty-y;
+        if (diff === 0 || Math.abs(diff) > stride * .7 ||
+            isWalkableWorldSegment(x,y,x+dx*stride,y)) return null;
+        // The rail may already be beside the shoe. A shorter approach or
+        // one step parallel to the rail is safe; never go through the pier.
+        const forward = Math.sqrt(stride*stride-diff*diff);
+        for (const amount of [forward, forward/2, 0]) {
+          const tx = x + dx*amount;
+          if (isWalkableWorldSegment(x,y,tx,ty)) return {x:tx,y:ty};
+        }
+        return null;
       }
       function move(d) {
         finishFieldGreeting();
@@ -19948,7 +20781,8 @@
           // Preserve whole-unit route steps while standing on the old grid.
           const fineFooting = (s.mapRegion === "village" && ShuVillageReference.enabled) ||
             !Number.isInteger(previousX) || !Number.isInteger(previousY) || s.boatActive;
-          Object.assign(s,ShuWorldLife.moveTarget(previousX,previousY,d,n,isWalkableWorld,fineFooting));
+          const ramp = dx && bridgeApproach(previousX,previousY,dx,n);
+          Object.assign(s,ramp || ShuWorldLife.moveTarget(previousX,previousY,d,n,isWalkableWorld,fineFooting));
         }
         s.direction = stepFacing(d, previousX, previousY, s.x, s.y);
         if (s.mapRegion==="coast" && s.boatActive &&
@@ -19973,6 +20807,7 @@
             advanceGameTime(s,2);
           }
         }
+        if (moved) fieldStepFrom = {x:previousX,y:previousY};
         render();
         if (moved && s.mapRegion==="village" && enterPlayerHomeFromMap()) return;
         $("#player").classList.add("walking");
@@ -20172,7 +21007,7 @@
             dogWalking = false;
             dogMotionDirection = "";
             companionReaction = reaction;
-            if(s.dog==="shuu" && dogIdleMode==="idle-beg" && petSceneImage.naturalWidth)
+            if(dogIdleMode==="idle-beg" && petSceneImage.naturalWidth)
               fieldGreeting={at:Date.now(),paw:true};
             dog.className = `companion canvas-dog ${s.dog} dir-${s.direction} ${dogIdleMode}`;
             dog.classList.add("petting");
@@ -20367,6 +21202,7 @@
         $("#villageFishBody").replaceChildren();
       }
       function openVillageFishGame(game) {
+        if(!journeyShopReady())return false;
         if (villageSaveSuspended || battle || document.querySelector(".modal.open")) return;
         const modal = $("#villageFishGames"), host = $("#villageFishBody");
         const isRace = game === "race";
@@ -20570,6 +21406,7 @@
         if (s.mapRegion==="village"&&ShuOffshore.atPier(s)) return openOffshoreFerry();
         if (s.mapRegion==="coast") return coastAction();
         if (ShuMountain.isRegion(s.mapRegion)) return mountainAction();
+        if (atGardenPath()) return transitionPlayerHome("exterior","map");
         if (ShuRural.atVillageGate(s.x,s.y)) return travelRural();
         if (ShuMountain.atVillageGate(s.x,s.y)) return travelMountain(true);
         if (activeLandingDock()) return boardBoat();
@@ -20594,12 +21431,93 @@
         else if (isOnRiverBridgeSpan(s.x, s.y))
           log("湖見橋だ。橋は通行専用。竿を出すなら湖岸か川岸へ降りよう。");
         else if (landmark?.questBoard) openQuestBoard();
-        else if (landmark?.petShop) petUi.open("shop");
+        else if (landmark?.petShop) journeyShopReady() && openAsualHouse();
         else if (landmark?.id === "harbor-shop") openVehicleShop();
-        else if (landmark?.interior) openLocationInterior(landmark);
+        else if (landmark?.interior) enterJourneyPlace(landmark);
         else if (landmark) log(landmark.message);
         else if (spot) cast(spot);
         else log(`${dogName()}が辺りの匂いを確かめた。`);
+      }
+      // A separate front room keeps shop decisions out of the purchase path.
+      // The existing store owns every item, price, capacity and transaction.
+      function paintAsualHouse(){
+        const c=$("#asualBackdrop").getContext("2d");
+        const r=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h);};
+        r(0,0,192,120,"#332435");
+        for(let i=0;i<16;i++){
+          r(i*12+1,1,11,75,i%3===0?"#875039":"#754433");
+          r(i*12+1,0,1,76,"#a3633d");
+          r(i*12+6,i%3*12+3,1,16,"#6b3b33");
+        }
+        for(let i=0;i<6;i++){
+          r(0,77+i*8,192,7,i%2?"#a36945":"#b77d4a");
+          r(0,77+i*8,192,1,"#dc9c59");
+          for(let j=0;j<3;j++)r(21+i%2*38+j*77,77+i*8,1,7,"#5f3432");
+        }
+        for(const i of [0,76,184]){r(i,0,8,78,"#442b30");r(i,0,2,78,"#c17b45");}
+        r(6,10,65,46,"#422936");r(9,12,59,42,"#89d1cb");r(9,27,59,27,"#4e998e");
+        for(let i=0;i<7;i++)r(9+8*i,26-(i*11%16),10,14,"#478480");
+        for(const x of [10,35,64])r(x,11,3,43,"#f0bb71");
+        for(const y of [26,50])r(8,y,59,3,"#ae6a42");
+        r(86,16,100,77,"#3e2934");r(89,18,94,49,"#e6aa62");r(92,21,88,44,"#1c4857");
+        for(let i=0;i<8;i++)r(94,23+i*5,84,5,["#90d6c4","#52b7b2","#40a0a9","#358d9d","#287d90","#266f84","#236379","#21586e"][i]);
+        for(let i=0;i<20;i++){
+          r(94+4*i,22+i%2,4,1,"#c9fff0");
+          r(94+4*i,62-(i*7%3),4,1+i*7%3,"#cfad78");
+          r(96+i*7%80,27+i*9%31,1,1,"#bce2db");
+        }
+        for(const x of [96,99,103,163,168,172])for(let i=0;i<8;i++){
+          r(x+Math.round(2*Math.sin(i+x)),59-i*2,2,3,i%2?"#71b985":"#4e9873");
+        }
+        for(let i=0;i<3;i++){
+          r(89+i*31,70,29,19,"#895033");r(90+i*31,71,27,2,"#d6914d");
+          r(101+i*31,77,6,3,"#ffc972");r(88+i*31,90,4,8,"#392536");
+        }
+        for(const x of [16,170]){
+          r(x,0,1,8,"#382331");r(x-5,7,11,3,"#442834");r(x-4,10,9,6,"#e9a550");
+          r(x-2,10,5,6,"#fff4be");r(x-4,16,9,2,"#412533");
+        }
+        r(12,102,141,8,"#723934");r(14,104,137,4,"#ac5a3b");
+        for(let i=0;i<14;i++)r(17+i*10,105,3,2,"#f7c975");
+      }
+      function openAsualHouse(){
+        if(s.petLife.contest)return petUi.open("shop");
+        if(typeof journeyShopReady==="function"&&!journeyShopReady())return false;
+        releaseHeldInputs();
+        const stock=s.petLife,trained=!!s.journey?.pass;
+        const desks=[
+          ["fish","魚を迎える","fish"],["supplies","お世話用品","feed"],
+          ["legends","ぬしの水槽","legendary"],["shark",stock.sharkTank?"サメの用品":"サメ専用水槽","sea"],
+          ["boarding","預ける・引き取る","move"],["buyback","魚の買い取り","collection"],
+          ["contests","コンテスト","trophy"],["aquarium","うちの水槽","aquarium"]
+        ];
+        $("#asualTrial").hidden=!trained;
+        $("#asualTrial").onclick=()=>{
+          if(s.journey?.pass){close();openJourney("asual");}
+        };
+        $("#asualMoney").textContent=s.money.toLocaleString("ja-JP")+"円";
+        $("#asualLine").textContent=stock.fish.length
+          ? "アスアル「おうちの子は元気？　今は"+stock.fish.length+"匹ね。エサはあと"+stock.food+"食よ」"
+          : "アスアル「いらっしゃい！　自分で釣った魚を、ここで迎えられるのよ」";
+        const nav=$("#asualDesks");
+        nav.innerHTML=desks.map(([id,label,icon])=>`<button type="button" data-asual="${id}">${ShuJournalIcons.category(icon)}${label}</button>`).join("");
+        nav.onclick=ev=>{
+          const id=ev.target.closest("button")?.dataset.asual;
+          if(!id)return;
+          if(id==="aquarium")return petUi.open("aquarium");
+          if(!petUi.open("shop"))return;
+          if(id!=="fish")$('#petLifeModal [data-pet-tab="'+(id==="shark"?"supplies":id)+'"]')?.click();
+          if(id==="shark"){
+            const target=stock.sharkTank?'[data-pet-buy-shark="food"]':'[data-pet-action="shark-tank"]';
+            // Select and reveal the shelf. Only a separate purchase tap can charge the player.
+            const pick=$("#petLifeModal "+target)?.closest(".compact-product")?.querySelector(".compact-product-select");
+            pick?.click();pick?.focus({preventScroll:true});
+          }
+        };
+        open("asualHouse");
+        paintAsualHouse();paintRivalGuide();
+        drawAquariumSprite($("#asualDisplayFish"),"iwana",0);
+        nav.querySelector("button").focus({preventScroll:true});
       }
       function dogName(id = s.dog) {
         return ShuPlayerOptions.dogName(s, id);
@@ -20698,18 +21616,118 @@
         }, DOG_BARK_LEAD_MS);
         return true;
       }
+
+      // A village trial uses real casts and a rival's recorded series. Distances
+      // are compared in hundredths of a centimetre, just like the fish record.
+      function journeyTrialRule(id) {
+        switch (id) {
+          case "sam": return {name:"サム", sizes:[1150,1800,0], rule:"最大の1匹", win:"立派な釣り人じゃ。村の外の水も見ておいで。"};
+          case "liao": return {name:"リアオ", sizes:[2000,0,1640,2850], rule:"大きい順に2番目", win:"二匹そろえてくるとはね。手帳に記しておくよ。"};
+          case "dancer": return {name:"ダン", sizes:[2150,3300,0,2700], rule:"上位2匹の合計", win:"僕の負けだ。次の流れを読んだね。"};
+          case "asual": return {name:"アスアル", sizes:[0,4470,5500], rule:"最大の1匹", win:"待った甲斐があったわね。大物の間合い、見事よ。"};
+          default: return null;
+        }
+      }
+      function normalizeJourneyTrial(value) {
+        const rival=journeyTrialRule(value?.id);
+        if(!rival || !Array.isArray(value.casts) || value.casts.length>=rival.sizes.length ||
+           !value.casts.every(n=>Number.isSafeInteger(n)&&n>=0&&n<=1000000))return null;
+        return {id:value.id,casts:value.casts.slice(),inFlight:value.inFlight===true};
+      }
+      function journeyTrialScore(id,casts){
+        const [best=0,next=0]=[...casts].sort((a,b)=>b-a);
+        return id==="liao"?next:id==="dancer"?best+next:best;
+      }
+      function journeyTrialScores(trial) {
+        const {id,casts}=trial,rival=journeyTrialRule(id);
+        const mine=journeyTrialScore(id,casts),other=journeyTrialScore(id,rival.sizes.slice(0,casts.length));
+        return {mine,other,label:`自分 ${mine/100} 対 ${rival.name} ${other/100}cm`};
+      }
+      function journeyTrialInfo(id) {
+        const rival=journeyTrialRule(id),trial=s.journey?.trial;
+        if(!rival)return "";
+        const target=journeyTrialScore(id,rival.sizes)/100;
+        const rule=`${rival.sizes.length}投・${rival.rule}で${target}cmを超えよう。`;
+        return trial?.id===id ? rule+`${trial.casts.length}投終了／${journeyTrialScores(trial).label}`
+          : rule+"釣り場・魚種は自由。空振りも1投、練習は対象外。";
+      }
+      function journeyStartTrial(id) {
+        if(!s.journey || s.journey.trial || battle || s.tournament || !journeyTrialRule(id))return false;
+        s.journey.trial={id,casts:[],inFlight:false};
+        return true;
+      }
+      function journeyFinishTrial(specimen=null) {
+        const j=s.journey,t=j?.trial;
+        if(!t?.inFlight)return "";
+        t.inFlight=false;
+        t.casts.push(specimen?.hundredths || 0);
+        const rival=journeyTrialRule(t.id),round=t.casts.length,limit=rival.sizes.length;
+        const {mine,other,label}=journeyTrialScores(t);
+        if(round<limit){
+          const message=`腕試し ${round}/${limit}投　${label}`;
+          log(message);
+          return message;
+        }
+        j.trial=null;
+        let message;
+        if(mine>other){
+          if(!j.wins.includes(t.id))j.wins.push(t.id);
+          j.special=Math.min(Number.MAX_SAFE_INTEGER,j.special+1);
+          message=`勝利！ ${label}・星結びの餌＋1`;
+          log(`${message}　${rival.name}「${rival.win}」`);
+        }else{
+          message=`${mine===other?"引き分け":"惜敗"}　${label}・再戦できるよ`;
+          log(message);
+        }
+        return message;
+      }
+
+      // Separate from prize bait, practice, tournaments and the random pool.
+      function journeyStarLake(spot) {
+        return !!s.journey && !s.journey.trial && !s.tournament && !spot?.practice &&
+          s.mapRegion==="village" && (spot?.waterZone || spot?.zone)==="lake" &&
+          !spot.mountainType && !spot.coastType && !spot.offshoreType &&
+          ["sam","liao","dancer","asual"].every(id=>s.journey.wins.includes(id)) &&
+          ShuRegional.finalReady(s) && gameClockAt(sceneGameMinutes()).period==="night";
+      }
+      function journeyStarProblem(){
+        if(!(s.journey.special>0))return "腕試しに勝って星結びの餌をもらおう";
+        if(!s.ownedRods.includes(s.selectedRod)||ShuFishing.rodMethod(s.selectedRod)!=="bait")return "エサ釣り用の竿を装備しよう";
+        if(rodCastProfile().max<castDepthLimits("lake")[1])return "深場まで届く竿を装備しよう";
+        if(!s.ownedHooks.includes("large"))return "サムの店でハリ大を買おう";
+        if(s.selectedHook!=="large")return "ハリ大を装備しよう";
+        return "";
+      }
+      function challengeJourneyStar(){
+        if(battle?.phase!=="prep" || !journeyStarLake(battle))return;
+        const problem=journeyStarProblem();
+        if(problem){
+          $("#battleMsg").textContent=problem;
+          if(s.journey.special>0){
+            castTackleCategory=problem.includes("竿")?"rod":"hook";
+            renderTackle();
+            open("tackle");
+          }
+          return;
+        }
+        beginFishing(true);
+        if(battle?.starBond)$("#phaseLabel").textContent=" 星結びの餌・深場へ";
+      }
       function pick(distance = 50, spotId = battle?.spot) {
         const spot = fishingSpotById(spotId);
         const period = gameClockAt(sceneGameMinutes()).period;
         const baitId = battle?.bait || s.selectedBait;
         const hookId = battle?.hook || s.selectedHook;
+        if(battle?.starBond && battle.baitCommitted && spot.id==="lake-deep")return fish.find(f=>f.id==="starNushi");
         if (battle?.method!=="lure" && baitId === "nushiSecret")
           return spot.id === "lake-deep" && ShuTackle.allowed(baitId, hookId)
-            ? fish.find((candidate) => candidate.id === (ShuRegional.candidates(s,spot.id,period).starNushi?"starNushi":"nushi")) : null;
+            ? fish.find((candidate) => candidate.id === ((!s.journey || s.journey.legacy) && ShuRegional.candidates(s,spot.id,period).starNushi?"starNushi":"nushi")) : null;
         return rollWeightedFish(fishingCandidates(distance, spot, period, baitId, hookId));
       }
       function fishingCandidates(distance, spot, period, baitId, hookId) {
-        return Object.entries({...spot.weights,...ShuRegional.candidates(s,spot.id,period,battle?.practice)}).map(([id, base]) => {
+        const weights={...spot.weights,...ShuRegional.candidates(s,spot.id,period,battle?.practice)};
+        if(s.journey && !s.journey.legacy)delete weights.starNushi;
+        return Object.entries(weights).map(([id, base]) => {
           let weight = base * (battle?.method==="lure"?ShuFishing.lureWeight(battle.lure,id,spot.id):ShuTackle.weight(id, baitId, hookId));
           if (id === "kijihata") weight *= {morning:1.45,day:.8,evening:1.55,night:1}[period] || 1;
           if (id === "umazurahagi") weight *= {morning:1.1,day:1.45,evening:.95,night:.5}[period] || 1;
@@ -20814,6 +21832,8 @@
           }
           weight *= ShuWeather.fishMultiplier(id, sceneGameMinutes(), Boolean(battle?.practice));
           weight *= questRumorFishMultiplier(id, spot.zone);
+          if (weight > 0 && battle?.tournamentCast && !battle.practice)
+            weight *= ShuTournament.targetMultiplier(s.tournament, spot.zone, id);
           if (distance > 72) {
             if (id === "moroko") weight *= 0.6;
             if (id === "ayu") weight *= 0.7;
@@ -20886,7 +21906,7 @@
           showRescueToast(`大会の釣り場は${ShuTournament.definition(s.tournament).venue}。大会ビクで残り投数を確認できるよ。`);
           return;
         }
-        if (!resuming && ShuFishing.rodMethod(s.selectedRod) === "bait" && !hasFishingBait() && !hasUsableLureTackle()) {
+        if (!resuming && ShuFishing.rodMethod(s.selectedRod) === "bait" && !hasFishingBait() && !hasUsableLureTackle() && !(journeyStarLake(spot) && s.journey.special>0)) {
           const message = "餌がないため、釣りができません。サムの店で補充しよう。";
           if (canReceiveDogRescue()) rescue();
           log(message);
@@ -21000,10 +22020,18 @@
         ];
       }
       function renderBlackCurrentTackle() {
-        const available=atBlackCurrent(), button=$("#tackleAbyssCast");
+        const star=battle?.phase==="prep" && journeyStarLake(battle);
+        const available=star || atBlackCurrent(), button=$("#tackleAbyssCast");
         button.hidden=!available;
         $("#beginCast").textContent=available?"通常の釣り":"この仕掛けで釣る";
         if(!available)return;
+        button.firstChild.nodeValue=star?"星降るヌシを狙う":"黒渦を狙う";
+        if(star){
+          const problem=journeyStarProblem();
+          button.disabled=!!problem;
+          button.querySelector("small").textContent=problem || `星結びの餌×${s.journey.special}・深場へ`;
+          return;
+        }
         const gear=blackCurrentGear();
         const missing=gear.filter(item=>!item.owned), needed=gear.filter(item=>!item.equipped);
         button.disabled=!!(missing.length || needed.length || fishingPreparationProblem());
@@ -21013,6 +22041,7 @@
           : button.disabled ? "仕掛けを確認しよう" : "深場へ投げよう";
       }
       function challengeBlackCurrent(){
+        if(battle?.phase==="prep" && journeyStarLake(battle))return challengeJourneyStar();
         if(!atBlackCurrent())return;
         const needed=blackCurrentGear().find(item=>!item.owned || !item.equipped);
         if(needed){
@@ -21030,7 +22059,13 @@
         }
       }
       function renderFishingPreparation() {
-        $("#abyssCast").hidden=!atBlackCurrent();
+        const star=battle?.phase==="prep" && journeyStarLake(battle),button=$("#abyssCast");
+        button.hidden=!(star || atBlackCurrent());
+        if(!button.hidden){
+          button.firstChild.nodeValue=star?"星降るヌシを狙う":"黒渦を狙う";
+          button.querySelector("small").textContent=star
+            ? `星結びの餌×${s.journey.special}・ハリ大` : "海王の竿・活き小魚・ハリ大";
+        }
         const preparing = battle?.phase === "prep" && !battle.practice;
         $("#cancelCastPreparation").hidden = !preparing;
         $("#cancelTacklePreparation").hidden = !preparing;
@@ -21038,6 +22073,13 @@
         const profile = fishingSpotById(battle.spot);
         $("#battleMsg").textContent =
           fishingPreparationProblem() || `${ShuWeather.forecast(sceneGameMinutes()).label}・${profile.role}／${ShuFishing.rodMethod(s.selectedRod)==="lure"?selectedLureName():`${(baitData[s.selectedBait]?.name || "餌未選択")} ×${s.baits[s.selectedBait]||0}／${(ShuTackle.hooks[s.selectedHook]?.name || "ハリ未選択")}`}／${(rodData[s.selectedRod]?.name || "竿未装備")}／${ShuFishing.modes[s.fightMode]}`;
+        if(star && (s.baits[s.selectedBait]||0)<1 && ShuFishing.rodMethod(s.selectedRod)==="bait"){
+          $("#battleMsg").textContent=journeyStarProblem() || "通常の餌はないけれど、星結びの餌でヌシを狙える。";
+        }
+        if(s.journey?.trial && !fishingPreparationProblem()){
+          const trial=s.journey.trial,rule=journeyTrialRule(trial.id);
+          $("#battleMsg").textContent=`${rule.name}と腕試し ${trial.casts.length+1}/${rule.sizes.length}投・${rule.rule}・${journeyTrialScores(trial).label}`;
+        }
         syncSurfaceCastRodSprite(0);
         positionCastRodAtHand();
       }
@@ -21078,7 +22120,7 @@
         else finishTitlePractice();
       };
       function openPracticePond({ fromShop = false } = {}) {
-        if (s.tournament) { showRescueToast("大会中は練習をお休み。フナを釣りに湖へ行こう！"); return false; }
+        if (s.tournament) { showRescueToast("大会中は練習をお休み。大会ビクでルールを確認しよう！"); return false; }
         hideIdleStatus();
         close();
         if (fromShop) {
@@ -21175,6 +22217,10 @@
           [10, "なかよし"],
           [0, "顔なじみ"],
         ].find(([minimum]) => amount >= minimum)?.[1] || "顔なじみ";
+      }
+      function dogAffinityPreview(dogId, amount) {
+        // Calculate on a private counter so the preview respects the cap without awarding points.
+        return ShuPetLife.addAffinity({dogAffinity:{[dogId]:s.dogAffinity[dogId]}},dogId,amount);
       }
       function addDogAffinity(dogId, amount) {
         return ShuPetLife.addAffinity(s,dogId,amount);
@@ -21500,14 +22546,16 @@
           if(label)label.textContent=t>.93?"来てくれた！ いい子だね♡":dogName(dogId)+"、おいで！";
           return true;
         }
-        if (scene.mode === "train") {
-          const run = progress<.42 ? progress/.42 : progress<.58 ? 1 : Math.max(0,1-(progress-.58)/.3);
-          const returning=progress>.58&&progress<.88;
-          const walking=progress<.42||returning;
-          const pose=walking?`walk-${returning?"left-":""}${frame%4<2?"a":"b"}`:"stand";
-          drawDogCareSprite(ctx,dogId,12+140*run,20,pose,160);
-          if(progress>.88)drawDogCareHearts(ctx,frame,-30);
-          if(label)label.textContent=progress<.42?"走って、待て！":progress<.58?"上手に止まれたね":progress<.88?"おいで！ こっちへ戻ろう":"戻ってきた！ いい子だね♡";
+        if (scene.mode === "train" || scene.mode === "trick") {
+          // Free commands and daily training share the stage's real gestures.
+          const train=scene.mode==="train", trick=train?(progress<.54?"お手":"伏せ"):scene.itemId;
+          const phase=train?(progress<.54?progress/.54:(progress-.54)/.46):progress;
+          const size=1.32;
+          ctx.save();ctx.translate(160-72*size,163-112*size);ctx.scale(size,size);
+          drawDogTrick(ctx,dogId,trick,phase);
+          ctx.restore();
+          if(progress>.72)drawDogCareHearts(ctx,frame,-18);
+          if(label)label.textContent=progress>.86?"上手だね♡":trick+"！";
           return true;
         }
         if (scene.mode === "pet" || scene.mode==="brush") {
@@ -21788,6 +22836,7 @@
         $("#dogCareFrisbees").setAttribute("aria-label",`芸 ${tricks.level}/10段階`);
         setIconText($("#dogCareTrickPoints"), tricks.points===1000 ? "" : ItemObjectArt.get("starFrisbee"), tricks.points===1000 ? "MAX" : ` 次の段階 ${tricks.progress}%`);
         $("#dogCareTrickFill").style.width=`${tricks.progress}%`;
+        $("#dogCareTrain small").textContent = tricks.points === ShuPetLife.TRICK_MAX ? "芸は満点" : `芸＋${Math.min(15,ShuPetLife.TRICK_MAX-tricks.points)}・一日1回`;
         $("#dogCareTrain").disabled=busy||ShuPetLife.dogDay(s,dogId,gameClockAt(s.gameMinutes).dayIndex).trained||tricks.points===1000;
         $("#dogCareMessage").textContent = dogCareStatusMessage || profile.greeting;
         $("#dogCareCatchBest").textContent = showPettingProgress
@@ -21804,7 +22853,7 @@
               : item.crafted ? "手作り" : "星みくじ限定";
             const status = treated ? "今日はおやつ済み" : `×${count}`;
             return `<button class="dog-care-card ${treated ? "played" : ""}" data-give-dog-treat="${id}" ${dogItemUnavailable(dogId,id) ? "disabled" : ""}>` +
-              `<i>${item.icon}</i><span><b>${item.name}</b><small>${source}／好感度＋${item.affection}</small></span><strong>${status}</strong></button>`;
+              `<i>${item.icon}</i><span><b>${item.name}</b><small>${source}／好感度＋${dogAffinityPreview(dogId,item.affection)}</small></span><strong>${status}</strong></button>`;
           }).join("");
         const playedToday = dogPlayedToday(dogId);
         $("#dogCareToys").innerHTML = Object.entries(dogCareData)
@@ -21819,16 +22868,17 @@
               : playedToday ? "今日は別のおもちゃ" : item.action;
             const bonus = item.motion === "catch" ? "／2成功＋2・全成功＋4" : "";
             return `<button class="dog-care-card ${playedToday ? "played" : ""}" data-play-dog-toy="${id}" ${dogItemUnavailable(dogId,id) ? "disabled" : ""}>` +
-              `<i>${item.icon}</i><span><b>${item.name}</b><small>${source}／好感度＋${item.affection}／芸＋10${bonus}</small></span><strong>${status}</strong></button>`;
+              `<i>${item.icon}</i><span><b>${item.name}</b><small>${source}／好感度＋${dogAffinityPreview(dogId,item.affection)}／芸＋10${bonus}</small></span><strong>${status}</strong></button>`;
           }).join("");
         const grooming=["pet","brush"].includes(dogCareScene.mode);
         $("#dogCarePet").disabled = busy&&!grooming;
         const petsLeft = 3 - ShuPetLife.dogDay(s,dogId,gameClockAt(s.gameMinutes).dayIndex).pets;
-        $("#dogCarePet small").textContent = petsLeft ? `なつき度＋4・あと${petsLeft}回` : "今日はお世話済み";
+        $("#dogCarePet small").textContent = petsLeft ? `なつき度＋${dogAffinityPreview(dogId,8)}・あと${petsLeft}回` : "今日はお世話済み";
         $("#dogCareBrush").disabled=busy&&!grooming;
         $("#dogCareBrush").setAttribute("aria-pressed",String(careTool==="brush"));
         $("#dogCarePet").setAttribute("aria-pressed",String(careTool==="pet"));
-        $("#dogCareCall").hidden=!away;
+        for(const button of document.querySelectorAll("[data-care-trick]")) button.hidden=busy;
+        $("#dogCareCall").hidden=false;
         $("#dogCareCall").disabled=busy;
         $("#dogCareTakeFishing").hidden=away;
         $("#dogCareTakeFishing").disabled = busy;
@@ -21988,8 +23038,9 @@
       function trainDogCare() {
         const dogId=dogCareSelectedId;
         if(dogCareIsBusy()||!dogProfileData[dogId]||s.dogTricks[dogId]>=1000)return false;
+        const beforeTricks=s.dogTricks[dogId],beforeAffinity=s.dogAffinity[dogId];
         if(!ShuPetLife.train(s,dogId,gameClockAt(s.gameMinutes).dayIndex))return false;
-        dogCareStatusMessage=`${dogProfileData[dogId].name}とおすわり・お手・待てを練習した！ 芸＋15・なつき度＋2`;
+        dogCareStatusMessage=`${dogProfileData[dogId].name}とお手・伏せを練習した！ 芸＋${s.dogTricks[dogId]-beforeTricks}・なつき度＋${s.dogAffinity[dogId]-beforeAffinity}`;
         playGameAudioSample("dogPetBark",{restart:true});setDogCareScene("train",dogId,null,2400);save();return true;
       }
       function takeDogFishing() {
@@ -22262,7 +23313,7 @@
           .map(([id, item]) => {
             const source = item.crafted ? "手作り" : item.foraged ? "採集" : "犬のおやつ";
             return `<div class="inventory-card" data-bag-dog-item="${id}"><i>${item.icon}</i>` +
-            `<span><b>${item.name}</b><br><small>${source}／好感度＋${item.affection}</small></span>` +
+            `<span><b>${item.name}</b><br><small>${source}／好感度＋${dogAffinityPreview(s.dog,item.affection)}</small></span>` +
             `<div class="inventory-card-actions"><strong>×${s.dogTreats[id] || 0}</strong>${bagCareAction(id,"あげる")}</div></div>`;
           })
           .join("");
@@ -22457,7 +23508,11 @@
         for (const id of ["#inventoryTackleSummary", "#castTackleSummary"])
           $(id).textContent = summary;
         const preparationProblem = battle?.phase === "prep" ? fishingPreparationProblem() : "";
-        if (preparationProblem) $("#castTackleSummary").textContent = `${preparationProblem} ${summary}`;
+        if (preparationProblem) {
+          const hint=journeyStarLake(battle) && !journeyStarProblem()
+            ? "星結びの餌は「星降るヌシを狙う」で使える。" : preparationProblem;
+          $("#castTackleSummary").textContent = `${hint} ${summary}`;
+        }
         for(const id of ["#inventoryTackleSummary"]){
           let panel=$(id).nextElementSibling;
           if(!panel?.classList.contains("duel-options")){panel=document.createElement("div");panel.className="duel-options";$(id).after(panel);}
@@ -22517,9 +23572,11 @@
         if(!compactInventoryRendering)renderCompactInventory();
         if (focusAttribute) [...$("#tackle").querySelectorAll(`[${focusAttribute}]`)].find(button => button.getAttribute(focusAttribute) === focusValue)?.focus({preventScroll:true});
       }
-      function beginFishing() {
+      function beginFishing(starBond=false) {
         if (battle?.phase !== "prep") return false;
-        const problem = fishingPreparationProblem();
+        // Normal button handlers may pass a click event.
+        starBond=starBond===true && !!journeyStarLake(battle);
+        const problem = starBond ? journeyStarProblem() : fishingPreparationProblem();
         if (problem) {
           $("#battleMsg").textContent = problem;
           if ($("#tackle").classList.contains("open")) renderTackle();
@@ -22581,7 +23638,8 @@
           coastType,
           mountainType,
           offshoreType,
-          bait: practice ? practiceBait : method === "bait" ? s.selectedBait : null,
+          starBond,
+          bait: starBond ? "starBond" : practice ? practiceBait : method === "bait" ? s.selectedBait : null,
           hook: practice ? "medium" : method === "bait" ? s.selectedHook : null,
           baitCommitted: false,
           cast: 0,
@@ -22679,7 +23737,8 @@
           const message="選んだルアーを持っていません。Bで仕掛け確認へ戻れます。";
           $("#battleMsg").textContent=message;showRescueToast(message);return false;
         }
-        if (battle.method!=="lure" && (s.baits[baitId] || 0) < 1) {
+        if(battle.starBond && (!journeyStarLake(battle) || journeyStarProblem()))return false;
+        if (!battle.starBond && battle.method!=="lure" && (s.baits[baitId] || 0) < 1) {
           const message="餌がないため投げられません。Bで仕掛け確認へ戻れます。";
           $("#battleMsg").textContent=message;showRescueToast(message);
           return false;
@@ -22691,7 +23750,12 @@
           }
           battle.tournamentCast = true;
         }
-        if(battle.method!=="lure")s.baits[baitId]--;
+        if(s.journey?.trial && !s.tournament){
+          s.journey.trial.inFlight=true;
+          battle.trialCast=true;
+        }
+        if(battle.starBond)s.journey.special--;
+        else if(battle.method!=="lure")s.baits[baitId]--;
         s.bait = s.baits[s.selectedBait] || 0;
         advanceGameTime(s);
         applyCastTimeTheme($("#castSurface"), sceneGameMinutes());
@@ -22791,7 +23855,7 @@
           vibrate([18, 35, 18]);
           return false;
         }
-        if(battle.blackCurrent && targetDepth!=="deep"){
+        if((battle.blackCurrent || battle.starBond) && targetDepth!=="deep"){
           battle.missedDeep=true;
           updateSurfaceCastAim(distance);
           return false;
@@ -22940,7 +24004,8 @@
         $("#fishScene").classList.add("lure-search");
         showLureWater(battle.lureMotion);
         const lure = $("#lurePreview");
-        lure.innerHTML = ShuTackleArt.icon(battle.lure);
+        lure.dataset.soft = battle.lure === "softWorm" ? "yes" : "no";
+        lure.innerHTML = battle.lure === "softWorm" ? ShuTackleArt.swimmingWorm() : ShuTackleArt.icon(battle.lure);
         lure.hidden = false;
         const sprite = $("#battleFish");
         sprite.className = `battle-fish fish-${battle.f.id}`;
@@ -23045,6 +24110,8 @@
         const lure = $("#lurePreview");
         lure.style.left = `${x}%`;
         lure.style.top = `${y}%`;
+        if (battle.lure === "softWorm")
+          ShuTackleArt.flexWorm(lure, motion, matchMedia("(prefers-reduced-motion: reduce)").matches);
         renderLureWater(motion, battle.phase, x, y);
         advanceUnderwaterTravel();
         $("#linePath").setAttribute("d", `M 150 48 Q 285 160 ${x * 10} ${y * 5}`);
@@ -24311,6 +25378,8 @@
       let shoreTicket=null, storyShoreTicket=null;
       function rememberShore(reaction){
         if(!battle || battle.practice || s.tournament || battle.tournamentCast ||
+           (battle.trialCast && (!s.journey?.trial ||
+            (s.journey.trial.inFlight && s.journey.trial.casts.length+1===journeyTrialRule(s.journey.trial.id).sizes.length))) ||
            battle.playerX!==s.x || battle.playerY!==s.y)return null;
         const {waterZone,waterX,waterY,streamBridgeDirection,coastType,mountainType,offshoreType}=battle;
         return {spot:{waterZone,waterX,waterY,streamBridgeDirection,coastType,mountainType,offshoreType},
@@ -26190,7 +27259,7 @@
         ShuJournalDex.recordCatch(s.fishdexHistory, f.id, first);
         if (first || s.fishdexHistory.sort === "last") pendingDiscovery = true;
         s.caught[f.id] = (s.caught[f.id] || 0) + 1;
-        const salePrice = specimen?.price ?? f.price;
+        const fishValue = specimen?.price ?? f.price;
         const fishdexResult = updateFishdexCatchRecord(s, f, specimen, battle);
         ShuRegional.recordCatch(s,f.id,battle);
         const crownDetail = fishdexResult.newCrown === "tiny"
@@ -26218,33 +27287,39 @@
             fightMode: battle.fightMode || s.fightMode,
           },{first,best:newSizeRecord},catchMemoryCatalog);
         }
-        s.money += salePrice;
-        const filletReward = grantCookingFishFillet(f.id);
+        const reserved=reserveBearFish(f,specimen,battle);
+        const automatic=!reserved && ShuJourney.automatic(s.journey);
+        const journeyDetail=ShuJourney.catchFish(s.journey,f.id,specimen?.hundredths,s.mapRegion,battle.waterZone||spot?.zone,fishValue,reserved);
+        const salePrice=automatic?fishValue:0;
+        const payout=reserved?"クマに届ける魚として取り置いた":automatic?`自動売却＋${salePrice}円`:`持ち帰り（売値 ${fishValue}円）`;
+        if(automatic)s.money+=salePrice;
+        const filletReward = !reserved && grantCookingFishFillet(f.id);
         const questProgress = recordDailyQuestCatch(f, specimen);
+        const trialDetails=battle.trialCast?journeyFinishTrial(specimen):"";
         const tournamentCatch = battle.tournamentCast
           ? ShuTournament.finishCast(s.tournament, specimen) : "none";
         const tournamentDetail = tournamentCatch === "choice"
           ? " ・ 大会ビクが満杯：つづけるで入れ替え"
+          : tournamentCatch === "belowCut" ? " ・ 大会の上位記録は変わらず"
           : tournamentCatch === "kept" ? ` ・ 大会ビク ${s.tournament.creel.length}/${ShuTournament.definition(s.tournament).capacity}匹` : "";
         const filletName=cookingIngredientData[cookingFilletId(f.id)].name;
         const filletLog = filletReward
           ? ` 調理用の${filletName}も一切れ残した。`
           : "";
         log(specimen
-          ? `${castSpotName(spot)}で【${specimen.tierLabel}】${f.name} ${specimen.cmText}cmを釣り上げた！ ${salePrice}円獲得。${recordDetail}${crownDetail}${filletLog}`
-          : `${castSpotName(spot)}で${f.name}を釣り上げた！ ${salePrice}円獲得。${filletLog}`);
+          ? `${castSpotName(spot)}で【${specimen.tierLabel}】${f.name} ${specimen.cmText}cmを釣り上げた！ ${payout}。${recordDetail}${crownDetail}${filletLog}`
+          : `${castSpotName(spot)}で${f.name}を釣り上げた！ ${payout}。${filletLog}`);
         const hazardDetail = resolveCatchHazard(f);
         const questDetail = questProgress.ready.length
           ? " ・ 依頼達成！"
           : "";
         if (questProgress.ready.length)
           log(`依頼「${questProgress.ready.join("／")}」の条件達成！ 掲示板で報酬を受け取ろう。`);
-        const catchDetail = (first
-          ? `初釣果！ 自動売却＋${salePrice}円`
-          : `${s.caught[f.id]}匹目 ・ 売却＋${salePrice}円`) +
+        const catchDetail = (first?"初釣果！ ":`${s.caught[f.id]}匹目 ・ `) + payout +
+          (journeyDetail?" ・ "+journeyDetail:"") +
           (filletReward ? ` ・ ${filletName}×1` : "") +
           questDetail + tournamentDetail +
-          (specimen?.mutation ? " ・ アスアルの店でこの一匹を迎えられるよ。" :
+          (journeyLocked() ? "" : specimen?.mutation ? " ・ アスアルの店でこの一匹を迎えられるよ。" :
            first && petCatalog.some(spec=>spec.id===f.id && !ShuPetLife.isLegend(spec)) ? " ・ アスアルの店に同種が入荷" : "");
         const specimenDetail = specimen
             ? `${specimen.tierLabel} ${specimen.cmText}cm ・ ${catchDetail}` +
@@ -26269,6 +27344,10 @@
             : "",
           specimen,
         );
+        if(trialDetails){
+          $("#catchBadge").textContent=trialDetails;
+          if(!s.journey.trial)clearTimeout(catchTimer);
+        }
         window.ShuCatchReward?.show(s, f, specimen, {first, previousBest, newSizeRecord, newCrown:fishdexResult.newCrown});
         window.ShuTownRewards?.caught(salePrice, first ? f.id : null, s.soundEnabled);
         const storyChapter=ShuLakeStory.catchChapter(f.id)||(firstFish?"rivals":null);
@@ -26299,10 +27378,17 @@
       };
       $("#offshoreFerryGo").onclick=takeOffshoreFerry;
       $("#offshoreFerryCancel").onclick=close;
+      $("#islandSharkCup").onclick=()=>{
+        if (s.mapRegion === ShuOffshore.id && !s.tournament && $("#offshoreFerry").classList.contains("open")) openTournament();
+      };
       $("#offshoreRestShort").onclick=()=>takeOffshoreRest(false);
       $("#offshoreRestNight").onclick=()=>takeOffshoreRest(true);
       function endBattle() {
         const lessonResult = titleAdventure && battle?.catchRecorded;
+        if(battle?.trialCast && !battle.catchRecorded){
+          const result=journeyFinishTrial();
+          if(result && !s.journey.trial)showRescueToast(result,4700);
+        }
         $("#fightHint").hidden = true;
         window.ShuFishingWater?.stop();
         window.ShuCatchReward?.finish(battle);
@@ -26342,14 +27428,14 @@
         // Counter both axes of the world scroller, including vertical focus
         // scrolling, so the title and close button stay below the HUD.
         const world = $("#world");
-        modal.style.transform = id === "tournamentTalk" || id === "villageFishGames" || id === "mandyTalk" ? "none"
+        modal.style.transform = id === "tournamentTalk" || id === "villageFishGames" || id === "mandyTalk" || id === "bearTalk" ? "none"
           : `translate(${world.scrollLeft}px, ${world.scrollTop}px)`;
         modal.classList.add("open");
         if(id==="store")recordVillageGuide("sam");
         if(id==="lakeStory"&&playerHomeState.area==="interior")recordVillageGuide("notebook");
         renderVillageGuideReminder();
         revealModalDialogue(modal);
-        if (id === "tournamentTalk" || id === "mandyTalk") {
+        if (id === "tournamentTalk" || id === "mandyTalk" || id === "bearTalk") {
           releaseHeldInputs();
           world.classList.add("talking");
           $(".controls").setAttribute("aria-hidden", "true");
@@ -26381,6 +27467,9 @@
         renderPixelScenery();
       }
       function close() {
+        if($("#journey").classList.contains("open") && s.journey && !s.journey.lesson){
+          s.journey.lesson="skip";save();
+        }
         if(timedRestSession){const presentation=timedRestPresentation;timedRestPresentation=null;timedRestSession=null;presentation?.finish();}
         ShuCompactUI.closeSheet(false);
         if ($("#options").classList.contains("open")) return closeOptions();
@@ -26392,7 +27481,7 @@
           return;
         }
         const closingFishGame = $("#villageFishGames").classList.contains("open");
-        const closingMandy = $("#mandyTalk")?.classList.contains("open");
+        const closingMandy = $("#mandyTalk")?.classList.contains("open") || $("#bearTalk").classList.contains("open");
         if (closingFishGame && villageFishController?.requestExit?.() === false) return;
         if (closingFishGame) stopVillageFishGame();
         const openModals = [...document.querySelectorAll(".modal.open")];
@@ -26528,6 +27617,7 @@
           else if(!ShuVillageGuide.valid(s))showRescueToast(ShuLakeIntro.objective,6000);
         }
         const target=lakeIntroReturn;lakeIntroReturn=null;lakeIntroReplay=false;
+        if(!target && s.journey && !s.journey.lesson){openJourney();return true;}
         if(target){open(target);$("#lakeStoryReplayIntro").focus({preventScroll:true});}
         else{scheduleIdleStatus(450);scheduleFieldMenu();$("#menu").focus({preventScroll:true});}
         renderVillageGuideReminder();syncSceneSound();resumeRegionalScenery();return true;
@@ -26617,7 +27707,7 @@
         if(research){
           $("#lakeStoryStatus").textContent="祖父が残した、水辺と仕掛けの覚え書き";
           lakeResearchView ||= ShuLakeResearch.create($("#lakeResearchPanel"));
-          lakeResearchView.show(ShuLakeResearch.model(s,{fish,encyclopedia:fishEncyclopediaData,
+          lakeResearchView.show(ShuLakeResearch.model(s,{fish,encyclopedia:journeyFishGuide(),
             baits:baitData,rods:rodData,tackle:ShuTackle,legendary:ShuRegional.legendary,finalReady:ShuRegional.finalReady}));
           return;
         }
@@ -26740,8 +27830,13 @@
         return `<details class="fishdex-memories" data-dex-sections="profile catches"><summary>釣りの思い出<small>初釣果・自己最大</small></summary>
           <div class="fishdex-memory-pages">${page("first","はじめての一匹")}${page("best","自己最大の一匹")}</div></details>`;
       }
+      function journeyFishGuide(){
+        if(!s.journey || s.journey.legacy)return fishEncyclopediaData;
+        return {...fishEncyclopediaData,starNushi:{...fishEncyclopediaData.starNushi,
+          baits:["starBond"],tip:"渓流・沿岸・地底湖のヌシを釣り、四人の腕試しで認められたら夜の湖へ。エサ竿とハリ大で「星降るヌシを狙う」を選び、星結びの餌を深場へ投げよう。"}};
+      }
       function fishdexKnownDetail(f) {
-        const data = fishEncyclopediaData[f.id];
+        const data = journeyFishGuide()[f.id];
         const rodMove = globalThis.ShuRodSpecies?.get(f.id);
         const count = Math.max(0, Math.floor(Number(s.caught?.[f.id]) || 0));
         const minimum = fishSizeRecordText(f,true), maximum = fishSizeRecordText(f);
@@ -26752,7 +27847,7 @@
           .join("");
         const baits = data.baits
           .filter((id) => baitData[id])
-          .map((id) => `<span class="fishdex-chip">${ShuTackleArt.icon(id)} ${baitData[id].name}</span>`)
+          .map((id) => `<span class="fishdex-chip">${ShuTackleArt.icon(id==="starBond"?"nushiSecret":id)} ${baitData[id].name}</span>`)
           .join("");
         const band=ShuTackle.species[f.id]?.band||"medium";
         const recommendedHook=ShuTackle.species[f.id]?.recommendedHook||band;
@@ -26965,18 +28060,20 @@
           drawAquariumSprite(element,pose.id,pose.frame);
         }
       }});
-      function drawContestDog(canvas,id,pose={}){
-        const ctx=canvas.getContext("2d");if(!ctx)return;
-        ctx.clearRect(0,0,canvas.width,canvas.height);ctx.imageSmoothingEnabled=false;
-        if(!dogProfileData[id]){ShuRivals.draw(canvas,ensureRivalAtlas(id),id,{talking:true,sitting:pose.phase!=="entrance"});return;}
-        ensureDogImage(id);
-        const time=pose.elapsed||0,active=pose.success===true;
-        ctx.save();ctx.scale(canvas.width/144,canvas.height/128);
-        if(active&&pose.trick&&dogIdleImage.complete&&dogIdleImage.naturalWidth){
+      function drawDogTrick(ctx,id,trick,phase){
+          const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+          const amount=still?1:dogCareEase(phase/.22)*(1-dogCareEase((phase-.82)/.18));
+          const pose={trick},time=still?0:phase*1.8;
+          if(!dogIdleImage.complete||!dogIdleImage.naturalWidth){
+            drawDogCareSprite(ctx,id,12,4,"stand",120);return;
+          }
+          ctx.save();
+          ctx.fillStyle="#231e2959";ctx.beginPath();ctx.ellipse(72,112,35,5,0,0,Math.PI*2);ctx.fill();
           const lying=pose.trick==="伏せ",row={shuu:0,riku:1,grey:2}[id],col=lying?1:0;
           const paw=lying?{shuu:240,riku:242,grey:245}[id]:id==="riku"?232:300;
           const sourceHeight=id==="riku"&&!lying?280:320;
-          ctx.translate(11,112-paw*.38);ctx.scale(.38,.38);
+          const scale=id==="riku"&&!lying ? .44 : .36;
+          ctx.translate(72-(id==="riku"&&!lying?150:160)*scale,112-paw*scale);ctx.scale(scale,scale);
           const arms=lying?[]:pose.trick==="チンチン"?[0,1]:[pose.trick==="おかわり"?1:0];
           const boxes=id==="riku"?[[111,183,31,47],[154,183,31,47]]:[[108,222,39,76],[172,222,39,76]];
           // Lift the actual foreleg pixels from the sitting atlas. The fur,
@@ -26984,18 +28081,41 @@
           ctx.save();ctx.beginPath();ctx.rect(0,0,320,320);
           for(const index of arms){const [x,y,w,h]=boxes[index];ctx.rect(x,y,w,h);}
           ctx.clip("evenodd");ctx.drawImage(dogIdleImage,col*320,row*320,320,sourceHeight,0,0,320,sourceHeight);ctx.restore();
+          // A bent foreleg uncovers the haunch beneath it. Restore the outline
+          // before lifting the foreleg, leaving both hind paws on the stage.
+          for(const index of arms){
+            const [x,y,w,h]=boxes[index],small=id==="riku",red=id==="shuu";
+            ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
+            ctx.fillStyle=red?"#8d3c14":"#272329";
+            ctx.beginPath();ctx.ellipse(x+w*.5,y,w,h*.79,0,0,Math.PI*2);ctx.fill();
+            const px=small?(index?180:100):(index?200:90),py=small?206:260;
+            ctx.drawImage(dogIdleImage,px,row*320+py,small?18:23,small?21:31,
+              index?x+w-10:x-7,py,small?18:23,small?21:31);
+            ctx.restore();
+          }
           for(const index of arms){
             const [x,y,w,h]=boxes[index],pivotX=x+w/2,pivotY=y;
             const high=pose.trick==="ハイタッチ",angle=(index===0?1:-1)*(high?2.1:pose.trick==="チンチン"?1.5:1.15)+(high?Math.sin(time*7)*.08:0);
-            ctx.save();ctx.translate(pivotX,pivotY);ctx.rotate(angle);ctx.translate(-pivotX,-pivotY);
+            ctx.save();ctx.translate(pivotX,pivotY);ctx.rotate(angle*amount);ctx.translate(-pivotX,-pivotY);
             ctx.drawImage(dogIdleImage,col*320+x,row*320+y,w,h,x,y,w,h);ctx.restore();
           }
+          ctx.restore();
+      }
+      function drawContestDog(canvas,id,pose={}){
+        const ctx=canvas.getContext("2d");if(!ctx)return;
+        ctx.clearRect(0,0,canvas.width,canvas.height);ctx.imageSmoothingEnabled=false;
+        if(!dogProfileData[id]){ShuRivals.draw(canvas,ensureRivalAtlas(id),id,{talking:true,sitting:pose.phase!=="entrance"});return;}
+        ensureDogImage(id);
+        const time=pose.elapsed||0,active=pose.success===true;
+        ctx.save();ctx.scale(canvas.width/144,canvas.height/128);
+        if(active&&pose.trick){
+          drawDogTrick(ctx,id,pose.trick,Math.min(1,time/1.8));
         }else{
           const entrance=pose.phase==="entrance"?Math.round(Math.sin(time*5))*2:0;
           const jump=active?Math.round(Math.max(0,Math.sin(time*6))*7):0;
-          ctx.translate(entrance,18-jump);
+          ctx.translate(entrance+10,-jump);
           if(pose.success===false){ctx.translate(5,5);ctx.rotate(Math.sin(time*6)*.035);}
-          drawDogCareSprite(ctx,id,0,0,pose.phase==="entrance"||active?Math.floor(time*6)%2?"walk-a":"walk-b":"stand",144);
+          drawDogCareSprite(ctx,id,0,0,pose.phase==="entrance"||active?Math.floor(time*6)%2?"walk-a":"walk-b":"stand",124);
         }
         ctx.restore();
       }
@@ -27004,8 +28124,10 @@
         consume: consumeCookingIngredient, releaseHeldInputs,
         clock: () => gameClockAt(sceneGameMinutes()),
       });
+      $("#mandyName").textContent="月陽（マンディ）";
       petUi = ShuPetUI.create({state:s,initialFish:[loadedSaveSlot.data?.petLife?.fish,loadedSaveSlot.data?.petLife?.boarded].flatMap(rows=>Array.isArray(rows)?rows:[]),identityStorageKey:saveSlots.keyFor(activeSaveSlot),catalog:petCatalog,get dogs(){return dogIds.map(id=>({id,name:dogName(id)}));},playerName:()=>s.playerName,
         parent:$("#world"),day:()=>gameClockAt(s.gameMinutes).dayIndex,clockLabel:()=>gameClockLabel(s.gameMinutes),open,close,
+        shopReady:()=>typeof journeyShopReady!=="function"||journeyShopReady(),
         canOpen:()=>!battle&&!playerHomeState.transitioning&&!$("#catchCard").classList.contains("show")&&!s.tournament?.pending&&s.tournament?.phase!=="result",
         persist:save,refreshHud:render,changed:()=>{const saved=save();render();return saved;},paintRivals:paintRivalGuide,paintVillagers:paintTournamentPortraits,drawContestDog,pose:aquariumFishPose,
         presentationChanged:()=>{eventCeremonies?.sync();syncSceneSound();},
@@ -27019,9 +28141,17 @@
         prepareFish:prepareAquariumFish,drawFish:drawAquariumSprite
       });
       $("#openPetAquarium").onclick=()=>petUi.open("aquarium");
+      $("#homeSharkTank").onclick=()=>{
+        if($("#aquariumModal").classList.contains("open") && ShuPetLife.selectTank(s,ShuPetLife.SHARK_TANK))petUi.open("aquarium");
+      };
       $("#homePetAquarium").onclick=()=>petUi.open("aquarium");
       $("#aquariumZoom").onclick=()=>{const zoomed=$("#aquariumModal").classList.toggle("aquarium-zoom");$("#aquariumZoom").textContent=zoomed?"元の表示":"ズーム";$("#aquariumZoom").setAttribute("aria-pressed",String(zoomed));drawAquariumFish();};
       $("#dogCareTrain").onclick=trainDogCare;
+      for(const button of document.querySelectorAll("[data-care-trick]"))button.onclick=()=>{
+        if(dogCareIsBusy()||careTouch)return;
+        dogCareStatusMessage=dogName(dogCareSelectedId)+"、"+button.dataset.careTrick+"！";
+        setDogCareScene("trick",dogCareSelectedId,button.dataset.careTrick,1750);
+      };
       function setDialogue(element,text,force=false) {
         text=String(text||"");
         if(!force&&element.dataset.dialogueText===text)return;
@@ -27262,6 +28392,7 @@
         if(isNew){
           const validated=ShuTitleFlow.choices(choices,ShuPlayerOptions);if(!validated)return false;
           Object.assign(s,validated,{dogNames:ShuPlayerOptions.dogNames(),villageGuide:ShuVillageGuide.create()});
+          s.journey=ShuJourney.fresh();
           if(!s.lakeStory.introSeen)s.lakeStory.introPending=true;
         }
         startSaveExpectedRaw=capture.raw;
@@ -27275,9 +28406,11 @@
         if(ShuPetLife.sync(s,petCatalog,gameClockAt(s.gameMinutes).dayIndex))save();
         render();armDogIdle();scheduleIdleStatus(750);scheduleFieldMenu();
         log(loadedSaveSlot.exists?"星降る湖で、旅の続きを始めた。":"祖父の遺品を整理するため、星降る湖の村へ戻ってきた。");
+        if(s.journey?.trial?.inFlight)showRescueToast("中断した一投は回収済み。"+journeyFinishTrial(),5200);
         maybePresentTournament();
         if(s.tournament?.recoveredCast){showRescueToast("投げた途中で再開した一投は回収済み。残り投数から続けよう。",4200);s.tournament.recoveredCast=false;save();}
         if((!loadedSaveSlot.exists&&!s.lakeStory.introSeen)||s.lakeStory.introPending)openLakeIntro();
+        else if(s.journey && !s.journey.lesson)openJourney();
         return true;
       }
       const heldMoveKeys = new Set();
@@ -27400,7 +28533,7 @@
         moveHoldInterval = 0;
         if (direction) {
           const step = () => {
-            moveHoldInterval = setTimeout(step, trailBootsActive() ? 180 : 360);
+            moveHoldInterval = setTimeout(step, heldStrideMs());
             move(direction);
           };
           step();
@@ -27673,6 +28806,7 @@
         if (Object.hasOwn(arrowDirections,e.key) && !battle) {
           e.preventDefault();
           const axis = arrowDirections[e.key];
+          if (e.repeat && !heldMoveKeys.has(axis)) return;
           if (!e.repeat) {
             if (e.target?.closest?.("button")) e.target.blur();
             heldMoveKeys.add(axis);
@@ -27772,6 +28906,7 @@
       setInterval(() => {
         if (villageSaveSuspended) return;
         worldLife?.render();
+        strollMandy();
         renderShiokakure(true);
         dogAnimFrame++;
         if (dogWalking || dogIdleMode === "idle-dig") drawDog();
@@ -27808,7 +28943,7 @@
         if(!battle && s.dogFollowing && !dogWalking && !playerWalking && !companionReaction &&
             !fieldGreeting && !document.querySelector(".modal.open") && petSceneImage.naturalWidth){
           ev.stopPropagation();armDogIdle();
-          fieldGreeting={at:Date.now(),paw:s.dog==='shuu'&&greetingIndex++%2===0};
+          fieldGreeting={at:Date.now(),paw:greetingIndex[s.dog]++%2===0};
           renderPetScene();
         }
       });
@@ -27837,7 +28972,7 @@
       setInterval(() => fieldWater?.render(), 56);
       setInterval(advanceDogCareScene, 60);
       if (new URLSearchParams(location.search).get("villageReference") !== "1" && "serviceWorker" in navigator)
-        navigator.serviceWorker.register("./sw.js?v=252-153").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=252-156").catch(() => {});
 
       worldLife=ShuWorldLife.create({map:$('#map'),state:()=>s,environment:gameSceneryEnvironment,
         visible:()=>!villageSaveSuspended&&!document.hidden&&!playerHomeIsActive()&&!battle&&!document.querySelector('.modal.open')&&$('#game').classList.contains('active'),walkable:isWalkableWorld});

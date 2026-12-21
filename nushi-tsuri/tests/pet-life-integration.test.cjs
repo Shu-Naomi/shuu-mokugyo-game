@@ -73,7 +73,12 @@ test('A enters Asual’s shop; buying, portable feeding, sleep, water change, zo
   const app=boot({...seed(),caught:{...seed().caught,moroko:1},x:199,y:36,soundEnabled:false},{petTankStage:[360,180]}),w=app.window;let saved;
   try{
     const old=read(w,'({caught:s.caught,records:s.sizeRecords,display:s.homeAquariumFishId})');
-    click(w,'#action');assert.equal(w.document.querySelector('#petLifeModal').classList.contains('open'),true);assert.match(w.document.querySelector('#petLifeTitle').textContent,/アスアル/);
+    click(w,'#action');
+    assert.ok(w.document.querySelector('#asualHouse.open'));
+    assert.equal(w.eval('petUi.active'),false);
+    click(w,'#asualHouse [data-asual="fish"]');
+    assert.equal(w.document.querySelector('#asualHouse.open'),null);
+    assert.equal(w.document.querySelector('#petLifeModal').classList.contains('open'),true);assert.match(w.document.querySelector('#petLifeTitle').textContent,/アスアル/);
     click(w,'[data-pet-buy="moroko"]');click(w,'[data-pet-action="aquarium"]');
     assert.match(w.document.querySelector('.pet-tank-caption').textContent,/7.50cm/);
     click(w,'[data-pet-action="feed"]');assert.equal(read(w,'s.petLife.food'),9);assert.equal(w.document.querySelector('[data-pet-action="feed"]').disabled,true);

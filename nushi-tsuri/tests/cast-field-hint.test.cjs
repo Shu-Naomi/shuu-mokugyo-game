@@ -57,7 +57,7 @@ test('an active tournament keeps its disabled remaining-casts status visible dur
  try{w.eval('s.tournament=ShuTournament.create("lakeFuna",s.gameMinutes);render()');
   const hud=w.document.querySelector('#tournamentHud');assert.equal(hud.hidden,false);assert.equal(hud.disabled,false);
   click(w,'#action');hint(w,'hidden');assert.equal(hud.hidden,false);assert.equal(hud.disabled,true);assert.equal(visibility(w,'#tournamentHud'),'visible');
-  w.beginFishing();stop(w);release(w);hook(w);hint(w,'hidden');assert.equal(hud.hidden,false);assert.equal(visibility(w,'#tournamentHud'),'visible');assert.match(hud.textContent,/残り.*8投/);
+  w.beginFishing();stop(w);release(w);hook(w);hint(w,'hidden');assert.equal(hud.hidden,false);assert.equal(visibility(w,'#tournamentHud'),'visible');assert.match(hud.textContent,/残り110分・11投/);
   w.endBattle();hint(w,'visible');assert.equal(hud.hidden,false);assert.equal(hud.disabled,false);assert.deepEqual(app.errors,[]);
  }finally{app.dispose();}
 });

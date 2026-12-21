@@ -286,7 +286,13 @@ module.exports=async function villageRefresh(url,screen){
  }
  async function openExisting(target,modal,closeSelector,inspect,expectedChange=()=>{}){
   await walkTo(target);const at=await state(),before=await economy();await shot(target.name+'-front');
-  await press('#action');await page.locator(modal+'.open').waitFor({state:'visible'});await inspect();expectedChange(before);
+  await press('#action');
+  if(modal==='#petLifeModal'){
+   await page.locator('#asualHouse.open').waitFor();
+   await canPress('#asualHouse [data-asual="fish"]');
+   await press('#asualHouse [data-asual="fish"]');
+  }
+  await page.locator(modal+'.open').waitFor({state:'visible'});await inspect();expectedChange(before);
   await controlsFit(closeSelector,target.name+' exit');await shot(target.name+'-inside');await press(closeSelector);
   await fieldReady();assert.deepEqual(await state(),at);assert.deepEqual(await economy(),before);await feetAt(target.name+'-exit');
  }

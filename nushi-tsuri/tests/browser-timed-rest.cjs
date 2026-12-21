@@ -14,6 +14,7 @@ async function run(url){
    await page.clock.install({time:new Date('2026-11-04T00:00:00Z')});await page.clock.pauseAt('2026-11-04T00:00:01Z');await page.goto(url,{waitUntil:'load'});
    const legacy=await page.evaluate(()=>Object.fromEntries(['nushi-inugoya-v2','nushi-inugoya-v2-slot2','nushi-inugoya-last-slot'].map(k=>[k,localStorage.getItem(k)])));
    await require('./browser-start-adventure.cjs')(page,true,{slot:1,avatar:'girl',dog,name:'旅人'});await tap('#lakeIntroSkip');
+    await require('./browser-start-adventure.cjs').chooseSolo(page,true);
    await page.evaluate(async()=>{await Promise.all(['assets/interior-fishing-inn-v55.png','assets/dog-idles.png'].map(src=>{const im=new Image();im.src=src;return im.decode();}));s.gameMinutes=500;s.hp=37;save();openLocationInterior('farmhouse');});
    await tap('#locationTimedRest');await fit();assert.equal(await page.locator('#timedRestTime').getAttribute('type'),'text');assert.equal(await page.evaluate(()=>document.activeElement.dataset.restTime),'06:00');await tap('[data-rest-step="1"]');assert.equal(await page.locator('#timedRestTime').inputValue(),'06:01');await tap('[data-rest-step="-1"]');await page.locator('#timedRestTime').fill('');assert.equal(await page.locator('#timedRestStart').isDisabled(),true);await page.locator('#timedRestTime').fill('12:30');await shot('inn-chooser');
    await tap('#timedRestCancel');assert.equal(await page.evaluate(()=>s.gameMinutes),500);assert.equal(await page.locator('#locationInterior.open').count(),1);

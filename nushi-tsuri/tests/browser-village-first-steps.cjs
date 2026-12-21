@@ -26,6 +26,7 @@ module.exports=async function villageFirstSteps(url,screen){
   await enter(page,mobile,{slot:1,isNew:true,avatar,name,dog});await page.locator('#lakeIntro.open').waitFor();assert.equal(await page.locator('#villageGuideOpen').isVisible(),false);
   // Keep all sixteen existing scenes and their native Next controls in the route.
   const scenes=[];while(await page.locator('#lakeIntro.open').count()){scenes.push(await value('s.lakeStory.introStep'));await press('#lakeIntroNext');}assert.equal(scenes.length,16);assert.ok(scenes.includes('cling'));
+  await enter.chooseSolo(page,mobile);
   await page.evaluate(()=>{window.villageGuidePointers=[];document.addEventListener('pointerdown',e=>villageGuidePointers.push({id:e.target.closest('button')?.id,type:e.pointerType}));Math.random=()=>.999999;});
   const initial=await supplies();await fits('#villageGuideOpen,#action,[data-move]','first objective and field');await shot('first-objective');
   await press('#villageGuideOpen');await fits('#fieldGuide button','village map');assert.equal(await value('document.querySelector("[data-guide-place][aria-pressed=true]").dataset.guidePlace'),'water-river');assert.match(await page.locator('#villageGuideMapGoal').innerText(),/祖父の家/);await shot('village-map');await press('#fieldGuideClose');await returnIdle();

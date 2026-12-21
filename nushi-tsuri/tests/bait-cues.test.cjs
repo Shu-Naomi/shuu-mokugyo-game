@@ -12,7 +12,7 @@ for (const entry of ['index.html',require('../current-release.json').entry]){
   const noop=()=>{},nodes={},$=id=>nodes[id]??={classList:{remove:noop,add:noop,toggle:noop}};
   const battle={phase:'cast-flight',practice,bait:'paste',f:{id:'funa'}};
   let now=500;
-  const ctx=vm.createContext({battle,$,Date:{now:()=>now},document:{hidden:false,querySelector:()=>null},
+  const ctx=vm.createContext({battle,titleAdventure:null,$,Date:{now:()=>now},document:{hidden:false,querySelector:()=>null},
    castLandingTimer:0,stopSurfaceCastAnimation:noop,clearTimeout:noop,baitData:{paste:{bite:1}},
    playGameAudioSample:noop,setSurfaceCastMotionFrame:noop,syncSurfaceCastRig:noop,castSpotName:noop,
    fishingSpotById:noop,castDepthName:noop,vibrate:noop,startFight:()=>battle.phase='fight',lose:()=>battle.phase='lost'});

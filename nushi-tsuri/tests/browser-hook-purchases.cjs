@@ -16,7 +16,15 @@ async function run(url,screen){
  const pick=q=>pressCastOption(page,q,mobile);
  const press=q=>page.locator(q)[mobile?'tap':'click'](),act=q=>pressProduct(page,q,mobile),shot=name=>page.screenshot({path:path.join(dir,`${width}x${height}-${name}.png`)});
  const stock=()=>page.evaluate(()=>({money:s.money,ownedHooks:[...s.ownedHooks],selectedHook:s.selectedHook,baits:{...s.baits},lures:{...s.lures},time:s.gameMinutes}));
- async function start(fresh){await enter(page,mobile,{slot:1,isNew:fresh});await page.clock.runFor(240);if(await page.locator('#lakeIntroSkip').isVisible())await press('#lakeIntroSkip');}
+ async function start(fresh){
+  await enter(page,mobile,{slot:1,isNew:fresh});
+  await page.clock.runFor(240);
+  if(fresh){
+   await press('#lakeIntroSkip');
+   await enter.chooseSolo(page,mobile);
+  }
+  assert.equal(await page.locator('.modal.open').count(),0);
+ }
  async function openBag(){await press('#menu');await press('[data-field-menu-target="items"]');await press('[data-inventory-tab="tackle"]');await press('[data-compact-group="hook"]');}
  // Explicit fishing-position fixture, resolved against current water geometry.
  // The old (127,56) point no longer reaches the repainted lake within cast range.

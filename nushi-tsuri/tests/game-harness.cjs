@@ -26,6 +26,7 @@ function boot(saved = seed(), tankSizes = { homeAquarium: [101, 45], aquariumPre
     url: options.url || "http://localhost/nushi-tsuri/", runScripts: "dangerously",
     pretendToBeVisual: true, virtualConsole,
     beforeParse(window) {
+      window.eval(fs.readFileSync(path.join(__dirname, "../journey-252-156.js"), "utf8"));
       // The game declares a global close() for its menus. Keep JSDOM's real
       // teardown before that function shadows window.close, or timers linger.
       dispose = window.close.bind(window);
@@ -79,6 +80,7 @@ function boot(saved = seed(), tankSizes = { homeAquarium: [101, 45], aquariumPre
     // tests keep its pages open and exercise the handoff themselves.
     if (!options.keepIntro && dom.window.document.querySelector("#lakeIntro.open"))
       dom.window.document.querySelector("#lakeIntroSkip").click();
+    if (!options.keepIntro) dom.window.document.querySelector('#journey.open [data-journey="skip"]')?.click();
   }
   return { dom, window: dom.window, errors, dispose };
 }

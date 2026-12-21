@@ -22,7 +22,18 @@ module.exports=async function offshore(url,mobile=false,options={}){
  let held=false,button,walked=0,villageWalked=0,lastFightTrace=[];
  async function hold(on){if(on===held)return;if(mobile)await cdp.send('Input.dispatchTouchEvent',{type:on?'touchStart':'touchEnd',touchPoints:on?[{x:button.x,y:button.y,id:1}]:[]});else if(on){await page.mouse.move(button.x,button.y);await page.mouse.down();}else await page.mouse.up();held=on;}
  async function start(){await require('./browser-start-adventure.cjs')(page,mobile);await page.clock.runFor(240);if(await page.locator('#lakeIntroSkip').isVisible()){await press('#lakeIntroSkip');await page.clock.runFor(240);}await require('./browser-release.cjs').assertRelease(page);}
- async function fitFerry(){await page.locator('#offshoreFerry.open').waitFor({state:'visible'});const result=await page.locator('.ferry-window').evaluate(n=>{const r=n.getBoundingClientRect();return {inside:r.left>=0&&r.top>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1,scroll:n.scrollHeight-n.clientHeight,buttons:[...n.querySelectorAll('button')].every(b=>{const q=b.getBoundingClientRect();return q.width>=44&&q.height>=44&&q.top>=r.top&&q.bottom<=r.bottom+1;})};});assert.ok(result.inside&&result.buttons&&result.scroll<=1,JSON.stringify(result));}
+ async function fitFerry(returning=false){
+  await page.locator('#offshoreFerry.open').waitFor({state:'visible'});
+  const result=await page.locator('.ferry-window').evaluate(n=>{
+   const r=n.getBoundingClientRect(), buttons=[...n.querySelectorAll('button')].filter(b=>b.getClientRects().length);
+   return {inside:r.left>=0&&r.top>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1,
+    scroll:n.scrollHeight-n.clientHeight, ids:buttons.map(b=>b.id),
+    fit:buttons.every(b=>{const q=b.getBoundingClientRect();return q.width>=44&&q.height>=44&&q.left>=r.left&&q.right<=r.right+1&&q.top>=r.top&&q.bottom<=r.bottom+1;})};
+  });
+  // Only the island pier offers registration for the shark tournament.
+  assert.deepEqual(result.ids,returning?['offshoreFerryGo','islandSharkCup','offshoreFerryCancel']:['offshoreFerryGo','offshoreFerryCancel']);
+  assert.ok(result.inside&&result.fit&&result.scroll<=1,JSON.stringify(result));
+ }
  async function walkToHarbor(){
   const visit=await require('./browser-walk-village-route.cjs')(page,mobile,'(x,y,d)=>ShuOffshore.atPier({...s,x,y,direction:d})',{frozenClock:true,label:'production harbor approach'});
   villageWalked+=visit.steps;await page.clock.runFor(400);
@@ -69,7 +80,7 @@ module.exports=async function offshore(url,mobile=false,options={}){
   }
   await press('#menu');await press('[data-field-menu-target="items"]');await press('#openPetAquarium');await page.clock.runFor(1000);
   for(const id of ['takabe','kuromejina','houraihimeji']){const uid=await value('s.petLife.fish.find(f=>f.species==="'+id+'").uid');await press('.pet-fish-roster [data-pet-inspect="'+uid+'"]');await page.clock.runFor(120);await page.waitForSelector('#petInspectFish canvas[data-art-paint-key]');assert.equal(await page.locator('#petInspectFish canvas').getAttribute('data-art-species'),id);for(let n=0;n<3;n++){await page.clock.runFor(2100);await shot(id+'-aquarium-'+n);}await press('[data-pet-action="focus-close"]');}
-  await press('[data-pet-action="close"]');await page.evaluate(()=>save());const onIsland=await snapshot();await page.reload({waitUntil:'domcontentloaded'});await start();assert.deepEqual(await snapshot(),onIsland);assert.equal(await value('fish.length'),roster.total);assert.equal(await value('s.playerName'),'島の釣り人');assert.equal(await page.evaluate(key=>localStorage.getItem(key+'-slot2'),saveKey),otherSlot);await walkTo(I.entry);await press('#action');await fitFerry();assert.match(await page.locator('#offshoreFerryNote').innerText(),/追加料金なし/);await shot('paid-return');const beforeReturn=await snapshot();await press('#offshoreFerryGo');assert.equal(await value('s.mapRegion'),'village');assert.equal(await value('s.money'),beforeReturn.money);assert.equal(await value('s.gameMinutes'),beforeReturn.time+60);assert.deepEqual(await value('s.caught'),beforeReturn.caught);await shot('returned-to-harbor');assert.deepEqual(errors,[]);assert.deepEqual(failed,[]);
+  await press('[data-pet-action="close"]');await page.evaluate(()=>save());const onIsland=await snapshot();await page.reload({waitUntil:'domcontentloaded'});await start();assert.deepEqual(await snapshot(),onIsland);assert.equal(await value('fish.length'),roster.total);assert.equal(await value('s.playerName'),'島の釣り人');assert.equal(await page.evaluate(key=>localStorage.getItem(key+'-slot2'),saveKey),otherSlot);await walkTo(I.entry);await press('#action');await fitFerry(true);assert.match(await page.locator('#offshoreFerryNote').innerText(),/追加料金なし/);await shot('paid-return');const beforeReturn=await snapshot();await press('#offshoreFerryGo');assert.equal(await value('s.mapRegion'),'village');assert.equal(await value('s.money'),beforeReturn.money);assert.equal(await value('s.gameMinutes'),beforeReturn.time+60);assert.deepEqual(await value('s.caught'),beforeReturn.caught);await shot('returned-to-harbor');assert.deepEqual(errors,[]);assert.deepEqual(failed,[]);
   console.log('V252_56_OFFSHORE_PASS '+JSON.stringify({public:!!options.public,viewport,mobile,dpr:options.dpr||1,roundTripFare:800,departureOnce:true,cancelFree:true,noPersonalBoat:true,villageWalked,walked,visited:['cove','west','east','entry'],actualMovementChecked:true,results,islandSaveReload:true,freeReturn:true,catchRecordsPreserved:true,errors:0,httpErrors:0}));
  }catch(error){
   await shot('failure').catch(()=>{});const state=await value('({region:s.mapRegion,x:s.x,y:s.y,log:s.log.slice(0,4),phase:battle?.phase,tension:battle?.ten})').catch(()=>null);

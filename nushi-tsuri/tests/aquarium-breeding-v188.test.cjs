@@ -100,7 +100,11 @@ test('real shop hides unseen species, buys a tank, shows sex and confirms a sing
   const app=boot(null),w=app.window;let saved;
   try{
     assert.equal(read(w,'s.petLife.unlockedTanks'),1);
-    w.eval('s.money=3000;save()');assert.equal(w.eval('petUi.open("shop")'),true);
+    assert.equal(w.eval('petUi.open("shop")'),false,'new journeys start before opening day');
+    // Preserve the one-tank new-game fixture. Advance only its story, without discovering moroko.
+    w.eval(`Object.assign(s.journey,{lesson:"skip",funa:3,reported:true,helped:[...ShuJourney.keys],wins:["sam"],pass:true});
+      s.money=3000;save()`);
+    assert.equal(w.eval('petUi.open("shop")'),true);
     assert.equal(w.document.querySelector('[data-pet-buy="moroko"]'),null);
     w.eval('s.caught.moroko=1;save();petUi.render()');
     click(w,'[data-pet-buy="moroko"]');click(w,'[data-pet-action="aquarium"]');

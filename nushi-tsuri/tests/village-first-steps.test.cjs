@@ -1,6 +1,18 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const Guide=require('../village-guide.js'),Slots=require('../save-slots.js'),{boot,seed,read,saveKey}=require('./game-harness.cjs');
 const click=(w,q)=>w.document.querySelector(q).click();
+function skipPrologueAndLesson(w) {
+ click(w,'#lakeIntroSkip');
+ assert.equal(w.document.querySelector('#lakeIntro.open'),null);
+ assert.equal(w.document.querySelector('#rescueToast.show'),null);
+ assert.ok(w.document.querySelector('#journey.open [data-journey="learn"]'));
+ assert.equal(w.document.querySelector('#villageGuideOpen').hidden,true);
+ const before=stock(w);
+ click(w,'#journey.open [data-journey="skip"]');
+ assert.equal(read(w,'s.journey.lesson'),'skip');
+ assert.equal(w.document.querySelector('.modal.open'),null);
+ assert.deepEqual(stock(w),before);
+}
 const fresh=extra=>({...seed(),soundEnabled:false,lakeStory:{version:2,introVersion:2,introSeen:true},villageGuide:Guide.create(),...extra});
 const stock=w=>read(w,'({money:s.money,hp:s.hp,time:s.gameMinutes,baits:s.baits,caught:s.caught,ownedRods:s.ownedRods,equipment:s.equipment,petLife:s.petLife,avatar:s.avatar,dog:s.dog,names:s.dogNames,player:s.playerName})');
 async function settle(w){for(let n=0;n<100;n++){if(!w.eval('playerHomeState.transitioning'))return;await new Promise(r=>w.setTimeout(r,10));}throw Error('Home transition stalled');}
@@ -26,7 +38,7 @@ test('out-of-order visits and individual dogs are idempotent and affect no game 
 });
 test('only committing a genuinely new adventure starts the guide; another slot remains byte-for-byte intact',()=>{
  const second={...seed(),money:87654},a=boot(null,undefined,{start:false,storage:{[Slots.keys[2]]:second}}),w=a.window;let saved;
- try{const raw=w.localStorage.getItem(Slots.keys[2]);assert.equal(read(w,'Object.hasOwn(s,"villageGuide")'),false);require('./title-test-flow.cjs')(w,{avatar:'girl',name:'湖の旅人',dog:'grey'});assert.equal(read(w,'s.villageGuide.version'),1);assert.equal(w.document.querySelector('#villageGuideOpen').hidden,true);click(w,'#lakeIntroSkip');assert.equal(w.document.querySelector('#villageGuideOpen').hidden,false);assert.match(w.document.querySelector('#villageGuideGoal').textContent,/最初の一匹/);assert.equal(w.document.querySelector('#rescueToast.show'),null);saved=JSON.parse(w.localStorage.getItem(saveKey));assert.equal(w.localStorage.getItem(Slots.keys[2]),raw);assert.deepEqual(a.errors,[]);}finally{a.dispose();}
+ try{const raw=w.localStorage.getItem(Slots.keys[2]);assert.equal(read(w,'Object.hasOwn(s,"villageGuide")'),false);require('./title-test-flow.cjs')(w,{avatar:'girl',name:'湖の旅人',dog:'grey'});assert.equal(read(w,'s.villageGuide.version'),1);assert.equal(w.document.querySelector('#villageGuideOpen').hidden,true);skipPrologueAndLesson(w);assert.equal(w.document.querySelector('#villageGuideOpen').hidden,false);assert.match(w.document.querySelector('#villageGuideGoal').textContent,/最初の一匹/);assert.match(w.document.querySelector('#rescueToast.show').textContent,/フナを3匹/);saved=JSON.parse(w.localStorage.getItem(saveKey));assert.equal(w.localStorage.getItem(Slots.keys[2]),raw);assert.deepEqual(a.errors,[]);}finally{a.dispose();}
  const b=boot(saved);try{assert.deepEqual(read(b.window,'s.villageGuide'),saved.villageGuide);assert.equal(read(b.window,'s.avatar'),'girl');assert.equal(read(b.window,'s.dog'),'grey');assert.equal(read(b.window,'s.playerName'),'湖の旅人');assert.equal(b.window.document.querySelector('#lakeIntro.open'),null);}finally{b.dispose();}
 });
 test('old adventures and an old pending opening never acquire or force the new guide, including manual map browsing',()=>{
@@ -76,7 +88,7 @@ test('the first catch reminder follows the actual port lane, facing and catch, a
  const a=boot(null,undefined,{start:false,url:'http://localhost/nushi-tsuri/?villageReference=1'}),w=a.window;
  const guide=w.document.querySelector('#villageGuideOpen'),goal=()=>w.document.querySelector('#villageGuideGoal').textContent;
  try{
-  require('./title-test-flow.cjs')(w);click(w,'#lakeIntroSkip');
+  require('./title-test-flow.cjs')(w);skipPrologueAndLesson(w);
   // The isolated reference preview starts at the house. Use the live release spawn.
   w.eval('Object.assign(s,{x:123,y:92,direction:"up"});render()');
   assert.match(goal(),/最初の一匹.*下/);assert.equal(guide.hidden,false);
@@ -88,9 +100,15 @@ test('the first catch reminder follows the actual port lane, facing and catch, a
   assert.equal(guide.hidden,true);assert.doesNotMatch(w.document.querySelector('#hint').textContent,/最初の一匹/);
   w.openLakeStory();click(w,'#villageGuideJournal');click(w,'#villageGuideMute');click(w,'#fieldGuideClose');w.close();
   assert.match(goal(),/下へ一歩/);
-  for(const [step,expected] of [['down',/左/],['left',/左/],['left',/左/],['left',/下/],['down',/左を向こう/],['left',/川辺.*A/]]){
+  for(const [step,expected] of [['down',/左/],['left',/左/],['left',/左/],['left',/川辺.*A/]]){
    w.move(step);assert.match(goal(),expected);
   }
+  // The diagonal ray reaches the river one row north of the map pin.
+  // Follow the first prompt immediately, then check the original bank too.
+  assert.deepEqual(read(w,'[s.x,s.y,nearbyFishingSpot()?.waterZone]'),[111,96,'river']);
+  w.action();assert.equal(read(w,'battle.phase'),'prep');click(w,'#cancelCastPreparation');
+  w.move('down');assert.match(goal(),/左を向こう/);
+  w.move('left');assert.match(goal(),/川辺.*A/);
   assert.deepEqual(read(w,'[s.x,s.y]'),bank);
   assert.equal(read(w,'nearbyFishingSpot().waterZone'),'river');
   w.action();assert.equal(read(w,'battle.phase'),'prep');click(w,'#cancelCastPreparation');
@@ -105,7 +123,7 @@ test('a random sparkle at the port keeps the first destination and still respond
  const a=boot(null,undefined,{start:false}),w=a.window;
  const hint=()=>w.document.querySelector('#villageGuideGoal').textContent;
  try {
-  require('./title-test-flow.cjs')(w);click(w,'#lakeIntroSkip');
+  require('./title-test-flow.cjs')(w);skipPrologueAndLesson(w);
   w.eval('ensureForageCycle();s.forageCycle.active={"riverside-04":"worm"};render()');
   assert.equal(read(w,'nearbyForagePoint().point.id'),'riverside-04');
   assert.match(hint(),/最初の一匹.*川岸.*Aで拾う/);

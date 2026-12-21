@@ -50,7 +50,13 @@ async function run(url,screen,provenance){
   // Explicit production landmark placement; subsequent entry and all shop actions use real UI.
   await page.evaluate(()=>{const p=ShuVillageReference.landmarks.watermill;Object.assign(s,{mapRegion:'village',x:p.x,y:p.y,direction:p.facing});render();});
   assert.equal(await page.evaluate(()=>nearbyWorldLandmark(s.x,s.y,s.direction)?.id),'watermill');
-  await press('#action');await page.locator('#petLifeModal.open').waitFor();
+  async function visitFishCounter(){
+   await press('#action');await page.locator('#asualHouse.open').waitFor();
+   assert.equal(await page.locator('#asualHouse').evaluate(el=>el.scrollHeight<=el.clientHeight+1),true,'the watermill desks fit the room');
+   await press('#asualHouse [data-asual="fish"]');
+   await page.locator('#petLifeModal.open').waitFor();
+  }
+  await visitFishCounter();
   await shot('fish-welcome',/アスアル/);await page.clock.runFor(4600);await shot('fish-ready');const firstState=await snapshot();
   await press('#petLifeModal [data-compact-guide]');await shot('fish-guide');await press('#petLifeModal [data-compact-sheet-close]');
   await press('[data-pet-tab="supplies"]');await shot('supplies-ready');assert.equal(await snapshot(),firstState,'navigation preserves game state');
@@ -74,7 +80,7 @@ async function run(url,screen,provenance){
   const beforeBoarding=await snapshot();await press('[data-pet-tab="boarding"]');await page.locator('.pet-boarding-intro').scrollIntoViewIfNeeded();await shot('boarding-intro');
   for(let pageIndex=0;pageIndex<30&&!await page.locator('[data-pet-boarding-fish="pet-28"]').count();pageIndex++)await press('[data-pet-action="boarding-next"]');await press('[data-pet-boarding-fish="pet-28"]');await page.locator('.pet-boarding-actions').scrollIntoViewIfNeeded();await shot('boarding-confirm');await press('[data-pet-action="boarding-cancel"]');
   await page.locator('#petShopSection').selectOption('fish');await shot('fish-after-boarding');assert.equal(await snapshot(),beforeBoarding,'boarding selection and cancel preserve resources');
-  await press('[data-pet-action="close"]');await press('#action');await shot('fish-reopened',/アスアル/);
+  await press('[data-pet-action="close"]');await visitFishCounter();await shot('fish-reopened',/アスアル/);
   await page.setViewportSize(screen.height>500?{width:820,height:366}:{width:1280,height:720});await shot('fish-resized',/アスアル/);await page.setViewportSize({width:screen.width,height:screen.height});await shot('fish-restored',/アスアル/);
   assert.equal(await page.evaluate(key=>localStorage.getItem(key),saveKey),JSON.stringify(state),'production purchases leave legacy bytes immutable');const current=await page.evaluate(()=>ShuVillageProductionSession.read(1));assert.equal(current.ok,true);assert.ok(current.raw);assert.equal(JSON.parse(current.raw).petLife.food,purchaseBefore.food+110,'purchases persist in modern currentRaw');assert.deepEqual(report.errors,[]);assert.deepEqual(report.httpErrors,[]);report.passed=true;
  }catch(e){report.passed=false;report.failure=e.stack;await page.screenshot({path:path.join(dir,'failure.png')}).catch(()=>{});throw e;

@@ -37,7 +37,11 @@ module.exports=async function enterProductionFacility(page,{id,modal,mobile=fals
   assert.equal(actual.direction,direction);assert.ok(Math.abs(actual.x-expected.x)<1e-7&&Math.abs(actual.y-expected.y)<1e-7,'real pointer input follows collision-safe route');
  }
  await idle();assert.equal(await page.evaluate(()=>nearbyWorldLandmark()?.id),id,'at actual facility entrance');
- await press('#action','action');await page.locator(modal+'.open').waitFor({state:'visible'});
+ await press('#action','action');
+ if(id==='watermill'&&modal==='#petLifeModal'){
+  await page.locator('#asualHouse.open [data-asual="fish"]')[mobile?'tap':'click']();
+ }
+ await page.locator(modal+'.open').waitFor({state:'visible'});
  if(legacyKey)assert.equal(await page.evaluate(key=>localStorage.getItem(key),legacyKey),legacyRaw,'entrance and production migration preserve legacy bytes');
  return {facility:id,steps:route.length,realPointerInput:mobile?'touch':'mouse'};
 };

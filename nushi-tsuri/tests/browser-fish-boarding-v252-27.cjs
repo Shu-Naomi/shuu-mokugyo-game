@@ -81,8 +81,11 @@ async function run(url, screen, state) {
       assert.equal(await page.evaluate(()=>nearbyWorldLandmark()?.petShop===true),true,'at actual Asual pet-service entrance');
       checks.push({name:'actual-asual-entrance',...approach});
       await press('#action');
+      await page.locator('#asualHouse.open').waitFor();
+      await press('#asualHouse [data-asual="boarding"]');
       await page.locator('#petLifeModal.open').waitFor();
-      await press('[data-pet-tab="boarding"]');
+      await page.locator('#petShopSection').waitFor();
+      assert.equal(await page.locator('#petShopSection').inputValue(),'boarding');
     }
     async function shot(name, focus = '.pet-boarding-intro') {
       if (focus && !await page.locator('.pet-boarding-mode').count()) await page.locator(focus).scrollIntoViewIfNeeded();
@@ -148,7 +151,7 @@ async function run(url, screen, state) {
     assert.equal(await page.locator('.pet-boarding-detail').count(), 0);
     await selectFish(rareUid); await page.locator('#petShopSection').selectOption('supplies'); await press('[data-pet-tab="boarding"]');
     assert.equal(await page.locator('.pet-boarding-detail').count(), 0); await unchanged(initial, 'tab navigation drops only the pending selection');
-    await selectFish(rareUid); await press('[data-pet-action="close"]'); await press('#action'); await press('[data-pet-tab="boarding"]');
+    await selectFish(rareUid); await press('[data-pet-action="close"]'); await press('#action'); await press('#asualHouse.open [data-asual="boarding"]');
     assert.equal(await page.locator('.pet-boarding-detail').count(), 0); await unchanged(initial, 'Close leaves fish in place');
     await selectFish(rareUid);
     const beforeFailure = await snapshot(), savedBeforeFailure = await saved();

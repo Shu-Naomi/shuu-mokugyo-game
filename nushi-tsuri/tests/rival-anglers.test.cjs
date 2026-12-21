@@ -2,7 +2,7 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs"), path = require("node:path");
 const { createCanvas, loadImage } = require("@napi-rs/canvas");
-const R = require("../rival-anglers.js"), T = require("../tournament.js"), N = require("../tournament-npcs.js");
+const R = require("../rival-anglers-252-154.js"), T = require("../tournament.js"), N = require("../tournament-npcs.js");
 const { boot, seed, read, saveKey } = require("./game-harness.cjs");
 const click = (w, selector) => { const b = w.document.querySelector(selector); assert.ok(b, selector); b.click(); return b; };
 const saved = w => JSON.parse(w.localStorage.getItem(saveKey));
@@ -231,6 +231,7 @@ test("original alpha atlases render all fourteen poses and seven face portraits 
   }
   if(process.env.RIVAL_QA_PATH)fs.writeFileSync(process.env.RIVAL_QA_PATH,sheet.toBuffer("image/png"));
   const html=fs.readFileSync(path.join(root,"index.html"),"utf8"),sw=fs.readFileSync(path.join(root,"sw.js"),"utf8");
-  for(const source of ["rival-anglers.js?v=252-55",R.asset,R.dogAsset]) assert.ok(sw.includes(source),source+" cached offline");
-  assert.ok(html.includes("rival-anglers.js?v=252-55"));
+  const source = "rival-anglers-252-154.js?v=252-154";
+  for(const url of [source,R.asset,R.dogAsset]) assert.ok(sw.includes(url),url+" cached offline");
+  assert.ok(html.includes(source));
 });

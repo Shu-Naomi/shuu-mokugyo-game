@@ -43,7 +43,7 @@ test('ordinary shore and island casts can target the three marine fish without c
 });
 
 for(const trip of trips){
-  test(trip.name+' lands with normal tackle, records its spot, and can enter a marine tank', () => {
+  test(trip.name+' lands with normal tackle, records its spot, and can enter the matching tank', () => {
     let saved;
     const result=runFight({id:trip.id, rod:trip.rod, mode:trip.mode, regionalTrip:{...trip,minutes:1080},
       delayMs:350,gaugeThreshold:42,gaugeResumeThreshold:20,
@@ -60,7 +60,13 @@ for(const trip of trips){
     assert.equal(memory.spotId,trip.spot);assert.equal(memory.rodId,trip.rod);
     const app=boot({...saved,money:100000});
     try{
+      const shark=trip.id==='oomejirozame';
+      if(shark){
+        assert.equal(read(app.window,'ShuPetLife.acquire(s,"oomejirozame",petCatalog,0,0).ok'),false);
+        assert.equal(read(app.window,'ShuPetLife.buySharkTank(s,save).ok'),true);
+      }
       assert.equal(read(app.window,`ShuPetLife.acquire(s,${JSON.stringify(trip.id)},petCatalog,0).ok`),true);
+      assert.equal(read(app.window,'s.petLife.fish.at(-1).tank===ShuPetLife.SHARK_TANK'),shark);
       assert.deepEqual(app.errors,[]);
     }finally{app.dispose();}
   });

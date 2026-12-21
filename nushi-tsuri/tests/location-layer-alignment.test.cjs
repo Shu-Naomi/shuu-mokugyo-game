@@ -97,7 +97,18 @@ test('repeated diner tabs, detail cancellation and service/inn/Sam transitions k
     if(id==='farmhouse')assert.ok(root.querySelector('.location-layout > .compact-scene-dialogue'));
     w.close();
    }
-   w.eval('renderSamShop();open("store")');assert.equal(w.document.querySelectorAll('#store .compact-scene-dialogue').length,1);w.close();
+   w.eval('renderSamShop();open("store")');
+   // Sam keeps his single dialogue in the journal's services pane.
+   const talk='#store [data-journal-services]';
+   assert.equal(w.document.querySelectorAll('#store #shopDialogue').length,1);
+   assert.ok(w.document.querySelector('#store .journal-services[hidden] #shopDialogue'));
+   click(talk);
+   assert.ok(w.document.querySelector('#store .journal-services:not([hidden]) #shopDialogue'));
+   assert.ok(w.document.querySelector('#store .journal-workbench[hidden]'));
+   click(talk);
+   assert.ok(w.document.querySelector('#store .journal-services[hidden] #shopDialogue'));
+   assert.ok(w.document.querySelector('#store .journal-workbench:not([hidden])'));
+   w.close();
   }
   assert.deepEqual(resources(),before);assert.equal(w.localStorage.getItem(saveKey),saved);assert.deepEqual(a.errors,[]);
  }finally{a.dispose();}
