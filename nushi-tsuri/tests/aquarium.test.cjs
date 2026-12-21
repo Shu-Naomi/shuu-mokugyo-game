@@ -399,7 +399,7 @@ test("painted aisles are reachable, furniture stays solid, and A works from the 
   } finally { app.dispose(); }
 });
 
-test("every fish cruises slowly, turns while stopped, and stays inside both phone-sized tanks", async () => {
+test("every fish cruises slowly, glides around both ends, and stays inside both phone-sized tanks", async () => {
   for (const sizes of [
     { homeAquarium: [101, 45], aquariumPreview: [440, 180] },
     { homeAquarium: [78, 28], aquariumPreview: [310, 100] },
@@ -411,7 +411,7 @@ test("every fish cruises slowly, turns while stopped, and stays inside both phon
       await enterHome(window);
       window.eval("stopAquariumAnimation(); for (const f of fish) s.caught[f.id] = 1");
       const motion = read(window, `fish.map(f => {
-        let previous = aquariumFishPose(f.id, 0), previousVelocity = 0;
+        let previous = aquariumFishPose(f.id, 0), previousVelocity = null;
         let maxSpeed = 0, maxAcceleration = 0, wrongFacing = 0, turningInMotion = 0, escapes = 0;
         let minY = 100, maxY = 0;
         const headings = new Set();
@@ -420,8 +420,9 @@ test("every fish cruises slowly, turns while stopped, and stays inside both phon
           const dx = pose.x - previous.x;
           const velocity = dx / .05;
           maxSpeed = Math.max(maxSpeed, Math.abs(velocity));
-          maxAcceleration = Math.max(maxAcceleration, Math.abs(velocity - previousVelocity) / .05);
-          if (Math.abs(dx) > .0001 && Math.sign(dx) !== Math.sign(pose.facing)) wrongFacing++;
+          if (previousVelocity !== null) maxAcceleration = Math.max(maxAcceleration, Math.abs(velocity - previousVelocity) / .05);
+          // Position changes over a whole sample, which may straddle the apex.
+          if (Math.abs(dx) > .0001 && Math.sign(dx) !== Math.sign(previous.facing + pose.facing)) wrongFacing++;
           if (Math.abs(pose.facing) < .99 && Math.abs(dx) > .0001) turningInMotion++;
           if (pose.x - pose.width / 2 < 3.99 || pose.x + pose.width / 2 > 96.01) escapes++;
           if (Math.abs(pose.facing) > .99) headings.add(Math.sign(pose.facing));
@@ -434,7 +435,7 @@ test("every fish cruises slowly, turns while stopped, and stays inside both phon
         assert.ok(row.maxSpeed > 0 && row.maxSpeed < 8, `${row.id} slow speed`);
         assert.ok(row.maxAcceleration < 3, `${row.id} gentle acceleration`);
         assert.equal(row.wrongFacing, 0, `${row.id} facing travel direction`);
-        assert.equal(row.turningInMotion, 0, `${row.id} turns at rest`);
+        assert.ok(row.turningInMotion > 20, `${row.id} keeps swimming during the turn`);
         assert.equal(row.escapes, 0, `${row.id} horizontal bounds`);
         assert.equal(row.headings.length, 2, `${row.id} both directions`);
         assert.ok(row.sway <= 2.501, `${row.id} small vertical sway`);

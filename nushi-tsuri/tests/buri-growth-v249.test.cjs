@@ -1,4 +1,5 @@
 const currentScripts = require('./fixtures/current-game-scripts.cjs');
+const {loadTurnCoverage} = require('./fixtures/turn-coverage.cjs');
 const roster = require('./fixtures/fish-roster-counts.cjs');
 const {test}=require('node:test'),assert=require('node:assert/strict'),path=require('node:path');
 const {createCanvas,loadImage}=require('@napi-rs/canvas');
@@ -126,12 +127,25 @@ test('the actual shop, aquarium records and reload use stage names but the wild 
 
 test('aquarium age drawings remain unclipped and distinct at all 97 headings without replacing wild Buri',async()=>{
  const canvas=createCanvas(448,224),ctx=canvas.getContext('2d'),wild=A.species.buri.asset;
+ const checkCoverage=await loadTurnCoverage();
+ const mutations=currentScripts.load('aquarium-mutations');
  for(const [id,def] of Object.entries(A.aquarium)){
   assert.notEqual(def.asset,wild);const im=await loadImage(path.join(__dirname,'..',def.asset));
+  const base=mutations.sharkSpeciesForArt(id) || id;
+  const original=base==='onagazame' ? await loadImage(path.join(__dirname,'..',A.species[base].asset)) : null;
   for(let n=0;n<=96;n++){
    assert.equal(A.draw(ctx,im,id,7,n/16,()=>im),true);const px=ctx.getImageData(0,0,448,224).data;let count=0,edge=0;
    for(let i=0;i<448*224;i++)if(px[i*4+3]>100){count++;const x=i%448,y=Math.floor(i/448);if(x<2||x>445||y<2||y>221)edge++;}
-   assert.ok(count>3500,id+' heading '+n);assert.equal(edge,0,id+' edges '+n);
+   checkCoverage(base,n/16,count);
+   assert.equal(edge,0,id+' edges '+n);
+   if(original){
+    // A palette change must leave the entire silhouette, including fins, intact.
+    assert.equal(A.draw(ctx,original,base,7,n/16,()=>original),true);
+    const source=ctx.getImageData(0,0,448,224).data;
+    let differences=0;
+    for(let i=3;i<source.length;i+=4)if((px[i]>100)!==(source[i]>100))differences++;
+    assert.equal(differences,0,id+' silhouette at heading '+n);
+   }
   }
  }
  for(const [length,id] of [[150,'buriMojako'],[2400,'buriYoung'],[3500,'buriYoung'],[6000,'buri'],[8000,'buri']])assert.equal(L.appearance({species:'buri',length,origin:'bred',generation:1},catalog).artId,id);
