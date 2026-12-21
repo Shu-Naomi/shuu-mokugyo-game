@@ -10,6 +10,7 @@ self.SHU_VILLAGE_PRECACHE = [
   "./pet-life.css?v=252-84&sha256=6db35e2ed6159b075c0286dd180897efc175669e0d1d572cb291ee8271595509",
   "./lake-story.css?v=206-1&sha256=ed3a9c43fd215c324217a02ab8ed2ab9b023f28c896b40b00a2938c328f80cd7",
   "./lake-research.css?v=252-6&sha256=6caf9db98b2b29bb174a3873d9b680051e6ff7ebd5ae975a690791e6d36db721",
+  "./lake-memory-252-155.css?v=252-155&sha256=fc13b81bd670931faf57a12d008b3a9eb99cb493a2afa0a0d708c5a6e3876d9f",
   "./lake-intro.css?v=252-44&sha256=252a77358f99c76ae42911a0f866a7f2fecb94d1534b0aa9e0b8cf5d49fb8793",
   "./timed-rest.css?v=252-43&sha256=64717536adbf3acdc145f86ab2af9b8207471a6696eefbc0fb352696fb810727",
   "./save-slots.css?v=207-1&sha256=25440817ba851e0124c2ecfd7b789a65185d7f8f8a8e0f4eaa3d5abf68af498b",
@@ -66,7 +67,9 @@ self.SHU_VILLAGE_PRECACHE = [
   "./timed-rest.js?v=252-32&sha256=5b3d88ed9144bd283419e711711227810270cffebf5305ac13ddf5cb5d578a5f",
   "./journey-252-156.js?v=252-156&sha256=d66037e8253c75bf3fd20252f3579c8cf4d4053c1dc72c9581b64d1acef62cdb",
   "./village-guide.js?v=252-138&sha256=ee685272ac75db45be5b2c9da3702fa66412c623095b460b7caef8aa17634fe9",
-  "./lake-story-252-101.js?v=252-101&sha256=efa2acf30113738b43a792938da8f4f5037619956705f06e077be493d1a7a150",
+  "./lake-story-252-155.js?v=252-155&sha256=d2d8ca19c003dc5b8f9eb4bd465ebd1575a10a8e1e5c5893db2d2f9dbd93936b",
+  "./lake-memory-art-252-155.js?v=252-155&sha256=fa4df966d9287c807ce0d8d3e793c54135b1ff7c087b3d99eb7556383eea5137",
+  "./lake-memory-music-252-155.js?v=252-155&sha256=15da8fc8c32ec651e4db4ad91317bcd001b089d8dfbd8f61565a705031ba35bd",
   "./lake-research-252-153.js?v=252-153&sha256=1080e1526204e0e92945b9ddd05492fd679166f7c2c119d1d74ddf8d86008168",
   "./save-slots.js?v=252-1&sha256=3c3d1b9e847b90c7f9c39470e8b3a35ab43df8b6b15c204a977369f55848aa00",
   "./title-flow.js?v=252-1&sha256=c2f71d4d2bc242c71440d8cf66c6ca4b8f9f4146d4a5617e9a17ff14c40a9496",
@@ -116,9 +119,9 @@ self.SHU_VILLAGE_PRECACHE = [
   "./assets/village-reference-254a6ea78adbef4f.png"
 ];
 self.SHU_VILLAGE_ENTRY = "./release-252-156.html";
-self.SHU_VILLAGE_BUILD = "93d98dcff03fb1f950df329b9f67e982c17b6db81a5c7c9f5d09f48ddd038394";
+self.SHU_VILLAGE_BUILD = "fdfdb3920b322d001082d0eb79e9fddc4f4ecc169829c7459e6651263a3af67d";
 self.SHU_VILLAGE_DIGESTS = {
-  "index.html": "8f44ac45e3393ee7a959ca29ff05a0bbd93c2d3978ee58e722b19605f1105b57",
+  "index.html": "fecf78ea0aaaf24cdcecbd4ab395727c3ced39cfd9dbb40270157145761e843b",
   "item-categories.css": "11df933b17adb72198f12fa6ff27f68b3cfaba9c2909e8c35584cb43f2f6b89c",
   "pixel-scenes.css": "9257fc29b5175bdd44965c3703c170a9c7e432093f502dff4c6ad7c1ed5587d6",
   "field-guide.css": "2d5b1ac4cfb4135b1d6c3e7af278df5efffabd54e3140e24fa16b07a3190664d",
@@ -128,6 +131,7 @@ self.SHU_VILLAGE_DIGESTS = {
   "pet-life.css": "6db35e2ed6159b075c0286dd180897efc175669e0d1d572cb291ee8271595509",
   "lake-story.css": "ed3a9c43fd215c324217a02ab8ed2ab9b023f28c896b40b00a2938c328f80cd7",
   "lake-research.css": "6caf9db98b2b29bb174a3873d9b680051e6ff7ebd5ae975a690791e6d36db721",
+  "lake-memory-252-155.css": "fc13b81bd670931faf57a12d008b3a9eb99cb493a2afa0a0d708c5a6e3876d9f",
   "lake-intro.css": "252a77358f99c76ae42911a0f866a7f2fecb94d1534b0aa9e0b8cf5d49fb8793",
   "timed-rest.css": "64717536adbf3acdc145f86ab2af9b8207471a6696eefbc0fb352696fb810727",
   "save-slots.css": "25440817ba851e0124c2ecfd7b789a65185d7f8f8a8e0f4eaa3d5abf68af498b",
@@ -184,7 +188,9 @@ self.SHU_VILLAGE_DIGESTS = {
   "timed-rest.js": "5b3d88ed9144bd283419e711711227810270cffebf5305ac13ddf5cb5d578a5f",
   "journey-252-156.js": "d66037e8253c75bf3fd20252f3579c8cf4d4053c1dc72c9581b64d1acef62cdb",
   "village-guide.js": "ee685272ac75db45be5b2c9da3702fa66412c623095b460b7caef8aa17634fe9",
-  "lake-story-252-101.js": "efa2acf30113738b43a792938da8f4f5037619956705f06e077be493d1a7a150",
+  "lake-story-252-155.js": "d2d8ca19c003dc5b8f9eb4bd465ebd1575a10a8e1e5c5893db2d2f9dbd93936b",
+  "lake-memory-art-252-155.js": "fa4df966d9287c807ce0d8d3e793c54135b1ff7c087b3d99eb7556383eea5137",
+  "lake-memory-music-252-155.js": "15da8fc8c32ec651e4db4ad91317bcd001b089d8dfbd8f61565a705031ba35bd",
   "lake-research-252-153.js": "1080e1526204e0e92945b9ddd05492fd679166f7c2c119d1d74ddf8d86008168",
   "save-slots.js": "3c3d1b9e847b90c7f9c39470e8b3a35ab43df8b6b15c204a977369f55848aa00",
   "title-flow.js": "c2f71d4d2bc242c71440d8cf66c6ca4b8f9f4146d4a5617e9a17ff14c40a9496",
@@ -380,6 +386,7 @@ self.SHU_VILLAGE_DIGESTS = {
   "assets/nushi-open-water-v245.webp": "7f36fb6ab141a0278ae9447858f71c741987fc3325fdce4febe8dfe4bda07996",
   "assets/hoshimi-bridge-upstream-252-107.webp": "8c7bb421ebbc1af83c291f6404f357c5e6d482dcfaa96fc822fe12c789c49dff",
   "assets/hoshimi-bridge-downstream-252-107.webp": "0ea2311c652ab4e25a273bfc8f2324088b4f1d7e218bcdee84651baccd2a4370",
+  "lake-story-252-101.js": "efa2acf30113738b43a792938da8f4f5037619956705f06e077be493d1a7a150",
   "assets/kurouzu-strike-252-148.webp": "084540cd7dfcf2afacfc5ff8d031584dfa82f4526ac0e40dc48b744fbb3f8e2a",
   "assets/fish-suzuki-v216.png": "8d8bb08d5f3179e1ee577fde8a48f7d5baaaacd7067296a5d929eb727687a292",
   "assets/fish-kurodai-v216.png": "0aa06cb88187a4eeaa7e1f8932bb717216b09b67b44db347028bfa2e1935fe70",
