@@ -7147,7 +7147,7 @@
     <section id="game" class="screen game">
       <header class="hud">
         <div id="lessonHeader"><b>サムの釣り教室</b><small>練習専用・セーブなし</small><button type="button" id="lessonExit">タイトルへ</button></div>
-        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-156</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
+        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-157</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
         ><span id="weather" class="hud-weather" role="status" aria-label="今日の天気：晴れ">晴れ</span><span><span class="ui-inline-art" data-ui-art="ui:coin" aria-hidden="true"></span> <b id="money">300</b>円</span
         ><span><i id="hudBaitArt" aria-hidden="true"></i><b id="bait">5</b></span
         ><span id="boatHud" hidden></span><span class="grow"><span class="ui-inline-art" data-ui-art="extra:fishingRod" aria-hidden="true"></span> <b id="rod">竹の竿</b></span
@@ -8087,8 +8087,8 @@
     <script src="aquarium-mutations-252-125.js?v=252-125"></script>
     <script src="pet-notebook.js?v=252-27"></script>
     <script src="pet-life-252-125.js?v=252-125"></script>
-    <script src="fish-motion-252-144.js?v=252-144"></script>
-    <script src="aquarium-life-252-145.js?v=252-145"></script>
+    <script src="fish-motion-252-157.js?v=252-157"></script>
+    <script src="aquarium-life-252-157.js?v=252-157"></script>
     <script src="compact-ui-252-148.js?v=252-148"></script>
     <script src="pet-life-ui-252-156.js?v=252-156"></script>
     <script src="riao-league-252-145.js?v=252-145"></script>
@@ -8143,7 +8143,7 @@
     <script src="nushi-atlas.js?v=202-1"></script>
     <script src="fish-additions-252-125.js?v=252-125"></script>
     <script src="fish-correspondence-252-103.js?v=252-103"></script>
-    <script src="fish-art-252-146.js?v=252-146"></script>
+    <script src="fish-art-252-157.js?v=252-157"></script>
     <script src="rod-species-252-153.js?v=252-153"></script>
     <script src="rod-water-252-154.js?v=252-154"></script>
     <script src="rod-duel-252-153.js?v=252-153"></script>
@@ -12880,7 +12880,8 @@
             const body=closeUp ? lordSwimCanvas.getContext('2d') : context;
             const painted=riverPose ? ShuRiverFish.draw(context, artId, riverPose)
               : element.id==='fishdexArt' ? ShuFishArt.drawPortrait(context,image,artId)
-                : ShuFishArt.draw(body,image,artId,spriteCells,spriteFrame,resolveImage,{swimFrame,resistanceBend,swimEffort,swimDrive,flatLift,tailCurl,landingLoad});
+                : ShuFishArt.draw(body,image,artId,spriteCells,spriteFrame,resolveImage,{swimFrame,resistanceBend,swimEffort,swimDrive,flatLift,tailCurl,landingLoad,
+                  elevated: Number.isFinite(swimFrame) && !motionPreference?.matches && !Number.isFinite(landingLoad)});
             if(painted===false)return;
             if(closeUp){
               const lip=ShuFishArt.fightLip(artId,ShuFishArt.pose(artId,7,spriteFrame));
@@ -18587,32 +18588,20 @@
         aquariumAnimationTimer = requestAnimationFrame(advanceAquariumAnimation);
       }
       function aquariumFishPose(id, elapsed, measuredLength = null) {
-        const bottomDweller = ["hirame", "kasago", "namazu", "unagi", "kajika", "dojo", "kawahagi", "kamatsuka", "nigoi", "houraihimeji", "torafuzame"].includes(id);
+        const bottomDweller = ShuAquariumLife.isBottomDweller(id);
         const swim = ShuAquariumLife.gait(id);
         const normal = fishSizeTierById(id, "normal");
         const lengthCm = measuredLength > 0 ? measuredLength / 100 : normal ? (normal.minHundredths + normal.maxHundredths) / 200 : 20;
         const width = Math.max(18, Math.min(36, 18 * Math.sqrt(lengthCm / 10)));
-        // Swift species make shorter dashes in the home tank. This keeps the
-        // same low screen-space speed and turns gently at the boundaries.
-        const dashMargin = Math.min(Math.max(0, (swim.speed - 1) * 35), Math.max(0, 42 - width / 2));
-        const left = width / 2 + 4 + dashMargin, right = 100 - left;
-        const travel = (bottomDweller ? 18 : 14) / swim.speed, turn = 1.2;
-        const leg = travel + turn;
-        const cycle = elapsed % (leg * 2);
-        const direction = cycle < leg ? 1 : -1;
-        const local = cycle % leg;
-        const progress = Math.min(1, local / travel);
-        const eased = progress * progress * (3 - 2 * progress);
-        const x = direction > 0
-          ? left + (right - left) * eased : right - (right - left) * eased;
-        // Let the hand-drawn five-angle sequence show the body turning.
-        // The direction is geometric; it is never used as a CSS scale.
-        const turning = Math.max(0, Math.min(1, (local - travel) / turn));
-        const turnEase = turning * turning * (3 - 2 * turning);
-        const yaw = Math.PI * (direction > 0 ? turnEase : 1 - turnEase);
-        const y = (bottomDweller ? 64 : 46) + swim.depth * 30 +
+        // Reserve a turning radius instead of stopping the fish and spinning
+        // it about its centre. Keep the fast species' cruise within the room.
+        const travel = (bottomDweller ? 18 : 14) / swim.speed;
+        const span = Math.min(92 - width, travel * 4.9);
+        const pass = ShuAquariumLife.swimPass(elapsed, travel, Math.max(2.7, swim.turnSeconds), .54);
+        const x = 50 + span * (pass.across - .5);
+        const y = (bottomDweller ? 64 : 46) + swim.depth * 30 + pass.near * .8 +
           100 * ShuAquariumLife.cruiseDepthOffset(swim, x / 100);
-        return { x, y, ...ShuAquariumLife.orientation(yaw), width, bottomDweller };
+        return { x, y, ...ShuAquariumLife.orientation(pass.yaw), width, bottomDweller };
       }
       function prepareAquariumFish(id) {
         if (ShuRiverFish.supports(id)) return;
@@ -28972,7 +28961,7 @@
       setInterval(() => fieldWater?.render(), 56);
       setInterval(advanceDogCareScene, 60);
       if (new URLSearchParams(location.search).get("villageReference") !== "1" && "serviceWorker" in navigator)
-        navigator.serviceWorker.register("./sw.js?v=252-156").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=252-157").catch(() => {});
 
       worldLife=ShuWorldLife.create({map:$('#map'),state:()=>s,environment:gameSceneryEnvironment,
         visible:()=>!villageSaveSuspended&&!document.hidden&&!playerHomeIsActive()&&!battle&&!document.querySelector('.modal.open')&&$('#game').classList.contains('active'),walkable:isWalkableWorld});

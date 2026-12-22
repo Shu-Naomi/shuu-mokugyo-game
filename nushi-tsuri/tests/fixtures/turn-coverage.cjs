@@ -22,7 +22,10 @@ async function loadTurnCoverage() {
   }
   return (id, heading, visible) => {
     const note = id + '/' + heading + ' complete silhouette (' + visible + ' pixels)';
-    if (!areas.has(id) || !Number.isFinite(heading) || Math.abs(heading - 3) > .25) {
+    // The thresher's long tail passes behind its body. Use the atlas for
+    // the full interval where the frontal cell is the nearest authored view.
+    const frontalRange = id === 'onagazame' ? .5 : .25;
+    if (!areas.has(id) || !Number.isFinite(heading) || Math.abs(heading - 3) > frontalRange) {
       assert.ok(visible > 3500, note);
       return;
     }
