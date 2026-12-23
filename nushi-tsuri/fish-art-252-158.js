@@ -3089,7 +3089,10 @@
     const poseData=pose(id,cells,frame,anchoredJaw);
     const movingShrimp=id==='tenagaebi' && poseData.heading===undefined &&
       (fighting || Number.isFinite(motion?.landingLoad));
-    const p=movingShrimp ? pose(id,8,0)
+    // Retain the independently registered jaw/feeding motion during a
+    // normal fight. A shrimp's limbs use their own clock, not the jaw frame.
+    // Landing and reduced-motion draws keep the hook/head pose fixed.
+    const p=movingShrimp ? (fighting && motion.swimDrive>0 && !Number.isFinite(motion.landingLoad) && cells===3 ? poseData : pose(id,8,0))
       : id==="zarigani"&&motion?.tailCurl&&poseData.heading===undefined?{...poseData,cell:native[id]?.tailCurlCell??7}:poseData;
     // Wait for the requested original rather than cropping the wrong image.
     if(native[id]&&(!resolveImage||!resolveImage(cellAsset(id,p.cell))||
