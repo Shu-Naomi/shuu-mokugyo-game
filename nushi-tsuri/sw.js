@@ -1,7 +1,7 @@
 // Keep this release suffix, the HUD badge, and the index.html registration in sync.
-const CACHE_NAME = "nushi-tsuri-v252-shrimp-252-158";
+const CACHE_NAME = "nushi-tsuri-v252-lake-life-252-159";
 
-importScripts("./village-precache-252-158.js");
+importScripts("./village-precache-252-159.js");
 const CORE_ASSETS = [
   ...self.SHU_VILLAGE_PRECACHE,
   "./assets/studio-shu.webp",
@@ -107,7 +107,7 @@ const CORE_ASSETS = [
   "./assets/village-sam-v251-3.png",
   "./assets/village-inn-v251-4.png",
   "./offshore-island-252-127.js?v=252-127",
-  "./offshore-island.css?v=252-71",
+  "./offshore-island-252-159.css?v=252-159",
   "./assets/offshore-world-v252-18.png",
   "./assets/offshore-ferry-v251.png",
   "./assets/fish-shimaaji-v251.png",
@@ -135,7 +135,7 @@ const CORE_ASSETS = [
   "./field-guide-252-115.js?v=252-115",
   "./field-guide.css?v=248-2",
   "./world-life-252-132.js?v=252-132",
-  "./fish-additions-252-125.js?v=252-125",
+  "./fish-additions-252-159.js?v=252-159",
   "./assets/fish-kawamutsu-v238.png",
   "./assets/fish-herabuna-v238.png",
   "./assets/fish-himemasu-v238.png",
@@ -225,11 +225,11 @@ const CORE_ASSETS = [
   "./save-slots.css?v=207-1",
   "./nushi-atlas.js?v=202-1",
   "./fish-correspondence-252-103.js?v=252-103",
-  "./fish-art-252-158.js?v=252-158",
+  "./fish-art-252-159.js?v=252-159",
   "./rod-species-252-153.js?v=252-153",
   "./rod-water-252-154.js?v=252-154",
-  "./rod-duel-252-153.js?v=252-153",
-  "./rod-panel-252-154.js?v=252-154",
+  "./rod-duel-252-159.js?v=252-159",
+  "./rod-panel-252-159.js?v=252-159",
   "./rod-cutin-252-154.js?v=252-154",
   "./rod-sound-252-154.js?v=252-154",
   "./white-shark-252-148.js?v=252-148",
@@ -276,7 +276,7 @@ const CORE_ASSETS = [
   "./assets/ui-lantern-v252-28.svg",
   "./assets/ui-paw-v252-28.svg",
   "./assets/ui-heart-v252-28.svg",
-  "./aquarium-life-252-157.js?v=252-157",
+  "./aquarium-life-252-159.js?v=252-159",
   "./fish-motion-252-158.js?v=252-158",
   "./assets/audio/fish-feed-v183.wav",
   "./pet-life.css?v=252-84",
