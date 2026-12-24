@@ -130,3 +130,30 @@ for(const [id,rise,span] of [['namazu',14,65],['tanago',12,49],['browntrout',6,5
     }
   });
 }
+
+test('brown trout forehead widens to the eyes on both sides of a turn', async () => {
+  const id = 'browntrout';
+  const image = await loadImage(path.join(__dirname, '..', art.species[id].asset));
+  const ctx = createCanvas(448, 224).getContext('2d');
+  for (let step = 40; step <= 56; step++) {
+    const yaw = step / 16;
+    for (const motion of [{swimFrame: 3}, {swimFrame: 14.66, swimDrive: .42, elevated: true}]) {
+      assert.ok(art.draw(ctx, image, id, 7, yaw, () => image, motion));
+      const lip = Math.round(art.fightLip(id, art.pose(id, 7, yaw))[1] * 224);
+      // Trace from the crown to just above the eyes. Allow one pixel of
+      // stair-stepping, but no cut-in as the nearer cheek becomes visible.
+      const {data} = ctx.getImageData(0, lip - 34, 448, 25);
+      let left = 448, right = -1;
+      for (let y = 0; y < 25; y++) {
+        let x0 = 0, x1 = 447;
+        const alpha = x => data[4 * (448 * y + x) + 3];
+        while (x0 < 448 && alpha(x0) < 128) x0++;
+        while (x1 >= 0 && alpha(x1) < 128) x1--;
+        assert.ok(x0 <= x1 && x0 <= left + 1 && x1 >= right - 1,
+          'forehead contour at yaw ' + yaw + ', row ' + (lip - 34 + y));
+        left = Math.min(left, x0);
+        right = Math.max(right, x1);
+      }
+    }
+  }
+});
