@@ -135,9 +135,12 @@ test('brown trout forehead widens to the eyes on both sides of a turn', async ()
   const id = 'browntrout';
   const image = await loadImage(path.join(__dirname, '..', art.species[id].asset));
   const ctx = createCanvas(448, 224).getContext('2d');
+  const fight = {swimDrive: .42, elevated: true};
+  const samples = [{swimFrame: 3}, {...fight, swimFrame: 14.66},
+    {...fight, swimFrame: 0, resistanceBend: -1.2}, {...fight, swimFrame: 0, resistanceBend: 1.2}];
   for (let step = 40; step <= 56; step++) {
     const yaw = step / 16;
-    for (const motion of [{swimFrame: 3}, {swimFrame: 14.66, swimDrive: .42, elevated: true}]) {
+    for (const motion of samples) {
       assert.ok(art.draw(ctx, image, id, 7, yaw, () => image, motion));
       const lip = Math.round(art.fightLip(id, art.pose(id, 7, yaw))[1] * 224);
       // Trace from the crown to just above the eyes. Allow one pixel of
