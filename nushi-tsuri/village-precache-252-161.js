@@ -76,7 +76,7 @@ self.SHU_VILLAGE_PRECACHE = [
   "./nushi-atlas.js?v=202-1&sha256=dab6dc8d7146ccd883604bb0d5ccd9edc5e4c02ebcea24603bf9c5a47376d472",
   "./fish-additions-252-125.js?v=252-125&sha256=82acfbc882c7d9a4b6298224440c0dc62494f294ea82990489d13d8c114ae9c4",
   "./fish-correspondence-252-103.js?v=252-103&sha256=6896276067f831de7128cce7adcf8d6caf81baea4d3f4ccd7f903870a288733f",
-  "./fish-art-252-161.js?v=252-161&sha256=2e9715204a6609e06093e779fbc80dd22cc5888ef2a8d53aed98a24d6f9f6b14",
+  "./fish-art-252-161.js?v=252-161&sha256=e66b547474a90da78bc841c1679699f9243c109f228e20bb597b7c366f8c1185",
   "./rod-species-252-153.js?v=252-153&sha256=22e8f143b9300367f2378195df964c4bbf8c548b13d0de4dcc6c9bc6351b45d5",
   "./rod-water-252-154.js?v=252-154&sha256=0ec051752039baf3c0605547a55f466e64dc057ca8eaa08d36139f3627a0e28c",
   "./rod-duel-252-153.js?v=252-153&sha256=672c0fdda62de037656f0ab48f1eaf67bc52a1c0d329ca9103d97e202ff6f7e2",
@@ -119,9 +119,9 @@ self.SHU_VILLAGE_PRECACHE = [
   "./assets/village-reference-254a6ea78adbef4f.png"
 ];
 self.SHU_VILLAGE_ENTRY = "./release-252-161.html";
-self.SHU_VILLAGE_BUILD = "20aa45c828ac8b038a88c572aa2ead7053c096d24dabc28eb856d5cb4dc6ca45";
+self.SHU_VILLAGE_BUILD = "7a96421c2b7f734ee72b3f5a8c1236d0e15e1fe5ccbb549e175c61f07f9f27e0";
 self.SHU_VILLAGE_DIGESTS = {
-  "index.html": "9f31cdaeb0cf969c4350b57a30805425c67eff097b2d4cfacbd500fad2231e0f",
+  "index.html": "694a07530cfbacedfb843d4b03eb38c4b94593a100fc3551ec9c8775118cac9a",
   "item-categories.css": "11df933b17adb72198f12fa6ff27f68b3cfaba9c2909e8c35584cb43f2f6b89c",
   "pixel-scenes.css": "9257fc29b5175bdd44965c3703c170a9c7e432093f502dff4c6ad7c1ed5587d6",
   "field-guide.css": "2d5b1ac4cfb4135b1d6c3e7af278df5efffabd54e3140e24fa16b07a3190664d",
@@ -197,7 +197,7 @@ self.SHU_VILLAGE_DIGESTS = {
   "nushi-atlas.js": "dab6dc8d7146ccd883604bb0d5ccd9edc5e4c02ebcea24603bf9c5a47376d472",
   "fish-additions-252-125.js": "82acfbc882c7d9a4b6298224440c0dc62494f294ea82990489d13d8c114ae9c4",
   "fish-correspondence-252-103.js": "6896276067f831de7128cce7adcf8d6caf81baea4d3f4ccd7f903870a288733f",
-  "fish-art-252-161.js": "2e9715204a6609e06093e779fbc80dd22cc5888ef2a8d53aed98a24d6f9f6b14",
+  "fish-art-252-161.js": "e66b547474a90da78bc841c1679699f9243c109f228e20bb597b7c366f8c1185",
   "rod-species-252-153.js": "22e8f143b9300367f2378195df964c4bbf8c548b13d0de4dcc6c9bc6351b45d5",
   "rod-water-252-154.js": "0ec051752039baf3c0605547a55f466e64dc057ca8eaa08d36139f3627a0e28c",
   "rod-duel-252-153.js": "672c0fdda62de037656f0ab48f1eaf67bc52a1c0d329ca9103d97e202ff6f7e2",

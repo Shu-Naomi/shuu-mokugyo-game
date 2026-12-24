@@ -2844,18 +2844,20 @@
 
   function turnRaster(ctx,image,id,p,resolveImage,resistanceBend=0,driven=false){
     const heading=Math.round(p.heading*16)/16;
+    // Both tank and fight draws use the registered face. Only a live
+    // fight applies the counter-bend later in paintSwimming. Standalone
+    // poses must still bake it into their raster, in either direction.
+    const registered=driven || !!portraitTurns[id];
+    const liveBrace=driven && id!=='utsubo';
+    const bendAmount=liveBrace?0:Math.round(clamp(resistanceBend,-1.6,1.6)*8)/8;
     if((portraitTurns[id] || pairedTurn.has(id)) && heading>3 && heading<6){
-      const key=rasterKey(image,id,'reverse:'+heading);
+      const key=rasterKey(image,id,'reverse:'+heading+':'+bendAmount);
       const cached=cachedRaster(key);if(cached)return cached;
-      const other=turnRaster(ctx,image,id,pose(id,7,6-heading),resolveImage,0,true);
+      const other=turnRaster(ctx,image,id,pose(id,7,6-heading),resolveImage,-bendAmount,driven);
       const result=reserveRaster(ctx,key);
       for(let y=0;y<224;y++)for(let x=0;x<448;x++)result.words[y*448+x]=other.words[y*448+447-x];
       return finishRaster(result);
     }
-    // A tail's changing resistance must not invalidate an otherwise identical
-    // yaw raster. The two long silhouettes bend at their own spine stations.
-    const liveBrace=driven && id!=='utsubo';
-    const bendAmount=liveBrace?0:Math.round(clamp(resistanceBend,-1.6,1.6)*8)/8;
     if(heading===0&&bendAmount===0)return bodyRaster(ctx,image,id,pose(id,7,0),resolveImage);
     if(heading===6&&bendAmount===0){
       const key=rasterKey(image,id,'left-side'),cached=cachedRaster(key);if(cached)return cached;
@@ -2868,7 +2870,7 @@
       const original = pose(id,7,q.from);
       return bodyRaster(ctx,image,id,{...original,target:q.target},resolveImage);
     }
-    const key = rasterKey(image, id, (driven?'fight-turn:':'turn:') + heading + ':' + bendAmount);
+    const key = rasterKey(image, id, (registered?'fight-turn:':'turn:') + heading + ':' + bendAmount);
     let raster = cachedRaster(key);
     if (!raster) {
       const mesh = frame => {
@@ -2877,7 +2879,7 @@
         return cellMesh(ctx, atlas, id, cell.cell, cell.flip);
       };
       raster = reserveRaster(ctx, key);
-      if(driven)projectFightTurn(raster,mesh(q.from),mesh(q.to),q,bendAmount,id);
+      if(registered)projectFightTurn(raster,mesh(q.from),mesh(q.to),q,bendAmount,id);
       else projectTurn(raster, mesh(q.from), mesh(q.to), q, bendAmount, !!native[id]?.dense);
       levelSpine(raster,id,q);
       if(portraitTurns[id]||pairedTurn.has(id)||id==='utsubo')removeIsolatedTips(raster.words,{left:2,right:446,top:2,bottom:222},turnWork,800);
@@ -3480,7 +3482,7 @@
     else if(native[id]?.yawStrip && p.heading>0 && p.heading<6)
       raster=yawRaster(ctx,image,id,p,native[id].yawStrip);
     else if(p.heading!==undefined)raster=turnRaster(ctx,image,id,p,resolveImage,motion?.resistanceBend||0,
-      drivenFish || !!portraitTurns[id] || pairedTurn.has(id) || !!coastalTurnFields[anatomyId(id)] || !!turnSurfaces[id]?.[0]);
+      drivenFish || pairedTurn.has(id) || !!coastalTurnFields[anatomyId(id)] || !!turnSurfaces[id]?.[0]);
     else if(anchoredJaw && p.jaw && !p.cell)raster=breathingRaster(ctx,image,id,p,resolveImage);
     else raster=bodyRaster(ctx,image,id,p,resolveImage);
     if(fighting && p.heading!==undefined && fightJaws[anatomyId(id)])registerTurnLip(id,p,raster);
