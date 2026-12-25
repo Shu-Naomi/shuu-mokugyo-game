@@ -7147,7 +7147,7 @@
     <section id="game" class="screen game">
       <header class="hud">
         <div id="lessonHeader"><b>サムの釣り教室</b><small>練習専用・セーブなし</small><button type="button" id="lessonExit">タイトルへ</button></div>
-        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-164</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
+        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-165</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
         ><span id="weather" class="hud-weather" role="status" aria-label="今日の天気：晴れ">晴れ</span><span><span class="ui-inline-art" data-ui-art="ui:coin" aria-hidden="true"></span> <b id="money">300</b>円</span
         ><span><i id="hudBaitArt" aria-hidden="true"></i><b id="bait">5</b></span
         ><span id="boatHud" hidden></span><span class="grow"><span class="ui-inline-art" data-ui-art="extra:fishingRod" aria-hidden="true"></span> <b id="rod">竹の竿</b></span
@@ -8143,7 +8143,7 @@
     <script src="nushi-atlas.js?v=202-1"></script>
     <script src="fish-additions-252-164.js?v=252-164"></script>
     <script src="fish-correspondence-252-103.js?v=252-103"></script>
-    <script src="fish-art-252-163.js?v=252-163"></script>
+    <script src="fish-art-252-165.js?v=252-165"></script>
     <script src="rod-species-252-153.js?v=252-153"></script>
     <script src="rod-water-252-154.js?v=252-154"></script>
     <script src="rod-duel-252-153.js?v=252-153"></script>
@@ -12834,7 +12834,7 @@
           const swimDrive=element.id==='battleFish' && (battle?.phase==='fight'||battle?.phase==='escape') && element.dataset.swimDrive!==undefined
             ? Number(element.dataset.swimDrive) : undefined;
           const flatLift=fishId==='hirame' && Number.isFinite(swimDrive) ? hirameLift() : undefined;
-          const tailCurl=element.id==='battleFish'&&element.dataset.tailCurl==='true';
+          const shellKick=artPose?.shellKick;
           const wildArt=element.id==='catchFish' ? element.dataset.wildArt : null;
           const artId=element.id==='battleFish' ? battleFishArtId(fishId) : wildArt||aquariumLook?.artId||fishId;
           const artAssets=ShuFishArt.assets(artId);
@@ -12856,7 +12856,7 @@
             !quietEye&&battle.rodDuel.stage===3?1:0;
           const key=riverPose
             ? `${artId}|${artAssets[0]}|${fishId}|${Object.values(riverPose).join('|')}|${aquariumLook?.key??''}`
-            : `${artId}|${artAssets[0]}|${spriteCells}|${spriteFrame}|${swimFrame??''}|${resistanceBend}|${swimEffort}|${swimDrive??''}|${flatLift??''}|${tailCurl}|${landingLoad??''}|${gape}|${glare}|${fishId}${aquariumLook?`|${aquariumLook.key}|${artPose?.yaw??''}`:''}`;
+            : `${artId}|${artAssets[0]}|${spriteCells}|${spriteFrame}|${swimFrame??''}|${resistanceBend}|${swimEffort}|${swimDrive??''}|${flatLift??''}|${shellKick??''}|${landingLoad??''}|${gape}|${glare}|${fishId}${aquariumLook?`|${aquariumLook.key}|${artPose?.yaw??''}`:''}`;
           const changed=canvas.dataset.artSpecies!==fishId;
           const width=closeUp ? 896 : 448;
           if(canvas.dataset.atlasKey!==key||canvas.width!==width||canvas.height!==width/2)delete canvas.dataset.artPaintKey;
@@ -12880,7 +12880,7 @@
             const body=closeUp ? lordSwimCanvas.getContext('2d') : context;
             const painted=riverPose ? ShuRiverFish.draw(context, artId, riverPose)
               : element.id==='fishdexArt' ? ShuFishArt.drawPortrait(context,image,artId)
-                : ShuFishArt.draw(body,image,artId,spriteCells,spriteFrame,resolveImage,{swimFrame,resistanceBend,swimEffort,swimDrive,flatLift,tailCurl,landingLoad,
+                : ShuFishArt.draw(body,image,artId,spriteCells,spriteFrame,resolveImage,{swimFrame,resistanceBend,swimEffort,swimDrive,flatLift,shellKick,landingLoad,
                   elevated: Number.isFinite(swimFrame) && !motionPreference?.matches && !Number.isFinite(landingLoad)});
             if(painted===false)return;
             if(closeUp){
@@ -25666,6 +25666,7 @@
         spriteFrame,
         spriteMode,
         showingTurn,
+        artPose = null,
       ) {
         const slices = element.querySelectorAll(".fish-life-slice");
         const handDrawn = handDrawnLifeFishIds.has(battle.f.id);
@@ -25724,6 +25725,8 @@
             spriteCells,
             spriteFrame,
             battle.f.id,
+            null,
+            artPose,
           );
           return false;
         }
@@ -26071,6 +26074,20 @@
           scene.classList.add("underwater-travel");
         }
       }
+      // The first simulation tick moves the animal. Keep its kick continuous
+      // between ticks, even when the mouth opens or the turn renderer takes over.
+      function shellFightKick(fight, fraction) {
+        const duel=fight.rodDuel;
+        if(duel ? duel.phase!=="run" : fight.mood?.id!=="crustacean-dart")return 0;
+        const age=duel ? duel.elapsed+(duel.hitStop?0:fraction)
+          : Math.max(0,(fight.moodTick||0)-1+fraction);
+        // One quick contraction and a longer release. A countered rod run
+        // can last only two ticks, so fit the recovery to the shorter window.
+        const duration=duel ? Math.min(3.6,duel.duration) : 3.6;
+        const t=clampBattle(age/duration,0,1);
+        const load=t<.38 ? t/.38 : (1-t)/.62;
+        return load*load*(3-2*load);
+      }
       // The tackle may repaint between two fish frames. Sample the pose once
       // so even a sub-frame head movement cannot detach the line from the lip.
       const paintedFightPoses=new WeakMap();
@@ -26107,8 +26124,9 @@
             remaining:Math.max(0,((battle.nextMood||artNow)-artNow)/1000),
           }):{extraFrame:0,effort:1};
         element.dataset.swimEffort=String(fightMotion.effort);
-        element.dataset.tailCurl=String(battle.phase==="fight" && battle.mood?.motion==="tailflip" &&
-          (battle.moodTick||0)<4 && !reduced);
+        const shell=battle.f.id==="tenagaebi" || battle.f.id==="zarigani";
+        const shellPose=shell && battle.phase==="fight" && !reduced
+          ? {shellKick:shellFightKick(battle,artFraction)} : null;
         const drive=battle.swimDrive||0, previous=battle.previousSwimDrive||0;
         const anchored=battle.f.id==="hirame"&&!battle.sandLifted;
         const floor=battle.mood?.calm ? .16 : .26;
@@ -26184,6 +26202,7 @@
           spriteFrame,
           spriteMode,
           showingTurn,
+          shellPose,
         );
         element.dataset.spriteMode = spriteMode;
         element.dataset.spriteFrame = String(spriteFrame);
@@ -28971,7 +28990,7 @@
       setInterval(() => fieldWater?.render(), 56);
       setInterval(advanceDogCareScene, 60);
       if (new URLSearchParams(location.search).get("villageReference") !== "1" && "serviceWorker" in navigator)
-        navigator.serviceWorker.register("./sw.js?v=252-164").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=252-165").catch(() => {});
 
       worldLife=ShuWorldLife.create({map:$('#map'),state:()=>s,environment:gameSceneryEnvironment,
         visible:()=>!villageSaveSuspended&&!document.hidden&&!playerHomeIsActive()&&!battle&&!document.querySelector('.modal.open')&&$('#game').classList.contains('active'),walkable:isWalkableWorld});
