@@ -111,3 +111,35 @@ for(const id of ['tenagaebi','zarigani'])test(id+' retains its limbs through bot
     assert.notEqual(hash(at(1)),hash(at(5)),id+' aquarium legs at '+yaw);
   }
 });
+
+for(const id of ['tenagaebi','zarigani'])test(id+' performs a continuous underwater kick with a registered hook',async()=>{
+  const im=await asset(id),shrimp=id==='tenagaebi';
+  const head=shrimp?[230,110,39,36]:[268,119,31,31];
+  const at=(shellKick,swimFrame=0,swimDrive=.8)=>render(Art,im,id,{swimDrive,swimFrame,shellKick});
+  // Freeze the ordinary stroke. A dart must still move the tail through
+  // intermediate positions and articulate the arms independently of it.
+  const poses=[0,.25,.5,.75,1].map(k=>at(k));
+  const left=poses.map(ctx=>{
+    const data=ctx.getImageData(0,0,448,224).data;
+    let tip=448;
+    for(let i=3;i<data.length;i+=4)if(data[i]>=70)tip=Math.min(tip,(i>>2)%448);
+    return tip;
+  });
+  assert.ok(left.at(-1)-left[0]>28,'visible fan travel '+left);
+  for(let i=1;i<left.length;i++)assert.ok(left[i]>left[i-1]&&left[i]-left[i-1]<17,'progressive curl '+left);
+  const distinct=rect=>new Set(poses.map(ctx=>hash(ctx,...rect))).size;
+  assert.equal(distinct(head),1,'fixed head');
+  for(const region of [[165,160,60,52],[310,48,110,79],[310,156,100,60]])assert.equal(distinct(region),poses.length);
+  assert.equal(hash(at(1,0,0)),hash(at(0,6,0)),'reduced motion');
+  assert.equal(hash(at(.7,0)),hash(at(.7,8)),'continuous stroke');
+  const lift=Motion.landing(id,280,false);
+  assert.equal(hash(render(Art,im,id,lift)),hash(render(Art,im,id,{...lift,shellKick:1})),'landing');
+  for(const [cells,frame] of [[8,0],[3,2],[7,.125],[7,.3125],[7,3],[7,5.875],[7,6]]){
+    const [u,v]=Art.fightLip(id,Art.pose(id,cells,frame,true));
+    const show=(swimFrame,shellKick)=>render(Art,im,id,{swimDrive:.8,swimFrame,shellKick,elevated:true},cells,frame);
+    assert.notEqual(hash(show(4,0)),hash(show(4,1)),'active kick '+[cells,frame]);
+    for(const [phase,kick] of [[0,0],[1.375,.5],[7.8,.84],[4,1]]){
+      checkLimbs(show(phase,kick),Math.floor(u*448),Math.floor(v*224),id+' '+[cells,frame,phase,kick]);
+    }
+  }
+});
