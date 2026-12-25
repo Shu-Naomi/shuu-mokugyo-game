@@ -192,7 +192,8 @@ test("a restarted worker serves unchanged earlier bytes offline once and repairs
   const baseline = "nushi-tsuri-v252-shiokakure-display-252-85";
   const fish = "./assets/fish-aji-v68.png", map = "./assets/marsh-bridge-north.webp";
   const css = app.coreAssets.find(url => url.startsWith("./compact-ui.css?"));
-  const unrelatedOnly = "./assets/fish-buri-v248.png";
+  const unrelatedOnly = app.coreAssets.find(url => url.startsWith("./assets/fish-buri-"));
+  assert.ok(unrelatedOnly, "the current buri artwork is in the offline inventory");
   app.seed(baseline, fish, bodyFor(fish));
   app.seed(baseline, "./compact-ui.css?v=older", bodyFor(css));
   app.seed(baseline, map, "stale map at the same URL");

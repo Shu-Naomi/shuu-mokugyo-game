@@ -1,7 +1,7 @@
 // Keep this release suffix, the HUD badge, and the index.html registration in sync.
-const CACHE_NAME = "nushi-tsuri-v252-blue-shark-252-166";
+const CACHE_NAME = "nushi-tsuri-v252-seriola-252-167";
 
-importScripts("./village-precache-252-166.js");
+importScripts("./village-precache-252-167.js");
 const CORE_ASSETS = [
   ...self.SHU_VILLAGE_PRECACHE,
   "./assets/studio-shu.webp",
@@ -113,13 +113,13 @@ const CORE_ASSETS = [
   "./assets/fish-shimaaji-v251.png",
   "./assets/fish-ishigakidai-v251.png",
   "./assets/fish-akahata-v251.png",
-  "./assets/fish-hiramasa-v250.png",
-  "./assets/fish-kanpachi-v250.png",
+  "./assets/fish-hiramasa-252-167.webp",
+  "./assets/fish-kanpachi-252-167.webp",
   "./assets/aquarium-buri-mojako-v249.png",
   "./assets/aquarium-buri-young-v249.png",
   "./assets/fish-kawayoshinobori-v248.png",
   "./assets/fish-utsubo-v250.png",
-  "./assets/fish-buri-v248.png",
+  "./assets/fish-buri-252-167.webp",
   "./assets/player-boy-cast-front-v247.png",
   "./assets/player-girl-cast-front-v247.png",
   "./assets/fish-oyanirami-v247.png",
@@ -135,7 +135,7 @@ const CORE_ASSETS = [
   "./field-guide-252-115.js?v=252-115",
   "./field-guide.css?v=248-2",
   "./world-life-252-132.js?v=252-132",
-  "./fish-additions-252-166.js?v=252-166",
+  "./fish-additions-252-167.js?v=252-167",
   "./assets/fish-kawamutsu-v238.png",
   "./assets/fish-herabuna-v238.png",
   "./assets/fish-himemasu-v238.png",
@@ -225,7 +225,7 @@ const CORE_ASSETS = [
   "./save-slots.css?v=207-1",
   "./nushi-atlas.js?v=202-1",
   "./fish-correspondence-252-103.js?v=252-103",
-  "./fish-art-252-166.js?v=252-166",
+  "./fish-art-252-167.js?v=252-167",
   "./rod-species-252-153.js?v=252-153",
   "./rod-water-252-154.js?v=252-154",
   "./rod-duel-252-153.js?v=252-153",

@@ -7147,7 +7147,7 @@
     <section id="game" class="screen game">
       <header class="hud">
         <div id="lessonHeader"><b>サムの釣り教室</b><small>練習専用・セーブなし</small><button type="button" id="lessonExit">タイトルへ</button></div>
-        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-166</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
+        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-167</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
         ><span id="weather" class="hud-weather" role="status" aria-label="今日の天気：晴れ">晴れ</span><span><span class="ui-inline-art" data-ui-art="ui:coin" aria-hidden="true"></span> <b id="money">300</b>円</span
         ><span><i id="hudBaitArt" aria-hidden="true"></i><b id="bait">5</b></span
         ><span id="boatHud" hidden></span><span class="grow"><span class="ui-inline-art" data-ui-art="extra:fishingRod" aria-hidden="true"></span> <b id="rod">竹の竿</b></span
@@ -8141,9 +8141,9 @@
     <script src="save-slots.js?v=252-1"></script>
     <script src="title-flow.js?v=252-1"></script>
     <script src="nushi-atlas.js?v=202-1"></script>
-    <script src="fish-additions-252-166.js?v=252-166"></script>
+    <script src="fish-additions-252-167.js?v=252-167"></script>
     <script src="fish-correspondence-252-103.js?v=252-103"></script>
-    <script src="fish-art-252-166.js?v=252-166"></script>
+    <script src="fish-art-252-167.js?v=252-167"></script>
     <script src="rod-species-252-153.js?v=252-153"></script>
     <script src="rod-water-252-154.js?v=252-154"></script>
     <script src="rod-duel-252-153.js?v=252-153"></script>
@@ -24801,6 +24801,10 @@
           const grounded=battle.f.id==="hirame"&&!battle.sandLifted;
           const pace=phaseAdvance/.12;
           battle.strokeRate=grounded ? 3.6 : clampBattle(pace+cadence*.64,3.4+cadence*.45,20);
+          // Display cadence only. Integrating before this adjustment keeps
+          // a continuous stroke across runs, glides and direction changes.
+          if(battle.f.id==='hiramasa')battle.strokeRate=Math.min(22,battle.strokeRate*1.19);
+          if(battle.f.id==='kanpachi')battle.strokeRate*=.84;
           const duel=rodFishAction();
           if(duel){
             // Coil, kick, coast. Only the art clock changes tempo.
@@ -28992,7 +28996,7 @@
       setInterval(() => fieldWater?.render(), 56);
       setInterval(advanceDogCareScene, 60);
       if (new URLSearchParams(location.search).get("villageReference") !== "1" && "serviceWorker" in navigator)
-        navigator.serviceWorker.register("./sw.js?v=252-166").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=252-167").catch(() => {});
 
       worldLife=ShuWorldLife.create({map:$('#map'),state:()=>s,environment:gameSceneryEnvironment,
         visible:()=>!villageSaveSuspended&&!document.hidden&&!playerHomeIsActive()&&!battle&&!document.querySelector('.modal.open')&&$('#game').classList.contains('active'),walkable:isWalkableWorld});

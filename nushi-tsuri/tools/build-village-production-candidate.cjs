@@ -66,7 +66,7 @@ function withMetadata({root = path.resolve(__dirname, '..'), sourcePath, outputP
   const image = fs.readFileSync(inside(mapSource, true));
   const mapSHA256 = hash(image).toString('hex');
   const mapURL = 'assets/village-reference-' + mapSHA256.slice(0, 16) + '.png';
-  const manifest = {expectedUrls: [...new Set(expectedUrls)], mapURL, mapSHA256, ...(production ? {workerURL: './sw.js?v=252-166'} : {})};
+  const manifest = {expectedUrls: [...new Set(expectedUrls)], mapURL, mapSHA256, ...(production ? {workerURL: './sw.js?v=252-167'} : {})};
   // The licensed recording is optional in development. Never request the
   // track or attribute the music-box arrangement to its artist if absent.
   const track = 'assets/audio/true-ending-252-155.mp3';
