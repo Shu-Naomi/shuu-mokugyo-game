@@ -16,7 +16,7 @@ for(const trip of trips){
       assert.equal(read(w,'fishEncyclopediaData['+id+'].number'),trip.number);
       assert.deepEqual(read(w,'fishingSpots.filter(s=>s.weights['+id+']>0).map(s=>s.id)'),trip.id==='zarigani'?
         [trip.spot,...['shallow','mid','deep'].map(depth=>'mountain-ricePaddy-'+depth)]:[trip.spot]);
-      assert.equal(read(w,'ShuFishArt.species['+id+'].asset'),'assets/fish-'+trip.id+'-v252-99.png');
+      assert.equal(read(w,'ShuFishArt.species['+id+'].asset'),'assets/fish-'+trip.id+'-v252-164.png');
       w.eval('action();beginFishing();clearInterval(timer)');
       assert.equal(read(w,'battle.phase'),'cast');
       w.eval(`for(let i=0;i<10000;i++){const r=(i+.5)/10000;Math.random=()=>r;
