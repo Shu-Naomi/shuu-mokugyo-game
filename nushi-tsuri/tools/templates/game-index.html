@@ -7147,7 +7147,7 @@
     <section id="game" class="screen game">
       <header class="hud">
         <div id="lessonHeader"><b>サムの釣り教室</b><small>練習専用・セーブなし</small><button type="button" id="lessonExit">タイトルへ</button></div>
-        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-168</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
+        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-169</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
         ><span id="weather" class="hud-weather" role="status" aria-label="今日の天気：晴れ">晴れ</span><span><span class="ui-inline-art" data-ui-art="ui:coin" aria-hidden="true"></span> <b id="money">300</b>円</span
         ><span><i id="hudBaitArt" aria-hidden="true"></i><b id="bait">5</b></span
         ><span id="boatHud" hidden></span><span class="grow"><span class="ui-inline-art" data-ui-art="extra:fishingRod" aria-hidden="true"></span> <b id="rod">竹の竿</b></span
@@ -8141,9 +8141,9 @@
     <script src="save-slots.js?v=252-1"></script>
     <script src="title-flow.js?v=252-1"></script>
     <script src="nushi-atlas.js?v=202-1"></script>
-    <script src="fish-additions-252-168.js?v=252-168"></script>
+    <script src="fish-additions-252-169.js?v=252-169"></script>
     <script src="fish-correspondence-252-103.js?v=252-103"></script>
-    <script src="fish-art-252-168.js?v=252-168"></script>
+    <script src="fish-art-252-169.js?v=252-169"></script>
     <script src="rod-species-252-153.js?v=252-153"></script>
     <script src="rod-water-252-154.js?v=252-154"></script>
     <script src="rod-duel-252-153.js?v=252-153"></script>
@@ -12815,6 +12815,14 @@
       }
       // Keep the normal turn renderer at its native size during the close-up.
       let lordSwimCanvas;
+      // A counter-turn reverses the same turn object in place. Keep the
+      // trailing lobe on its arc as the fish unwinds, without a sideways snap.
+      const thresherTurnOrigin=new WeakMap();
+      function thresherBank(turn){
+        if(!turn)return 0;
+        if(!thresherTurnOrigin.has(turn))thresherTurnOrigin.set(turn,turn.from);
+        return thresherTurnOrigin.get(turn);
+      }
       function drawFishAtlasFrame(
         element,
         spriteAsset,
@@ -12835,8 +12843,8 @@
             ? Number(element.dataset.swimDrive) : undefined;
           const flatLift=fishId==='hirame' && Number.isFinite(swimDrive) ? hirameLift() : undefined;
           const shellKick=artPose?.shellKick;
-          const turnBank=(fishId==='yoshikirizame'||fishId==='aosame') && element.id==='battleFish' && battle?.phase==='fight'
-            ? battle.turning?.from || 0 : 0;
+          const turnBank=(fishId==='yoshikirizame'||fishId==='aosame'||fishId==='onagazame') && element.id==='battleFish' && battle?.phase==='fight'
+            ? (fishId==='onagazame'?thresherBank(battle.turning):battle.turning?.from || 0) : 0;
           const wildArt=element.id==='catchFish' ? element.dataset.wildArt : null;
           const artId=element.id==='battleFish' ? battleFishArtId(fishId) : wildArt||aquariumLook?.artId||fishId;
           const artAssets=ShuFishArt.assets(artId);
@@ -24809,6 +24817,11 @@
             const rate=mood?.danger||battle.phase==='escape'?1.27:mood?.calm ? .83 : 1+.15*Math.min(1,speed/4);
             battle.strokeRate=Math.min(23,battle.strokeRate*rate);
           }
+          if(battle.f.id==='onagazame'){
+            // Leave time for the long upper lobe to trail each change of heading.
+            const rate=mood?.calm ? .72 : battle.turning ? .81 : mood?.danger||battle.phase==='escape' ? 1.12 : .9;
+            battle.strokeRate=Math.min(17,battle.strokeRate*rate);
+          }
           const duel=rodFishAction();
           if(duel){
             // Coil, kick, coast. Only the art clock changes tempo.
@@ -29000,7 +29013,7 @@
       setInterval(() => fieldWater?.render(), 56);
       setInterval(advanceDogCareScene, 60);
       if (new URLSearchParams(location.search).get("villageReference") !== "1" && "serviceWorker" in navigator)
-        navigator.serviceWorker.register("./sw.js?v=252-168").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=252-169").catch(() => {});
 
       worldLife=ShuWorldLife.create({map:$('#map'),state:()=>s,environment:gameSceneryEnvironment,
         visible:()=>!villageSaveSuspended&&!document.hidden&&!playerHomeIsActive()&&!battle&&!document.querySelector('.modal.open')&&$('#game').classList.contains('active'),walkable:isWalkableWorld});
