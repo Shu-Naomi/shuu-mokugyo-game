@@ -7147,7 +7147,7 @@
     <section id="game" class="screen game">
       <header class="hud">
         <div id="lessonHeader"><b>サムの釣り教室</b><small>練習専用・セーブなし</small><button type="button" id="lessonExit">タイトルへ</button></div>
-        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-169</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
+        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-170</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
         ><span id="weather" class="hud-weather" role="status" aria-label="今日の天気：晴れ">晴れ</span><span><span class="ui-inline-art" data-ui-art="ui:coin" aria-hidden="true"></span> <b id="money">300</b>円</span
         ><span><i id="hudBaitArt" aria-hidden="true"></i><b id="bait">5</b></span
         ><span id="boatHud" hidden></span><span class="grow"><span class="ui-inline-art" data-ui-art="extra:fishingRod" aria-hidden="true"></span> <b id="rod">竹の竿</b></span
@@ -8173,8 +8173,8 @@
     <script src="field-water-252-156.js?v=252-156"></script>
     <script src="stream-foam-252-130.js?v=252-130"></script>
     <script src="fishing-water-252-156.js?v=252-156"></script>
-    <script src="shu-companion-252-156.js?v=252-156"></script>
-    <script src="fish-tells-252-142.js?v=252-142"></script>
+    <script src="shu-companion-252-170.js?v=252-170"></script>
+    <script src="fish-tells-252-170.js?v=252-170"></script>
     <script src="catch-reward-252-128.js?v=252-128"></script>
     <script src="town-rewards-252-128.js?v=252-128"></script>
     <script src="studio-logo.js?v=252-136"></script>
@@ -13446,6 +13446,7 @@
         forageWalkSteps = 0,
         renderedForageMarkup = null,
         dogIdleMode = "",
+        fieldMissAt = null,
         companionReaction = "",
         dogApproachOffset = 0,
         dogApproachTopOffset = 0,
@@ -20844,6 +20845,13 @@
       function drawDog() {
         const canvas = $("#dogSprite");
         if (!canvas || !s.dogFollowing) return;
+        if(fieldMissAt!==null){
+          if(!battle && !playerWalking && !dogWalking && shuFxLevel() &&
+            ShuCompanion.fieldMiss(canvas,s.dog,Date.now()-fieldMissAt,companionDirection()==="left",
+              shuFxLevel()<2 || motionPreference?.matches))return;
+          fieldMissAt=null;
+          delete canvas.dataset.pose;
+        }
         if(s.dog==="shuu" && !["idle-dig","idle-beg","idle-sleep"].includes(dogIdleMode))
           return ShuCompanion.map(canvas,footMotions.get($("#dog")));
         // Main-map art now scales with the scene as the home already does.
@@ -20958,6 +20966,10 @@
         ctx.restore();
       }
       function wakeDog() {
+        if(fieldMissAt!==null){
+          fieldMissAt=null;
+          delete $("#dogSprite").dataset.pose;
+        }
         finishFieldGreeting();
         clearTimeout(idleTimer);
         clearTimeout(idleActionTimer);
@@ -25401,12 +25413,18 @@
         if(!ticket||battle||ticket.x!==s.x||ticket.y!==s.y||ticket.region!==s.mapRegion||
             !gameStarted||rescueInProgress||s.tournament||document.querySelector(".modal.open"))return;
         cast(ticket.spot,true);
-        if(battle?.phase==="prep"&&s.dogFollowing&&s.dog==="shuu")ShuCompanion.react(ticket.reaction);
+        if(battle?.phase==="prep" && s.dogFollowing && (s.dog==="shuu" || ticket.reaction?.miss))
+          ShuCompanion.react(ticket.reaction,Date.now(),battle);
       }
       function retrieveRod(missed=false){
         const ticket=rememberShore(missed?{miss:true}:null);
+        const fieldMiss=missed && !ticket && !battle?.practice && (battle?.tournamentCast || battle?.trialCast);
         endBattle();
         returnToShore(ticket);
+        if(fieldMiss && !battle && gameStarted && s.dogFollowing && !s.boatActive && shuFxLevel()){
+          fieldMissAt=Date.now();
+          drawDog();
+        }
       }
       // Only a real dismissal can resume fishing. Starting a cast or a lesson
       // also clears old UI and must never recursively start another cast.
@@ -28965,7 +28983,7 @@
         if(!force&&now<nextCompanionPaint)return;
         if(!battle){
           nextCompanionPaint=now+(dogWalking||playerWalking?40:95);
-          if(s.dog==="shuu" && !s.boatActive && !playerHomeState.transitioning && !["idle-dig","idle-beg","idle-sleep"].includes(dogIdleMode))
+          if((s.dog==="shuu" || fieldMissAt!==null) && !s.boatActive && !playerHomeState.transitioning && !["idle-dig","idle-beg","idle-sleep"].includes(dogIdleMode))
             drawDog();
           return;
         }
@@ -29013,7 +29031,7 @@
       setInterval(() => fieldWater?.render(), 56);
       setInterval(advanceDogCareScene, 60);
       if (new URLSearchParams(location.search).get("villageReference") !== "1" && "serviceWorker" in navigator)
-        navigator.serviceWorker.register("./sw.js?v=252-169").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=252-170").catch(() => {});
 
       worldLife=ShuWorldLife.create({map:$('#map'),state:()=>s,environment:gameSceneryEnvironment,
         visible:()=>!villageSaveSuspended&&!document.hidden&&!playerHomeIsActive()&&!battle&&!document.querySelector('.modal.open')&&$('#game').classList.contains('active'),walkable:isWalkableWorld});
