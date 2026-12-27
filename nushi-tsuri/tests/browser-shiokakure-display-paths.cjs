@@ -21,23 +21,35 @@ try{for(const viewport of [{width:844,height:390},{width:740,height:360}]){
  await page.evaluate(()=>{s.x=45;s.y=33;render();});assert.deepEqual(await step('down'),[45,33]);assert.ok(await page.evaluate(()=>ShuOffshore.fishingWater(s.x,s.y,'down')));
  await page.evaluate(()=>{s.x=130;s.y=96;render();});await tap('#action');await page.clock.runFor(100);await page.locator('#offshoreFerry.open').waitFor();await tap('#offshoreFerryCancel');
  await page.evaluate(()=>fishAtlasImage(ShuFishArt.species.shiokakure.asset).decode());
- await tap('#menu');await tap('[data-field-menu-target="record"]');await tap('[data-fishdex-id="shiokakure"]');await page.clock.runFor(200);
+ const chooseMenu=async target=>{
+  await tap('#menu');
+  // Stop a steps() transition from moving the button midway through a tap.
+  await page.locator('#fieldMenu.show').evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)));
+  await tap('#fieldMenu.show [data-field-menu-target="'+target+'"]');
+ };
+ await chooseMenu('record');await tap('[data-fishdex-id="shiokakure"]');await page.clock.runFor(200);
  const art=async selector=>{
   await page.waitForFunction(q=>{
    const canvas=document.querySelector(q);
    return canvas?.dataset.artSpecies==='shiokakure' && canvas.dataset.artVariant==='shiokakure' &&
     canvas.dataset.artPaintKey?.split('|').includes('assets/shiokakure-fight.png');
   },selector);
-  const result=await page.locator(selector).evaluate(c=>({key:c.dataset.artPaintKey,
+  const result=await page.locator(selector).evaluate(c=>({key:c.dataset.artPaintKey,width:c.width,height:c.height,displayWidth:c.getBoundingClientRect().width,
    opaque:c.getContext('2d').getImageData(0,0,c.width,c.height).data.filter((v,i)=>i%4===3&&v>100).length}));
-  assert.ok(result.opaque>3500);
+  // The tank uses a smaller backing store for small fish. Compare area at the same scale.
+  assert.ok(result.displayWidth>0,selector);
+  assert.ok((selector.startsWith('#petTankStage')?[112,224,448]:[448]).includes(result.width),selector);
+  assert.equal(result.height,result.width/2,selector);
+  result.coverage=result.opaque/(result.width*result.height);
+  assert.ok(result.coverage>3500/(448*224),selector);
   return result;
  };
  const dex=await art('#fishdexArt canvas');await shot('dex');await tap('#record [data-close]');
  await page.evaluate(()=>{const r=ShuPetLife.acquire(s,'shiokakure',petCatalog,Math.floor(s.gameMinutes/1440));if(!r.ok)throw Error(r.message);save();});
- await tap('#menu');await tap('[data-field-menu-target="items"]');await tap('#openPetAquarium');await page.clock.runFor(300);
+ await chooseMenu('items');await tap('#openPetAquarium');await page.clock.runFor(300);
  const tank=await art('#petTankStage [data-pet-fish] canvas');await shot('tank');
  const uid=await page.evaluate(()=>s.petLife.fish.find(f=>f.species==='shiokakure').uid);await tap('.pet-fish-roster [data-pet-inspect="'+uid+'"]');await page.clock.runFor(200);const inspect=await art('#petInspectFish canvas');await shot('inspection');
+ assert.ok(tank.coverage>0.15 && Math.abs(tank.coverage-inspect.coverage)<0.03,'tank should show the same full fish as the inspection view');
  await tap('[data-pet-action="focus-close"]');await tap('[data-pet-action="close"]');
  await page.evaluate(()=>{close();Object.assign(playerHomeState,{area:'interior',transitioning:false,...playerHomeAreaData.interior.spawns.exterior});s.homeAquariumFishId='shiokakure';render();});
  await page.clock.runFor(300);const home=await art('#homeAquariumFish canvas');await shot('home-exhibit');
