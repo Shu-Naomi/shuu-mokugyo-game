@@ -9,7 +9,12 @@ module.exports=async function waterAndFish(url,mobile=false){
   await context.addInitScript(({key,state})=>{localStorage.setItem('nushi-inugoya-options-v1',JSON.stringify({textSpeed:'instant'}));if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(state));},{key:saveKey,state});
   const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400&&/v220|fish-art|coast-voyage|mountain-region/.test(r.url()))failed.push(r.status()+' '+r.url());});
   await page.goto(url,{waitUntil:'load'});await require('./browser-release.cjs').assertRelease(page);
-  await require('./browser-start-adventure.cjs')(page,mobile);if(await page.locator('#lakeIntroSkip').isVisible())await page.locator('#lakeIntroSkip')[mobile?'tap':'click']();
+  await require('./browser-start-adventure.cjs')(page,mobile);
+  if(await page.locator('#lakeIntroSkip').isVisible()){
+   await page.locator('#lakeIntroSkip')[mobile?'tap':'click']();
+   await require('./browser-start-adventure.cjs').chooseSolo(page,mobile);
+  }
+  await page.addLocatorHandler(page.locator('#fieldMenu.show #fieldMenuClose'),close=>close[mobile?'tap':'click']());
   const legacyRaw=await page.evaluate(key=>localStorage.getItem(key),saveKey);
   return {context,page,legacyRaw,press:q=>page.locator(q)[mobile?'tap':'click']()};
  }

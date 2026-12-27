@@ -42,6 +42,11 @@ async function chooseFieldTarget(page, mobile, target) {
  const panel = page.locator('#fieldMenu');
  for (let n = 0; n < 2 && await panel.getAttribute('aria-hidden') === 'true'; n++) await press('#menu');
  assert.equal(await panel.getAttribute('aria-hidden'), 'false');
+ // The stepped slide can look stationary for two frames and move again
+ // between pointerdown and pointerup, especially on a narrow screen.
+ await panel.evaluate(el => Promise.all(el.getAnimations()
+   .filter(a => Number.isFinite(a.effect?.getComputedTiming().endTime))
+   .map(a => a.finished)));
  await press(`#fieldMenu.show [data-field-menu-target="${target}"]`);
 }
 module.exports.chooseFieldTarget = chooseFieldTarget;

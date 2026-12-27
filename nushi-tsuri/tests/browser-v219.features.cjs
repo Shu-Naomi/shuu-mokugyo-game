@@ -9,14 +9,21 @@ module.exports=async function streamAndCast(url,mobile=false){
  page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400&&/v219|scenery-worker|layered-scenery|scene-layers/.test(r.url()))failed.push(r.status()+' '+r.url());});
  const pick=q=>pressCastOption(page,q,mobile);
  const press=q=>page.locator(q)[mobile?'tap':'click']();
+ // A slow first paint can open the idle menu over the A button.
+ await page.addLocatorHandler(page.locator('#fieldMenu.show #fieldMenuClose'),close=>close[mobile?'tap':'click']());
  const screenshot=async screen=>console.log('V219_CAST_SCREENSHOT '+JSON.stringify({mobile,screen,base64:(await page.screenshot({type:'jpeg',quality:76})).toString('base64')}));
  const stock=()=>page.evaluate(()=>JSON.stringify({baits:s.baits,money:s.money,hp:s.hp,clock:s.gameMinutes}));
  async function layout(){
   const result=await page.locator('#tackle').evaluate(el=>{
    const r=el.getBoundingClientRect(),nav=el.querySelector('.cast-tackle-nav'),content=el.querySelector('.cast-tackle-pages'),n=nav.getBoundingClientRect(),c=content.getBoundingClientRect(),summary=el.querySelector('#castTackleSummary').getBoundingClientRect(),start=el.querySelector('#beginCast').getBoundingClientRect(),close=el.querySelector('[data-close]').getBoundingClientRect();
+   // The equipment journal keeps categories above the paginated choices.
+   // Check real touch targets for clipping, including both page controls.
+   const buttons=[...content.querySelectorAll('button')].map(b=>b.getBoundingClientRect()).filter(b=>b.width&&b.height);
+   const pager=content.querySelector('.journal-cast-pager');
    return {inside:r.x>=0&&r.y>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1,horizontal:el.scrollWidth<=el.clientWidth+1,
-    independent:n.bottom<=r.bottom&&c.bottom<=r.bottom&&getComputedStyle(nav).overflowY==='auto'&&getComputedStyle(content).overflowY==='auto',
-    sideBySide:n.right<=c.left+1,summary:summary.bottom<=n.top+1,start:start.bottom<=r.bottom&&start.top>=c.bottom-1,
+    choices:buttons.length>0&&buttons.every(b=>b.left>=c.left-1&&b.right<=c.right+1&&b.top>=c.top-1&&b.bottom<=c.bottom+1&&b.height>=44),
+    pagination:pager.hidden||[...pager.querySelectorAll('button')].every(b=>b.getBoundingClientRect().height>=44),
+    stacked:n.bottom<=c.top+1&&c.bottom<=r.bottom+1,summary:summary.bottom<=n.top+1,start:start.bottom<=r.bottom&&start.top>=c.bottom-1,
     close:close.bottom<=r.bottom&&close.right<=r.right,touch:start.height>=44&&close.height>=44&&[...nav.children].every(b=>b.getBoundingClientRect().height>=44)};
   });assert.ok(Object.values(result).every(Boolean),'cast layout '+JSON.stringify(result));return result;
  }
@@ -28,7 +35,10 @@ module.exports=async function streamAndCast(url,mobile=false){
  }
  try{
   await page.goto(url,{waitUntil:'load'});await require('./browser-release.cjs').assertRelease(page);await require('./browser-start-adventure.cjs')(page,mobile);
-  if(await page.locator('#lakeIntro.open').isVisible())await press('#lakeIntroSkip');
+  if(await page.locator('#lakeIntro.open').isVisible()){
+   await press('#lakeIntroSkip');
+   await require('./browser-start-adventure.cjs').chooseSolo(page,mobile);
+  }
   await press('#action');assert.equal(await page.evaluate(()=>battle?.phase),'prep');assert.equal(await page.evaluate(()=>battle.mountainType),'stream');await painted('stream');
   await press('#wait');await page.locator('#tackle.open').waitFor({state:'visible'});const before=await stock();
   for(const category of ['method','bait','hook','rod','fight']){

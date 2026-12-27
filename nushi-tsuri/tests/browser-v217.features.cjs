@@ -10,7 +10,7 @@ module.exports=async function categories(url,mobile=false){
  const press=selector=>pressProduct(page,selector,mobile);
  const stock=()=>page.evaluate(()=>JSON.stringify({money:s.money,hp:s.hp,items:s.items,baits:s.baits,dogTreats:s.dogTreats,lures:s.lures,fish:s.caught,ingredients:s.cookingIngredients,toys:s.ownedDogToys}));
  const screenshot=async screen=>console.log('V217_CATEGORY_SCREENSHOT '+JSON.stringify({mobile,screen,base64:(await page.screenshot({type:'jpeg',quality:80})).toString('base64')}));
- async function bag(){await press('#menu');await press('[data-field-menu-target="items"]');await page.locator('#inventory.open').waitFor({state:'visible'});}
+ async function bag(){await require('./browser-start-adventure.cjs').chooseFieldTarget(page,mobile,'items');await page.locator('#inventory.open').waitFor({state:'visible'});}
  async function selected(scope,id){
   const panels=await page.locator(`[data-${scope}-category-panel]`).evaluateAll((nodes,scope)=>nodes.filter(el=>getComputedStyle(el).display!=='none').map(el=>el.dataset[scope+'CategoryPanel']),scope);
   assert.deepEqual(panels,[id],scope+' shows only the selected kind');

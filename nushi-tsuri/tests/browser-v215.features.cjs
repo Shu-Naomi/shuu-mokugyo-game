@@ -30,7 +30,7 @@ module.exports=async function run(url,mobile=false){
   await require('./browser-start-adventure.cjs').chooseSolo(page,mobile);assert.equal(await resources(),before);
   assert.equal(await page.locator('.controls').evaluate(el=>el.inert),false);assert.equal(await page.evaluate(()=>s.lakeStory.introSeen),true);
   await page.reload({waitUntil:'load'});await require('./browser-start-adventure.cjs')(page,mobile);assert.equal(await page.locator('#lakeIntro.open').count(),0);
-  await page.locator('#menu').click();await page.locator('[data-field-menu-target="story"]').click();
+  await require('./browser-start-adventure.cjs').chooseFieldTarget(page,mobile,'story');
   const story=await page.evaluate(()=>JSON.stringify(s.lakeStory));assert.match(await page.locator('#lakeStoryPage').innerText(),/祖父の手帳/);
   await page.locator('#lakeStoryReplayIntro').click();await visible();assert.equal(await page.locator('#lakeIntroProgress').innerText(),`1 / ${await page.evaluate(()=>ShuLakeIntro.pages.length)}`);
   await page.keyboard.press('Escape');await page.locator('#lakeStory.open').waitFor({state:'visible'});
