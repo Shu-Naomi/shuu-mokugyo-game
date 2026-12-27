@@ -2,6 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http');
 const {chromium}=require('playwright'),{seed,saveKey}=require('./game-harness.cjs');
 const {execFileSync}=require('node:child_process');
+const adventure=require('./browser-start-adventure.cjs');
 const root=path.resolve(__dirname,'..'),dir=path.resolve(process.env.FISH_SWIM_EVIDENCE_DIR||path.join(__dirname,'fish-swimming-evidence'));
 const ids=['unagi','moroko','tanago','dojo','namazu','medaka'];
 function fixture(){return {...seed(),money:50000,soundEnabled:false,gameMinutes:600,
@@ -16,9 +17,10 @@ async function run(url,screen){
   page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
   page.on('response',r=>{if(r.status()>=400&&r.url().startsWith(new URL('./',url).href))failures.push(r.status()+' '+r.url());});
   const press=q=>page.locator(q)[screen.mobile?'tap':'click'](),shot=name=>page.screenshot({path:path.join(dir,screen.width+'-'+name+'.png')});
-  await page.goto(url,{waitUntil:'load',timeout:90000});await require('./browser-start-adventure.cjs')(page,screen.mobile);
+  await page.goto(url,{waitUntil:'load',timeout:90000});await adventure(page,screen.mobile);
   if(await page.locator('#lakeIntroSkip').isVisible())await press('#lakeIntroSkip');
-  await press('#menu');await press('[data-field-menu-target="items"]');await press('#openPetAquarium');
+  if(await page.locator('#journey.open').count())await adventure.chooseSolo(page,screen.mobile);
+  await adventure.openPetAquarium(page,screen.mobile);
   await page.waitForFunction(()=>document.querySelectorAll('#petTankStage [data-pet-fish] canvas[data-art-paint-key]').length===5);
   const state=await page.evaluate(()=>JSON.stringify({caught:s.caught,money:s.money,fish:s.petLife.fish}));
   await shot('five-fish');

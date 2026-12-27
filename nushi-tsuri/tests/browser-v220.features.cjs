@@ -4,22 +4,31 @@ const {seed,saveKey}=require('./game-harness.cjs'),{cases,findRoute}=require('./
 module.exports=async function waterAndFish(url,mobile=false){
  const browser=await chromium.launch({headless:true}),errors=[],failed=[],routes=[];
  const viewport=mobile?{width:844,height:390}:{width:1280,height:720};
- async function create(state){
+ async function create(state,castClock=false){
   const context=await browser.newContext({viewport,isMobile:mobile,hasTouch:mobile,locale:'ja-JP',serviceWorkers:'block'});
   await context.addInitScript(({key,state})=>{localStorage.setItem('nushi-inugoya-options-v1',JSON.stringify({textSpeed:'instant'}));if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(state));},{key:saveKey,state});
   const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400&&/v220|fish-art|coast-voyage|mountain-region/.test(r.url()))failed.push(r.status()+' '+r.url());});
+  if(castClock){
+   await page.clock.install({time:new Date('2026-10-09T06:00:00Z')});
+   await page.clock.pauseAt('2026-10-09T06:00:01Z');
+  }
   await page.goto(url,{waitUntil:'load'});await require('./browser-release.cjs').assertRelease(page);
-  await require('./browser-start-adventure.cjs')(page,mobile);if(await page.locator('#lakeIntroSkip').isVisible())await page.locator('#lakeIntroSkip')[mobile?'tap':'click']();
+  await require('./browser-start-adventure.cjs')(page,mobile);
+  if(await page.locator('#lakeIntroSkip').isVisible()){
+   await page.locator('#lakeIntroSkip')[mobile?'tap':'click']();
+   await require('./browser-start-adventure.cjs').chooseSolo(page,mobile);
+  }
+  await page.addLocatorHandler(page.locator('#fieldMenu.show #fieldMenuClose'),close=>close[mobile?'tap':'click']());
   const legacyRaw=await page.evaluate(key=>localStorage.getItem(key),saveKey);
   return {context,page,legacyRaw,press:q=>page.locator(q)[mobile?'tap':'click']()};
  }
  const state=extra=>({...seed(),hp:100,maxHp:100,gameMinutes:420,soundEnabled:false,ownedRods:['bamboo','clearStream','shoreReed'],selectedRod:'clearStream',
   ownedVehicles:['canoe'],equipment:{vehicle:'canoe'},baits:{worm:20,river:20,shrimp:20},selectedBait:'worm',selectedHook:'small',...extra});
  const screenshot=async(page,screen)=>console.log('V220_SCREENSHOT '+JSON.stringify({mobile,screen,base64:(await page.screenshot({type:'jpeg',quality:76})).toString('base64')}));
- async function walkToWater(page,press,type,region){
+ async function walkToWater(page,press,type,region,frozenClock=false){
   if(region==='village'){
    const predicate=`(x,y,d)=>{const old=[s.x,s.y,s.direction];s.x=x;s.y=y;s.direction=d;const ok=fishingWaterNearPlayer()?.zone===${JSON.stringify(type)}&&!ShuOffshore.atPier(s)&&!ShuRural.atVillageGate(x,y)&&!ShuMountain.atVillageGate(x,y)&&!activeLandingDock()&&!nearbyTournamentNpc()&&!nearbyRival()&&!nearbyForagePoint()&&!isNearPracticePond()&&!nearbyWorldLandmark()&&!isAtSamShopEntrance()&&!isOnRiverBridgeSpan(x,y);[s.x,s.y,s.direction]=old;return ok;}`;
-   return require('./browser-walk-village-route.cjs')(page,mobile,predicate,{label:'current village '+type+' fishing approach'});
+   return require('./browser-walk-village-route.cjs')(page,mobile,predicate,{frozenClock,label:'current village '+type+' fishing approach'});
   }
 
   const route=await page.evaluate(({fn,type})=>(0,eval)('('+fn+')')(window,type),{fn:findRoute.toString(),type});
@@ -57,7 +66,7 @@ module.exports=async function waterAndFish(url,mobile=false){
   }finally{await context.close();}
   }
   {
-  const {context,page,press,legacyRaw}=await create(state({mapRegion:'village',boatActive:false}));
+  const {context,page,press,legacyRaw}=await create(state({mapRegion:'village',boatActive:false}),true);
   try{
    for(const [id,region,x,y,direction,bait,hook,spot]of [
     ['wakasagi','village',125,58,'up','river','small','lake-mid'],
@@ -65,7 +74,7 @@ module.exports=async function waterAndFish(url,mobile=false){
     ['isaki','coast',95,84,'up','shrimp','medium','coast-reef-mid']]){
     // Non-village region fixtures are unchanged; village casts walk from the real current position.
     await page.evaluate(({region,x,y,direction,bait,hook})=>{close();Object.assign(s,{mapRegion:region,...(region==='village'?{}:{x,y,direction}),boatActive:region==='coast',selectedBait:bait,selectedHook:hook,fightMode:'nushi',fishingMethod:'bait'});render();},{region,x,y,direction,bait,hook});
-    await walkToWater(page,press,{wakasagi:'lake',dojo:'marsh',isaki:'reef'}[id],region);
+    await walkToWater(page,press,{wakasagi:'lake',dojo:'marsh',isaki:'reef'}[id],region,region==='village');
     const entry=await page.evaluate(()=>({region:s.mapRegion,x:s.x,y:s.y,direction:s.direction,spot:nearbyFishingSpot()?.id,forage:nearbyForagePoint()?.point?.id,modal:document.querySelector('.modal.open')?.id,home:playerHomeIsActive(),discovery:forageDiscoveryInProgress,button:document.querySelector('#action').disabled}));
     await press('#action');const opened=await page.evaluate(()=>({phase:battle?.phase,modal:document.querySelector('.modal.open')?.id,hint:document.querySelector('#hint').textContent}));
     assert.equal(opened.phase,'prep',id+' entry '+JSON.stringify({entry,opened}));
@@ -76,13 +85,20 @@ module.exports=async function waterAndFish(url,mobile=false){
      if(roll<0)throw Error('No catch odds for '+id);Math.random=()=>roll;
      window.v220OriginalRandom=random;clearInterval(timer);timer=0;battle.cast=50;
     },{id,spot});
+    // The game gives 1.5 seconds from the displayed bite. Keep the cast,
+    // cue and physical press on the same clock even on a busy runner.
+    if(region!=='village')await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now()+5000)));
     await press('#pull');assert.equal(await page.evaluate(()=>battle.f.id),id);
     await page.evaluate(()=>{Math.random=window.v220OriginalRandom;delete window.v220OriginalRandom;});
-    await page.waitForFunction(()=>battle?.phase==='wait');
+    for(let i=0;i<30&&await page.evaluate(()=>battle?.phase==='cast-flight');i++)await page.clock.runFor(120);
+    assert.equal(await page.evaluate(()=>battle?.phase),'wait');
     await page.evaluate(()=>{battle.biteAt=Date.now()+180;battle.nibbleAt=Date.now();battleTick();});
-    await page.waitForFunction(()=>battle?.phase==='bite');await press('#pull');
+    await page.clock.runFor(240);
+    assert.equal(await page.evaluate(()=>battle?.phase),'bite');
+    await press('#pull');
     assert.equal(await page.evaluate(()=>battle.phase),'fight');
     await page.evaluate(()=>{clearInterval(timer);timer=0;finishHookReveal();renderBattleFish();});
+    await page.clock.resume();
     assert.equal(await page.evaluate(()=>s.baits[s.selectedBait]),before.bait-1,'a real cast uses one bait');
     await page.waitForFunction(id=>{
      renderBattleFish();const scene=document.querySelector('#fishScene'),fishEl=document.querySelector('#battleFish'),c=fishEl?.querySelector('canvas');

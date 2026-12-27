@@ -34,9 +34,21 @@ test('real tail beats change the rear projection while every fish keeps its head
     Art.draw(ctx,image,id,8,2,src=>images.get(src));const first=Buffer.from(ctx.getImageData(0,0,448,224).data);
     Art.draw(ctx,image,id,8,6,src=>images.get(src));const second=Buffer.from(ctx.getImageData(0,0,448,224).data);
     assert.notDeepEqual(first,second,id+' has an actual animated tail');
-    const head=()=>Buffer.from(ctx.getImageData(345,0,103,224).data);
-    Art.draw(ctx,image,id,8,2,src=>images.get(src));const a=head();Art.draw(ctx,image,id,8,6,src=>images.get(src));
-    assert.deepEqual(head(),a,id+' has a stationary head and lip');
+    // The long forelimbs of the two crustaceans extend well past the
+    // mouth. Inspect the actual head around the hook, and the claws apart.
+    const face={tenagaebi:[230,110,39,36],zarigani:[269,119,31,31]}[id];
+    function region(pixels,[x,y,w,h]){
+      const strips=[];
+      for(let j=y;j<y+h;j++)strips.push(pixels.subarray((j*448+x)*4,(j*448+x+w)*4));
+      return Buffer.concat(strips);
+    }
+    const box=face||[345,0,103,224],head=region(first,box);
+    assert.ok(head.some((v,i)=>i%4===3&&v>=150),id+' measures an opaque head');
+    assert.ok(head.equals(region(second,box)),id+' has a stationary head and lip');
+    if(face){
+      const claws=[345,0,103,224];
+      assert.ok(!region(first,claws).equals(region(second,claws)),id+' moves its claws independently');
+    }
   }
 });
 

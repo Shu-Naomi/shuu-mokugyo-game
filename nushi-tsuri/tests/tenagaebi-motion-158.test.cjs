@@ -7,6 +7,8 @@ const {createCanvas,loadImage}=require('@napi-rs/canvas');
 const Art=require('./fixtures/current-fish-art.cjs');
 const Motion=require('./fixtures/current-game-scripts.cjs').load('fish-motion');
 const PreviousArt=require('../fish-art-252-157.js');
+const ShrimpArt=require('../fish-art-252-158.js');
+const MakoArt=require('../fish-art-252-168.js');
 const asset=id=>loadImage(path.join(__dirname,'..',Art.species[id].asset));
 function render(art,im,id,pose,cells=8,frame=0){
   const ctx=createCanvas(448,224).getContext('2d');
@@ -40,17 +42,26 @@ test('ordinary fight phase cycles smoothly, independent of whole-body translatio
   assert.equal(r.head,1);
   assert.equal(hash(render(Art,im,id,{swimDrive:.55,swimFrame:0})),hash(render(Art,im,id,{swimDrive:.55,swimFrame:8})), 'no pop when looping');
 });
-test('reduced motion is static, and unrelated fish render exactly as before',async()=>{
+test('reduced motion keeps the shrimp still on the line and during landing',async()=>{
   const id='tenagaebi',im=await asset(id);
   const reduced=Array.from({length:7},(_,i)=>hash(render(Art,im,id,Motion.landing(id,i*140,true))));
   assert.equal(new Set(reduced).size,1);
   const quiet=Array.from({length:7},(_,i)=>hash(render(Art,im,id,{swimDrive:0,swimFrame:i})));
   assert.equal(new Set(quiet).size,1);
+});
+
+test('the shrimp change preserves other fish and the current atlas retains the later mako stroke',async()=>{
   for(const other of ['funa','mahaze','utsubo','aosame']){
     const image=await asset(other);
     for(const frame of [0,2,5,7]){
       const motion={swimDrive:.6,swimFrame:frame,elevated:true};
-      assert.equal(hash(render(Art,image,other,motion,8,frame)),hash(render(PreviousArt,image,other,motion,8,frame)),other+' '+frame);
+      const snapshot=art=>hash(render(art,image,other,motion,8,frame));
+      const before=snapshot(PreviousArt);
+      assert.equal(snapshot(ShrimpArt),before,other+' v158 frame '+frame);
+      // The elevated mako stroke intentionally changed in v168. Keep the
+      // original v157 reference for the three unchanged atlas animations.
+      const expected=other==='aosame'?snapshot(MakoArt):before;
+      assert.equal(snapshot(Art),expected,other+' current frame '+frame);
     }
   }
 });

@@ -93,3 +93,48 @@ test('reduced motion shows one stable large frame; switching tanks or rehoming e
     assert.deepEqual(app.errors,[]);
   }finally{app.dispose();}
 });
+
+test('a closer view, half speed, pause and a frame step affect only this inspection',()=>{
+  const app=boot({...seed(),caught:{...seed().caught,moroko:1},money:5000},
+    {petTankStage:[360,205],petInspectStage:[360,205]}),w=app.window;
+  const clock=frameClock(w),swim=w.ShuAquariumLife,draws=[];
+  w.ShuAquariumLife={...swim,inspection(id,time,reduced){
+    draws.push(time);
+    return swim.inspection(id,time,reduced);
+  }};
+  const button=key=>'[data-observe="'+key+'"]';
+  const tick=()=>{clock.step(100);return draws.at(-1);};
+  const change=key=>{click(w,button(key));return tick();};
+  const snapshot=()=>read(w,'({money:s.money,day:s.day,time:s.gameMinutes,care:s.petLife})');
+  try{
+    w.eval('petUi.open("shop")');click(w,'[data-pet-buy="moroko"]');
+    click(w,'[data-pet-action="aquarium"]');clock.step();
+    assert.equal(w.document.querySelector(button('lens')),null);
+    click(w,'.pet-fish-roster [data-pet-inspect]');
+    const start=tick(),before=snapshot();
+    assert.ok(Math.abs(tick()-start-.1)<1e-8);
+    const view=w.document.querySelector('#petInspectFish');
+    const width=parseFloat(view.style.width);
+    const t=change('lens');
+    assert.ok(parseFloat(view.style.width)>width);
+    assert.equal(change('slow'),t);
+    assert.ok(Math.abs(tick()-t-.05)<1e-8);
+    const paused=change('pause'),key=view.dataset.aquariumFrame;
+    assert.equal(clock.pending(),0);
+    assert.equal(tick(),paused);
+    assert.equal(change('lens'),paused);
+    assert.equal(parseFloat(view.style.width),width);
+    assert.equal(view.dataset.aquariumFrame,key,'zoom preserves the paused pose');
+    assert.ok(Math.abs(change('step')-paused-1/30)<1e-8);
+    assert.notEqual(view.dataset.aquariumFrame,key);
+    assert.equal(clock.pending(),0);
+    const resume=change('pause');
+    assert.ok(Math.abs(tick()-resume-.05)<1e-8);
+    assert.deepEqual(snapshot(),before);
+    click(w,'[data-pet-action="focus-close"]');clock.step();
+    click(w,'.pet-fish-roster [data-pet-inspect]');tick();
+    assert.equal(w.document.querySelector(button('slow')).getAttribute('aria-pressed'),'false');
+    assert.ok(w.document.querySelector(button('step')).hidden);
+    assert.deepEqual(app.errors,[]);
+  }finally{app.dispose();}
+});

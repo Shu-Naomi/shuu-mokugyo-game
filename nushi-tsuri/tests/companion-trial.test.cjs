@@ -52,7 +52,10 @@ test('dog taps give a paw, never replace the overlapping shark cue and leave fis
    const [clientX,clientY]=w.eval('[(pixelCastModel.box.x+107*pixelCastModel.box.scale)*640/$("#castActor").width,(pixelCastModel.box.y+78*pixelCastModel.box.scale)*640/$("#castActor").width]');
    w.document.querySelector('#fishScene').dispatchEvent(new w.MouseEvent('click',{clientX,clientY,bubbles:true}));
   };
-  tap();w.eval('var nowT=Date.now(); Date.now=()=>nowT;nowT+=220;companionFrame(true)');
+  // Start the clock before the event. The handler itself renders a frame,
+  // whose cost on a busy test runner must not use up the greeting.
+  w.eval('var nowT=Date.now(); Date.now=()=>nowT');
+  tap();w.eval('nowT+=220;companionFrame(true)');
   assert.equal(layer.dataset.pose,'paw');
   w.eval("beginFishing();pick=()=>fish.find(row=>row.id==='hoojirozame');battle.cast=72;launchSurfaceCast();battle.specimen.tierId='giant';settleSurfaceCast();clearInterval(timer);nowT+=770;companionFrame(true)");
   tap();w.eval("nowT+=220;companionFrame(true)");assert.equal(layer.dataset.pose,'hide');

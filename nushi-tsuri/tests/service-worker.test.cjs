@@ -119,6 +119,36 @@ function bootWorker({ workerSource = source, stores = new Map() } = {}) {
   };
 }
 
+test("offline play keeps the angler, companion poses, rest scenes and stream memories visible", async () => {
+  const app = bootWorker();
+  const page = fs.readFileSync(path.join(__dirname, "../index.html"), "utf8");
+  const art = new Set([
+    "assets/dog-idles.png", "assets/dog-idles.png?v=12",
+    "assets/interior-fishing-inn-v55.png", "assets/mountain-world-v201.png",
+  ]);
+  // Inline styles are not external script tags. Include the query string
+  // because the worker pins exact URLs and shares bytes only by physical file.
+  for (const [, css] of page.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)) {
+    for (const [, file] of css.matchAll(/url\(\s*["']?(?:\.\/)?(assets\/[^"')\s]+)["']?\s*\)/gi)) art.add(file);
+  }
+  for (const id of ["boy", "girl"]) {
+    assert.ok(art.has("assets/player-" + id + "-sit.png?v=16"));
+    assert.ok(art.has("assets/player-" + id + "-pet-v18.svg"));
+  }
+  const present = new Set([...app.coreAssets.map(s => s.slice(2)), ...spriteFiles]);
+  assert.deepEqual([...art].filter(f => !present.has(f)), []);
+  app.state.network = async request => assetResponse(request);
+  await app.install();
+  const restarted = bootWorker({stores: app.stores});
+  for (const file of art) {
+    const response = await restarted.fetch(file, { destination: "image" });
+    assert.equal(response.status, 200, file);
+    const expected = await assetResponse(file).arrayBuffer();
+    assert.deepEqual(Buffer.from(await response.arrayBuffer()), Buffer.from(expected), file);
+  }
+  assert.equal(restarted.requests.length, 0, "resting or greeting the dog never needs a connection");
+});
+
 test("installation precaches all assets without taking over old tabs or deleting their CSS", async () => {
   const app = bootWorker(), previous = "nushi-tsuri-v252-island-fish-252-56";
   const css = app.coreAssets.find(resource => resource.startsWith("./compact-ui.css?"));
@@ -158,6 +188,57 @@ test("installation precaches all assets without taking over old tabs or deleting
     assert.deepEqual(Buffer.from(await (await app.fetch(file)).arrayBuffer()), spriteBytes.get(file));
   }
   assert.equal(app.requests.length, requests, "corrected stylesheet is available offline");
+});
+
+test("a failed download stops the three staging slots and drains pending writes before cleanup", async () => {
+  const app = bootWorker(), previous = "nushi-tsuri-v252-thresher-252-169";
+  app.seed(previous, "./older.png", "previously installed");
+  let release;
+  const pending = new Promise(resolve => { release = resolve; });
+  app.state.network = async request => {
+    if (app.requests.length === 2) throw new Error("second download failed");
+    await pending;
+    return assetResponse(request);
+  };
+  const rejected = assert.rejects(app.install(), /second download failed/);
+  // Let the rejected request settle while the other two are still blocked.
+  await new Promise(resolve => setImmediate(resolve));
+  const before = [app.requests.length, app.deletions.length, app.writes.length];
+  release();
+  await rejected;
+  assert.deepEqual(before, [3, 0, 0]);
+  assert.equal(app.requests.length, 3, "do not start another file after failure");
+  assert.equal(app.writes.length, 2, "both in-flight writes finished");
+  assert.deepEqual(app.deletions, [app.name]);
+  assert.ok(!app.stores.has(app.name), "no delayed write recreated the discarded cache");
+  assert.equal(app.stores.get(previous).size, 1);
+  assert.equal(app.state.claimed, false);
+});
+
+test("a terminated install can reuse complete fish art but never partial, corrupt or uncommitted bytes", async () => {
+  const stores = new Map(), app = bootWorker({stores});
+  const fish = app.coreAssets.find(file => /\/living-fish-[\d-]+\/fish-01\.webp$/.test(file));
+  const sit = "./assets/player-girl-sit.png?v=16", pet = "./assets/player-boy-pet-v18.svg";
+  assert.ok(fish);
+  // Simulate browser termination between individual writes and the marker.
+  app.seed(app.name, fish, assetResponse(fish));
+  app.seed(app.name, sit, new Response("incomplete", {status: 206}));
+  app.seed(app.name, pet, new Response("corrupt"));
+  app.seed(app.name, app.entry, assetResponse(app.entry));
+  assert.equal((await app.fetch(fish)).type, "error", "no release index yet");
+
+  const retry = bootWorker({stores});
+  retry.state.network = async request => assetResponse(request);
+  await retry.install();
+  const requested = new Set(retry.requests.map(({request}) => assetPath(request)));
+  assert.ok(!requested.has(assetPath(fish)), "reuse the verified sheet");
+  for (const file of [sit, pet, app.entry]) assert.ok(requested.has(assetPath(file)), file);
+
+  const offline = bootWorker({stores});
+  for (const file of [fish, sit, pet, app.entry]) {
+    assert.equal(await (await offline.fetch(file)).text(), bodyFor(file), file);
+  }
+  assert.equal(offline.requests.length, 0);
 });
 
 test("failed precache cannot skip waiting or delete the previous working release", async () => {

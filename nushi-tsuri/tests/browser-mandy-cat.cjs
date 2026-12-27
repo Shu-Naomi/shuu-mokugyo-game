@@ -30,6 +30,10 @@ async function play(url, browser, { start, label, viewport }, evidence) {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     page.setDefaultTimeout(20000);
+    // A slow veranda capture can span the five-second idle menu delay, even
+    // between Playwright's hit test and its tap. Use the visible close button
+    // so both visits still require an unobstructed touch on the real A button.
+    await page.addLocatorHandler(page.locator('#fieldMenu.show #fieldMenuClose'), close => close.tap());
     const screenshot = async name => {
       if (evidence) await page.screenshot({ path: path.join(evidence, label + '-' + name + '.png'), scale: 'css' });
     };

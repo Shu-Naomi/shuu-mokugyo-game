@@ -1,4 +1,4 @@
-const {loadTurnCoverage}=require('./fixtures/turn-coverage.cjs');
+const {prepareFightFrames,fightCoverage}=require('./browser-fight-frames.cjs');
 const currentScripts = require('./fixtures/current-game-scripts.cjs');
 const assert=require('node:assert/strict'),{chromium}=require('playwright');
 const {seed,saveKey}=require('./game-harness.cjs'),R=currentScripts.load('regional-nushi');
@@ -15,16 +15,24 @@ module.exports=async function motionAndCoast(url,mobile){
   page.on('response',r=>{if(r.status()>=400&&/fish-art|fishing-duel|\/assets\/fish-/.test(r.url()))failedAssets.push(r.status()+' '+r.url());});
   const press=selector=>page.locator(selector)[mobile?'tap':'click']();
   try{
+    // Use the game's own cast and bite windows even when a test runner
+    // needs more than a second to dispatch a touch. Resume before the
+    // frame-by-frame checks of the underwater turn.
+    await page.clock.install({time:new Date('2026-10-09T06:00:00Z')});
+    await page.clock.pauseAt('2026-10-09T06:00:01Z');
     await page.goto(url,{waitUntil:'domcontentloaded'});await require('./browser-start-adventure.cjs')(page,mobile);await press('#action');
     assert.equal(await page.evaluate(()=>battle.phase),'prep');await press('#pull');
     await page.evaluate(()=>{Math.random=()=>.999999;battle.cast=85;});await press('#pull');
-    await page.waitForFunction(()=>battle?.phase==='wait');
+    for(let i=0;i<30&&await page.evaluate(()=>battle?.phase==='cast-flight');i++)await page.clock.runFor(120);
+    assert.equal(await page.evaluate(()=>battle?.phase),'wait');
     assert.equal(await page.evaluate(()=>battle.f.id),'coastNushi');
     assert.equal(await page.evaluate(()=>battle.spot),'coast-reef-deep');
     await page.evaluate(()=>{battle.specimen=rollFishSpecimen(battle.f,()=>.5);battle.biteAt=Date.now()+180;});
-    await page.waitForFunction(()=>battle?.phase==='bite');await press('#pull');
+    await page.clock.runFor(240);
+    assert.equal(await page.evaluate(()=>battle?.phase),'bite');await press('#pull');
     assert.equal(await page.evaluate(()=>battle.phase),'fight');
     assert.equal(await page.evaluate(()=>battle.awaitFightRelease),false,'pointer release completes the hook set');
+    await page.clock.resume();
     await page.waitForFunction(()=>{
       const c=document.querySelector('#battleFish canvas');if(!c)return false;
       const data=c.getContext('2d').getImageData(0,0,448,224).data;let opaque=0;
@@ -55,23 +63,24 @@ module.exports=async function motionAndCoast(url,mobile){
     assert.ok(new Set(smoothFrames.map(v=>v.hash)).size>=2,'RAF paints intermediate bodies between 120ms physics ticks '+JSON.stringify(smoothFrames));
     assert.ok(smoothFrames.some(v=>!Number.isInteger(v.frame)),'turn frames are fractional '+JSON.stringify(smoothFrames));
     // Check the full rendered body and hook at intermediate headings for all species.
-    const poses=await page.evaluate(async()=>{
-      stopBattleFishArt();await Promise.all([...new Set(Object.keys(ShuFishArt.species).flatMap(id=>ShuFishArt.assets(ShuFishArt.fightVariants[id] || id)))].map(src=>fishAtlasImage(src).decode()));
+    await page.evaluate(()=>stopBattleFishArt());
+    await page.evaluate(prepareFightFrames);
+    const poses=await page.evaluate(()=>{
       const results=[];
       for(const id of Object.keys(ShuFishArt.species)){
         battle.f=fish.find(f=>f.id===id);battle.specimen=null;battle.specimenVisualScale=1;
         startFight();stopBattleFishArt();finishHookReveal();let previous=null;
         for(let step=0;step<=24;step++){
           const frame=step/4;Object.assign(battle,{turning:{from:1,to:-1},turnSpriteFrame:frame,artTickAt:null,sandLifted:true,x:50,y:56});
-          renderBattleFish();drawBattle();const canvas=document.querySelector('#battleFish canvas'),data=canvas.getContext('2d').getImageData(0,0,448,224).data;
-          let visible=0,edge=0;for(let n=0;n<448*224;n++)if(data[n*4+3]>100){visible++;const x=n%448,y=Math.floor(n/448);if(x<2||x>445||y<2||y>221)edge++;}
+          renderBattleFish();drawBattle();
+          const {visible,edge}=readFightFrame(id,frame);
           const hook=battleMouthAndHook(),point=[hook.rootX,hook.rootY];
           results.push({id,frame,visible,edge,finite:[hook.rootX,hook.rootY,hook.lineX,hook.lineY].every(Number.isFinite),
             delta:previous?Math.hypot(point[0]-previous[0],point[1]-previous[1]):0});previous=point;
         }
       }return results;
     });
-    const checkCoverage=await loadTurnCoverage();
+    const checkCoverage=await fightCoverage();
     for(const p of poses){checkCoverage(p.id,p.frame,p.visible);assert.equal(p.edge,0);assert.ok(p.finite);assert.ok(p.delta<40,p.id+' continuous hook '+p.delta);}
     // Restart the same real sea cast and use its normal DOM A events. Only
     // elapsed time is accelerated; moods, retrieval, landing and rewards run normally.

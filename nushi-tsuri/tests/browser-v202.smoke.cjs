@@ -9,17 +9,23 @@ const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
 async function waitForPublication(){
   const expected=digest(fs.readFileSync(path.join(root,'index.html')));
+  const entry=JSON.parse(fs.readFileSync(path.join(root,'current-release.json'),'utf8')).entry.replace(/^\.\//,'');
+  assert.match(entry,/^release-\d+-\d+\.html$/);
   for(let attempt=0;attempt<100;attempt++){
     try{
-      const response=await fetch(publicUrl+'?release='+process.env.GITHUB_SHA,{cache:'no-store',signal:AbortSignal.timeout(15000)});
+      // The first probe can reach a Pages edge before the deploy. Don't
+      // reuse a cached reply for the entire wait, even on a job retry.
+      const probe='?release='+process.env.GITHUB_SHA+'&probe='+Date.now();
+      const response=await fetch(publicUrl+probe,{cache:'no-store',signal:AbortSignal.timeout(15000)});
       if(response.ok&&digest(Buffer.from(await response.arrayBuffer()))===expected){
         for(const file of [currentScripts.file('catch-memories'),'catch-memories.css','sw.js',currentScripts.file('compact-ui'),'compact-ui.css','cast-tackle.css','fishing-duel.css','scene-layers.js','layered-scenery.js','scenery-worker.js','assets/mountain-cast-v219.png','player-options.js','player-options.css',currentScripts.file('tackle-balance'),'item-categories.css',currentScripts.file('fish-art'),currentScripts.file('fishing-duel'),'pet-life.js','pet-life-ui.js','pet-life.css','assets/aquarium-isaki-adult-v230.png','assets/aquarium-interior-v214.webp','save-slots.js','save-slots.css',currentScripts.file('lake-story'),'lake-story.css','lake-intro.js','lake-intro.css','music-tracks.js',currentScripts.file('mountain-region'),'coast-voyage.js',currentScripts.file('regional-nushi'),'nushi-atlas.js',currentScripts.file('aquarium-life'),
+          'current-release.json',entry,currentScripts.file('fish-anatomy'),currentScripts.file('fish-materials'),
           'assets/coast-tarai-v224.png','assets/coast-rowboat-v226.png',
           'assets/wetland-world-v227.png','assets/wetland-cast-v227.png','assets/pass-pond-v202.png','assets/pass-marsh-v202.png','assets/cave-lake-v202.png',
           'assets/stream-nushi-v202.png','assets/coast-nushi-v202.png','assets/cave-nushi-v202.png','assets/star-nushi-v202.png',
           ...new Set(Object.keys(require('./fixtures/current-fish-art.cjs').species).flatMap(id=>require('./fixtures/current-fish-art.cjs').assets(id))),
           currentScripts.file('soundscape'), ...Object.values(currentScripts.load('soundscape').tracks).map(track=>track.src)]){
-          const asset=await fetch(publicUrl+file+'?release='+process.env.GITHUB_SHA,{cache:'no-store',signal:AbortSignal.timeout(20000)});
+          const asset=await fetch(publicUrl+file+probe,{cache:'no-store',signal:AbortSignal.timeout(20000)});
           assert.equal(asset.status,200,file);
           assert.equal(digest(Buffer.from(await asset.arrayBuffer())),digest(fs.readFileSync(path.join(root,file))),file+' deployed bytes');
         }
@@ -197,6 +203,7 @@ async function storySmoke(url,mobile){
   const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
   const press=selector=>pressProduct(page,selector,mobile);
   const snapshot=()=>page.evaluate(()=>JSON.stringify({money:s.money,hp:s.hp,time:s.gameMinutes,caught:s.caught,baits:s.baits,pets:s.petLife,dog:s.dogAffinity}));
+  const chapters=()=>page.locator('#lakeStoryIndex [data-story-page]').evaluateAll(nodes=>nodes.map(n=>n.dataset.storyPage));
   async function checkLayout(){
     const result=await page.evaluate(()=>{
       const book=document.querySelector('#lakeStory'),pane=document.querySelector('#lakeStoryPage'),close=document.querySelector('#lakeStoryClose');
@@ -209,9 +216,9 @@ async function storySmoke(url,mobile){
   }
   try{
     await page.goto(url,{waitUntil:'domcontentloaded'});await require('./browser-start-adventure.cjs')(page,mobile);const before=await snapshot();
-    await press('#menu');await press('[data-field-menu-target="story"]');
+    await require('./browser-start-adventure.cjs').chooseFieldTarget(page,mobile,'story');
     assert.match(await page.locator('#lakeStoryPage').innerText(),/祖父の手帳/);
-    assert.equal(await page.locator('#lakeStoryIndex [data-story-page]').count(),1,'no future boss spoilers');
+    assert.deepEqual(await chapters(),['arrival','rivals'],'ordinary catches reveal Sam but no future bosses');
     await checkLayout();await press('#lakeStoryClose');assert.equal(await snapshot(),before);
     await page.evaluate(()=>{renderSamShop();open('store');});await press('#samStoryOffer');
     await press('#lakeStoryClose');assert.ok(await page.locator('#store').isVisible(),'returns to Sam');
@@ -221,12 +228,16 @@ async function storySmoke(url,mobile){
     const finished={...state,caught:{...state.caught,streamNushi:1,coastNushi:1,caveNushi:1,starNushi:1},
       fishCatchRecords:{funa:{tackles:{'bamboo|worm':1},last:{rodId:'bamboo',baitId:'worm',
         spotId:'mountain-highPond-mid',castLocale:'river',period:'day'}}}};
-    // pagehide saves the live game: install the fixture in that live state
-    // first so reload cannot overwrite it with the earlier one-page journal.
+    // Install it in the live state so pagehide cannot overwrite it with the earlier journal.
     await page.evaluate(saved=>{s.caught=saved.caught;s.fishCatchRecords=saved.fishCatchRecords;delete s.lakeStory;save();},finished);
     await page.reload({waitUntil:'domcontentloaded'});await require('./browser-start-adventure.cjs')(page,mobile);const finishedBefore=await snapshot();
-    await press('#menu');await press('[data-field-menu-target="story"]');
-    assert.equal(await page.locator('#lakeStoryIndex [data-story-page]').count(),10);
+    await require('./browser-start-adventure.cjs').chooseFieldTarget(page,mobile,'story');
+    // Restoring the three bosses, the high pond and the final catch opens
+    // the illustrated ending first. Its last page unlocks the epilogue.
+    assert.equal(await page.locator('#lakeStoryPageTitle').innerText(),'星の帰る場所');
+    await press('#memoryIndex');
+    const beforeEnding=['arrival','rivals','stream','ridge','coast','cave','stream-memory','coast-memory','cave-memory','confluence','photo','ending'];
+    assert.deepEqual(await chapters(),beforeEnding);
     await press('#lakeStoryIndex [data-story-page="stream"]');
     await page.locator('#lakeStoryPage img').evaluate(image=>image.decode());await checkLayout();
     await press('#lakeStoryIndex [data-story-page="ending"]');
@@ -235,14 +246,27 @@ async function storySmoke(url,mobile){
     assert.ok(await page.locator('#lakeStoryClose').isVisible(),'close stays visible while reading');
     await page.locator('#lakeStoryPage').evaluate(el=>{el.scrollTop=0;});
     console.log('STORY_SCREENSHOT '+(mobile?'mobile':'desktop')+' data:image/jpeg;base64,'+(await page.screenshot({type:'jpeg',quality:75})).toString('base64'));
+    const readSpread=async(id,total)=>{
+      for(let index=0;index<total;index++){
+        assert.deepEqual(await page.evaluate(()=>[lakeMemory.id,lakeMemory.index,lakeMemory.total]),[id,index,total]);
+        await press('#memoryNext');
+      }
+    };
+    await readSpread('ending',19);
+    assert.deepEqual(await chapters(),[...beforeEnding,'referee']);
+    await press('#lakeStoryIndex [data-story-page="referee"]');
+    assert.equal(await page.locator('#lakeStoryPageTitle').innerText(),'桟橋の審判');
+    await checkLayout();
+    await readSpread('referee',6);
     if(mobile)await press('#lakeStoryClose');else await page.keyboard.press('Escape');
     assert.equal(await snapshot(),finishedBefore,'reading awards no extra catch or money');
     await page.reload({waitUntil:'domcontentloaded'});await require('./browser-start-adventure.cjs')(page,mobile);
     assert.equal(await page.evaluate(()=>ShuLakeStory.completed(s)),true,'ending read status survives reload');
+    assert.equal(await page.evaluate(()=>s.lakeStory.refereeSeen),true,'pier epilogue survives reload');
     await page.evaluate(()=>open('record'));await press('#fishdexStoryOffer');await press('#lakeStoryClose');
     assert.ok(await page.locator('#record').isVisible(),'returns to archive');
     assert.deepEqual(errors,[]);
-    console.log('STORY_SMOKE_PASS '+JSON.stringify({mobile,chapters:10,sourceReturns:2,noSpoilers:true,saveReload:true,resourcesPreserved:true,errors}));
+    console.log('STORY_SMOKE_PASS '+JSON.stringify({mobile,chapters:13,epiloguePages:6,sourceReturns:2,noSpoilers:true,saveReload:true,resourcesPreserved:true,errors}));
   }finally{await browser.close();}
 }
 async function saveSlotSmoke(url,mobile){
@@ -269,8 +293,8 @@ async function saveSlotSmoke(url,mobile){
     }
   };
   async function selection(){
-    await press('#menu');
-    await Promise.all([page.waitForEvent('domcontentloaded'),press('[data-field-menu-target="saveSlots"]')]);
+    await Promise.all([page.waitForEvent('domcontentloaded'),
+      require('./browser-start-adventure.cjs').chooseFieldTarget(page,mobile,'saveSlots')]);
     await ready();await page.locator('#title.active').waitFor({state:'visible'});
   }
   async function launch(slot,options={}){
@@ -329,7 +353,8 @@ async function saveSlotSmoke(url,mobile){
     const blockedUrl=new URL(page.url());blockedUrl.searchParams.set('saveSlot','1');
     await page.goto(blockedUrl.href,{waitUntil:'load'});
     await page.locator('#villageSaveGate').waitFor({state:'visible'});
-    await page.waitForFunction(()=>document.querySelector('#villageSaveGate')?.textContent.includes('import-storage-failed'));
+    await page.waitForFunction(()=>document.querySelector('#villageSaveGate')?.textContent.includes('保存保護のため停止しました'));
+    assert.match(await page.locator('#villageSaveGate').textContent(),/import-storage-failed/);
     assert.equal(await page.evaluate(()=>globalThis.ShuVillageReleaseGate?.started===true),false);
     assert.equal(await page.locator('#game.active').count(),0,'corrupt generation cannot start gameplay');
     assert.equal(await stored(damaged.firstKey),damaged.firstRaw,'good slot is not rewritten during blocked startup');
@@ -389,6 +414,30 @@ async function audioSmoke(url,mobile){
     await page.waitForFunction(()=>backgroundMusic.stats().playing==='tournament-masters');
     assert.equal(await page.evaluate(()=>backgroundMusic.stats().lastError),null);
     await page.evaluate(()=>close());
+    await page.addLocatorHandler(page.locator('#fieldMenu.show #fieldMenuClose'),close=>close[mobile?'tap':'click']());
+    // Record real playback and the pose at the tap. Both can finish before
+    // the next browser round trip when a runner is decoding the soundtrack.
+    await page.evaluate(()=>{
+      window.__greetings=[];
+      window.__barks=[];
+      for(const cue of ['rivalDogBark','rivalDogDeepBark']){
+        const sample=gameAudioSample(cue);
+        sample.addEventListener('playing',()=>__barks.push({
+          cue,rate:sample.playbackRate,pitch:sample.preservesPitch,webkitPitch:sample.webkitPreservesPitch,elapsed:0
+        }));
+        sample.addEventListener('timeupdate',()=>{
+          const bark=__barks.at(-1);
+          if(bark?.cue===cue)bark.elapsed=Math.max(bark.elapsed,sample.currentTime);
+        });
+      }
+      for(const button of ['action','tournamentTalkMore']){
+        document.getElementById(button).addEventListener('click',()=>{
+          const reaction=rivalDogReaction;
+          __greetings.push({rival:activeRivalId,npc:activeTournamentNpcId,reaction:reaction?.id,
+            sound:reaction?.greeting.sound,action:reaction?.greeting.action,lastSound:rivalDogLastSound});
+        });
+      }
+    });
     const voices=[];
     for(const id of ['crow','cloud','jamie','chappie']){
       const reached=await page.evaluate(id=>{
@@ -401,27 +450,21 @@ async function audioSmoke(url,mobile){
         }return false;
       },id);
       assert.equal(reached,true,id+' reachable for a real A press');
-      await page.waitForFunction(()=>performance.now()-rivalDogLastSound>=300);
+      await page.waitForFunction(()=>performance.now()-rivalDogLastSound>=1400);
       await page.locator('#action')[mobile?'tap':'click']();
-      assert.deepEqual(await page.evaluate(()=>({rival:activeRivalId,npc:activeTournamentNpcId,reaction:rivalDogReaction?.id})),{rival:id,npc:null,reaction:id},id+' actual A selects this dog before waiting for bark');
-      await page.waitForFunction(()=>{
-        const voice=gameAudioSample('rivalDogBark');return !voice.paused&&voice.currentTime>.02;
-      });
-      const bark=await page.evaluate(()=>{
-        const voice=gameAudioSample('rivalDogBark');
-        return {rate:voice.playbackRate,pitch:voice.preservesPitch,webkitPitch:voice.webkitPreservesPitch};
-      });
-      assert.deepEqual(bark,{rate:1,pitch:true,webkitPitch:true},id+' natural bark');
-      await page.waitForFunction(()=>performance.now()-rivalDogLastSound>=300);
+      const first=await page.evaluate(()=>__greetings.at(-1));
+      assert.deepEqual([first.rival,first.npc,first.reaction,first.sound],[id,null,id,'bark'],id+' actual A greets this dog');
+      await page.waitForFunction(i=>__barks[i]?.elapsed>.02,voices.length);
+      const {elapsed,...bark}=await page.evaluate(i=>__barks[i],voices.length);
+      const cue=id==='chappie'?'rivalDogDeepBark':'rivalDogBark';
+      assert.deepEqual(bark,{cue,rate:1,pitch:true,webkitPitch:true},id+' natural bark');
+      // Wait out the cooldown so it cannot mask an accidental second bark.
+      await page.waitForFunction(()=>performance.now()-rivalDogLastSound>=1400);
       await page.locator('#tournamentTalkMore')[mobile?'tap':'click']();
-      await page.waitForFunction(()=>{
-        const voice=gameAudioSample('rivalDogWhine');return !voice.paused&&voice.currentTime>.02;
-      });
-      const whine=await page.evaluate(()=>{
-        const voice=gameAudioSample('rivalDogWhine');return {rate:voice.playbackRate,pitch:voice.preservesPitch};
-      });
-      assert.ok(whine.rate>=.94&&whine.rate<=1.04);assert.equal(whine.pitch,true);
-      voices.push({id,bark,whine});
+      const second=await page.evaluate(()=>__greetings.at(-1));
+      assert.deepEqual(second,{...first,sound:'silent',action:'nuzzle'},id+' nuzzles quietly');
+      assert.equal(await page.evaluate(()=>__barks.length),voices.length+1,id+' one audible greeting');
+      voices.push({id,bark,elapsed,second:second.action});
       await page.locator('#tournamentTalk [data-close]')[mobile?'tap':'click']();
     }
     await page.evaluate(()=>{
@@ -473,7 +516,12 @@ if(require.main===module)(async()=>{
     await saveSlotSmoke(url,false);await saveSlotSmoke(url,true);
     const aquariumGrowth=require('./browser-v230.aquarium.cjs');await aquariumGrowth(url,false);await aquariumGrowth(url,true);
     const memories=require('./browser-v229.memories.cjs');await memories(url,false);await memories(url,true);
-    const fightControls=require('./browser-v228.fight.cjs');await fightControls(url,false);await fightControls(url,true);
+    // Each device owns a browser, a fresh save and a paused Playwright clock.
+    // Run the two long fight suites together, preserving all real inputs,
+    // animation frames and catches. Close the server only after both finish.
+    const fightControls=require('./browser-v228.fight.cjs');
+    const fights=await Promise.allSettled([fightControls(url,false),fightControls(url,true)]);
+    for(const result of fights)if(result.status==='rejected')throw result.reason;
     const wetland=require('./browser-v227.features.cjs');await wetland(url,false);await wetland(url,true);
     const boatCharacters=require('./browser-v226.boats.cjs');await boatCharacters(url,false);await boatCharacters(url,true);
     const fishWater=require('./browser-v221.features.cjs');await fishWater(url,false);await fishWater(url,true);

@@ -1,4 +1,4 @@
-const {loadTurnCoverage}=require('./fixtures/turn-coverage.cjs');
+const {prepareFightFrames,fightCoverage}=require('./browser-fight-frames.cjs');
 // Exercise the new artwork and care/recipe controls in the real browser.
 const roster = require('./fixtures/fish-roster-counts.cjs');
 const currentScripts = require('./fixtures/current-game-scripts.cjs');
@@ -20,10 +20,28 @@ module.exports=async function features(url,mobile){
     if(r.status()>=400 && (/\/assets\/fish-.*\.(png|webp)/.test(path) || path.endsWith('/'+currentScripts.file('fish-art'))))failedAssets.push(r.url());
   });
   const press=selector=>pressProduct(page,selector,mobile);
-  const settle=()=>page.waitForFunction(()=>!playerHomeState.transitioning);
-  const careIdle=()=>page.waitForFunction(()=>!dogCareIsBusy());
+  const settle=async()=>{
+    // Each half of the doorway fade schedules the next one. Keep both
+    // callbacks in order even on a device painting a slow first interior.
+    const half=await page.evaluate(()=>PLAYER_HOME_TRANSITION_MS+1);
+    assert.equal(await page.evaluate(()=>playerHomeState.transitioning),true);
+    await page.clock.fastForward(half);
+    assert.equal(await page.evaluate(()=>playerHomeState.transitioning),true);
+    await page.clock.fastForward(half);
+    assert.equal(await page.evaluate(()=>playerHomeState.transitioning),false);
+  };
+  const careIdle=async()=>{
+    await page.clock.fastForward(3800);
+    assert.equal(await page.evaluate(()=>dogCareIsBusy()),false,'care returns to idle');
+  };
+  const careBeat=async(ms,mode,caption)=>{
+    await page.clock.fastForward(ms);
+    assert.equal(await page.evaluate(()=>dogCareScene.mode),mode);
+    assert.match(await page.locator('#dogCareSceneLabel').innerText(),caption);
+  };
   async function enterHome(){
     await require('./browser-walk-village-route.cjs')(page,mobile,'(x,y,d)=>!isAtPlayerHomeMapEntrance(x,y)&&((n)=>isAtPlayerHomeMapEntrance(n.x,n.y))(ShuWorldLife.moveTarget(x,y,"left",4,isWalkableWorld,ShuVillageReference.enabled))',{label:'current home west approach'});
+    await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now()+5000)));
     await press('[data-move="left"]');await settle();assert.equal(await page.evaluate(()=>playerHomeState.area),'exterior');
     const route=await page.evaluate(()=>{
       const queue=[{x:playerHomeState.x,y:playerHomeState.y,path:[]}],seen=new Set();
@@ -56,6 +74,8 @@ module.exports=async function features(url,mobile){
     },target),true,'reachable home '+target);
   }
   try{
+    await page.clock.install();
+    await page.addLocatorHandler(page.locator('#fieldMenu.show #fieldMenuClose'),close=>close[mobile?'tap':'click']());
     await page.goto(url,{waitUntil:'domcontentloaded'});await require('./browser-start-adventure.cjs')(page,mobile);
     const legacyRaw=await page.evaluate(key=>localStorage.getItem(key),saveKey);
     // Material-specific dishes are made and eaten through the kitchen UI.
@@ -79,9 +99,12 @@ module.exports=async function features(url,mobile){
     assert.equal(await page.evaluate(()=>mealEffectBonus('dogDiscovery')),.35);
     // Reach a roaming dog and open its care screen with the field A button.
     await enterHome();
+    // Advance the scene timer between real taps. A slow screenshot must
+    // not consume the catch window or let a dog walk away during a tap.
+    await page.clock.fastForward(5000);
     await walkHome('riku');await press('#action');assert.equal(await page.evaluate(()=>dogCareSelectedId),'riku');
     assert.equal(await page.evaluate(()=>s.dog),'shuu','opening care does not choose a companion');
-    await page.waitForFunction(()=>dogIdleImage.complete&&dogIdleImage.naturalWidth>0);
+    await page.evaluate(()=>dogIdleImage.decode());
     const careArt=await page.evaluate(()=>['shuu','riku','grey'].map((id,row)=>{
       const actual=document.createElement('canvas'),original=document.createElement('canvas');
       actual.width=original.width=320;actual.height=original.height=180;
@@ -125,49 +148,56 @@ module.exports=async function features(url,mobile){
       assert.equal(await page.locator('#dogCare').isVisible(),true);
       assert.equal(await page.evaluate(()=>dogCareSelectedId),'riku','rotation preserves the care screen');
       await press('#dogCarePet');
-      await page.waitForFunction(()=>dogCareScene.mode==='pet'&&Date.now()-dogCareScene.startedAt>400);
+      await careBeat(720,'pet',/目を細め/);
       await screenshot('DOG_ROTATION_RETURN');await careIdle();
       rotationResume={portraitHint:true,carePreserved:true,petAfterRotation:true};
     }
-    // Petting, eating and the outbound/return training motion for every dog.
+    // Petting, eating, coming when called, and the two training gestures.
     for(const id of ['riku','shuu','grey']){
       await press(`[data-dog-care-id="${id}"]`);await press('#dogCarePet');
       assert.equal(await page.locator('#dogCareTakeFishing').isDisabled(),true,'busy motion cannot change companion');
-      await page.waitForFunction(()=>dogCareScene.mode==='pet'&&Date.now()-dogCareScene.startedAt>400);
-      assert.match(await page.locator('#dogCareSceneLabel').innerText(),/目を細め/);
+      await careBeat(720,'pet',/目を細め/);
       await screenshot(id==='riku'?'DOG_PET':'DOG_PET_'+id.toUpperCase());await careIdle();
       const before=await page.evaluate(()=>s.dogTreats.samBiscuit);await press('[data-give-dog-treat="samBiscuit"]');
-      await page.waitForFunction(()=>dogCareScene.mode==='treat'&&Date.now()-dogCareScene.startedAt>1500);
-      assert.match(await page.locator('#dogCareSceneLabel').innerText(),/もぐもぐ/);
+      await careBeat(1620,'treat',/もぐもぐ/);
       assert.equal(await page.evaluate(()=>s.dogTreats.samBiscuit),before-1);if(id==='riku')await screenshot('DOG_TREAT');
       await careIdle();assert.equal(await page.locator('[data-give-dog-treat="samBiscuit"]').isDisabled(),true);
-      await press('#dogCareTrain');await page.waitForFunction(()=>/走って/.test(document.querySelector('#dogCareSceneLabel').textContent));
-      await page.waitForFunction(()=>/戻ろう/.test(document.querySelector('#dogCareSceneLabel').textContent));
-      if(id==='riku')await screenshot('DOG_RETURN');await careIdle();assert.equal(await page.locator('#dogCareTrain').isDisabled(),true);
+      await press('#dogCareCall');await careBeat(360,'call',/おいで/);
+      await careBeat(1020,'call',/来てくれた/);
+      if(id==='riku')await screenshot('DOG_RETURN');
+      await careIdle();
+      const tricks=await page.evaluate(id=>s.dogTricks[id],id);
+      await press('#dogCareTrain');await careBeat(600,'train',/お手/);
+      await careBeat(1020,'train',/伏せ/);
+      await careBeat(600,'train',/上手だね/);
+      await careIdle();assert.equal(await page.locator('#dogCareTrain').isDisabled(),true);
+      assert.equal(await page.evaluate(id=>s.dogTricks[id],id),tricks+15);
     }
     // Catch three genuine throws by tapping the stage as each target lights up.
     await press('[data-dog-care-id="riku"]');await press('[data-play-dog-toy="rubberBall"]');
     for(let i=0;i<3;i++){
-      await page.waitForFunction(i=>dogCatchGame?.throwIndex===i&&dogCatchGame.phase==='throw'&&
-        dogCatchPosition(dogCatchGame,Date.now()).ready,i);
+      await page.clock.fastForward(1260);
+      assert.ok(await page.evaluate(i=>dogCatchGame?.throwIndex===i&&dogCatchGame.phase==='throw'&&
+        dogCatchPosition(dogCatchGame,Date.now()).ready,i));
       await press('#dogCareStage');
-      if(i===0){await page.waitForFunction(()=>dogCatchGame.phase==='result');assert.match(await page.locator('#dogCareSceneLabel').innerText(),/持って帰る/);}
+      assert.equal(await page.evaluate(()=>dogCatchGame.phase),'result');
+      assert.match(await page.locator('#dogCareSceneLabel').innerText(),/持って帰る/);
+      await page.clock.fastForward(720);
     }
     await careIdle();assert.equal(await page.evaluate(()=>s.dogCatchBest.riku),3);
     await press('#dogCareTakeFishing');assert.equal(await page.evaluate(()=>s.dog),'riku');
     assert.equal(await page.locator('[data-home-dog]').count(),3);await walkHome('riku');await press('#action');
     await press('#dogCareStayHome');assert.equal(await page.evaluate(()=>s.dogFollowing),false);
+    await page.clock.resume();
     assert.equal(await page.locator('[data-home-dog]').count(),3);await page.reload({waitUntil:'domcontentloaded'});await require('./browser-start-adventure.cjs')(page,mobile);
     assert.equal(await page.evaluate(()=>s.dogFollowing),false);assert.equal(await page.locator('#dog').isVisible(),false);
     await enterHome();await walkHome('riku');await press('#action');await press('#dogCareTakeFishing');
     await walkHome('door');await press('#action');await settle();
     await page.evaluate(()=>transitionPlayerHome('map'));await settle();
     assert.equal(await page.locator('.companion:visible').count(),1);assert.match(await page.locator('#dog').getAttribute('class'),/riku/);
-    // Real images paint 24 fish in swim, seven turn headings and mouth poses.
-    const fishResult=await page.evaluate(async()=>{
-      await Promise.all([...new Set(Object.keys(ShuFishArt.species).flatMap(id=>ShuFishArt.assets(ShuFishArt.fightVariants[id] || id)))].map(async src=>{
-        const image=fishAtlasImage(src);await image.decode();
-      }));
+    // Render every species swimming, turning through seven headings and opening its mouth.
+    await page.evaluate(prepareFightFrames);
+    const fishResult=await page.evaluate(()=>{
       const results=[];
       for(const mode of ['gauge','nushi']){
         s.fightMode=mode;openPracticePond();beginFishing();battle.cast=50;
@@ -176,8 +206,7 @@ module.exports=async function features(url,mobile){
           Object.assign(battle,{f:fish.find(f=>f.id===id),specimen:null,mouthState:heading==='mouth'?'open':'closed',
             turning:typeof heading==='number'?{from:1,to:-1}:null,turnSpriteFrame:typeof heading==='number'?heading:0,
             sandLifted:true,x:50,y:58,facing:1,frame:2});renderBattleFish();drawBattle();
-          const canvas=document.querySelector('#battleFish canvas'),pixels=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
-          let opaque=0;for(let i=3;i<pixels.length;i+=4)if(pixels[i]>100)opaque++;
+          const {canvas,pixels,visible:opaque}=readFightFrame(id,heading);
           let tallFins=null;
           if(heading===null&&['moroko','ayu','shirogisu'].includes(id)){
             const top=[];let left=448,right=0;
@@ -202,21 +231,31 @@ module.exports=async function features(url,mobile){
     const fishCount=await page.evaluate(()=>fish.length);
     assert.equal(fishCount,roster.total);
     assert.equal(fishResult.length,fishCount*9*2);
-    const checkCoverage=await loadTurnCoverage();
+    const checkCoverage=await fightCoverage();
     for(const r of fishResult){assert.equal(r.art,r.id);checkCoverage(r.id,r.heading,r.opaque);assert.ok(r.hook.every(Number.isFinite));
       if(r.tallFins!==null)assert.equal(r.tallFins,r.id==='shirogisu'?2:1,r.id+' actual dorsal silhouette');}
     await page.evaluate(()=>{s.fightMode='nushi';openPracticePond();beginFishing();battle.cast=50;launchSurfaceCast();settleSurfaceCast();
       battle.biteAt=Date.now();syncBitePhase();pull();clearInterval(timer);timer=0;finishHookReveal();battle.f=fish.find(f=>f.id==='nushi');
       battle.turning={from:1,to:-1};battle.turnSpriteFrame=3;battle.x=50;battle.y=58;drawBattle();});
-    await screenshot('FISH_TURN');assert.deepEqual(errors,[]);assert.deepEqual(failedAssets,[]);
+    // A synchronous sweep can occupy the renderer for longer than the
+    // dive. Run the real transition timer on the paused test clock.
+    const dive=async()=>{
+      const diving=()=>page.evaluate(()=>document.querySelector('#fishScene').classList.contains('surface-diving'));
+      assert.equal(await diving(),true);
+      await page.clock.fastForward(361);
+      assert.equal(await diving(),false);
+    };
+    await dive();await screenshot('FISH_TURN');assert.deepEqual(errors,[]);assert.deepEqual(failedAssets,[]);
     for(const id of ['moroko','ayu','shirogisu']){
       await page.evaluate(id=>{Object.assign(battle,{f:fish.find(f=>f.id===id),turning:null,mouthState:'closed',frame:0});
         startFight();finishHookReveal();renderBattleFish();drawBattle();},id);
       assert.ok((await page.locator('#battleFish').getAttribute('class')).includes('fish-'+id));
       assert.equal(await page.locator('#fishName').innerText(),await page.evaluate(id=>fish.find(f=>f.id===id).name,id));
-      await page.waitForFunction(()=>!document.querySelector('#fishScene').classList.contains('surface-diving'));
+      await dive();
       await screenshot('FISH_'+id.toUpperCase());
     }
+    await page.clock.resume();
+    assert.deepEqual(errors,[]);assert.deepEqual(failedAssets,[]);
     assert.equal(await page.evaluate(key=>localStorage.getItem(key),saveKey),legacyRaw,'home care and cooking leave legacy save unchanged');
     console.log('V214_FEATURE_SMOKE_PASS '+JSON.stringify({mobile,fish:fishCount,poses:fishResult.length,fightModes:2,recipes:3,
       speciesArt:fishResult.filter(r=>r.tallFins!==null).map(({mode,id,tallFins})=>({mode,id,tallFins})),

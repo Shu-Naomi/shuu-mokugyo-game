@@ -32,3 +32,26 @@ module.exports.chooseSolo = async function chooseSolo(page, mobile) {
  assert.equal(await page.locator('.modal.open').count(), 0);
  assert.match(await page.locator('#rescueToast.show').textContent(), /フナを3匹/);
 };
+
+// The field menu opens automatically after five idle seconds. It can be
+// visible before a browser test taps Menu, or open during that first tap.
+async function chooseFieldTarget(page, mobile, target) {
+ const assert = require('node:assert/strict');
+ const press = q => page.locator(q)[mobile ? 'tap' : 'click']();
+ await page.waitForFunction(() => canShowFieldMenu());
+ const panel = page.locator('#fieldMenu');
+ for (let n = 0; n < 2 && await panel.getAttribute('aria-hidden') === 'true'; n++) await press('#menu');
+ assert.equal(await panel.getAttribute('aria-hidden'), 'false');
+ // The stepped slide can look stationary for two frames and move again
+ // between pointerdown and pointerup, especially on a narrow screen.
+ await panel.evaluate(el => Promise.all(el.getAnimations()
+   .filter(a => Number.isFinite(a.effect?.getComputedTiming().endTime))
+   .map(a => a.finished)));
+ await press(`#fieldMenu.show [data-field-menu-target="${target}"]`);
+}
+module.exports.chooseFieldTarget = chooseFieldTarget;
+
+module.exports.openPetAquarium = async function openPetAquarium(page, mobile) {
+ await chooseFieldTarget(page, mobile, 'items');
+ await page.locator('#openPetAquarium')[mobile ? 'tap' : 'click']();
+};

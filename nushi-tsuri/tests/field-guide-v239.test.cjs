@@ -53,7 +53,16 @@ test('the wetland guide shows its wider tracks beneath the buildings and marks t
  const app=boot({...seed(),mapRegion:'wetland',...M.regions.wetland.entry,soundEnabled:false}),w=app.window;
  try{
   const doc=w.document,find=id=>doc.getElementById(id);
+  const images=[],Image=w.Image;
+  w.Image=function(){const img=new Image();images.push(img);return img;};
   w.open('record');find('fishdexFieldGuide').click();
+  // The first map visit may be offline, with no previously fetched buildings.
+  const atlas=images.find(img=>img.src?.includes('settlement-buildings'));
+  assert.ok(atlas,'the map requests a building atlas');
+  const {assertCached}=require('./release-assets.cjs').releaseAssets();
+  assertCached(atlas.src);
+  const world=fs.readFileSync(path.join(__dirname,'..',currentScripts.file('world-life')),'utf8');
+  assert.ok(world.includes(atlas.src),'the field guide and world use the same shop signs');
   assert.match(find('fieldGuideMapArt').style.backgroundImage,/wetland-world-v227\.png/);
   assert.match(find('fieldGuideBuildings').style.backgroundImage,/wetland-trail-edges-252-115\.webp/);
   assert.equal(find('fieldGuideBuildings').style.backgroundSize,'100% 100%');

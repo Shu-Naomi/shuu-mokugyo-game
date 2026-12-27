@@ -1,12 +1,41 @@
 // Keep this release suffix, the HUD badge, and the index.html registration in sync.
-const CACHE_NAME = "nushi-tsuri-v252-companion-252-170";
+const CACHE_NAME = "nushi-tsuri-v252-living-fish-scales-252-171";
 
-importScripts("./village-precache-252-170.js");
+importScripts("./village-precache-252-171.js");
 const CORE_ASSETS = [
   ...self.SHU_VILLAGE_PRECACHE,
   "./assets/studio-shu.webp",
   "./assets/dan-lane-obstacles-252-104.webp",
   "./assets/mandy-cat.png",
+  "./assets/living-fish-252-171/fish-01.webp",
+  "./assets/living-fish-252-171/fish-02.webp",
+  "./assets/living-fish-252-171/fish-03.webp",
+  "./assets/living-fish-252-171/fish-04.webp",
+  "./assets/living-fish-252-171/fish-05.webp",
+  "./assets/living-fish-252-171/fish-06.webp",
+  "./assets/living-fish-252-171/fish-07.webp",
+  "./assets/living-fish-252-171/fish-08.webp",
+  "./assets/living-fish-252-171/fish-09.webp",
+  "./assets/living-fish-252-171/fish-10.webp",
+  "./assets/living-fish-252-171/fish-11.webp",
+  "./assets/living-fish-252-171/fish-12.webp",
+  "./assets/living-fish-252-171/fish-13.webp",
+  "./assets/living-fish-252-171/fish-14.webp",
+  "./assets/living-fish-252-171/fish-15.webp",
+  "./assets/living-fish-252-171/fish-16.webp",
+  "./assets/living-fish-252-171/fish-17.webp",
+  "./assets/living-fish-252-171/fish-18.webp",
+  "./assets/living-fish-252-171/fish-19.webp",
+  "./assets/living-fish-252-171/fish-20.webp",
+  "./assets/living-fish-252-171/fish-21.webp",
+  "./assets/living-fish-252-171/fish-22.webp",
+  "./assets/living-fish-252-171/fish-23.webp",
+  "./assets/living-fish-252-171/fish-24.webp",
+  "./assets/living-fish-252-171/fish-25.webp",
+  "./assets/living-fish-252-171/fish-26.webp",
+  "./assets/living-fish-252-171/fish-27.webp",
+  "./assets/living-fish-252-171/fish-28.webp",
+  "./assets/living-fish-252-171/fish-29.webp",
   "./assets/fish-nishikigoi.png",
   "./assets/fish-mejina.png",
   "./assets/fish-hoshikagami.png",
@@ -132,9 +161,10 @@ const CORE_ASSETS = [
   "./assets/fish-bluegill-v246.png",
   "./assets/fish-aburahaya-v246.png",
   "./assets/fish-magochi-v246.png",
-  "./field-guide-252-115.js?v=252-115",
+  "./field-guide-252-171.js?v=252-171",
   "./field-guide.css?v=248-2",
-  "./world-life-252-132.js?v=252-132",
+  "./village-figures-252-171.js?v=252-171",
+  "./world-life-252-171.js?v=252-171",
   "./fish-additions-252-169.js?v=252-169",
   "./assets/fish-kawamutsu-v238.png",
   "./assets/fish-herabuna-v238.png",
@@ -195,12 +225,12 @@ const CORE_ASSETS = [
   "./item-categories.css?v=217-1",
   "./pet-life-252-125.js?v=252-125",
   "./pet-notebook.js?v=252-27",
-  "./pet-life-ui-252-156.js?v=252-156",
+  "./pet-life-ui-252-171.js?v=252-171",
   "./field-water-252-156.js?v=252-156",
   "./stream-foam-252-130.js?v=252-130",
   "./fishing-water-252-156.js?v=252-156",
-  "./shu-companion-252-170.js?v=252-170",
-  "./fish-tells-252-170.js?v=252-170",
+  "./shu-companion-252-171.js?v=252-171",
+  "./fish-tells-252-171.js?v=252-171",
   "./catch-reward-252-128.js?v=252-128",
   "./town-rewards-252-128.js?v=252-128",
   "./assets/aquarium-interior-v214.webp",
@@ -225,7 +255,10 @@ const CORE_ASSETS = [
   "./save-slots.css?v=207-1",
   "./nushi-atlas.js?v=202-1",
   "./fish-correspondence-252-103.js?v=252-103",
-  "./fish-art-252-169.js?v=252-169",
+  "./fish-anatomy-252-171.js?v=252-171",
+  "./fish-materials-252-171.js?v=252-171",
+  "./fish-body-252-171.js?v=252-171",
+  "./fish-art-252-171.js?v=252-171",
   "./rod-species-252-153.js?v=252-153",
   "./rod-water-252-154.js?v=252-154",
   "./rod-duel-252-153.js?v=252-153",
@@ -276,8 +309,8 @@ const CORE_ASSETS = [
   "./assets/ui-lantern-v252-28.svg",
   "./assets/ui-paw-v252-28.svg",
   "./assets/ui-heart-v252-28.svg",
-  "./aquarium-life-252-157.js?v=252-157",
-  "./fish-motion-252-163.js?v=252-163",
+  "./aquarium-life-252-171.js?v=252-171",
+  "./fish-motion-252-171.js?v=252-171",
   "./assets/audio/fish-feed-v183.wav",
   "./pet-life.css?v=252-84",
   "./rival-anglers-252-154.js?v=252-154",
@@ -285,6 +318,7 @@ const CORE_ASSETS = [
   "./tournament-npcs.js?v=252-55",
   "./tournament-252-156.js?v=252-156",
   "./assets/sam-sprites-v199.webp",
+  "./assets/sam-front.png",
   "./assets/rival-anglers-v179.png",
   "./assets/rival-dogs-v179.png",
   "./assets/tournament-villagers-v175.png",
@@ -391,7 +425,21 @@ const CORE_ASSETS = [
   "./assets/shuu-walk.png?v=12",
   "./assets/riku-walk.png?v=12",
   "./assets/grey-walk.png?v=12",
+  // Inline player styles and the rest/story scenes also load these files
+  // on first use. The two dog URLs point to the same verified bytes.
   "./assets/dog-idles.png?v=12",
+  "./assets/dog-idles.png",
+  "./assets/player-boy-sit.png?v=16",
+  "./assets/player-girl-sit.png?v=16",
+  "./assets/player-boy-pet-v18.svg",
+  "./assets/player-girl-pet-v18.svg",
+  "./assets/player-boy-cast-motion-v82-3.png",
+  "./assets/player-girl-cast-motion-v82-3.png",
+  "./assets/rod-held-boy-atlas-v82-12.png",
+  "./assets/rod-held-girl-atlas-v82-12.png",
+  "./assets/field-props-v44.png",
+  "./assets/interior-fishing-inn-v55.png",
+  "./assets/mountain-world-v201.png",
   "./assets/fish-moroko-v125.png",
   "./assets/fish-shirogisu-v194.svg",
   "./assets/fish-shirogisu-turn-v194.svg",
@@ -567,10 +615,13 @@ async function verified(response, digest) {
   return hex === digest;
 }
 
-async function previousFiles(excludedCache) {
+// A browser may stop an install before its catch handler can clean up.
+// Include unfinished files on retry. stageFile checks their full digest,
+// and always fetches the release document from its dedicated URL.
+async function previousFiles() {
   const inventory = new Map();
   for (const name of (await caches.keys()).reverse()) {
-    if (name === excludedCache || !/^nushi-tsuri-v\d/.test(name)) continue;
+    if (!/^nushi-tsuri-v\d/.test(name)) continue;
     const cache = await caches.open(name);
     for (const request of await cache.keys()) {
       const url = new URL(request.url);
@@ -605,11 +656,27 @@ async function readIndex(cache) {
   return marker ? marker.json() : null;
 }
 async function makeIndex(cache, name, resources, digests, build) {
-  const previous = await previousFiles(name);
+  const previous = await previousFiles();
   const files = Object.create(null);
-  for (const [file, resource] of resources) {
-    files[file] = await stageFile(file, resource, previous, cache, name, digests[file]);
+  // Keep a slow download from blocking every other picture, without
+  // buffering the entire game at once. Reserve keys in manifest order.
+  const queue = Array.from(resources);
+  let next = 0, failure;
+  async function stageNext() {
+    while (!failure && next < queue.length) {
+      const [file, resource] = queue[next++];
+      files[file] = null;
+      try {
+        files[file] = await stageFile(file, resource, previous, cache, name, digests[file]);
+      } catch (error) {
+        // Let in-flight writes finish before installRelease removes a
+        // partial cache. No new work or index commit after the first error.
+        failure ??= {error};
+      }
+    }
   }
+  await Promise.all([stageNext(), stageNext(), stageNext()]);
+  if (failure) throw failure.error;
   return {build, files};
 }
 async function installRelease() {

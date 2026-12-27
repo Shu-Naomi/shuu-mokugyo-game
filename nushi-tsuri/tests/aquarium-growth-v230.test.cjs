@@ -131,3 +131,79 @@ test('growth appearance is restricted to specimens and adult isaki retains all n
  }finally{app.dispose();}
  assert.match(fs.readFileSync(path.join(root,'sw.js'),'utf8'),/aquarium-isaki-adult-v230/);
 });
+
+test('measured markings follow an individual through the line, catch and both home views without changing the guide',()=>{
+ const app=boot({...seed(),caught:{isaki:2,nijimasu:2,buri:2}},
+  {homeAquarium:[101,45],aquariumPreview:[807,221]}),w=app.window;
+ const obj=id=>w.document.getElementById(id),art=id=>obj(id).querySelector('canvas').dataset;
+ const saved=w.localStorage.getItem(saveKey);
+ const zoomedTrout=[];
+ try{
+  w.eval('playerHomeState.area="interior";$("#aquariumModal").classList.add("open")');
+  for(const [id,n,key,tankId] of [
+   ['isaki',2399,'stripes:1.000:0'],['isaki',2400,'stripes:0.000:0'],
+   ['nijimasu',1500,'parr:0.700:0'],['nijimasu',2200,'parr:0.000:0'],
+   ['buri',5999,null,'buriYoung'],['buri',6000,null,'buri'],
+  ]){
+   const f=w.eval('fish.find(f=>f.id==="'+id+'")');
+   const specimen={fishId:id,hundredths:n};
+   w.eval('battle={f:fish.find(f=>f.id==="'+id+'"),specimen:'+JSON.stringify(specimen)+',phase:"landing"};');
+   if(id==='isaki'){
+    w.eval('fishAtlasImageCache.clear();preloadFishAnimation(battle.f.id)');
+    assert.equal(w.eval('fishAtlasImageCache.has(ShuFishMaterials.isakiAdult.file)'),n>=2400);
+    assert.equal(w.eval('fishAtlasImageCache.has(ShuFishMaterials.isaki.file)'),n<2400);
+   }
+   w.eval('drawFishAtlasFrame($("#battleFish"),fishAssets[battle.f.id],8,0,battle.f.id,null,landingPose(battle.f.id,0));battle=null;');
+   w.showCatchCard(f,false,'','',specimen);
+   for(const q of ['battleFish','catchFish']){
+    assert.equal(art(q).artVariant,id);
+    if(key)assert.ok(art(q).atlasKey.includes(key),q+' '+art(q).atlasKey);
+    else assert.doesNotMatch(art(q).atlasKey,/buriYoung|buriMojako/);
+   }
+   const generic=w.document.createElement('div');
+   w.drawAquariumSprite(generic,id,0);
+   assert.doesNotMatch(generic.dataset.aquariumFrame,/stripes|parr|buriYoung/);
+   assert.equal(generic.querySelector('canvas').dataset.artVariant,id);
+   w.hideCatchCard();
+   const pinned={uid:'catch-'+id+'-1',species:id,measured:true,length:n};
+   w.eval('Object.assign(s,'+JSON.stringify({homeAquariumFishId:id,homeAquariumSizeHundredths:n,homeAquariumSpecimen:pinned})+');renderAquariumControls();renderHomeAquarium()');
+   assert.equal(obj('aquariumPreview').dataset.waterTheme,id==='nijimasu'?'fresh':'salt');
+   assert.equal(obj('aquariumLight').hidden,false);
+   const tile=w.document.querySelector('[data-aq-species="'+id+'"] .aq-home-art');
+   assert.equal(tile.dataset.specimenLength,String(n));
+   assert.equal(tile.querySelector('canvas').dataset.artVariant,tankId||id);
+   for(const q of ['homeAquariumFish','aquariumPreviewFish']){
+    assert.equal(art(q).artVariant,tankId||id);
+    assert.equal(obj(q).dataset.specimenLength,String(n));
+    if(key)assert.ok(art(q).atlasKey.includes(key),q+' '+art(q).atlasKey);
+   }
+   assert.deepEqual(read(w,'s.homeAquariumSpecimen'),pinned);
+   const room=obj('homeAquariumFish').style.width,preview=parseFloat(obj('aquariumPreviewFish').style.width);
+   click(w,'#aquariumZoom');
+   assert.ok(parseFloat(obj('aquariumPreviewFish').style.width)>preview);
+   if(id==='nijimasu')zoomedTrout.push({base:preview,large:parseFloat(obj('aquariumPreviewFish').style.width)});
+   assert.equal(obj('homeAquariumFish').style.width,room);
+   click(w,'#aquariumZoom');
+   w.eval('s.homeAquariumSpecimen.measured=false;drawAquariumFish()');
+   assert.equal(obj('aquariumPreviewFish').dataset.specimenLength,undefined);
+   assert.doesNotMatch(art('homeAquariumFish').atlasKey,/stripes|parr|buriYoung/);
+  }
+  const [young,adult]=zoomedTrout;
+  assert.ok(young.large<adult.large,'small and grown trout remain distinct on short displays');
+  assert.ok(Math.abs(young.large/adult.large-young.base/adult.base)<1e-6,'zoom keeps relative lengths');
+  w.eval('lakeEffects.water=0;drawAquariumFish()');
+  assert.equal(obj('aquariumLight').hidden,true);
+  w.eval('lakeEffects.water=2;motionPreference.matches=true;renderHomeAquarium()');
+  assert.equal(obj('aquariumLight').hidden,true);
+  assert.equal(read(w,'aquariumAnimationTimer'),0);
+  assert.equal(obj('aquariumPreviewFish').style.left,'50%');
+  w.eval('s.homeAquariumFishId=null;renderHomeAquarium()');
+  assert.equal(obj('aquariumPreview').dataset.waterTheme,'empty');
+  assert.equal(obj('aquariumPreviewFish').hidden,true);
+  for(const specimen of [null,{fishId:'nijimasu',hundredths:2400},{fishId:'isaki',hundredths:700},
+   {fishId:'isaki',hundredths:2400.1},{fishId:'isaki',hundredths:2400,mutation:{kind:'gold'}}])
+   assert.equal(w.measuredCatchLook('isaki',specimen),null);
+  assert.equal(w.localStorage.getItem(saveKey),saved);
+  assert.deepEqual(app.errors,[]);
+ }finally{app.dispose();}
+});

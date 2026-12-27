@@ -69,12 +69,27 @@ test('B pays out line for immediate tension relief at a small distance cost',()=
     assert.ok(read(w,'battle.retrieval')<.5);
     assert.match(w.document.querySelector('#battleMsg').textContent,/張力が下がり、魚との距離が少し開いた/);
     const first=read(w,'battle.retrieval');
-    w.eval('wait()');
-    assert.equal(read(w,'battle.retrieval'),first,'rapid repeat does not pay out twice');
-    assert.match(w.document.querySelector('#battleMsg').textContent,/少し待とう/);
-    w.eval('battle.lineFeedAt=0;battle.ten=10;wait()');
-    assert.equal(read(w,'battle.retrieval'),first,'low tension does not need more line');
-    assert.match(w.document.querySelector('#battleMsg').textContent,/張力は低い/);
+    // Rendering the first tap can outlast the cooldown on a busy browser.
+    // Measure subsequent taps from the input time recorded by the game.
+    const sent=read(w,'battle.lineFeedAt'),realNow=w.Date.now;
+    assert.ok(Number.isFinite(sent)&&sent>0);
+    let delay=0;
+    try {
+      w.Date.now=()=>sent+delay;
+      for(delay of [0,649]){
+        w.eval('wait()');
+        assert.equal(read(w,'battle.retrieval'),first,'rapid repeat does not pay out twice');
+        assert.equal(read(w,'battle.lineFeedAt'),sent);
+        assert.match(w.document.querySelector('#battleMsg').textContent,/少し待とう/);
+      }
+      delay=650;
+      w.eval('battle.ten=10;wait()');
+      assert.equal(read(w,'battle.retrieval'),first,'low tension does not need more line');
+      assert.match(w.document.querySelector('#battleMsg').textContent,/張力は低い/);
+      w.eval('battle.ten=90;wait()');
+      assert.equal(read(w,'battle.lineFeedAt'),sent+650);
+      assert.ok(read(w,'battle.retrieval')<first,'another feed is possible at 650ms');
+    } finally { w.Date.now=realNow; }
     assert.deepEqual(app.errors,[]);
   } finally { app.dispose(); }
 });

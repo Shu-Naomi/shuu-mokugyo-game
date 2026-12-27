@@ -20,7 +20,10 @@ module.exports=async function optionsAndStream(url,mobile=false){
   });assert.ok(Object.values(layout).every(Boolean),'options layout '+JSON.stringify(layout));
  }
  const stored=key=>page.evaluate(key=>localStorage.getItem(key),key);
- async function openOptions(){await press('#menu');await press('[data-field-menu-target="options"]');await page.locator('#options.open').waitFor({state:'visible'});}
+ async function openOptions(){
+  await require('./browser-start-adventure.cjs').chooseFieldTarget(page,mobile,'options');
+  await page.locator('#options.open').waitFor({state:'visible'});
+ }
  async function rename(value){await page.locator('#optionsPlayerName').fill(value);await press('#optionsRename');assert.equal(await page.evaluate(()=>s.playerName),value);}
  try{
   await page.goto(url,{waitUntil:'load'});await page.waitForFunction(()=>globalThis.ShuVillageReleaseGate?.started);
@@ -33,6 +36,7 @@ module.exports=async function optionsAndStream(url,mobile=false){
   assert.equal(await page.evaluate(()=>s.playerName),'直美');assert.equal(await page.evaluate(()=>s.avatar),'girl');assert.equal(await stored(saveKey),JSON.stringify(original));
   await press('#lakeIntroNext');assert.equal(await page.locator('#lakeIntroProgress').innerText(),`1 / ${await page.evaluate(()=>ShuLakeIntro.pages.length)}`);assert.match(await page.locator('#lakeIntroPaper').innerText(),/遺品整理/);
   await press('#lakeIntroNext');assert.equal(await page.locator('#lakeIntroProgress').innerText(),`2 / ${await page.evaluate(()=>ShuLakeIntro.pages.length)}`);await press('#lakeIntroSkip');
+  await require('./browser-start-adventure.cjs').chooseSolo(page,mobile);
   await openOptions();await containment();await rename('なおみ');await rename('直美♡');assert.equal(await page.evaluate(()=>s.avatar),'girl');assert.equal(await stored(saveKey),JSON.stringify(original));
   await press('[data-text-speed="slow"]');const slow=await page.locator('#optionsTextPreview').textContent();await page.waitForTimeout(150);const later=await page.locator('#optionsTextPreview').textContent();assert.ok(later.length>slow.length&&later.length<30,'slow speed reveals progressively');
   await press('[data-text-speed="instant"]');assert.match(await page.locator('#optionsTextPreview').innerText(),/どの魚に会えるかな/);
