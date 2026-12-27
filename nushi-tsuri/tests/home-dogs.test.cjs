@@ -206,6 +206,15 @@ test("menus, page hiding and room transitions stop motion; resume cannot catch u
       assert.equal(window.eval("homeDogAnimationTimer"), 0);
       assert.equal(window.eval("homeDogLastTime"), null);
       const stopped = read(window, "homeDogs");
+      // Reproduce a late image decode after several idle frames of wall time.
+      window.eval(`(() => {
+        const previous = performance.now, timestamp = previous.call(performance);
+        try {
+          performance.now = () => timestamp + 1360;
+          drawHomeDogs(true);
+        } finally { performance.now = previous; }
+      })()`);
+      assert.deepEqual(read(window, "homeDogs"), stopped, pause + " keeps the idle sprite frame too");
       await new Promise((resolve) => window.setTimeout(resolve, 90));
       assert.deepEqual(read(window, "homeDogs"), stopped);
       if (pause === "menu") window.eval("close()");

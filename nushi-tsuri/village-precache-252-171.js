@@ -123,9 +123,9 @@ self.SHU_VILLAGE_PRECACHE = [
   "./assets/village-reference-254a6ea78adbef4f.png"
 ];
 self.SHU_VILLAGE_ENTRY = "./release-252-171.html";
-self.SHU_VILLAGE_BUILD = "59d60a8f431543f78da7fcb869b4405a169c9de8fe136324dcfd9f4b60501016";
+self.SHU_VILLAGE_BUILD = "e2a263681276872bc32d201507abe90047bd72fddac7ae1a4cded8ea2d8935eb";
 self.SHU_VILLAGE_DIGESTS = {
-  "index.html": "8612c61b76204ba2d04ccb81c005e31782d30744195e22a43c6781c35667ad1b",
+  "index.html": "69e9e90695400bc4104699eec7515227d9c5233c55305db8b696f16d970c6042",
   "item-categories.css": "11df933b17adb72198f12fa6ff27f68b3cfaba9c2909e8c35584cb43f2f6b89c",
   "pixel-scenes.css": "9257fc29b5175bdd44965c3703c170a9c7e432093f502dff4c6ad7c1ed5587d6",
   "field-guide.css": "2d5b1ac4cfb4135b1d6c3e7af278df5efffabd54e3140e24fa16b07a3190664d",

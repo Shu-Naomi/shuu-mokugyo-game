@@ -1,6 +1,37 @@
 const assert=require('node:assert/strict'),{chromium}=require('playwright');
 const {createCanvas,loadImage}=require('@napi-rs/canvas');
 const {seed,saveKey}=require('./game-harness.cjs'),{cases,findRoute}=require('./water-routes-v220.cjs');
+// v221 tests the sparse crests. Later, separate canvases began refracting
+// the whole wet part of the painting. Verify both the crest pass and the
+// live composite. Project the actual refraction alpha through its CSS crop
+// so a change on land still counts against the original 3.5% limit.
+async function waterMask(surface){
+ const data=await surface.evaluate(view=>{
+  const mask=document.createElement('canvas'),ctx=mask.getContext('2d');
+  mask.width=view.clientWidth;mask.height=view.clientHeight;
+  for(const layer of view.querySelectorAll('#castBreakers,#streamWhitewater')){
+   if(layer.hidden)continue;
+   const scale=Math.max(mask.width/layer.width,mask.height/layer.height);
+   const [x,y]=getComputedStyle(layer).objectPosition.split(' ').map(n=>parseFloat(n)/100);
+   const w=layer.width*scale,h=layer.height*scale;
+   ctx.drawImage(layer,(mask.width-w)*x,(mask.height-h)*y,w,h);
+  }
+  ctx.globalCompositeOperation='source-in';ctx.fillRect(0,0,mask.width,mask.height);
+  return mask.toDataURL();
+ });
+ return loadImage(data);
+}
+function difference(a,b,maskA,maskB){
+ assert.equal(a.length,b.length);
+ let changed=0,dry=0,outside=0;
+ for(let i=0;i<a.length;i+=4){
+  const shore=!maskA?.[i+3]&&!maskB?.[i+3];
+  if(shore)dry++;
+  if(Math.max(Math.abs(a[i]-b[i]),Math.abs(a[i+1]-b[i+1]),Math.abs(a[i+2]-b[i+2]))<3)continue;
+  changed++;if(shore)outside++;
+ }
+ return {fraction:changed*4/a.length,outside:outside*4/a.length,dry:dry*4/a.length};
+}
 module.exports=async function castingWater(url,mobile=false){
  const browser=await chromium.launch({headless:true}),errors=[],failed=[],results=[];
  const viewport=mobile?{width:844,height:390}:{width:1280,height:720};
@@ -33,29 +64,38 @@ module.exports=async function castingWater(url,mobile=false){
     // changes 5.1% of the surface, unrelated to the unchanged water bounds.
     await page.waitForFunction(()=>!document.querySelector('#rescueToast').classList.contains('show'));
     const first=await read();assert.ok(first.visible>100&&first.width>300&&first.height>80);
-    const surface=page.locator('.cast-surface'),firstShot=await surface.screenshot({animations:'disabled'});
+    const surface=page.locator('.cast-surface');
+    const live=async()=>loadImage(await surface.screenshot({animations:'disabled'}));
+    const crests=async()=>loadImage(await surface.screenshot({animations:'disabled',
+     style:'#castBreakers,#streamWhitewater,#castWaterDetail{visibility:hidden!important}'}));
+    const firstImage=await live(),mask=await waterMask(surface),firstCrests=await crests();
     await page.waitForFunction(previous=>{
      const c=document.querySelector('.scenery-motion[data-for="castBackdrop"]');return c.dataset.waterFrame!==previous;
     },first.frame);
     const second=await read();assert.notEqual(second.hash,first.hash,'visible pixel waves change between phases');
-    const firstImage=await loadImage(firstShot),pixels=image=>{const c=createCanvas(image.width,image.height),ctx=c.getContext('2d');ctx.drawImage(image,0,0);return ctx.getImageData(0,0,c.width,c.height).data;};
+    const pixels=image=>{const c=createCanvas(firstImage.width,firstImage.height),ctx=c.getContext('2d');ctx.drawImage(image,0,0,c.width,c.height);return ctx.getImageData(0,0,c.width,c.height).data;};
     const firstPixels=pixels(firstImage),minimum=['marsh','underground'].includes(sample.type)?.0001:.0005,changes=[];
-    let images,visibleChange=0;
+    const crestPixels=pixels(firstCrests),firstMask=pixels(mask);
+    let images,visibleChange=0,crestChange=0;
     // The calm crests occupy a sparse part of the scene. Compare several slower
     // phases rather than rewarding widespread high-contrast texture changes.
     for(let attempt=0;attempt<3;attempt++){
      const frame=(await read()).frame;
      await page.waitForFunction(previous=>document.querySelector('.scenery-motion[data-for="castBackdrop"]').dataset.waterFrame!==previous,frame);
      await page.waitForTimeout(300);
-     const secondImage=await loadImage(await surface.screenshot({animations:'disabled'})),secondPixels=pixels(secondImage);
-     let noticeable=0;for(let i=0;i<firstPixels.length;i+=4)if(Math.max(Math.abs(firstPixels[i]-secondPixels[i]),Math.abs(firstPixels[i+1]-secondPixels[i+1]),Math.abs(firstPixels[i+2]-secondPixels[i+2]))>=3)noticeable++;
-     const changed=noticeable/(firstPixels.length/4);changes.push({frame:(await read()).frame,changed});
+     const secondImage=await live(),secondMask=pixels(await waterMask(surface));
+     const {fraction:changed,outside,dry}=difference(firstPixels,pixels(secondImage),firstMask,secondMask);
+     const calm=difference(crestPixels,pixels(await crests())).fraction;
+     changes.push({frame:(await read()).frame,changed,calm,outside,dry});
+     assert.ok(dry>.2&&outside<.035,'refraction stays in the water '+JSON.stringify(changes));
+     crestChange=Math.max(crestChange,calm);
      if(!images||changed>visibleChange){images=[firstImage,secondImage];visibleChange=changed;}
-     if(visibleChange>=minimum)break;
+     if(visibleChange>=minimum&&crestChange>=minimum)break;
     }
-    console.log('V223_WATER_MEASUREMENT '+JSON.stringify({mobile,clock,locale:first.locale,changes,visibleChange,minimum,maximum:.035}));
-    if(visibleChange>=.035)console.log('V223_WATER_FAILURE_FRAMES '+JSON.stringify(images.map(image=>{const c=createCanvas(image.width,image.height);c.getContext('2d').drawImage(image,0,0);return c.toBuffer('image/png').toString('base64');})));
-    assert.ok(visibleChange<.035,'calm crests leave most painted reflection unchanged');
+    console.log('V223_WATER_MEASUREMENT '+JSON.stringify({mobile,clock,locale:first.locale,changes,visibleChange,minimum,crestChange,maximum:.035}));
+    if(crestChange>=.035)console.log('V223_WATER_FAILURE_FRAMES '+JSON.stringify(images.map(image=>{const c=createCanvas(image.width,image.height);c.getContext('2d').drawImage(image,0,0);return c.toBuffer('image/png').toString('base64');})));
+    assert.ok(crestChange<.035,'calm crests leave most painted reflection unchanged');
+    assert.ok(crestChange>=minimum,'calm crests are visible '+first.locale);
     console.log('V223_WATER_SAMPLE '+JSON.stringify({mobile,locale:first.locale,style:first.style,changes,visibleChange,minimum}));
     if(mobile&&clock===780&&['lake','reef'].includes(sample.type)){
      const frames=[];

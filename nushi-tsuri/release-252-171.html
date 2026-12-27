@@ -13756,6 +13756,7 @@
         homeDogAnimationTimer = 0,
         homeDogLastTime = null,
         homeDogLastPaintAt = null,
+        homeDogIdleSeconds = 0,
         homeDogs = [],
         aquariumAnimationTimer = 0,
         aquariumElapsed = 0,
@@ -17746,6 +17747,7 @@
       }
       function initializeHomeDogs(random = Math.random) {
         homeDogs = [];
+        homeDogIdleSeconds = 0;
         for (const [index, point] of playerHomeAreaData.interior.dogSpawnPoints.entries()) {
           let position = point;
           for (let attempt = 0; attempt < 8; attempt++) {
@@ -17821,6 +17823,7 @@
         // A suspended tab must not spend its missing time running across the
         // room. Only active, visible frames advance this cosmetic state.
         const dt = Math.min(.05, Math.max(0, Number(delta) || 0));
+        homeDogIdleSeconds += dt;
         const nearby = nearbyPlayerHomeEvent() ? null : nearbyHomeDog();
         for (const dog of homeDogs) {
           dog.waitingForPlayer = nearby?.dogId === dog.dogId;
@@ -17894,9 +17897,11 @@
           0, 320 - paw, 320, height);
         return true;
       }
-      function drawHomeDogs(force = false, now = performance.now()) {
+      function drawHomeDogs(force = false) {
         if (playerHomeState.area !== "interior") return;
-        const tick = motionPreference?.matches ? 0 : Math.floor(now / 170);
+        // Delayed image decodes may repaint a paused room. Only active
+        // simulation steps can advance the breathing and ear poses.
+        const tick = motionPreference?.matches ? 0 : Math.floor(homeDogIdleSeconds / .17);
         for (const dog of homeDogs) {
           const element = document.querySelector(`[data-home-dog="${dog.dogId}"]`);
           const pose = dog.mode === "walk" && dog.waitingForPlayer ? "stand" : dog.mode;
@@ -17941,7 +17946,7 @@
         // is bounded on high-refresh displays.
         if (homeDogLastPaintAt === null || now - homeDogLastPaintAt + .001 >= HOME_VISUAL_INTERVAL) {
           homeDogLastPaintAt = nextHomeVisualTime(homeDogLastPaintAt, now);
-          drawHomeDogs(false, now);
+          drawHomeDogs();
           const hint = playerHomeHint();
           if ($("#hint").textContent !== hint) $("#hint").textContent = hint;
         }
