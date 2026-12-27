@@ -414,6 +414,30 @@ async function audioSmoke(url,mobile){
     await page.waitForFunction(()=>backgroundMusic.stats().playing==='tournament-masters');
     assert.equal(await page.evaluate(()=>backgroundMusic.stats().lastError),null);
     await page.evaluate(()=>close());
+    await page.addLocatorHandler(page.locator('#fieldMenu.show #fieldMenuClose'),close=>close[mobile?'tap':'click']());
+    // Record real playback and the pose at the tap. Both can finish before
+    // the next browser round trip when a runner is decoding the soundtrack.
+    await page.evaluate(()=>{
+      window.__greetings=[];
+      window.__barks=[];
+      for(const cue of ['rivalDogBark','rivalDogDeepBark']){
+        const sample=gameAudioSample(cue);
+        sample.addEventListener('playing',()=>__barks.push({
+          cue,rate:sample.playbackRate,pitch:sample.preservesPitch,webkitPitch:sample.webkitPreservesPitch,elapsed:0
+        }));
+        sample.addEventListener('timeupdate',()=>{
+          const bark=__barks.at(-1);
+          if(bark?.cue===cue)bark.elapsed=Math.max(bark.elapsed,sample.currentTime);
+        });
+      }
+      for(const button of ['action','tournamentTalkMore']){
+        document.getElementById(button).addEventListener('click',()=>{
+          const reaction=rivalDogReaction;
+          __greetings.push({rival:activeRivalId,npc:activeTournamentNpcId,reaction:reaction?.id,
+            sound:reaction?.greeting.sound,action:reaction?.greeting.action,lastSound:rivalDogLastSound});
+        });
+      }
+    });
     const voices=[];
     for(const id of ['crow','cloud','jamie','chappie']){
       const reached=await page.evaluate(id=>{
@@ -426,27 +450,21 @@ async function audioSmoke(url,mobile){
         }return false;
       },id);
       assert.equal(reached,true,id+' reachable for a real A press');
-      await page.waitForFunction(()=>performance.now()-rivalDogLastSound>=300);
+      await page.waitForFunction(()=>performance.now()-rivalDogLastSound>=1400);
       await page.locator('#action')[mobile?'tap':'click']();
-      assert.deepEqual(await page.evaluate(()=>({rival:activeRivalId,npc:activeTournamentNpcId,reaction:rivalDogReaction?.id})),{rival:id,npc:null,reaction:id},id+' actual A selects this dog before waiting for bark');
-      await page.waitForFunction(()=>{
-        const voice=gameAudioSample('rivalDogBark');return !voice.paused&&voice.currentTime>.02;
-      });
-      const bark=await page.evaluate(()=>{
-        const voice=gameAudioSample('rivalDogBark');
-        return {rate:voice.playbackRate,pitch:voice.preservesPitch,webkitPitch:voice.webkitPreservesPitch};
-      });
-      assert.deepEqual(bark,{rate:1,pitch:true,webkitPitch:true},id+' natural bark');
-      await page.waitForFunction(()=>performance.now()-rivalDogLastSound>=300);
+      const first=await page.evaluate(()=>__greetings.at(-1));
+      assert.deepEqual([first.rival,first.npc,first.reaction,first.sound],[id,null,id,'bark'],id+' actual A greets this dog');
+      await page.waitForFunction(i=>__barks[i]?.elapsed>.02,voices.length);
+      const {elapsed,...bark}=await page.evaluate(i=>__barks[i],voices.length);
+      const cue=id==='chappie'?'rivalDogDeepBark':'rivalDogBark';
+      assert.deepEqual(bark,{cue,rate:1,pitch:true,webkitPitch:true},id+' natural bark');
+      // Wait out the cooldown so it cannot mask an accidental second bark.
+      await page.waitForFunction(()=>performance.now()-rivalDogLastSound>=1400);
       await page.locator('#tournamentTalkMore')[mobile?'tap':'click']();
-      await page.waitForFunction(()=>{
-        const voice=gameAudioSample('rivalDogWhine');return !voice.paused&&voice.currentTime>.02;
-      });
-      const whine=await page.evaluate(()=>{
-        const voice=gameAudioSample('rivalDogWhine');return {rate:voice.playbackRate,pitch:voice.preservesPitch};
-      });
-      assert.ok(whine.rate>=.94&&whine.rate<=1.04);assert.equal(whine.pitch,true);
-      voices.push({id,bark,whine});
+      const second=await page.evaluate(()=>__greetings.at(-1));
+      assert.deepEqual(second,{...first,sound:'silent',action:'nuzzle'},id+' nuzzles quietly');
+      assert.equal(await page.evaluate(()=>__barks.length),voices.length+1,id+' one audible greeting');
+      voices.push({id,bark,elapsed,second:second.action});
       await page.locator('#tournamentTalk [data-close]')[mobile?'tap':'click']();
     }
     await page.evaluate(()=>{
@@ -498,7 +516,12 @@ if(require.main===module)(async()=>{
     await saveSlotSmoke(url,false);await saveSlotSmoke(url,true);
     const aquariumGrowth=require('./browser-v230.aquarium.cjs');await aquariumGrowth(url,false);await aquariumGrowth(url,true);
     const memories=require('./browser-v229.memories.cjs');await memories(url,false);await memories(url,true);
-    const fightControls=require('./browser-v228.fight.cjs');await fightControls(url,false);await fightControls(url,true);
+    // Each device owns a browser, a fresh save and a paused Playwright clock.
+    // Run the two long fight suites together, preserving all real inputs,
+    // animation frames and catches. Close the server only after both finish.
+    const fightControls=require('./browser-v228.fight.cjs');
+    const fights=await Promise.allSettled([fightControls(url,false),fightControls(url,true)]);
+    for(const result of fights)if(result.status==='rejected')throw result.reason;
     const wetland=require('./browser-v227.features.cjs');await wetland(url,false);await wetland(url,true);
     const boatCharacters=require('./browser-v226.boats.cjs');await boatCharacters(url,false);await boatCharacters(url,true);
     const fishWater=require('./browser-v221.features.cjs');await fishWater(url,false);await fishWater(url,true);

@@ -36,6 +36,7 @@ module.exports=async function run(url,mobile=false){
   await page.keyboard.press('Escape');await page.locator('#lakeStory.open').waitFor({state:'visible'});
   assert.equal(await page.evaluate(()=>JSON.stringify(s.lakeStory)),story);assert.equal(await resources(),before);
   assert.equal(await page.locator('#lakeStoryReplayIntro').evaluate(el=>document.activeElement===el),true);
+  await context.close();
   // Independent two-slot migration fixture, seeded before any production
   // session starts. Never rewrite legacy storage under a live game lock.
   const secondContext=await browser.newContext({viewport,isMobile:mobile,hasTouch:mobile}),first=JSON.stringify(seed());

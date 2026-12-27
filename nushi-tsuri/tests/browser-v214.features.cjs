@@ -5,6 +5,8 @@ module.exports=async function run(url,mobile=false){
  const browser=await chromium.launch({headless:true,args:['--no-sandbox']}),errors=[];
  const viewport=mobile?{width:844,height:390}:{width:1280,height:720};
  const context=await browser.newContext({viewport,isMobile:mobile,hasTouch:mobile}),page=await context.newPage();
+ // An idle field menu can cover A while the path to the watermill is planned.
+ await page.addLocatorHandler(page.locator('#fieldMenu.show #fieldMenuClose'),close=>close[mobile?'tap':'click']());
  page.on('pageerror',e=>errors.push(e.message));
  const saved={...seed(),caught:{...seed().caught,bass:1,moroko:1},money:9000,x:199,y:36};
  const enterShop=()=>enterFacility(page,{id:'watermill',modal:'#petLifeModal',mobile,legacyKey:saveKey,legacyRaw:JSON.stringify(saved)});
