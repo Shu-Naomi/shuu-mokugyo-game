@@ -104,6 +104,10 @@ async function checkFishRasterKeys() {
     const afterLoad = draws - beforeLoad, latestFrame = painted.at(-1).frame;
     paint(4); const afterRepeat = draws - beforeLoad;
 
+    // The aquarium can read the split skin and fin layers directly. As for
+    // the legacy atlas above, wait for the draw source before counting paints.
+    const material = fishMaterial('nijimasu');
+    if (material) await fishSheetImage(material).decode();
     const wrapper = document.createElement('div'); targets.add(wrapper);
     const specimen = {species: 'nijimasu', length: 1400, bornSize: 1400, origin: 'caught', generation: 0};
     const beforeWrapper = draws;

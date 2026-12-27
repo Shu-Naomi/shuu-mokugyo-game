@@ -60,8 +60,7 @@ async function capture({ host, url, verifyHtml = matchesSourceHtml, evidenceDir 
     assert.ok(verifyHtml(await response.text()), 'guide must be opened from the expected release');
     await enter(page, true, { slot: 1, isNew: false });
     if (await page.locator('#lakeIntroSkip').isVisible()) await page.locator('#lakeIntroSkip').tap();
-    await page.locator('#menu').tap();
-    await page.locator('[data-field-menu-target="record"]').tap();
+    await enter.chooseFieldTarget(page, true, 'record');
     const results = {};
     for (const id of species) {
       await page.locator('[data-fishdex-id="' + id + '"]').tap();

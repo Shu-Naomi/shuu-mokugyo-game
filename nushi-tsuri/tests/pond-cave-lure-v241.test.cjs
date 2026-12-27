@@ -65,6 +65,7 @@ test('spoon speed ramps up, a stop sinks it and draws a chasing fish, continuous
 
 for(const mode of ['gauge','nushi','rod'])test('native lure input keeps one specimen and one cast charge through a pause, hook and '+mode+' fight',()=>{
   const app=boot({...seed(),hp:100,fightMode:mode,ownedRods:['bamboo','lureRod'],selectedRod:'lureRod',fishingMethod:'lure',lures:{silverSpoon:1},soundEnabled:false}),w=app.window;
+  const realNow=w.Date.now;
   try{
     Object.defineProperties(w.document.querySelector('#fishScene'),{clientWidth:{value:844},clientHeight:{value:326}});
     Object.defineProperties(w.document.querySelector('#battleFish'),{offsetWidth:{value:150},offsetHeight:{value:75}});
@@ -108,8 +109,12 @@ for(const mode of ['gauge','nushi','rod'])test('native lure input keeps one spec
     assert.equal(world.classList.contains('lure-focused'),true);
     assert.deepEqual(read(w,'[battle.f.id,battle.specimen,battle.lureMotion.residents.map(r=>r.id)]'),original);
     const specimen=read(w,'[battle.f.id,battle.specimen]'),position=read(w,'battle.lureMotion');w.pauseBattle();w.eval('for(let i=0;i<100;i++)updateLurePresentation()');assert.deepEqual(read(w,'battle.lureMotion'),position);w.resumeBattle();
-    let pursuitTicks=0;
+    // Count the player's reaction from the visible bite. Measuring the cost of
+    // the geometry assertions on a busy test host can exhaust the 1.5 s window.
+    let now=realNow(),pursuitTicks=0;
+    w.Date.now=()=>now;
     while(pursuitTicks<75&&read(w,'battle.phase')==='interest'){
+      now+=120;
       w.updateLurePresentation();
       const current=mouthPosition();
       assert.ok(Math.hypot(current[0]-previous[0],current[1]-previous[1])<5,'no jump, including on the bite frame');
@@ -118,11 +123,13 @@ for(const mode of ['gauge','nushi','rod'])test('native lure input keeps one spec
     }
     assert.ok(pursuitTicks>=12,'the fish visibly swims across the scene');
     assert.equal(read(w,'battle.phase'),'bite');
+    assert.equal(read(w,'battle.biteShownAt'),now);
     const root=read(w,'battleMouthAndHook()'),motion=read(w,'battle.lureMotion');assert.ok(Math.abs(root.rootX/10-motion.x)<.1&&Math.abs(root.rootY/5-motion.y)<.1);
+    now+=180;
     w.pressBattleAction();assert.equal(read(w,'battle.phase'),'fight');assert.equal(read(w,'battle.reeling'),false);w.pressBattleAction();assert.equal(read(w,'battle.reeling'),false);
     w.releaseBattleAction();w.pressBattleAction();assert.equal(read(w,'battle.reeling'),true);assert.equal(read(w,'battle.fightMode'),mode);assert.deepEqual(read(w,'[battle.f.id,battle.specimen]'),specimen);
     const after=read(w,'[s.baits,s.lures,s.gameMinutes]');assert.deepEqual(after.slice(0,2),before.slice(0,2));assert.equal(after[2]-before[2],10);assert.deepEqual(app.errors,[]);
-  }finally{app.dispose();}
+  }finally{w.Date.now=realNow;app.dispose();}
 });
 
 test('residents come from the water and depth of this cast, then a failed chase stays in the same school',()=>{
@@ -177,4 +184,47 @@ test('retrieving the spoon and missing its hook preserve reusable tackle, charge
       assert.equal(read(w,'battle.phase'),'prep');assert.deepEqual(read(w,'[s.money,s.baits,s.lures,s.caught,s.gameMinutes]'),before);assert.deepEqual(app.errors,[]);
     }finally{app.dispose();}
   }
+});
+
+test('the follower and passing fish turn between lure ticks, keeping the simulated jaw target and one stroke',()=>{
+  const app=boot({...seed(),hp:100,ownedRods:['bamboo','lureRod'],selectedRod:'lureRod',
+    fishingMethod:'lure',lures:{silverSpoon:1},soundEnabled:false}),w=app.window;
+  try {
+    Object.defineProperties(w.document.querySelector('#fishScene'),{clientWidth:{value:844},clientHeight:{value:326}});
+    Object.defineProperties(w.document.querySelector('#battleFish'),{offsetWidth:{value:150},offsetHeight:{value:75}});
+    w.eval(`cast();beginFishing();battle.cast=50;launchSurfaceCast();settleSurfaceCast();clearInterval(timer);
+      stopBattleFishArt();battle.f=fish.find(f=>f.id==="funa");
+      battle.lureMotion=ShuFishing.newLure(20,["funa","koi"]);
+      for(const f of battle.lureMotion.residents)Object.assign(f,{x:90,heading:1,facing:1});
+      showLureWater(battle.lureMotion);`);
+    const el=w.document.querySelector('#battleFish');
+    const passer=w.document.querySelector('#lureResidents .lure-resident');
+    let now=w.Date.now(),previousStroke=null;
+    w.Date.now=()=>now;
+    for(let step=0;step<7;step++){
+      w.updateLurePresentation();
+      const snapshot=read(w,'battle.lureMotion'),fish=snapshot.residents[0],start=now;
+      const samples=[];
+      for(const t of [0,30,60,90,120]){
+        now=start+t;
+        w.renderBattleFish();
+        w.eval(`drawLureResidents(battle.lureMotion,battle.lureMotion.ticks+${t/120})`);
+        const h=Number(el.dataset.spriteFrame),stroke=Number(el.dataset.artSwimFrame);
+        const [,mode,frame]=passer.dataset.aquariumFrame.split(':');
+        assert.equal(el.dataset.spriteMode,'turn');
+        const [x,y]=read(w,'[battleMouthAndHook(false).rootX/10,battleMouthAndHook(false).rootY/5]');
+        assert.ok(Math.hypot(x-fish.x,y-fish.y)<.001,'aim stays at the simulated endpoint');
+        if(!t&&previousStroke!==null)assert.ok(Math.abs(Math.sin((stroke-previousStroke)*Math.PI/8))<1e-8,'beat joins');
+        previousStroke=stroke;
+        samples.push([h,mode==='turn'?Number(frame):step===0?0:6]);
+      }
+      for(let i=1;i<samples.length;i++)for(const k of [0,1])
+        assert.ok(samples[i][k]>samples[i-1][k] && samples[i][k]-samples[i-1][k]<.41,
+          'progressive turn '+JSON.stringify(samples));
+      assert.deepEqual(read(w,'battle.lureMotion'),snapshot,'painting does not advance the lure');
+    }
+    w.updateLurePresentation();
+    assert.notEqual(el.dataset.spriteMode,'turn');
+    assert.deepEqual(app.errors,[]);
+  }finally{app.dispose();}
 });

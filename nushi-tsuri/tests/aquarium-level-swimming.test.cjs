@@ -5,26 +5,14 @@ const aquarium = current.load('aquarium-life');
 const motion = current.load('fish-motion');
 const species = Object.keys(motion.profiles);
 
-// Donko pauses between advances. Sample its turn by distance travelled,
-// while still passing real elapsed seconds into the public inspection API.
-function elapsedAt(id, target) {
-  if (motion.travelClock(id, target) === target) return target;
-  let low = 0, high = target + 1;
-  while (motion.travelClock(id, high) < target && high < 120) high *= 2;
-  for (let i = 0; i < 50; i++) {
-    const mid = (low + high) / 2;
-    if (motion.travelClock(id, mid) < target) low = mid;
-    else high = mid;
-  }
-  return high;
-}
-
+// A rest uses part of the straight. The expected turn starts at the same
+// elapsed second, even when a bottom dweller has stopped along the way.
 test('each species stays in the inspection band and approaches the glass during its turn', () => {
   for (const id of species) {
     const {speed, turnSeconds} = aquarium.gait(id);
     const wall = 4.2 / speed;
     const poses = [0, wall, wall + turnSeconds / 2, wall + turnSeconds].map(
-      t => aquarium.inspection(id, elapsedAt(id, t))
+      t => aquarium.inspection(id, t)
     );
     assert.ok(poses[1].x > poses[0].x, id + ' travels toward the wall');
     assert.ok(Math.abs(poses[2].yaw - Math.PI / 2) < 1e-9, id + ' turns face-on');
@@ -46,6 +34,7 @@ test('unobstructed tank residents change depth gradually with travel and stay le
     const rate = (last.bottomDweller ? .12 : .20) * speed;
     const turn = Math.max(.48 / rate, turnSeconds);
     const travel = Math.PI / rate - turn;
+    const clockAt = t => motion.tankClock(id, t, travel, turn, travel / 2).time;
     const rise = .012 + .016 * Math.min(1, bob);
     const center = last.y / height; // starts halfway across the tank
     const floor = .78 - last.height / (2 * height);
@@ -56,12 +45,12 @@ test('unobstructed tank residents change depth gradually with travel and stay le
       const dy = Math.abs(pose.y - last.y) / height;
       // Only remove the projected motion toward the glass. The residual
       // must still track horizontal travel, even near a head-on turn.
-      const clock = motion.travelClock(id, i / 10);
-      const {near} = aquarium.swimPass(clock + travel / 2, travel, turn, .32);
+      const clock = clockAt(i / 10);
+      const {near} = aquarium.swimPass(clock, travel, turn, .32);
       const slope = (pose.x / width - .5) * .012 * Math.min(1, bob);
       const expected = Math.min(floor, center + rise * near + slope);
       assert.ok(Math.abs(pose.y / height - expected) < 1e-9, id + ' stays in its water column');
-      const dt = clock - motion.travelClock(id, (i - 1) / 10);
+      const dt = clock - clockAt((i - 1) / 10);
       const maxRate = rise * Math.max(3 / travel, Math.PI / turn);
       assert.ok(dy <= maxRate * dt + .02 * dx + 1e-9, id + ' changes depth gradually');
       if (!dt) assert.equal(pose.y, last.y, id + ' stays level at rest');

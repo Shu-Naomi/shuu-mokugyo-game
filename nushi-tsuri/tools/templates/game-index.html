@@ -10,6 +10,7 @@
     <title>ぬし釣り犬小屋・星降る湖</title>
     <link rel="preload" as="image" href="assets/studio-shu.webp" />
     <link rel="manifest" href="manifest.json" />
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
     <link rel="stylesheet" href="item-categories.css?v=217-1" />
     <style>
       #title[data-studio-pending] { visibility:hidden; }
@@ -221,6 +222,11 @@
         height: 100%;
         transform-origin: center bottom;
       }
+      /* The collie's four walking cells contain more sky and ground than
+         the two Shibas. The seated and sleeping cells are already trimmed. */
+      .home-dog[data-home-dog="riku"]:is([data-pose="walk"],[data-pose="stand"]) {
+        width: 8.4%;
+      }
       .home-dog[data-pose="sleep"] canvas {
         animation: home-dog-breathe 2.8s ease-in-out infinite;
       }
@@ -275,6 +281,21 @@
         pointer-events: none;
       }
       #homeAquarium::before { display: none; }
+      /* The room already has its own little glass tank. Only the journal
+         gets the submerged view, behind the live fish and its fins. */
+      #aquariumPreview::before {
+        inset: 0;
+        width: auto;
+        height: auto;
+        transform: none;
+        box-shadow: none;
+        pointer-events: none;
+        background: url("assets/aquarium-interior-v214.webp") center / cover no-repeat;
+      }
+      #aquariumPreview[data-water-theme="fresh"]::before { background-image: url("assets/aquarium-fresh-v252-25.webp"); }
+      #aquariumPreview[data-water-theme="salt"]::before { background-image: url("assets/aquarium-salt-v252-25.webp"); }
+      #aquariumLight { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; image-rendering: pixelated; }
+      #aquariumPreviewFish { z-index: 1; }
       .aquarium-fish {
         position: absolute;
         left: 50%;
@@ -282,11 +303,72 @@
         transform: translate(-50%, -50%);
       }
       .aquarium-fish[hidden], #homeAquarium[hidden] { display: none; }
+      .pet-pellet { transform: translate(-50%, -50%); }
       .aquarium-fish:not(.pet-inspect-fish):not(.pet-biting) > canvas[data-art-variant="iwana"],
       .lure-resident > canvas[data-art-variant="iwana"],
       .pet-inspect-fish:has(> canvas[data-art-variant="iwana"]) {
         filter: drop-shadow(0 2px 2px #06293842);
       }
+      #petInspectStage { container-type: inline-size; }
+      #petInspectStage .pet-observe {
+        position: absolute;
+        left: 7px;
+        bottom: 6px;
+        display: flex;
+        gap: 4px;
+        z-index: 500;
+      }
+      #petLifeModal #petInspectStage .pet-observe button {
+        display: inline-flex;
+        gap: 5px;
+        min-width: 44px;
+        height: 44px;
+        padding: 3px 10px;
+        font-size: 12px;
+        line-height: 1;
+        font-weight: 700;
+        color: #e7f4ff;
+        background: #132e44e8;
+        border: 1px solid #7097af;
+        box-shadow: inset 0 -2px #061624;
+        border-radius: 6px;
+        white-space: nowrap;
+      }
+      #petLifeModal #petInspectStage .pet-observe button[aria-pressed="true"] {
+        color: #ffe7a3;
+        border-color: #ffd976;
+        background: #503f25ed;
+        box-shadow: inset 0 0 0 1px #ffc85f;
+      }
+      #petInspectStage .pet-observe i { display: inline-flex; align-items: center; gap: 5px; font-style: normal; }
+      #petLifeModal #petInspectStage .pet-observe [hidden] { display: none; }
+      @container (max-width: 448px) {
+        #petInspectStage .pet-observe span { display: none; }
+        #petLifeModal #petInspectStage .pet-observe button { padding: 3px; }
+      }
+      @container (max-width: 310px) {
+        #petInspectStage .pet-inspect-caption { top: 6px; bottom: auto; }
+      }
+      /* On short landscape phones keep the fish between two columns of
+         controls. The frame step takes the speed button's place on pause. */
+      #petLifeModal #petInspectStage.is-shallow .pet-observe {
+        inset: 5px;
+        display: grid;
+        grid-template: 44px 1fr 44px / 44px 1fr 44px;
+        gap: 0;
+        pointer-events: none;
+      }
+      #petLifeModal #petInspectStage.is-shallow .pet-observe button { padding: 0; pointer-events: auto; }
+      #petInspectStage.is-shallow [data-observe="lens"] { grid-area: 3 / 1; }
+      #petInspectStage.is-shallow [data-observe="pause"] { grid-area: 1 / 3; }
+      #petInspectStage.is-shallow :is([data-observe="slow"],[data-observe="step"]) { grid-area: 3 / 3; }
+      #petLifeModal #petInspectStage.is-shallow .pet-race-treat-opener {
+        top: 5px; left: 5px; width: 44px; height: 44px; padding: 2px;
+      }
+      #petLifeModal #petInspectStage.is-shallow .pet-observe:has([data-observe="step"]:not([hidden])) [data-observe="slow"],
+      #petInspectStage.is-shallow .pet-observe span,
+      #petInspectStage.is-shallow .pet-race-treat-opener > span:last-child,
+      #petInspectStage.is-shallow .pet-inspect-caption { display: none; }
       .aquarium-heading { display: flex; align-items: center; gap: 10px; }
       .aquarium-heading h2 { flex: 1; margin: 0; font-size: 1.1rem; }
       .aquarium-layout {
@@ -1987,15 +2069,6 @@
       .player.face-side {
         background-position-x: 50%;
       }
-      /* The standing sheets overlap their middle cell by a few source pixels.
-         Clip only the empty display edges so neighbouring poses cannot appear
-         as floating specks; linked companion poses use separate artwork. */
-      .player.boy.face-side:not(.companion-pet):not(.companion-sit) {
-        clip-path: inset(0 0 0 3px);
-      }
-      .player.girl.face-side:not(.companion-pet):not(.companion-sit) {
-        clip-path: inset(0 3px);
-      }
       .player.face-up {
         background-position-x: 100%;
       }
@@ -2140,6 +2213,7 @@
         will-change: left, top;
       }
       #map #dog.canvas-dog { width: 1.94%; }
+      #map #dog.canvas-dog.riku:not([class*="idle-"]) { width: 2.91%; }
       #map #dogSprite { image-rendering: auto; }
       .companion.canvas-dog {
         /* The dog assets are now pre-cached; avoid drawing a second sprite
@@ -2371,11 +2445,9 @@
         object-fit: contain;
         image-rendering: pixelated;
       }
-      .shopkeeper-sam-svg {
-        transform-box: fill-box;
-        transform-origin: center bottom;
-        animation: sam-shop-idle 1.8s steps(2, end) infinite;
-        filter: drop-shadow(3px 4px 0 #2c211c66);
+      @media (prefers-reduced-motion: no-preference) {
+        #store.open .sam-jacket { animation: sam-shop-idle 3.6s steps(2, end) infinite; }
+        #store.open .sam-head { animation: sam-shop-glance 5.8s steps(3, end) infinite; }
       }
       .shop-panel,
       .location-panel {
@@ -2854,7 +2926,12 @@
         line-height: 1.45;
       }
       @keyframes sam-shop-idle {
-        50% { transform: translateY(-2px); }
+        48% { transform: translateY(-4px); }
+      }
+      @keyframes sam-shop-glance {
+        0%, 29%, 54%, 100% { transform: translate(0, 0); }
+        37%, 42% { transform: translate(2px, 6px); }
+        72% { transform: translate(-4px, -3px); }
       }
       @keyframes purchase-confirm {
         0%, 100% { outline: 0 solid transparent; }
@@ -5326,7 +5403,13 @@
         height: 64px;
         touch-action: none;
       }
+      /* Keep tall CJK font metrics on the A/B row out of the two hint rows. */
+      .fighting .battle-actions button {
+        padding: 2px;
+        line-height: 1.15;
+      }
       .fish-scene.fighting .battle-actions button small {
+        display: block;
         font-size: 11px;
         line-height: 1.25;
       }
@@ -6244,7 +6327,7 @@
       #catchCard.special-nushi .landing-pair {
         display:flex;justify-content:flex-end;align-items:flex-end;position:absolute;
         right:-1%;bottom:0;z-index:3;height:min(29%,14vw);
-        filter:drop-shadow(1px 3px 1px #011224b3);
+        filter:drop-shadow(0 1px 0 #01122466);
       }
       .landing-pair canvas {height:100%;width:auto;image-rendering:pixelated}
       .landing-pair #landingDog {height:66%;margin-left:-10%}
@@ -6820,6 +6903,18 @@
       #game.trail-boots-equipped .map { transition-duration: .18s; }
       .trail-boots-art { width: 1.6em; height: 1.6em; vertical-align: middle; image-rendering: pixelated; }
       #inventory .compact-equipment-summary { grid-template-columns: repeat(5,minmax(0,1fr)); }
+      .lake-old-friends:not([hidden]) {
+        float: right; display: grid; grid-template-columns: 1fr 1fr;
+        width: min(44%, 218px); margin: 0 0 8px 14px; padding: 0 0 6px;
+        border-bottom: 1px solid #ad996b; color: #425b51;
+        font-size: 12px; font-weight: bold; text-align: center;
+      }
+      .lake-old-friends canvas { width: 100%; height: auto; image-rendering: pixelated; }
+      .lake-old-friends ~ blockquote { clear: both; }
+      @media (max-height: 540px) { .lake-old-friends:not([hidden]) { width: min(40%, 156px); } }
+      @media (max-width: 530px) {
+        .lake-old-friends:not([hidden]) { float: none; width: min(100%, 156px); margin: 0 auto 8px; }
+      }
     </style>
     <link rel="stylesheet" href="pixel-scenes.css?v=240-1" />
     <link rel="stylesheet" href="field-guide.css?v=248-2" />
@@ -7064,19 +7159,30 @@
         #journey button {min-height:31px;padding:4px 7px}
         #journeyButtons {padding:4px}
       }
-      /* Keep the HUD one line high as the boat meter and a longer balance appear. */
+      /* Keep the HUD on one row, with sound and menu reachable even on a short phone. */
       @media (orientation:landscape) and (max-width:830px) {
         #game .hud {min-width:0;gap:4px;padding-inline:5px;white-space:nowrap}
         #game .hud>span {padding-inline:4px}
-        #game .hud>.grow {min-width:0;overflow:hidden;text-overflow:ellipsis}
+        #game .hud>.grow, #game .hud>span:has(>#bait), #game .hud>#boatHud {
+          min-width:0;overflow:hidden;text-overflow:ellipsis;
+        }
         #game .hud>#menu {min-width:max-content}
         #game .hud:has(#boatHud:not([hidden])) #gameRelease,
         #game .hud:has(#saveStatus:not([hidden])) #gameRelease {display:none}
       }
       @media (orientation:landscape) and (max-width:695px) {
-        #game .hud {font-size:10.5px}
-        #game .hud:has(#boatHud:not([hidden]))>b:first-of-type,
+        #game .hud {font-size:10.5px;gap:3px}
+        #game .hud>span {padding-inline:3px}
+        #game .hud #gameRelease,
+        #game .hud:has(#boatHud:not([hidden]))>:is(b:first-of-type,#activeSaveSlot),
         #game .hud:has(#saveStatus:not([hidden]))>b:first-of-type {display:none}
+      }
+      @media (orientation:landscape) and (max-width:630px) {
+        #game .hud>b:first-of-type {display:none}
+      }
+      @media (orientation:landscape) and (max-width:540px) {
+        #game .hud #activeSaveSlot {display:none}
+        #game .hud>#time {min-width:0;overflow:hidden;text-overflow:ellipsis}
       }
       #journeyNotes b+p+details summary {font-size:.91em;min-height:30px;color:#356558}
       #store.journal-store .journal-header #samLesson {background:#f9d47d;color:#292717;font-weight:bold}
@@ -7147,7 +7253,7 @@
     <section id="game" class="screen game">
       <header class="hud">
         <div id="lessonHeader"><b>サムの釣り教室</b><small>練習専用・セーブなし</small><button type="button" id="lessonExit">タイトルへ</button></div>
-        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-170</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
+        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-171</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
         ><span id="weather" class="hud-weather" role="status" aria-label="今日の天気：晴れ">晴れ</span><span><span class="ui-inline-art" data-ui-art="ui:coin" aria-hidden="true"></span> <b id="money">300</b>円</span
         ><span><i id="hudBaitArt" aria-hidden="true"></i><b id="bait">5</b></span
         ><span id="boatHud" hidden></span><span class="grow"><span class="ui-inline-art" data-ui-art="extra:fishingRod" aria-hidden="true"></span> <b id="rod">竹の竿</b></span
@@ -7283,6 +7389,7 @@
             <section class="aq-home-tank" aria-label="展示中の魚">
               <div id="aquariumPreview" class="aquarium-tank aquarium-preview" role="img" aria-label="空の水槽">
                 <div id="aquariumPreviewFish" class="aquarium-fish" hidden></div>
+                <canvas id="aquariumLight" width="1" height="1" aria-hidden="true" hidden></canvas>
               </div>
               <div class="aq-home-status"><p id="aquariumStatus" role="status">まだ魚は入っていない。</p>
                 <button id="aquariumZoom" type="button" aria-pressed="false">ズーム</button>
@@ -7679,7 +7786,13 @@
                 </defs>
                 <g mask="url(#samBehindCounter)">
                   <svg class="shopkeeper-sam-svg" x="570" y="178" width="142" height="292" viewBox="147 79 399 884" preserveAspectRatio="xMidYMax meet" overflow="hidden">
-                    <image href="assets/sam-sprites-v199.webp" width="1536" height="1024" clip-path="url(#samShopFrontFrame)" />
+                    <defs>
+                      <image id="samShopPose" href="assets/sam-sprites-v199.webp" width="1536" height="1024" clip-path="url(#samShopFrontFrame)" />
+                      <clipPath id="samHeadEdge"><polygon /></clipPath>
+                      <clipPath id="samJacketEdge"><polygon /></clipPath>
+                    </defs>
+                    <g class="sam-jacket"><use href="#samShopPose" clip-path="url(#samJacketEdge)" /></g>
+                    <g class="sam-head"><use href="#samShopPose" clip-path="url(#samHeadEdge)" /></g>
                   </svg>
                 </g>
                 <svg x="780" y="390" width="118" height="160" viewBox="667 1077 328 443" preserveAspectRatio="xMidYMax meet" overflow="hidden" role="img" aria-label="サムの相棒犬チャッピー">
@@ -8087,10 +8200,10 @@
     <script src="aquarium-mutations-252-125.js?v=252-125"></script>
     <script src="pet-notebook.js?v=252-27"></script>
     <script src="pet-life-252-125.js?v=252-125"></script>
-    <script src="fish-motion-252-163.js?v=252-163"></script>
-    <script src="aquarium-life-252-157.js?v=252-157"></script>
+    <script src="fish-motion-252-171.js?v=252-171"></script>
+    <script src="aquarium-life-252-171.js?v=252-171"></script>
     <script src="compact-ui-252-148.js?v=252-148"></script>
-    <script src="pet-life-ui-252-156.js?v=252-156"></script>
+    <script src="pet-life-ui-252-171.js?v=252-171"></script>
     <script src="riao-league-252-145.js?v=252-145"></script>
     <script src="riao-table-252-141.js?v=252-141"></script>
     <script src="village-fish-cards-252-141.js?v=252-141"></script>
@@ -8122,9 +8235,10 @@
     <script src="coast-voyage-252-127.js?v=252-127"></script>
     <script src="shiokakure.js?v=252-78"></script>
     <script src="offshore-island-252-127.js?v=252-127"></script>
-    <script src="world-life-252-132.js?v=252-132"></script>
+    <script src="village-figures-252-171.js?v=252-171"></script>
+    <script src="world-life-252-171.js?v=252-171"></script>
     <script src="mandy-cat-252-98.js?v=252-98"></script>
-    <script src="field-guide-252-115.js?v=252-115"></script>
+    <script src="field-guide-252-171.js?v=252-171"></script>
     <script src="rural-canals-252-127.js?v=252-127"></script>
     <script src="pond-collision-252-105.js?v=252-105"></script>
     <script src="mountain-region-252-156.js?v=252-156"></script>
@@ -8134,8 +8248,8 @@
     <script src="timed-rest.js?v=252-32"></script>
     <script src="journey-252-156.js?v=252-156"></script>
     <script src="village-guide.js?v=252-138"></script>
-    <script src="lake-story-252-155.js?v=252-155"></script>
-    <script src="lake-memory-art-252-155.js?v=252-155"></script>
+    <script src="lake-story-252-171.js?v=252-171"></script>
+    <script src="lake-memory-art-252-171.js?v=252-171"></script>
     <script src="lake-memory-music-252-155.js?v=252-155"></script>
     <script src="lake-research-252-153.js?v=252-153"></script>
     <script src="save-slots.js?v=252-1"></script>
@@ -8143,7 +8257,10 @@
     <script src="nushi-atlas.js?v=202-1"></script>
     <script src="fish-additions-252-169.js?v=252-169"></script>
     <script src="fish-correspondence-252-103.js?v=252-103"></script>
-    <script src="fish-art-252-169.js?v=252-169"></script>
+    <script src="fish-anatomy-252-171.js?v=252-171"></script>
+    <script src="fish-materials-252-171.js?v=252-171"></script>
+    <script src="fish-body-252-171.js?v=252-171"></script>
+    <script src="fish-art-252-171.js?v=252-171"></script>
     <script src="rod-species-252-153.js?v=252-153"></script>
     <script src="rod-water-252-154.js?v=252-154"></script>
     <script src="rod-duel-252-153.js?v=252-153"></script>
@@ -8173,8 +8290,8 @@
     <script src="field-water-252-156.js?v=252-156"></script>
     <script src="stream-foam-252-130.js?v=252-130"></script>
     <script src="fishing-water-252-156.js?v=252-156"></script>
-    <script src="shu-companion-252-170.js?v=252-170"></script>
-    <script src="fish-tells-252-170.js?v=252-170"></script>
+    <script src="shu-companion-252-171.js?v=252-171"></script>
+    <script src="fish-tells-252-171.js?v=252-171"></script>
     <script src="catch-reward-252-128.js?v=252-128"></script>
     <script src="town-rewards-252-128.js?v=252-128"></script>
     <script src="studio-logo.js?v=252-136"></script>
@@ -8229,7 +8346,8 @@
       // Device preferences stay separate from the two adventure saves. A missing
       // preference follows the OS, including changes made while the game is open.
       const effectsKey = "nushi-inugoya-effects-v1";
-      const motionPreference = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+      const motionQuery = "(prefers-reduced-motion: reduce)";
+      const motionPreference = window.matchMedia?.(motionQuery);
       const lakeEffects = {};
       let fieldWater;
       try {
@@ -12708,6 +12826,15 @@
         return ShuAquariumMutations.mutationForm({species:fishId,mutation:battle?.specimen?.mutation})?.artId ||
           ShuFishArt.fightVariants[fishId] || fishId;
       }
+      // Only measured individuals carry their markings from the line to the
+      // tank. Wild buri keeps its dedicated fight model and the guide always
+      // shows the species portrait, even while a catch card is still open.
+      function measuredCatchLook(id, specimen) {
+        if ((id !== "isaki" && id !== "nijimasu") || specimen?.fishId !== id ||
+            specimen.mutation || !Number.isSafeInteger(specimen.hundredths) ||
+            !fishSizeTierAt(id, specimen.hundredths)) return null;
+        return ShuAquariumLife.appearance({species:id, length:specimen.hundredths}, petCatalog);
+      }
       // Rendering state belongs to a display, never to the saved fish or to the
       // simulation. Use its active clock so pause, occlusion or a dropped frame
       // cannot turn into a large synthetic kick. Turns keep the same controller.
@@ -12815,13 +12942,109 @@
       }
       // Keep the normal turn renderer at its native size during the close-up.
       let lordSwimCanvas;
-      // A counter-turn reverses the same turn object in place. Keep the
-      // trailing lobe on its arc as the fish unwinds, without a sideways snap.
-      const thresherTurnOrigin=new WeakMap();
-      function thresherBank(turn){
+      // A counter-turn reverses the same turn object in place. The spine
+      // and the trailing fins unwind along their original arc.
+      const turnOrigins=new WeakMap();
+      function turnCourse(turn){
         if(!turn)return 0;
-        if(!thresherTurnOrigin.has(turn))thresherTurnOrigin.set(turn,turn.from);
-        return thresherTurnOrigin.get(turn);
+        if(!turnOrigins.has(turn))turnOrigins.set(turn,turn.from);
+        return turnOrigins.get(turn);
+      }
+      // The renderer consumes only presentation state. The fight clock is
+      // frozen during pause. A tank has its own elapsed time and food cues.
+      function waterFishPose(element,cells,frame,pose,stroke,drive,effort,bend,lift){
+        const reduced=Boolean(motionPreference?.matches);
+        if(Number.isFinite(pose?.landingLoad))return {
+          scene:"landing",frame:stroke,load:pose.landingLoad,jaw:cells===3?frame*.5:0,reduced,
+        };
+        const yaw=cells===7?frame*Math.PI/6:0;
+        // The deep-water veil is darkest near the floor. Follow depth only
+        // so darting from side to side cannot make the scales flash.
+        const deepLight=element.id==="battleFish" && battle?.depth==="deep"
+          ? .34+.66*clampBattle(((battle.y??44)-16)/58,0,1) : 0;
+        if(Number.isFinite(drive)){
+          const at=pose?.artNow??(battle.pausedAt||Date.now()),escaping=battle.phase==="escape";
+          // Interpolate the three held jaw poses on the display clock.
+          const to=battle.mouthOpen||0,from=battle.previousMouthOpen??to;
+          const t=clampBattle((at-(battle.artTickAt??at-120))/110,0,1);
+          const jaw=from+(to-from)*t*t*(3-2*t);
+          const fatigue=escaping?0:battle.fightMode==="nushi"?ShuFishing.fatigue(battle)
+            : rodFishAction()?.fatigue??clampBattle(((battle.retrieval||0)-.45)/.55,0,1);
+          return {
+            scene:"fight",seconds:reduced?0:fightArtSeconds(at),
+            frame:stroke,drive,effort,bend,flatLift:lift,fatigue,
+            line:escaping?0:clampBattle((battle.ten||0)/100+(battle.reeling?.18:0),0,1),
+            thrash:Boolean(battle.gillWash||battle.nushiWindow?.warning||battle.mood?.motion==="thrash"),
+            jaw:Math.max(jaw,Number(element.dataset.rodGape||0)),
+            course:turnCourse(battle.turning),yaw,reverse:cells!==7&&battle.facing<0,reduced,deepLight,
+          };
+        }
+        if(element.id==="battleFish"&&battle?.method==="lure"&&battle.lureMotion){
+          const at=pose?.artNow??(battle.pausedAt||Date.now());
+          const t=clampBattle(at-(battle.artTickAt||0),0,120);
+          const chasing=battle.phase==="interest";
+          // A breath during a chase opens the jaw without braking the tail.
+          const contact=battle.lureMotion.inContact||battle.phase==="bite";
+          const from=battle.previousMouthOpen??battle.mouthOpen??0;
+          const jaw=contact?1:from+((battle.mouthOpen||0)-from)*(t/120);
+          return {
+            scene:"lure",seconds:battle.lureMotion.ticks*.12+t*.001,frame:stroke,
+            course:turnCourse(battle.turning),yaw,reverse:cells!==7&&battle.facing<0,
+            pace:chasing?.96:.57,feed:chasing?.65:0,bite:contact?1:0,jaw,reduced,deepLight,
+          };
+        }
+        if(!pose?.tank)return null;
+        const width=parseFloat(element.style.width);
+        const resident=element.classList.contains("pet-resident");
+        const rasterWidth=element.classList.contains("lure-resident")?112
+          : resident&&width<116?112:resident&&(width<232||pose.crowded)?224:448;
+        return {
+          scene:"tank",seconds:pose.seconds??(stroke||0)*.18,frame:stroke||0,
+          individual:pose.individual,pace:pose.pace,course:pose.course,yaw,reverse:pose.flip===-1,
+          bite:pose.gape||0,feed:pose.feed||0,attention:pose.attention,reduced,
+          small:width<116||rasterWidth<448,rasterWidth,
+        };
+      }
+      // Colour forms have their own textures. Fight aliases share the skin
+      // of the fish that will move into the tank after a successful landing.
+      function fishMaterial(id, adultIsaki = false) {
+        const sheets = globalThis.ShuFishMaterials;
+        if (!sheets) return null;
+        const key = adultIsaki && id === "isaki" ? "isakiAdult" : id;
+        return sheets[key] || sheets[ShuFishArt.liveModel(id)] || null;
+      }
+      const failedFishSheets = new WeakMap();
+      function materialMatches(image, sheet) {
+        return image.naturalWidth === sheet.width && image.naturalHeight === sheet.height &&
+          failedFishSheets.get(sheet) !== image;
+      }
+      // WebKit can report complete and dispatch load while the first canvas
+      // read is still transparent. Share one decode per image, including
+      // preloads. A Map holds the latest pose per canvas, null means ready.
+      const pendingFishPaints = new WeakMap();
+      function decodeFishPixels(image) {
+        if (pendingFishPaints.has(image)) return;
+        const items = new Map();
+        pendingFishPaints.set(image, items);
+        const finish = () => {
+          image.removeEventListener("load", finish);
+          image.removeEventListener("error", finish);
+          pendingFishPaints.set(image, null);
+          for (const draw of items.values()) draw();
+          items.clear();
+        };
+        const afterLoad = () => {
+          if (image.complete) return finish();
+          image.addEventListener("load", finish);
+          image.addEventListener("error", finish);
+        };
+        if (image.decode) image.decode().then(afterLoad, afterLoad);
+        else afterLoad();
+      }
+      function fishSheetImage(sheet) {
+        const image = fishAtlasImage(sheet.file);
+        if (!image.complete || materialMatches(image, sheet)) decodeFishPixels(image);
+        return image;
       }
       function drawFishAtlasFrame(
         element,
@@ -12834,6 +13057,8 @@
       ) {
         const canvas = fishAtlasCanvas(element);
         if(ShuFishArt.species[fishId]?.asset===spriteAsset){
+          if(element.id==="battleFish" && !aquariumLook)
+            aquariumLook=measuredCatchLook(fishId,battle?.specimen);
           clearStandaloneFishFrame(element);
           const landingLoad=artPose?.landingLoad;
           const swimFrame=artPose?.swimFrame ?? (element.id==='battleFish' ? Number(element.dataset.artSwimFrame||0) : undefined);
@@ -12844,10 +13069,16 @@
           const flatLift=fishId==='hirame' && Number.isFinite(swimDrive) ? hirameLift() : undefined;
           const shellKick=artPose?.shellKick;
           const turnBank=(fishId==='yoshikirizame'||fishId==='aosame'||fishId==='onagazame') && element.id==='battleFish' && battle?.phase==='fight'
-            ? (fishId==='onagazame'?thresherBank(battle.turning):battle.turning?.from || 0) : 0;
+            ? (fishId==='onagazame'?turnCourse(battle.turning):battle.turning?.from || 0) : 0;
           const wildArt=element.id==='catchFish' ? element.dataset.wildArt : null;
           const artId=element.id==='battleFish' ? battleFishArtId(fishId) : wildArt||aquariumLook?.artId||fishId;
-          const artAssets=ShuFishArt.assets(artId);
+          const waterPose=ShuFishArt.liveModel(artId)
+            ? waterFishPose(element,spriteCells,spriteFrame,artPose,swimFrame,swimDrive,swimEffort,resistanceBend,flatLift)
+            : null;
+          // The same marks turn with the skin during a chase, fight, landing or swim.
+          if(waterPose && aquariumLook?.kind==="parr")waterPose.parr=aquariumLook.strength;
+          const artAssets=waterPose&&artId==="ishidaiFight" ? ShuFishArt.assets("ishidai")
+            : waterPose&&artId==="ajiFight" ? ShuFishArt.assets("aji") : ShuFishArt.assets(artId);
           const riverPose=ShuRiverFish.supports(artId)
             ? riverFishPose(element,artId,spriteCells,spriteFrame,artPose,swimFrame,swimDrive,swimEffort,resistanceBend)
             : null;
@@ -12866,9 +13097,9 @@
             !quietEye&&battle.rodDuel.stage===3?1:0;
           const key=riverPose
             ? `${artId}|${artAssets[0]}|${fishId}|${Object.values(riverPose).join('|')}|${aquariumLook?.key??''}`
-            : `${artId}|${artAssets[0]}|${spriteCells}|${spriteFrame}|${swimFrame??''}|${resistanceBend}|${swimEffort}|${swimDrive??''}|${flatLift??''}|${shellKick??''}|${turnBank}|${landingLoad??''}|${gape}|${glare}|${fishId}${aquariumLook?`|${aquariumLook.key}|${artPose?.yaw??''}`:''}`;
+            : `${artId}|${artAssets[0]}|${spriteCells}|${spriteFrame}|${swimFrame??''}|${resistanceBend}|${swimEffort}|${swimDrive??''}|${flatLift??''}|${shellKick??''}|${turnBank}|${landingLoad??''}|${gape}|${glare}|${waterPose?Object.values(waterPose).join(','):''}|${fishId}${aquariumLook?`|${aquariumLook.key}|${artPose?.yaw??''}`:''}`;
           const changed=canvas.dataset.artSpecies!==fishId;
-          const width=closeUp ? 896 : 448;
+          const width=closeUp ? 896 : waterPose?.rasterWidth||448;
           if(canvas.dataset.atlasKey!==key||canvas.width!==width||canvas.height!==width/2)delete canvas.dataset.artPaintKey;
           if(canvas.width!==width)canvas.width=width;
           if(canvas.height!==width/2)canvas.height=width/2;
@@ -12876,11 +13107,22 @@
           canvas.dataset.artSpecies=fishId;canvas.dataset.atlasKey=key;
           canvas.style.display='block';canvas.style.backgroundImage='none';
           const resolveImage=asset=>fishAtlasImage(aquariumLook?.adultIsaki&&asset===ShuFishArt.species.isaki.asset?'assets/aquarium-isaki-adult-v230.png':asset);
-          const sources=riverPose ? [] : artAssets.map(resolveImage);
+          const record=waterPose||element.id==='fishdexArt' ? fishMaterial(artId,aquariumLook?.adultIsaki) : null;
+          const packed=record && fishSheetImage(record);
+          const sheet=record && (!packed.complete||materialMatches(packed,record)) ? record : null;
+          const sources=riverPose ? [] : sheet ? [packed] : artAssets.map(resolveImage);
           const image=sources[0];
           canvas.dataset.artVariant=artId;
           const paint=()=>{
-            if(canvas.dataset.atlasKey!==key||canvas.dataset.artPaintKey===key||sources.some(source=>!source.complete||!source.naturalWidth))return;
+            if(canvas.dataset.atlasKey!==key||canvas.dataset.artPaintKey===key||
+               sources.some(source=>!source.complete||pendingFishPaints.get(source)))return;
+            // If a pack was unavailable or an older cache supplied the wrong
+            // image, rebuild this pose from the original art, even in the guide.
+            if(sheet&&!materialMatches(packed,sheet)){
+              drawFishAtlasFrame(element,spriteAsset,spriteCells,spriteFrame,fishId,aquariumLook,artPose);
+              return;
+            }
+            if(sources.some(source=>!source.naturalWidth))return;
             const context=canvas.getContext('2d');
             if(closeUp && !lordSwimCanvas){
               lordSwimCanvas=document.createElement('canvas');
@@ -12889,10 +13131,17 @@
             }
             const body=closeUp ? lordSwimCanvas.getContext('2d') : context;
             const painted=riverPose ? ShuRiverFish.draw(context, artId, riverPose)
-              : element.id==='fishdexArt' ? ShuFishArt.drawPortrait(context,image,artId)
-                : ShuFishArt.draw(body,image,artId,spriteCells,spriteFrame,resolveImage,{swimFrame,resistanceBend,swimEffort,swimDrive,flatLift,shellKick,turnBank,landingLoad,
+              : element.id==='fishdexArt' ? ShuFishArt.drawPortrait(context,image,artId,true,sheet)
+                : ShuFishArt.draw(body,image,artId,spriteCells,spriteFrame,resolveImage,{swimFrame,resistanceBend,swimEffort,swimDrive,flatLift,shellKick,turnBank,landingLoad,waterPose,sheet,
                   elevated: Number.isFinite(swimFrame) && !motionPreference?.matches && !Number.isFinite(landingLoad)});
-            if(painted===false)return;
+            if(painted===false){
+              // A damaged tile must not take its neighbours out of service.
+              if(sheet){
+                failedFishSheets.set(sheet,packed);
+                drawFishAtlasFrame(element,spriteAsset,spriteCells,spriteFrame,fishId,aquariumLook,artPose);
+              }
+              return;
+            }
             if(closeUp){
               const lip=ShuFishArt.fightLip(artId,ShuFishArt.pose(artId,7,spriteFrame));
               context.save();
@@ -12906,7 +13155,7 @@
               context.globalCompositeOperation='source-over';
               ShuWhiteShark.drawLordHead(context,gape,strike,lord,(lip[0]-.5)*448,(lip[1]-.7)*224);
               context.restore();
-            }else if(gape)ShuWhiteShark.drawJaws(context,gape,fishId==='kurouzu');
+            }else if(gape&&!waterPose)ShuWhiteShark.drawJaws(context,gape,fishId==='kurouzu');
             if(glare)ShuRodCutin.glare(context,spriteCells,spriteFrame,glare===2||glare===3,glare===3,glare===4);
             if (element.id === "catchFish") {
               if (riverPose) catchLipCache.set(artId + "/upper", riverPose.lip);
@@ -12914,11 +13163,14 @@
             } else if (element.id === "battleFish" && battle?.phase === "landing") {
               battle.landingLip = riverPose?.lip ?? paintedCatchLip(context, artId, spriteCells, spriteFrame, Number.isFinite(landingLoad));
             }
-            ShuAquariumLife.decorate(context,aquariumLook,artPose);
+            ShuAquariumLife.decorate(context,aquariumLook,waterPose?.parr!=null?{...artPose,skinMarks:true}:artPose);
+            if(sheet)canvas.dataset.artSheet=sheet.file;
+            else delete canvas.dataset.artSheet;
             canvas.dataset.artPaintKey=key;
           };
-          for(const source of sources)if(!source.complete||!source.naturalWidth){
-            source.addEventListener('load',paint,{once:true});if(source.decode)source.decode().then(paint).catch(()=>{});
+          for(const source of sources){
+            if(!source.complete)decodeFishPixels(source);
+            pendingFishPaints.get(source)?.set(canvas,paint);
           }
           paint();
           return;
@@ -13248,6 +13500,7 @@
       let rivalDogReaction = null, rivalDogAnimation = 0, rivalDogLastSound = -Infinity;
       const rivalDogGreetingTurns = new Map();
       const rivalAtlases = new Map();
+      let grandfatherImage;
       function sceneGameMinutes(state = s) {
         return ShuTournament.sceneMinutes(state.tournament, state.gameMinutes);
       }
@@ -14069,6 +14322,13 @@
       function preloadFishAnimation(fishId) {
         const fightVariant = battleFishArtId(fishId);
         if (ShuRiverFish.supports(fightVariant) && ShuRiverFish.supports(fishId)) return;
+        const look = measuredCatchLook(fishId, battle?.specimen);
+        const material = fishMaterial(fightVariant, look?.adultIsaki);
+        if (material) {
+          fishSheetImage(material);
+          if (fishId === "shiokakure") fishAtlasImage("assets/shiokakure-catch.png?v=252-80");
+          return;
+        }
         const sources = [
           ...(fishId==='kurouzu' ? [ShuWhiteShark.lordAtlas] : []),
           ...(fightVariant!==fishId ? ShuFishArt.assets(fightVariant) : []),
@@ -17571,42 +17831,49 @@
           }
         }
       }
-      function drawHomeDogSprite(canvas, dog, pose, frame) {
+      const seatedPets = new WeakMap();
+      function drawHomeDogSprite(canvas, dog, pose, frame, seconds = 0) {
+        const id = dog.dogId;
         const idle = pose === "sit" || pose === "sleep";
-        const image = idle ? dogIdleImage : dogImages[dog.dogId];
+        const image = idle ? dogIdleImage : dogImages[id];
         if (!image?.complete || !image.naturalWidth) return false;
-        const size = !idle && dog.dogId === "riku" ? 362 : 320;
-        const col = idle ? pose === "sleep" ? 1 : 0
-          : { down: 0, left: 1, right: 2, up: 3 }[dog.direction];
-        const row = idle ? dogIds.indexOf(dog.dogId) : pose === "walk" ? [0, 1, 2, 1][frame] : 1;
-        // Existing sheets have different transparent margins. Anchor the
-        // real paws (and the curled sleeping body) to the canvas bottom.
-        const pawLines = {
-          shuu: [[293, 283, 283, 295], [289, 283, 283, 289], [293, 286, 286, 294]],
-          riku: [[357, 342, 342, 353], [288, 286, 286, 291], [230, 222, 222, 230]],
-          grey: [[300, 296, 296, 300], [299, 299, 299, 300], [299, 294, 294, 300]],
-        };
-        const paw = idle ? pose === "sleep" ? { shuu: 240, riku: 242, grey: 245 }[dog.dogId]
-          : dog.dogId === "riku" ? 232 : 300 : pawLines[dog.dogId][row][col];
-        const sourceHeight = idle && dog.dogId === "riku" && pose === "sit" ? 280
-          : !idle && dog.dogId === "riku" && row === 1 ? size - 12 : size;
-        const centerX = !idle && dog.dogId === "riku" ? [215, 199, 162, 150][col] : size / 2;
-        const scale = 320 / size;
+        if (canvas.dataset) canvas.dataset.pose = pose;
         const ctx = canvas.getContext("2d");
         ctx.clearRect(0, 0, 320, 320);
         ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(image, col * size, row * size, size, sourceHeight,
-          Math.round(160 - centerX * scale), Math.round(320 - paw * scale),
-          320, sourceHeight * scale);
+        if (!idle) {
+          const col = { down: 0, left: 1, right: 2, up: 3 }[dog.direction] ?? 0;
+          return ShuCompanion.trail(ctx, id, col, pose === "walk" ? frame : null, 160, 320, 320, seconds);
+        }
+        if (pose === "sit" && canvas.ownerDocument) {
+          // The same small grid as the journal and the landing. Reuse it for
+          // each dog while the player stops beside a companion in the house.
+          let seat = seatedPets.get(canvas);
+          if (!seat) {
+            seat = canvas.ownerDocument.createElement("canvas");
+            seatedPets.set(canvas, seat);
+          }
+          if (ShuLakeMemoryArt.companion(seat, id, seconds || null)) {
+            ctx.drawImage(seat, 13, 16, 320, 320);
+            return true;
+          }
+        }
+        const sleeping = pose === "sleep";
+        const paw = sleeping ? { shuu: 240, riku: 242, grey: 245 }[id] : id === "riku" ? 232 : 300;
+        const height = !sleeping && id === "riku" ? 280 : 320;
+        ctx.drawImage(image, sleeping ? 320 : 0, dogIds.indexOf(id) * 320, 320, height,
+          0, 320 - paw, 320, height);
         return true;
       }
-      function drawHomeDogs(force = false) {
+      function drawHomeDogs(force = false, now = performance.now()) {
         if (playerHomeState.area !== "interior") return;
+        const tick = motionPreference?.matches ? 0 : Math.floor(now / 170);
         for (const dog of homeDogs) {
           const element = document.querySelector(`[data-home-dog="${dog.dogId}"]`);
           const pose = dog.mode === "walk" && dog.waitingForPlayer ? "stand" : dog.mode;
           const frame = pose === "walk" ? Math.floor(dog.walkTime / .18) % 4 : 0;
-          const key = `${pose}/${dog.direction}/${frame}`;
+          const rest = pose === "stand" || pose === "sit" ? tick : 0;
+          const key = `${pose}/${dog.direction}/${frame}/${rest}`;
           element.style.left = `${dog.x.toFixed(3)}%`;
           element.style.top = `${dog.y.toFixed(3)}%`;
           element.style.zIndex = dog.y > playerHomeState.y ? "3" : "1";
@@ -17615,7 +17882,7 @@
             element.setAttribute("aria-label", `${dogProfileData[dog.dogId].name}：${{
               walk: "歩いている", stand: "立っている", sit: "おすわり", sleep: "眠っている",
             }[pose]}`);
-            if (drawHomeDogSprite(element.querySelector("canvas"), dog, pose, frame)) dog.spriteKey = key;
+            if (drawHomeDogSprite(element.querySelector("canvas"), dog, pose, frame, rest * .17)) dog.spriteKey = key;
           }
         }
       }
@@ -17645,7 +17912,7 @@
         // is bounded on high-refresh displays.
         if (homeDogLastPaintAt === null || now - homeDogLastPaintAt + .001 >= HOME_VISUAL_INTERVAL) {
           homeDogLastPaintAt = nextHomeVisualTime(homeDogLastPaintAt, now);
-          drawHomeDogs();
+          drawHomeDogs(false, now);
           const hint = playerHomeHint();
           if ($("#hint").textContent !== hint) $("#hint").textContent = hint;
         }
@@ -17804,6 +18071,45 @@
         if (playerHomeIsActive() || !isAtPlayerHomeMapEntrance()) return false;
         return transitionPlayerHome("exterior", "map");
       }
+      function drawVillager(canvas, atlas, id, options) {
+        // Dogs retain their own sitting, greeting and tail animations.
+        if (ShuRivals.dogById(id)) return ShuRivals.draw(canvas, atlas, id, options);
+        const rival = ShuRivals.byId(id);
+        const frames = id === "sam" ? ShuRivals.hostFrames
+          : rival ? ShuRivals.frames[rival.column]
+          : ShuTournamentNpcs.frames[ShuTournamentNpcs.byId(id)?.column];
+        const pose = options.talking ? 1 : 0;
+        const mirror = !pose && (id === "sam" ? options.facing !== "right" : options.facing === "right");
+        return ShuFigures.draw(canvas, atlas, frames?.[pose], id, pose, mirror);
+      }
+      // Use the existing walking clock. A figure redraws only when a visible
+      // pose changes. Do not run the tournament simulation from this clock.
+      function animateVillagers() {
+        if (document.hidden || battle || !gameStarted) return;
+        const t = motionPreference?.matches ? 0 : performance.now() / 1000;
+        const panel = document.querySelector(".modal.open");
+        if (panel) {
+          if (panel.id === "tournamentModal" || panel.id === "rivalGuide")
+            for (const canvas of panel.querySelectorAll("canvas")) ShuFigures.advance(canvas, t);
+          if (panel.id === "lakeStory" && lakeJournalMode === "story")
+            for (const canvas of panel.querySelectorAll(".lake-old-friends:not([hidden]) canvas")) ShuFigures.advance(canvas, t);
+          return;
+        }
+        const home = playerHomeIsActive();
+        if (!playerWalking && !companionReaction && !fieldGreeting)
+          ShuFigures.advance($(home ? "#homePlayerSprite" : "#playerSprite"), t);
+        if (home) return;
+        if (s.dogFollowing && s.dog !== "shuu" && !s.boatActive && !dogWalking &&
+            !companionReaction && !fieldGreeting && (!dogIdleMode || dogIdleMode === "idle-sit")) {
+          drawHomeDogSprite($("#dogSprite"), { dogId: s.dog, direction: dogMotionDirection || s.direction },
+            dogIdleMode ? "sit" : "stand", 0, t);
+        }
+        for (const canvas of document.querySelectorAll(
+          "#worldLifeLayer:not([hidden]) .world-life-resident:not([hidden]) canvas, " +
+          "#rivalLayer:not([hidden]) .tournament-npc:not(.rival-dog) canvas, " +
+          "#tournamentNpcLayer:not([hidden]) .tournament-npc canvas"
+        )) ShuFigures.advance(canvas, t);
+      }
       function ensureRivalAtlas(id) {
         const src = id === "sam" ? ShuRivals.hostAsset : ShuRivals.dogById(id) ? ShuRivals.dogAsset : ShuRivals.asset;
         if (!rivalAtlases.has(src)) {
@@ -17811,6 +18117,7 @@
           rivalAtlases.set(src, atlas);
           atlas.onload = () => {
             renderTournamentNpcs(); renderRivals(); paintTournamentPortraits(); paintRivalGuide();
+            if (id === "sam") paintOldFriends();
             if (activeRivalId || activeTournamentNpcId) renderTournamentTalk(false);
           };
           atlas.src = src;
@@ -17857,7 +18164,7 @@
           if (rivalDogReaction?.id === p.id) continue;
           const sitting = !context || context.phase === "result" || p.id === "chappie" || activeRivalId === p.id;
           const pose = `${sitting}:${p.facing}`, canvas = node.querySelector("canvas");
-          if (canvas.dataset.pose !== pose && ShuRivals.draw(canvas, ensureRivalAtlas(p.id), p.id,
+          if (canvas.dataset.pose !== pose && drawVillager(canvas, ensureRivalAtlas(p.id), p.id,
               { talking: !dog, sitting, facing: p.facing })) canvas.dataset.pose = pose;
         }
       }
@@ -17972,7 +18279,7 @@
       }
       function paintRivalGuide() {
         for (const canvas of document.querySelectorAll("[data-rival-art]"))
-          ShuRivals.draw(canvas, ensureRivalAtlas(canvas.dataset.rivalArt), canvas.dataset.rivalArt,
+          drawVillager(canvas, ensureRivalAtlas(canvas.dataset.rivalArt), canvas.dataset.rivalArt,
             { talking: canvas.dataset.rivalPose !== "fishing", sitting: true });
       }
       function renderRivalGuide() {
@@ -18041,13 +18348,13 @@
           const talking = context.phase === "result" || activeTournamentNpcId === placement.id;
           const pose = `${talking}:${placement.facing}`;
           const canvas = node.querySelector("canvas");
-          if (canvas.dataset.pose !== pose && ShuTournamentNpcs.draw(canvas, ensureTournamentNpcAtlas(placement.id), placement.id, { talking, facing: placement.facing }))
+          if (canvas.dataset.pose !== pose && drawVillager(canvas, ensureTournamentNpcAtlas(placement.id), placement.id, { talking, facing: placement.facing }))
             canvas.dataset.pose = pose;
         }
       }
       function paintTournamentPortraits() {
         for (const canvas of document.querySelectorAll("[data-tournament-portrait]"))
-          ShuTournamentNpcs.draw(canvas, ensureTournamentNpcAtlas(canvas.dataset.tournamentPortrait), canvas.dataset.tournamentPortrait, { talking: true });
+          drawVillager(canvas, ensureTournamentNpcAtlas(canvas.dataset.tournamentPortrait), canvas.dataset.tournamentPortrait, { talking: true });
       }
       function tournamentParticipants(t = null) {
         if (t?.version === 1) return "";
@@ -18507,9 +18814,11 @@
         select.disabled = !choices.length;
         select.value = choices.find(row => row.fish.uid === current?.uid)?.value || choices[0]?.value || "";
         updateAquariumPlaceButton();
+        const shown = current?.measured || current?.mutation ? current : null;
         ShuAquariumJournal.updateHome($("#aquariumModal"),{
           choices, displayedUid:current?.uid, catalog:new Map(petCatalog.map(f=>[f.id,f])),
-          paint:(element,id)=>drawAquariumSprite(element,id,0),updatePlace:updateAquariumPlaceButton
+          paint:(element,id)=>drawAquariumSprite(element,id,0,null,shown?.species===id?shown:null),
+          updatePlace:updateAquariumPlaceButton
         });
       }
       function openHomeAquarium() {
@@ -18560,13 +18869,19 @@
           aquariumRenderedFishId = id;
           if (id) prepareAquariumFish(id);
           aquariumElapsed = 0;
-          aquariumLastTime = null;
+          aquariumLastTime = id ? performance.now() : null;
+          aquariumLastPaintAt = null;
           for (const selector of ["#homeAquariumFish", "#aquariumPreviewFish"]) {
             $(selector).replaceChildren();
             delete $(selector).dataset.aquariumFrame;
           }
         }
-        const name = fish.find((f) => f.id === id)?.name;
+        const entry = petCatalog.find(f => f.id === id);
+        const name = entry?.name;
+        const theme = !entry ? "empty" : entry.waterLabel === "海水" ? "salt" : "fresh";
+        const preview = $("#aquariumPreview");
+        if (preview.dataset.waterTheme !== theme) preview.dataset.waterTheme = theme;
+        if (!id) $("#aquariumLight").hidden = true;
         for (const selector of ["#homeAquarium", "#aquariumPreview"])
           $(selector).setAttribute("aria-label", name ? `${name}が1匹泳ぐ水槽` : "空の水槽");
         for (const selector of ["#homeAquariumFish", "#aquariumPreviewFish"])
@@ -18577,6 +18892,10 @@
           return;
         }
         drawAquariumFish();
+        if (motionPreference?.matches) {
+          stopAquariumAnimation();
+          return;
+        }
         if (!aquariumAnimationTimer)
           aquariumAnimationTimer = requestAnimationFrame(advanceAquariumAnimation);
       }
@@ -18608,14 +18927,24 @@
         // it about its centre. Keep the fast species' cruise within the room.
         const travel = (bottomDweller ? 18 : 14) / swim.speed;
         const span = Math.min(92 - width, travel * 4.9);
-        const pass = ShuAquariumLife.swimPass(elapsed, travel, Math.max(2.7, swim.turnSeconds), .54);
+        const turn = Math.max(2.7, swim.turnSeconds);
+        const clock = ShuFishMotion.homeClock(id, elapsed, travel, turn);
+        const pass = ShuAquariumLife.swimPass(clock.time, travel, turn, .54);
+        const swimFrame = ShuFishMotion.phase(id, elapsed, swim.speed, bottomDweller, 0, clock.time);
         const x = 50 + span * (pass.across - .5);
         const y = (bottomDweller ? 64 : 46) + swim.depth * 30 + pass.near * .8 +
           100 * ShuAquariumLife.cruiseDepthOffset(swim, x / 100);
-        return { x, y, ...ShuAquariumLife.orientation(pass.yaw), width, bottomDweller };
+        return { x, y, ...ShuAquariumLife.orientation(pass.yaw),
+          ...ShuAquariumLife.finPose(id, pass, elapsed, 0, clock.rate), swimFrame, width, bottomDweller };
       }
       function prepareAquariumFish(id) {
         if (ShuRiverFish.supports(id)) return;
+        const material = fishMaterial(id);
+        if (material) {
+          fishSheetImage(material);
+          if (id === "isaki") fishSheetImage(fishMaterial(id, true));
+          return;
+        }
         fishAtlasImage(fishAssets[id]);
         if(id==='isaki')fishAtlasImage('assets/aquarium-isaki-adult-v230.png');
         for (let frame = 0; frame < 5; frame += 1)
@@ -18634,8 +18963,8 @@
         const key = `${id}:${turning ? "turn" : "swim"}:${frame}:${swimFrame}${look?`:${look.key}:${pose?.yaw??''}`:''}`;
         // Procedural poses include food, depth and travel. Their own paint
         // key compares all of these even when the phase is unchanged.
-        if (element.dataset.aquariumFrame !== key || ShuRiverFish.supports(look?.artId || id)) {
-          const artPose = {...pose, swimFrame};
+        if (element.dataset.aquariumFrame !== key || ShuRiverFish.supports(look?.artId || id) || ShuFishArt.liveModel(look?.artId || id)) {
+          const artPose = {...pose, swimFrame, tank:true};
           if (specimen && ShuRiverFish.supports(look?.artId || id)) {
             if (element.classList.contains("pet-resident") || element.id === "petInspectFish")
               artPose.resident = specimen;
@@ -18646,19 +18975,80 @@
           element.dataset.aquariumFrame = key;
         }
       }
+      // Pixel highlights and slow streams of air share the resident's clock.
+      // No independent timers, random draws or effects over the fish itself.
+      function drawAquariumLight(tank, seconds) {
+        const canvas = $("#aquariumLight");
+        const level = motionPreference?.matches ? 0 : shuWaterLevel();
+        if (!level || tank.width < 5 || tank.height < 5) {
+          canvas.hidden = true;
+          return;
+        }
+        if (canvas.hidden) canvas.hidden = false;
+        const pixel = Math.max(1, Math.round(Math.max(tank.width / 380, tank.height / 240)));
+        const w = Math.round((tank.width - 4) / pixel), h = Math.round((tank.height - 4) / pixel);
+        if (canvas.width !== w) canvas.width = w;
+        if (canvas.height !== h) canvas.height = h;
+        const g = canvas.getContext("2d");
+        g.clearRect(0, 0, w, h);
+        g.fillStyle = "#cbfffa";
+        // Both water tiles are centred 1672 × 941 crops. The surface can be
+        // completely out of view on a landscape phone in close-up.
+        const surface = h / 2 - Math.max(h, w * 941 / 1672) * .45;
+        if (surface > 0) {
+          for (let i = 0; i < 10 * level; i++) {
+            const t = seconds * (.9 + (i % 4) * .12) + i * 7.9;
+            const x = Math.round(w * ((i * .382 % 1) + .012 * Math.sin(t)));
+            const y = Math.round(surface + h * (i % 5 - 2) * .009 + Math.cos(t));
+            g.globalAlpha = (.16 + .12 * Math.sin(t)) * level / 2;
+            g.fillRect(x, y, Math.max(1, Math.round(w * (.012 + .008 * Math.cos(t)))), 1);
+            g.fillRect(x - 1, y + 1, 1, 1);
+          }
+        }
+        for (let i = 0; i < 9 * level; i++) {
+          const t = seconds * (.32 + .04 * (i % 3)) + i * 2.73;
+          const x = Math.round(w * (.06 + .88 * (i * .382 % 1)) + 4 * Math.sin(t));
+          const y = Math.round(h * (.1 + .73 * (i * .719 % 1)) + 3 * Math.cos(t));
+          g.globalAlpha = .09 + .08 * Math.sin(1.6 * t);
+          g.fillRect(x, y, 1, 1);
+        }
+        for (let i = 0; i < 4 * level; i++) {
+          const age = (seconds / (5 + i % 3 * .72) + i * .38197) % 1;
+          const x = Math.round(w * ((i % 3 ? .13 : .86) + .025 * Math.sin(i * 2.1) +
+            .011 * Math.sin(i + 11 * age)));
+          const y = Math.round(h * (.83 - age * .76));
+          const r = i % 3 === 2 ? 2 : 1;
+          const light = Math.min(1, age * 8, (1 - age) * 10);
+          g.globalAlpha = .31 * light;
+          g.fillRect(x - r + 1, y - r, 2 * r - 1, 1);
+          g.fillRect(x - r, y - r + 1, 1, 2 * r - 1);
+          g.globalAlpha = .17 * light;
+          g.fillRect(x - r + 1, y + r, 2 * r - 1, 1);
+          g.fillRect(x + r, y - r + 1, 1, 2 * r - 1);
+          g.globalAlpha = .79 * light;
+          g.fillRect(x - r + 1, y - r + 1, 1, 1);
+        }
+        g.globalAlpha = 1;
+      }
       function drawAquariumFish() {
         const id = aquariumRenderedFishId;
         if (!id || playerHomeState.area !== "interior" || document.hidden) {
           stopAquariumAnimation();
           return;
         }
-        const pose = aquariumFishPose(id, aquariumElapsed, homeAquariumLength());
-        if (ShuRiverFish.supports(id)) pose.seconds = aquariumElapsed;
+        const length = homeAquariumLength(), pinned = s.homeAquariumSpecimen;
+        // Unmeasured legacy tanks use a nominal length for layout only.
+        const resident = pinned?.species === id && pinned.length === length &&
+          (pinned.measured === true || pinned.mutation) ? pinned : null;
+        const still = motionPreference?.matches;
+        const pose = aquariumFishPose(id, still ? 0 : aquariumElapsed, length);
+        if (still) Object.assign(pose, ShuAquariumLife.orientation(0), {x:50, swimFrame:0});
         const cells = fishSwimFrameCounts[id] || 8;
-        const frame = ShuFishMotion.phase(id,aquariumElapsed,ShuAquariumLife.gait(id).speed,pose.bottomDweller) % cells;
+        const frame = pose.swimFrame % cells;
         const [width, height] = fishFrameFallbackSizes[id] || [320, 160];
         const selectors = ["#homeAquariumFish"];
-        if ($("#aquariumModal").classList.contains("open")) selectors.push("#aquariumPreviewFish");
+        const modal = $("#aquariumModal");
+        if (modal.classList.contains("open")) selectors.push("#aquariumPreviewFish");
         // Read both tank sizes before writing styles; preserve the source
         // aspect ratio even in a short landscape preview or the room tank.
         const tanks = selectors.map((selector) => {
@@ -18666,13 +19056,23 @@
           return { element, tank: element.parentElement.getBoundingClientRect() };
         });
         for (const { element, tank } of tanks) {
-          const pixelWidth = Math.min(tank.width * pose.width / 100, tank.height * .34 * width / height);
+          const preview = element.id === "aquariumPreviewFish";
+          if (preview) drawAquariumLight(tank, aquariumElapsed);
+          const zoom = preview && modal.classList.contains("aquarium-zoom");
+          // Scale the whole preview to the largest swimmer (36% wide).
+          // This keeps the relative sizes even in a short, wide close-up.
+          const heightLimit = preview ? (zoom ? .50 : .34) * pose.width / 36 : .34;
+          const pixelWidth = Math.min(tank.width * pose.width / 100 * (zoom ? 1.5 : 1),
+            tank.height * heightLimit * width / height);
+          // Keep the turn and its timing. Pull the camera slightly inward
+          // when the enlarged fish would cross the edge of the glass.
+          const travel = zoom && tank.width ? Math.min(1, (92 - 100 * pixelWidth / tank.width) / (92 - pose.width)) : 1;
           element.style.width = `${pixelWidth}px`;
           element.style.height = `${pixelWidth * height / width}px`;
-          element.style.left = `${pose.x}%`;
-          element.style.top = `${pose.y}%`;
+          element.style.left = `${zoom ? 50 + (pose.x - 50) * travel : pose.x}%`;
+          element.style.top = `${zoom ? Math.max(27, Math.min(73, pose.y)) : pose.y}%`;
           element.style.transform = `translate(-50%, -50%) scaleX(${pose.flip})`;
-          drawAquariumSprite(element, id, frame, pose, s.homeAquariumSpecimen?.mutation ? s.homeAquariumSpecimen : null);
+          drawAquariumSprite(element, id, frame, pose, resident);
         }
       }
       // Clockwise in screen coordinates. A diagonal is a single stride, never
@@ -18798,6 +19198,7 @@
         log(`${item.source}で${item.name}を${amount}個（${price}円）買った。`);save();return true;
       }
       function renderSamShop() {
+        ShuFigures.shop($(".shopkeeper-sam-svg"), ShuRivals.hostFrames[1]);
         renderWeather();
         setDialogue($("#samStoryLine"),ShuLakeStory.dialogue(s,"sam"));
         const products = [];
@@ -19889,36 +20290,9 @@
           strideFrame && walkImage?.complete && walkImage.naturalWidth;
         const image = useWalkImage ? walkImage : playerImages?.[s.avatar];
         if (!canvas || !image?.complete || !image.naturalWidth) return;
-        const ctx = canvas.getContext("2d");
-        const width = canvas.width;
-        const height = canvas.height;
         const column = { down: 0, side: 1, up: 2 }[direction];
-        const cellWidth = image.naturalWidth / 3;
-        const cellHeight = useWalkImage
-          ? image.naturalHeight / 2
-          : image.naturalHeight;
-        const sourceX = column * cellWidth;
-        const sourceY = useWalkImage
-          ? (
-              straightWalk
-                ? (phase < 2 ? 0 : cellHeight)
-                : (phase === 0 ? 0 : cellHeight)
-            )
-          : 0;
-
-        ctx.imageSmoothingEnabled = false;
-        ctx.clearRect(0, 0, width, height);
-        ctx.drawImage(
-          image,
-          sourceX,
-          sourceY,
-          cellWidth,
-          cellHeight,
-          0,
-          0,
-          width,
-          height,
-        );
+        const row = useWalkImage && (straightWalk ? phase >= 2 : phase !== 0) ? 1 : 0;
+        ShuFigures.hero(canvas, image, s.avatar, column, !!useWalkImage, row);
       }
       function renderPetScene() {
         const scene = $("#petScene");
@@ -20429,6 +20803,7 @@
         const note=$("#storyMenuNote");
         const next=ShuLakeStory.nextStory(s);
         note.textContent=s.lakeStory.bookmark?"物語の続きから":next==="ending"&&!s.lakeStory.homeSeen?"最終章を読む":
+          next==="referee"&&!s.lakeStory.refereeSeen?"後日譚を読む":
           next==="photo"&&!s.lakeStory.photoSeen?"机の引き出しを開ける":next==="confluence"?"三つの水音":
           ShuLakeStory.unread(s).length?"新しい物語あり":"物語・祖父の釣り帳";
         $("#fieldMenu").classList.add("show");
@@ -20853,7 +21228,7 @@
           delete canvas.dataset.pose;
         }
         if(s.dog==="shuu" && !["idle-dig","idle-beg","idle-sleep"].includes(dogIdleMode))
-          return ShuCompanion.map(canvas,footMotions.get($("#dog")));
+          return ShuCompanion.map(canvas,footMotions.get($("#dog")),Date.now(),motionPreference?.matches);
         // Main-map art now scales with the scene as the home already does.
         // Reuse its paw registration so walking/sitting/sleeping share one
         // ground point instead of inheriting each PNG's transparent margin.
@@ -20861,82 +21236,26 @@
           const pose = dogWalking ? "walk" : dogIdleMode === "idle-sit" ? "sit"
             : dogIdleMode === "idle-sleep" ? "sleep" : "stand";
           drawHomeDogSprite(canvas, { dogId: s.dog, direction: dogMotionDirection || s.direction },
-            pose, dogAnimFrame % 4);
+            pose, dogAnimFrame % 4, motionPreference?.matches ? 0 : performance.now() / 1000);
           return;
         }
         const ctx = canvas.getContext("2d");
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         ctx.imageSmoothingEnabled = false;
-        const direction = {
-          down: 0,
-          left: 1,
-          right: 2,
-          up: 3,
-        }[dogMotionDirection || s.direction] ?? 0;
-        let image, size, col, row;
-        if (dogIdleMode && !dogWalking) {
-          image = dogIdleImage;
-          size = 320;
-          col = { "idle-sit": 0, "idle-sleep": 1, "idle-dig": 2, "idle-beg": 3 }[dogIdleMode] ?? 0;
-          row = { shuu: 0, riku: 1, grey: 2 }[s.dog] ?? 1;
-        } else {
-          image = dogImages[s.dog] || dogImages.riku;
-          size = s.dog === "riku" ? 362 : 320;
-          col = direction;
-          // Grey needs a neutral pose between steps. Riku uses both true walk
-          // poses; his lower sheet row is baseline-corrected when drawn below.
-          row = dogWalking
-            ? s.dog === "riku"
-              ? (dogAnimFrame % 2 ? 0 : 2)
-              : s.dog === "grey"
-                ? (dogAnimFrame % 2 ? 0 : 1)
-                : (dogAnimFrame % 2 ? 0 : 2)
-            : 1;
-        }
+        // Walking and seated cells were handled above. Both remaining
+        // gestures use the 320-pixel idle sheet and a fixed paw line.
+        const image = dogIdleImage;
         if (!image.complete || !image.naturalWidth) return;
-        // Riku's walk, stand and idle cells use different transparent bottom
-        // margins. Align the connected dog body (not the two stray pixels at
-        // the bottom of the standing cells) to the common y=300 paw line.
-        const rikuBaselineY = image === dogImages.riku
-          ? {
-              0: [-16, -3, -2, -13],
-              1: [45, 47, 47, 43],
-              2: [97, 104, 104, 97],
-            }[row][direction]
-          : 0;
-        // Riku's idle-sit cell also has two detached marks near its bottom.
-        // Ground the real paws and discard that marked tail independently of
-        // the walk sheet cleanup below.
-        const rikuIdleSit = image === dogIdleImage &&
-          s.dog === "riku" && col === 0;
-        const drawY = rikuBaselineY + (rikuIdleSit ? 67 : 0);
-        // The standing row contains two disconnected dark marks in its final
-        // 12 source pixels. Crop that empty tail instead of merely moving the
-        // marks off-screen, so they cannot reappear at another map position.
-        const sourceHeight = rikuIdleSit
-          ? 280
-          : image === dogImages.riku && row === 1
-            ? size - 12
-            : size;
-        // The special idle cells also have a transparent bottom margin.
-        // Apply the same offset to the body and the two animated forepaws.
-        const groundOffset = dogIdleMode === "idle-dig"
+        const size = 320, row = dogIds.indexOf(s.dog);
+        const digging = dogIdleMode === "idle-dig", col = digging ? 2 : 3;
+        const groundOffset = digging
           ? { shuu: 31, riku: 26, grey: 28 }[s.dog]
           : { shuu: 29, riku: 21, grey: 21 }[s.dog];
+        canvas.dataset.pose = digging ? "dig" : "beg";
         ctx.save();
         ctx.translate(0, groundOffset || 0);
-        ctx.drawImage(
-          image,
-          col * size,
-          row * size,
-          size,
-          sourceHeight,
-          0,
-          drawY,
-          320,
-          320 * sourceHeight / size,
-        );
-        if (image === dogIdleImage && dogIdleMode === "idle-dig") {
+        ctx.drawImage(image, col * size, row * size, size, size, 0, 0, size, size);
+        if (digging) {
           // Redraw the two forepaws in alternating positions.  This is kept
           // deliberately local: head, shoulders and ground contact do not
           // bob, while the left/right scrape is visible at game scale.
@@ -23945,6 +24264,9 @@
         $("#lureWaterWorld").classList.remove("lure-focused");
         $("#lureResidents").replaceChildren();
       }
+      // The spoon simulation updates every 120 ms. Retain its two endpoint
+      // bearings without storing a render frame in the fishing simulation.
+      const previousLureHeading=new WeakMap();
       function showLureWater(motion) {
         clearLureWater();
         const layer = $("#lureResidents");
@@ -23975,8 +24297,13 @@
           const resident = motion.residents[index];
           sprite.style.left = `${resident.x}%`;
           sprite.style.top = `${resident.y}%`;
-          const yaw = Math.acos(Math.max(-1, Math.min(1, reduced ? resident.facing : resident.heading)));
-          const pose = ShuAquariumLife.orientation(yaw);
+          let yaw=Math.acos(clampBattle(reduced?resident.facing:resident.heading,-1,1));
+          const previous=previousLureHeading.get(resident);
+          if(!reduced&&Number.isFinite(previous)&&ShuFishArt.liveModel(resident.id)){
+            const from=Math.acos(clampBattle(previous,-1,1));
+            yaw=from+(yaw-from)*clampBattle(tick-motion.ticks,0,1);
+          }
+          const pose={...ShuAquariumLife.orientation(yaw),seconds:tick*.12,individual:index,course:-resident.facing};
           sprite.style.transform = `translate(-50%, -50%) scaleX(${pose.flip})`;
           const swimFrame = reduced ? 0 : ShuFishMotion.phase(
             resident.id, tick * .12, ShuAquariumLife.gait(resident.id).speed, false, index,
@@ -24048,7 +24375,12 @@
         const heading = resident.heading;
         battle.facing = Math.sign(heading) || resident.facing;
         battle.turnMouthProjection = heading;
-        if (Math.abs(heading) < .999) {
+        // Keep the last part of the turn on the same mesh until the new
+        // side view is fully reached, then resume the normal facing flip.
+        const prior=previousLureHeading.get(resident);
+        const settling=ShuFishArt.liveModel(resident.id)&&Number.isFinite(prior)&&prior!==heading&&
+          !motion.inContact&&!contact&&!motionPreference?.matches;
+        if (Math.abs(heading) < .999 || settling) {
           const frames = ShuFishArt.species[battle.f.id] ? 7 : 5;
           const progress = (1 - heading) / 2;
           battle.turning = {from: -resident.facing, to: resident.facing};
@@ -24064,7 +24396,8 @@
           battle.mouthState = "open";
           battle.mouthOpen = 1;
         }
-        // The authored turn and open-mouth frames each put the lip in a different place.
+        // Project the moving jaw before placing the resident on its path.
+        // The same upper lip leads a turn, the chase and the actual bite.
         renderBattleFish();
         const scene = $("#fishScene");
         const mouth = scene.clientWidth && scene.clientHeight ? battleMouthAndHook(false) : null;
@@ -24082,6 +24415,7 @@
         if (!battle || !["lure", "interest", "bite"].includes(battle.phase) || battle.method !== "lure") return;
         if (document.hidden || battle.pausedAt) return;
         const motion = battle.lureMotion;
+        for(const fish of motion.residents)previousLureHeading.set(fish,fish.heading);
         let contact = false;
         if (battle.phase !== "bite") {
           const tapped = battle.lurePulse;
@@ -24681,6 +25015,7 @@
           ((battle.mouthPhase || 0) +
             profile.breath * 0.11 * breathingEffort) % 1;
         const phase = battle.mouthPhase;
+        battle.previousMouthOpen = battle.mouthOpen || 0;
         // Deliberate holds at fully closed and fully open make each breath
         // readable on an actual phone instead of becoming a two-pixel flicker.
         if (phase < 0.18 || phase >= 0.82) {
@@ -25470,7 +25805,7 @@
       function landingPose(id, elapsedMs) {
         return ShuFishMotion.landing(id,elapsedMs,matchMedia("(prefers-reduced-motion: reduce)").matches);
       }
-      function renderCatchFishLife(f, step, elapsedMs = step * 130) {
+      function renderCatchFishLife(f, step, elapsedMs = step * 130, look = null) {
         const hangingFish = $("#catchFish");
         if (f.id === "tenagaebi" || f.id === "zarigani") {
           const motion=landingPose(f.id,elapsedMs);
@@ -25552,7 +25887,7 @@
           clearStandaloneFishFrame(hangingFish);
           hangingFish.classList.add("canvas-atlas");
           hangingFish.style.backgroundImage = "none";
-          drawFishAtlasFrame(hangingFish, asset, cells, frame, f.id, null, motion);
+          drawFishAtlasFrame(hangingFish, asset, cells, frame, f.id, look, motion);
         } else {
           clearStandaloneFishFrame(hangingFish);
           hangingFish.classList.remove("canvas-atlas");
@@ -25593,11 +25928,19 @@
           <div>${unlocked ? "初獲得" : "記念章"}　${medal}<b>称号「${title}」</b></div>
         </div>`;
       }
-      function drawLandingDog(id, ms) {
-        const ctx = $("#landingDog").getContext("2d");
-        if (!ctx || !s.dogFollowing) return;
+      function drawLandingPair(id, ms) {
+        if (ms !== null) ShuFigures.advance($("#landingAngler"), ms / 1000);
+        if (!s.dogFollowing) return;
+        const canvas = $("#landingDog");
+        if (s.dog !== "shuu" && ShuLakeMemoryArt.companion(canvas, s.dog, ms === null ? null : ms / 1000)) return;
+        // Shuu keeps his special big-catch reaction, including the startled
+        // crouch for Kurouzu. His existing joint masks are on a 320px grid.
+        if (canvas.width !== 320) canvas.width = canvas.height = 320;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
         ctx.clearRect(0,0,320,320);
         if (s.dog !== "shuu") return drawDogCareSprite(ctx,s.dog,0,8,"left",320);
+        if (ms === null) ms = 1600;
         const stunned = id === "kurouzu" ? Math.min(1,ms/240,Math.max(0,(1480-ms)/550)) : 0;
         ShuCompanion.draw(ctx,{
           down:.83*stunned,ear:.85*stunned,look:1,tilt:-.18*stunned,
@@ -25612,12 +25955,14 @@
         $("#lordPrize").innerHTML = first ? lordPrize(f.id,true) : "";
         drawPlayerSprite($("#landingAngler"),"down",false);
         $("#landingDog").hidden = !s.dogFollowing;
-        drawLandingDog(f.id,animate ? 0 : 1600);
+        drawLandingPair(f.id, animate ? 0 : null);
       }
-      function startCatchFishLife(f) {
+      function startCatchFishLife(f, specimen = null) {
         clearInterval(catchAnimationTimer);
+        const look = measuredCatchLook(f.id, specimen);
+        const paint = (elapsedMs) => renderCatchFishLife(f, catchAnimationStep, elapsedMs, look);
         catchAnimationStep = 0;
-        renderCatchFishLife(f, catchAnimationStep);
+        paint();
         const legend = ShuRegional.legendary(f.id);
         if (matchMedia("(prefers-reduced-motion: reduce)").matches ||
             (legend && !$("#catchCard").hasAttribute("data-fanfare"))) return;
@@ -25626,16 +25971,16 @@
           catchAnimationTimer = setInterval(() => {
             const elapsedMs = performance.now() - start;
             catchAnimationStep = Math.floor(elapsedMs / 130);
-            renderCatchFishLife(f, catchAnimationStep, elapsedMs);
-            if (legend && s.dog === "shuu") drawLandingDog(f.id,elapsedMs);
+            paint(elapsedMs);
+            if (legend) drawLandingPair(f.id, elapsedMs);
           }, 40);
           return;
         }
         // The dedicated shiokakure strip retains its authored timing.
         catchAnimationTimer = setInterval(() => {
           catchAnimationStep++;
-          renderCatchFishLife(f, catchAnimationStep);
-          if (legend && s.dog === "shuu") drawLandingDog(f.id,catchAnimationStep*130);
+          paint();
+          if (legend) drawLandingPair(f.id, catchAnimationStep * 130);
         }, 130);
       }
       function showCatchCard(
@@ -25674,7 +26019,7 @@
         );
         hangingFish.dataset.specimenScale = specimenScale.toFixed(3);
         if (specialCatch === "nushi") presentLord(card,f,first);
-        startCatchFishLife(f);
+        startCatchFishLife(f, specimen);
         card.classList.remove(
           "show",
           "legend",
@@ -26177,8 +26522,12 @@
         // timers on mobile. Pause and resume shift artTickAt together.
         const advance=battle.swimAdvance||0;
         const stroke=(battle.frame||0)+(battle.swimPhase||0)%1;
+        // During a chase interpolate the last two known strokes. Predicting
+        // the next one used to kick the tail twice when cadence changed.
+        const lureFish=battle.method==="lure"&&["lure","interest","bite"].includes(battle.phase)&&ShuFishArt.liveModel(battle.f.id)
+          ? battle.lureMotion?.residents?.[0] : null;
         const artSwimFrame=fighting && !reduced ? displayStroke(artNow)
-          : fighting ? ((stroke-advance*(1-artFraction))%spriteCells+spriteCells)%spriteCells
+          : fighting || lureFish ? ((stroke-advance*(1-artFraction))%spriteCells+spriteCells)%spriteCells
           : stroke+advance*artFraction;
         element.dataset.artSwimFrame=String(artSwimFrame);
         let spriteFrame = ShuFishArt.species[battle.f.id]?artSwimFrame%spriteCells:(battle.frame || 0) % spriteCells;
@@ -26210,6 +26559,14 @@
           spriteCells = ShuFishArt.species[battle.f.id]?7:5;
           spriteFrame = battle.turnSpriteFrame || 0;
           if(spriteCells===7)spriteFrame=turnHeading(artNow);
+          const previous=lureFish&&previousLureHeading.get(lureFish);
+          if(!reduced&&Number.isFinite(previous)&&!battle.lureMotion.inContact&&battle.phase!=="bite"){
+            // CSS translates towards the simulation endpoint in the same
+            // interval. Aim the lure there, paint the in-between heading.
+            hookPoseFrame=spriteFrame;
+            const from=(1-previous)*3;
+            spriteFrame=from+(spriteFrame-from)*artFraction;
+          }
           spriteMode = "turn";
         } else if (
           mouthState !== "closed" &&
@@ -26243,7 +26600,7 @@
           spriteFrame,
           spriteMode,
           showingTurn,
-          shellPose,
+          ShuFishArt.liveModel(battle.f.id) ? {artNow} : shellPose,
         );
         element.dataset.spriteMode = spriteMode;
         element.dataset.spriteFrame = String(spriteFrame);
@@ -26331,14 +26688,15 @@
         const facing = battle.facing || 1;
         const spriteMode = fishElement.dataset.spriteMode || "swim";
         const spriteFrame = Number(fishElement.dataset.spriteFrame || 0);
-        const hookPoseFrame = Number(
-          fishElement.dataset.hookPoseFrame ?? spriteFrame,
-        );
+        const hookPoseFrame = rendered && spriteMode==="turn" ? spriteFrame
+          : Number(fishElement.dataset.hookPoseFrame ?? spriteFrame);
         const artId = battleFishArtId(battle.f.id);
         const cells = spriteMode === "turn" ? 7 : spriteMode === "mouth" ? 3 : 8;
         const fighting=battle.phase === "fight" || battle.phase === "escape";
-        const anchoredJaw = fighting || ShuRiverFish.supports(artId) || (battle.method === "lure" && spriteMode === "mouth");
-        const artwork = ShuFishArt.pose(artId, cells, hookPoseFrame,anchoredJaw);
+        const lureJaw = battle.method === "lure" &&
+          (spriteMode === "mouth" || (battle.lureMotion && ShuFishArt.liveModel(artId)));
+        const anchoredJaw = fighting || ShuRiverFish.supports(artId) || Boolean(lureJaw);
+        const artwork = ShuFishArt.bodyPose(artId, cells, hookPoseFrame,anchoredJaw);
         const point = battle.phase === "landing" && battle.landingLip
           ? battle.landingLip : anchoredJaw ? ShuFishArt.fightLip(artId,artwork) : artwork.target;
         const localX = point[0] - .5, localY = point[1] - .5;
@@ -26813,6 +27171,7 @@
         battle.lifeActivity = 0;
         battle.mouthPhase = 0;
         battle.mouthOpen = 0;
+        battle.previousMouthOpen = 0;
         battle.mouthState = "closed";
         battle.visualOffsetX = 0;
         battle.visualOffsetY = 0;
@@ -27517,7 +27876,7 @@
           releaseHeldInputs();
           const story=s.lakeStory;
           const resume=story.bookmark?.id===story.selected;
-          const premiere=story.selected==="photo"?!story.photoSeen:story.selected==="ending"&&!story.homeSeen;
+          const premiere=ShuLakeStory.unfinished(s,story.selected);
           renderLakeStory(story.selected,lakeJournalMode==="story"&&(resume||premiere));
           if(!lakeMemory)$("#lakeStoryClose").focus({preventScroll:true});
         }
@@ -27700,7 +28059,10 @@
         const first=!lakeMemory;
         lakeMemory={id,...scene};
         const page=ShuLakeStory.byId[id];
-        const caption={nap:"湖畔で祖父の腕を枕に眠る幼い孫",star:"星空を映す湖から跳ねる銀のひれのヌシ",home:"朝の光の中、三匹が迎える家"};
+        const caption={nap:"湖畔で、魚印の緑の帽子と釣りベストを着けた祖父の腕を枕に眠る幼い孫",star:"星空を映す湖から跳ねる銀のひれのヌシ",home:"朝の光の中、三匹が迎える家",
+          pier:"朝もやの桟橋で、相棒をはさんで座るサムと主人公",dive:"ふたつのウキが沈み、水面に広がる波紋",
+          pillow:dogName()+"が二人の腕にまたがって眠っている",rise:"朝日に照らされて、ふたつのウキが再び顔を出す",
+          ledger:"開いた手帳に描いた今日の審判と、二人の釣り人"};
         const onward=id==="photo"&&ShuLakeStory.byId.ending.when(s);
         const next=scene.last?(onward?"星の帰る場所へ":id==="photo"?"夜の湖の手がかり":"手帳に戻る"):"次へ　›";
         if(first){
@@ -27722,7 +28084,7 @@
         const canvas=$("#memoryArt");
         if(article.dataset.scene!==scene.art){
           canvas.setAttribute("aria-label",caption[scene.art]);
-          ShuLakeMemoryArt.paint(canvas,scene.art,s);
+          ShuLakeMemoryArt.play(canvas,scene.art,s);
           article.dataset.scene=scene.art;
         }
         $("#lakeStoryPageTitle").textContent=page.title;
@@ -27748,6 +28110,7 @@
       }
       function leaveLakeMemory(resume=true){
         if(!lakeMemory)return;
+        ShuLakeMemoryArt.stop($("#memoryArt"));
         lakeMemory=null;
         const journal=$("#lakeStory");
         journal.classList.remove("reading-memory");
@@ -27756,6 +28119,22 @@
         ShuLakeMemoryMusic.release();
         memoryMusicStarted=false;
         if(resume&&journal.classList.contains("open"))syncSceneSound();
+      }
+      function paintOldFriends() {
+        const pair = $("#lakeStoryPage .lake-old-friends");
+        if (!pair?.hidden) return;
+        const grandpa = ShuFigures.grandfather;
+        if (!grandfatherImage) {
+          grandfatherImage = new Image();
+          grandfatherImage.onload = paintOldFriends;
+          grandfatherImage.src = grandpa.asset;
+        }
+        const sam = ensureRivalAtlas("sam");
+        const [first, second] = pair.querySelectorAll("canvas");
+        // Neither picture is required for reading, including after a failed
+        // download. Only reveal the two old friends once both can be drawn.
+        if (ShuFigures.draw(first, grandfatherImage, grandpa.frame, grandpa.id, 0)
+            && drawVillager(second, sam, "sam", { talking: true })) pair.hidden = false;
       }
       function renderLakeStory(id = s.lakeStory.selected,illustrate=false) {
         leaveLakeMemory(!illustrate);
@@ -27772,21 +28151,27 @@
         }
         const available=ShuLakeStory.chapters(s),page=available.find(p=>p.id===id)||available[0];
         ShuLakeStory.markRead(s,page.id);
-        const episode=page.id==="photo"||page.id==="ending";
-        const unfinished=episode&&!(page.id==="photo"?s.lakeStory.photoSeen:s.lakeStory.homeSeen);
+        const episode=!!page.seen;
+        const unfinished=ShuLakeStory.unfinished(s,page.id);
         if(illustrate&&episode&&drawLakeMemory(page.id,ShuLakeStory.position(s,page.id)))return;
         save();
         const e=ShuLakeStory.escape,index=available.indexOf(page),left=ShuLakeStory.unread(s).length;
         $("#lakeStoryStatus").textContent = `${available.length}篇の思い出${left ? ` ・ 未読${left}篇` : ""}${s.lakeStory.homeSeen ? " ・ 物語を読み終えた" : ""}`;
         $("#lakeStoryIndex").innerHTML = available.map(p=>`<button type="button" data-story-page="${p.id}" aria-pressed="${p.id===page.id}">${s.lakeStory.read.includes(p.id)?"":"<span class=\"story-unread\">未読</span>"}${e(p.title)}<small>${e(p.place)}</small></button>`).join("");
-        $("#lakeStoryPage").innerHTML = `<p class="lake-story-place">${e(page.place)}</p><h3 id="lakeStoryPageTitle">${e(page.title)}</h3>
+        const oldFriends = page.id === "rivals" ? `<div class="lake-old-friends" hidden>
+          <div><canvas width="96" height="128" role="img" aria-label="魚印の緑の帽子をかぶり、竿を持つ白ひげの祖父"></canvas>じいちゃん</div>
+          <div><canvas width="96" height="128" role="img" aria-label="紺の上着にサングラスの釣具店主"></canvas>サム</div>
+        </div>` : "";
+        $("#lakeStoryPage").innerHTML = `${oldFriends}<p class="lake-story-place">${e(page.place)}</p><h3 id="lakeStoryPageTitle">${e(page.title)}</h3>
           ${episode?`<button class="memory-replay" data-story-page="${page.id}">${s.lakeStory.bookmark?.id===page.id?"続きから読む":"絵物語を読む"}</button>`:""}
+          ${page.id==="ending"&&ShuLakeStory.unfinished(s,"referee")?`<button class="memory-replay" data-story-page="referee">後日譚「桟橋の審判」へ</button>`:""}
           ${page.art?`<img class="lake-story-scene" src="${page.art}" alt="${e(page.place)}の景色">`:""}
           ${unfinished?"<p>ここに、読みかけの頁を挟んでおこう。</p>":
             ShuLakeStory.prose(page,dogName()).map(p=>`<p>${e(p)}</p>`).join("")+
             `<blockquote>${e(page.quote)}<small>― ${e(page.speaker)}</small></blockquote>`}
           <footer class="lake-story-footer"><button data-story-page="${available[index-1]?.id||""}" ${index===0?"disabled":""}>前の頁</button>
             <button data-story-page="${available[index+1]?.id||""}" ${index===available.length-1?"disabled":""}>次の頁</button></footer>`;
+        if (page.id === "rivals") paintOldFriends();
         const nav=$("#lakeStoryIndex"),current=nav.querySelector('[aria-pressed="true"]');
         if(current)nav.scrollTop+=current.getBoundingClientRect().top-nav.getBoundingClientRect().top-8;
         const forward=$("#lakeStoryPage .lake-story-footer button:last-child");
@@ -28387,7 +28772,12 @@
           $("#optionsNotice").textContent = "端末に保存できないので、今回だけ反映するよ。";
         }
       });
-      motionPreference?.addEventListener?.("change", renderEffectOptions);
+      // Polling .matches from a frame can consume a pending change on that
+      // MediaQueryList in Chromium. Keep a separate, event-only listener.
+      window.matchMedia?.(motionQuery)?.addEventListener?.("change", () => {
+        renderEffectOptions();
+        if (gameStarted && playerHomeState.area === "interior") renderHomeAquarium();
+      });
       function dogNameForOptions(id){const saved=saveSlots.read(gameStarted?activeSaveSlot:selectedSaveSlot);return ShuPlayerOptions.dogName(gameStarted?s:saved.data,id);}
       document.querySelectorAll("[data-text-speed]").forEach(button=>button.onclick=()=>{
         if(saveSuppressed)return;
@@ -28965,6 +29355,7 @@
       setInterval(() => {
         if (villageSaveSuspended) return;
         worldLife?.render();
+        animateVillagers();
         strollMandy();
         renderShiokakure(true);
         dogAnimFrame++;
@@ -29031,7 +29422,7 @@
       setInterval(() => fieldWater?.render(), 56);
       setInterval(advanceDogCareScene, 60);
       if (new URLSearchParams(location.search).get("villageReference") !== "1" && "serviceWorker" in navigator)
-        navigator.serviceWorker.register("./sw.js?v=252-170").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=252-171").catch(() => {});
 
       worldLife=ShuWorldLife.create({map:$('#map'),state:()=>s,environment:gameSceneryEnvironment,
         visible:()=>!villageSaveSuspended&&!document.hidden&&!playerHomeIsActive()&&!battle&&!document.querySelector('.modal.open')&&$('#game').classList.contains('active'),walkable:isWalkableWorld});

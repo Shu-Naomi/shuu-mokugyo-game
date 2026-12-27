@@ -23,7 +23,23 @@ async function preview(output){
         mask.addPath(new Path2D(actors.querySelector('#samBehindCounter path').getAttribute('d')));
         ctx.clip(mask,'evenodd');
       }
-      ctx.drawImage(image,sx,sy,sw,sh,x+(w-sw*scale)/2,y+h-sh*scale,sw*scale,sh*scale);
+      const left=x+(w-sw*scale)/2,top=y+h-sh*scale;
+      if(viewport.classList.contains('shopkeeper-sam-svg')){
+        // Follow the same jacket and jaw masks as the live shop, at rest.
+        app.window.ShuFigures.shop(viewport,[sx,sy,sw,sh]);
+        ctx.translate(left,top);ctx.scale(scale,scale);ctx.translate(-sx,-sy);
+        ctx.beginPath();ctx.rect(sx,sy,sw,sh);ctx.clip();
+        for(const use of viewport.querySelectorAll('use')){
+          const id=use.getAttribute('clip-path').slice(4,-1);
+          const points=viewport.querySelector(id+' polygon').getAttribute('points');
+          const [x,y,a,b,dx,dy]=use.getAttribute('transform').match(/-?[\d.]+/g).map(Number);
+          ctx.save();
+          ctx.translate(x,y);ctx.scale(a,b);ctx.translate(dx,dy);
+          ctx.clip(new Path2D('M'+points+'Z'));
+          ctx.drawImage(image,sx,sy,sw,sh,sx,sy,sw,sh);
+          ctx.restore();
+        }
+      }else ctx.drawImage(image,sx,sy,sw,sh,left,top,sw*scale,sh*scale);
       ctx.restore();
     }
     fs.writeFileSync(output,canvas.toBuffer('image/png'));

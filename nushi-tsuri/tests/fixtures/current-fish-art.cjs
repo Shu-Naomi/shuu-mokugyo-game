@@ -8,6 +8,7 @@ const {compileFunction} = require('node:vm');
 const runtime = {
   ShuFishAdditions: currentScripts.load('fish-additions'),
   ShuAquariumMutations: currentScripts.load('aquarium-mutations'),
+  ShuFishBody: currentScripts.load('fish-body'),
   ShuFishMotion: currentScripts.load('fish-motion'),
   ShuFishCorrespondence: currentScripts.load('fish-correspondence'),
 };

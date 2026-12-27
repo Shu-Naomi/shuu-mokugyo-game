@@ -111,20 +111,28 @@ test('Sam’s dialogue and item-specific advice can be read without changing the
   assert.deepEqual(snapshot(w),before);assert.equal(w.localStorage.getItem(saveKey),saved);assert.deepEqual(a.errors,[]);
  }finally{a.dispose();}
 });
-test('one, five and ten sets cost the native amount and insufficient funds disable checkout',{timeout:20000},async()=>{
+test('one, five and ten sets cost the native amount and insufficient funds disable checkout',async()=>{
  const a=boot(fixture()),w=a.window;
  try{
   w.eval('renderSamShop();open("store")');click(w,'[data-journal-item="worm"]');
   for(const n of [1,5,10]){
    const buy=w.document.querySelector('[data-journal-buy]');
-   if(buy.disabled) await new Promise(resolve=>{
+   // Only the cooldown is asynchronous. Parsing and painting the entire game
+   // in jsdom can itself take longer than the watchdog on a busy CI runner.
+   if(buy.disabled) await new Promise((resolve,reject)=>{
     const observer=new w.MutationObserver(()=>{
-     if(!buy.disabled){observer.disconnect();resolve();}
+     if(!buy.disabled){clearTimeout(deadline);observer.disconnect();resolve();}
     });
+    const deadline=setTimeout(()=>{
+     observer.disconnect();reject(new Error('Checkout stayed disabled before the '+n+'-set purchase'));
+    },20000);
     observer.observe(buy,{attributes:true,attributeFilter:['disabled']});
    });
    const before=snapshot(w);click(w,`[data-journal-preset="${n}"]`);assert.deepEqual(snapshot(w),before);
-   click(w,'[data-journal-buy]');assert.equal(read(w,'s.money'),before.money-120*n);assert.equal(read(w,'s.baits.worm'),before.baits.worm+3*n);
+   click(w,'[data-journal-buy]');
+   assert.equal(buy.disabled,true,'an immediate second tap must stay blocked');
+   buy.click();
+   assert.equal(read(w,'s.money'),before.money-120*n);assert.equal(read(w,'s.baits.worm'),before.baits.worm+3*n);
   }
   w.eval('s.money=0;renderSamShop();save()');const before=snapshot(w),saved=w.localStorage.getItem(saveKey),buy=w.document.querySelector('[data-journal-buy]');
   assert.equal(buy.disabled,true);buy.click();assert.deepEqual(snapshot(w),before);assert.equal(w.localStorage.getItem(saveKey),saved);assert.match(buy.textContent,/不足/);assert.deepEqual(a.errors,[]);

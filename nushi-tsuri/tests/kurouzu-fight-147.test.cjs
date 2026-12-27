@@ -39,15 +39,38 @@ test('a rush can be waited out or countered with one B, even at low tension', ()
     assert.ok(run('battle.mood.min > fightProfiles.kurouzu.moods.find(m=>m.calm).max'));
     const cost = run('battle.retrieval');
     assert.ok(cost < before);
-    run('wait()');
-    assert.equal(run('battle.retrieval'), cost);
-    assert.match(message(), /少し待とう/);
-    run('pull(); fightStep()');
-    assert.ok(run('battle.retrieval') > cost);
-    run('useMood("rush"); battle.lineFeedAt=Date.now(); fightStep()');
-    assert.match(hint(), /離す/);
-    run('battle.lineFeedAt=0; battle.gillWash={}; updateFightHint()');
-    assert.match(hint(), /離す/);
+    // Rendering a full battle frame can outlast the cooldown on a busy runner.
+    // Check both ends of the interval against the actual B input time.
+    const clock = app.window.Date, realNow = clock.now, sent = run('battle.lineFeedAt');
+    assert.ok(Number.isFinite(sent) && sent > 0);
+    let now = sent;
+    try {
+      clock.now = () => now;
+      for (const delay of [0, 649]) {
+        now = sent + delay;
+        run('wait()');
+        assert.equal(run('battle.retrieval'), cost);
+        assert.match(message(), /少し待とう/);
+      }
+      now = sent + 650;
+      assert.equal(run('lineFeedReady()'), true);
+      run('pull(); fightStep()');
+      assert.ok(run('battle.retrieval') > cost);
+
+      // Keep the same clock through the next rush and its rendered hints.
+      run('useMood("rush"); battle.lineFeedAt=Date.now(); fightStep()');
+      assert.match(hint(), /離す/);
+      now += 649;
+      run('updateFightHint()');
+      assert.match(hint(), /離す/);
+      now += 1;
+      run('updateFightHint()');
+      assert.match(hint(), /B.*送る/);
+      run('battle.lineFeedAt=0; battle.gillWash={}; updateFightHint()');
+      assert.match(hint(), /離す/);
+    } finally {
+      clock.now = realNow;
+    }
     assert.deepEqual(app.errors, []);
   } finally { app.dispose(); }
 });

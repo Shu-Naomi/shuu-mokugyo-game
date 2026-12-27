@@ -22,18 +22,34 @@ test('completed dog discoveries go straight into the right bag without a blue ma
   }finally{app.dispose();}
 });
 
-test('actual bark and digging finish once, autosave slot two and survive reload without granting twice',async()=>{
+test('actual bark and digging finish once, autosave slot two and survive reload without granting twice',()=>{
   const legacy=seed(),app=boot(legacy,undefined,{url:'http://localhost/nushi-tsuri/?saveSlot=2',storage:{[secondKey]:{...seed(),dog:'grey',soundEnabled:false}}}),w=app.window;
   let saved,f,after;
+  // Run the actual callbacks by handle, preserving unrelated UI timers.
+  // The second timeout starts only after the first has finished rendering.
+  const timers=new Map(),nativeTimeout=w.setTimeout;
+  w.setTimeout=(fn,delay,...args)=>{
+    const id=nativeTimeout.call(w,fn,delay,...args);
+    timers.set(id,{fn,delay,args});return id;
+  };
+  function step(expectedDelay){
+    const id=read(w,'forageDiscoveryTimer'),timer=timers.get(id);
+    assert.ok(timer,'missing discovery timer');assert.equal(timer.delay,expectedDelay);
+    timers.delete(id);w.clearTimeout(id);timer.fn.apply(w,timer.args);
+  }
   try{
     f=fixture(w,'bait');const before=read(w,`s.${f.bag}[${JSON.stringify(f.id)}]||0`);
     assert.equal(w.startDogForageDiscovery(f.point,f.itemId),true);assert.equal(w.startDogForageDiscovery(f.point,f.itemId),false);
     assert.equal(read(w,`s.${f.bag}[${JSON.stringify(f.id)}]||0`),before);
-    const deadline=Date.now()+6000;
-    while(read(w,'forageDiscoveryInProgress')&&Date.now()<deadline)await new Promise(resolve=>setTimeout(resolve,30));
+    assert.match(w.document.querySelector('#hint').textContent,/ワン/);
+    step(read(w,'DOG_BARK_LEAD_MS'));
+    assert.match(w.document.querySelector('#hint').textContent,/クンクン/);
+    assert.equal(read(w,'forageDiscoveryInProgress'),true);
+    assert.equal(read(w,`s.${f.bag}[${JSON.stringify(f.id)}]||0`),before);
+    step(1450);
     assert.equal(read(w,'forageDiscoveryInProgress'),false);assert.equal(read(w,`s.${f.bag}[${JSON.stringify(f.id)}]`),before+f.amount);
     assert.equal(w.localStorage.getItem(saveKey),JSON.stringify(legacy));after=bags(w);saved=JSON.parse(w.localStorage.getItem(secondKey));assert.deepEqual(app.errors,[]);
-  }finally{app.dispose();}
+  }finally{w.setTimeout=nativeTimeout;app.dispose();}
   const resumed=boot(legacy,undefined,{url:'http://localhost/nushi-tsuri/?saveSlot=2',storage:{[secondKey]:saved}});
   try{assert.equal(resumed.window.finishDogForageDiscovery(f.point,f.itemId,'grey',f.cycle),false);assert.deepEqual(bags(resumed.window),after);assert.deepEqual(resumed.errors,[]);}finally{resumed.dispose();}
 });
