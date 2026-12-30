@@ -36,8 +36,21 @@ module.exports=async function mutationUI(url,screen,variant=defaultFixture){
   assert.equal(await page.locator('.pet-discovery').isVisible(),true);assert.match(await page.locator('.pet-discovery').innerText(),new RegExp(title));
   if(height===366)assert.equal(await page.locator('.pet-discovery').evaluate(e=>getComputedStyle(e).animationName),'none');
   await shot('discovery');
-  await press(`.pet-fish-roster [data-pet-inspect="${childUid}"]`);await page.waitForSelector(`[data-pet-card-art="${childUid}"] canvas[data-art-variant="${artId}"]`);
-  await page.waitForFunction(uid=>{const c=document.querySelector(`[data-pet-card-art="${uid}"] canvas`);return c&&c.getContext('2d').getImageData(0,0,c.width,c.height).data.some((x,i)=>i%4===3&&x>128);},childUid);
+  const card=`.pet-fish-roster [data-pet-inspect="${childUid}"]`;
+  await press(card);
+  // The profile portrait is hidden on short screens. Check the selected
+  // roster entry and the enlarged specimen the player actually sees.
+  const art=`[data-pet-card-art="${childUid}"] canvas`;
+  const views=[`${card}[aria-pressed="true"] ${art}`,'#petInspectFish canvas'];
+  if(await page.locator('.pet-profile-portrait').isVisible())views.push(`.pet-profile-portrait ${art}`);
+  for(const selector of views){
+   await page.locator(`${selector}[data-art-variant="${artId}"]`).waitFor({state:'visible'});
+   await page.waitForFunction(({selector,artId})=>{
+    const c=document.querySelector(selector);
+    return c?.dataset.artVariant===artId&&c.width>0&&c.height>0&&
+     c.getContext('2d').getImageData(0,0,c.width,c.height).data.some((x,i)=>i%4===3&&x>128);
+   },{selector,artId});
+  }
   assert.match(await page.locator('[data-pet-size-rank]').innerText(),new RegExp(label+'.*稚魚'));
   if(variant.labelColor)assert.equal(await page.locator(`[data-pet-size-rank] [data-pet-mutation="${kind}"]`).evaluate(e=>getComputedStyle(e).color),variant.labelColor);
   const announced=await page.evaluate(()=>s.petLife.mutationDiscoveries);assert.equal(announced.length,discoveryCount);const found=announced.find(d=>d.species===species);assert.equal(found.notified,true);assert.equal(found.firstUid,childUid);const fry=await child();const fryLayout=await fits();await shot(kind+'-fry');
