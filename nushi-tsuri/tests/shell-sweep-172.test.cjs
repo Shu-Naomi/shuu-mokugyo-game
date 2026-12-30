@@ -67,6 +67,33 @@ test('source markings and fin outlines remain distinct at native resolution',asy
   assert(eel.height<rice.height&&rice.height*2<flower.height,'distinct regional profiles');
 });
 
+test('an outward beat on an oblique eel keeps the tail in view on both flanks',async()=>{
+  const id='tsukibai',image=await loadImage(path.resolve(__dirname,'..',art.assets(id)[0]));
+  const c=createCanvas(width,height).getContext('2d');
+  // The legacy atlas clock adds a stroke to an already flexed projection.
+  // Check intermediate angles and forcing the tail away from the jaw.
+  for(const h of [.25,.5,.625,.75,.875,1,1.125,1.25])for(const heading of [h,6-h]){
+    const widths=new Set();
+    for(const motion of [undefined,{swimFrame:1},{swimFrame:3},{swimFrame:6},
+        {swimFrame:0,swimDrive:1,swimEffort:2.8,elevated:true,resistanceBend:-1.6}]){
+      assert(art.draw(c,image,id,7,heading,()=>image,motion));
+      const data=c.getImageData(0,0,width,height).data;
+      const msg=heading+' / '+(motion?.swimFrame??'rest');
+      let left=width,right=-1,top=height,bottom=-1;
+      for(let i=3;i<data.length;i+=4){
+        if(data[i]<=100)continue;
+        const x=(i>>2)%width,y=(i>>2)/width|0;
+        if(x<left)left=x;if(x>right)right=x;
+        if(y<top)top=y;if(y>bottom)bottom=y;
+      }
+      assert(Math.min(left,width-1-right,top,height-1-bottom)>=4,'tail margin '+msg);
+      assert(right-left>220,'entire silhouette '+msg);
+      widths.add(right-left);
+    }
+    assert(widths.size>=3,'stroke must remain visible '+heading);
+  }
+});
+
 // Step halfway between the old 1/16 samples. An unchanged frame every other
 // step or a discontinuity on switching source cells is perceptible in motion.
 for(const id of ['tenagaebi','zarigani'])test(id+' rotates through subframes without holds or jumps',async()=>{

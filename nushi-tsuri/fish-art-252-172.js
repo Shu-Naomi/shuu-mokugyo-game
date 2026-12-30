@@ -3650,6 +3650,10 @@
       const support=flank*facing>=0?1:leadingFlank;
       const headBand=lerp(12,Math.max(14,extent*.48),front),guardWidth=Math.max(7,extent*.14);
       const localDepth=Math.min(depthAmplitude,extent*(landingLoad ? .24 : .16)),localSweep=Math.min(lateralAmplitude,extent*.22);
+      // A single-skin turn already includes the bend of the spine. The
+      // extra clock-driven sweep must fit in the space beyond that pose,
+      // especially when a long tail approaches the edge on an oblique.
+      const room=native[id]?.singleSkin ? Math.max(0,(direction<0?raster.left:447-raster.right)-4) : Infinity;
       let previousSource=start-direction;
       for(let x=start;direction<0?x>=minX:x<=maxX;x+=direction){
         const distance=Math.abs(head-x-.5),rear=clamp(distance/extent,0,1);
@@ -3663,8 +3667,12 @@
         const wing=clamp((distance-Math.max(12,extent*.5))/Math.max(10,extent*.5),0,1);
         const lipDistance=Math.max(guardLeft-x-.5,x+.5-guardRight);
         const lipGuard=clamp((lipDistance-headBand)/guardWidth,0,1);
-        const offset=support*lipGuard*(tailWeight*weight*(facing*localDepth*depth+across*localSweep*wave+brace)
+        let offset=support*lipGuard*(tailWeight*weight*(facing*localDepth*depth+across*localSweep*wave+brace)
           +flank*wing*finAmplitude*finBeat);
+        // Ease out only the outward stroke. Preserve the full tail, the
+        // registered mouth and the inward portion of each beat.
+        if(direction*offset>room*.5)
+          offset=room ? direction*room*.5*(1+Math.tanh(2*direction*offset/room-1)) : 0;
         // A short foreground flank must never fold across the snout. Walk
         // outwards from the registered head so all texture samples stay in
         // anatomical order even with a tight bend or a folded eel tail.
