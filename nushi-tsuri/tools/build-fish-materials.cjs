@@ -8,7 +8,7 @@ const {execFileSync} = require('node:child_process');
 const {createRequire} = require('node:module');
 const root = path.resolve(__dirname, '..');
 const {createCanvas,loadImage} = createRequire(path.join(root,'tests/package.json'))('@napi-rs/canvas');
-const version = '252-171';
+const version = '252-172';
 const Art = require(path.join(root,'fish-art-'+version+'.js'));
 const Plans = require(path.join(root,'fish-anatomy-'+version+'.js'));
 const folder = 'assets/living-fish-'+version;
@@ -37,12 +37,27 @@ function finColors(m,plan){
   return result;
 }
 
+// Never overwrite a live or shared texture in place.
+function install(dest,bytes){
+  if(fs.existsSync(dest)&&fs.readFileSync(dest).equals(bytes))return;
+  const tmp=dest+'.new-'+process.pid;
+  fs.writeFileSync(tmp,bytes,{flag:'wx'});
+  fs.renameSync(tmp,dest);
+}
 async function build(){
   const dir=path.join(root,folder);
   fs.mkdirSync(dir,{recursive:true});
   const ctx=createCanvas(448,224).getContext('2d');
   const ids=Object.keys({...Art.species,...Art.aquarium}).filter(id=>Art.liveModel(id));
-  ids.push('isakiAdult');
+  // Keep every existing four-fish sheet stable when additional residents join.
+  const late=['nekozame','mitsukurizame','tsukibai','hanagoromo','inahomori','nekozameOchre','mitsukurizameLilac',
+    'nattereri','kawabatamoroko','hariyo','hotokedojo'];
+  for(const id of late){
+    const i=ids.indexOf(id);
+    if(i<0)throw Error('Missing live model '+id);
+    ids.splice(i,1);
+  }
+  ids.push('isakiAdult',...late);
   const index={},files=[];
   const sheetSize=4,columns=2;
   for(let start=0;start<ids.length;start+=sheetSize){
@@ -71,10 +86,15 @@ async function build(){
       for(const layer of layers){pixels.set(layer,offset);offset+=layer.length;}
       g.putImageData(block,x,y);
     }
-    const file=folder+'/fish-'+String(files.length+1).padStart(2,'0')+'.webp';
-    execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-y','-threads','1','-i','pipe:0',
+    let file=folder+'/fish-'+String(files.length+1).padStart(2,'0')+'.webp';
+    const webp=execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-y','-threads','1','-i','pipe:0',
       '-c:v','libwebp','-lossless','1','-compression_level','5','-quality','85','-frames:v','1',
-      path.join(root,file)],{input:sheet.toBuffer('image/png')});
+      '-f','webp','pipe:1'],{input:sheet.toBuffer('image/png'),maxBuffer:8<<20});
+    // An unchanged pack keeps its immutable URL and stays in the offline cache.
+    const previous=file.replace(folder,'assets/living-fish-252-171');
+    const oldPath=path.join(root,previous);
+    if(fs.existsSync(oldPath)&&fs.readFileSync(oldPath).equals(webp)) file=previous;
+    else install(path.join(root,file),webp);
     files.push([file,width,height]);
   }
   const lines=[
@@ -98,7 +118,7 @@ async function build(){
     "})(typeof globalThis!=='undefined'?globalThis:this);",
     '',
   ];
-  fs.writeFileSync(path.join(root,'fish-materials-'+version+'.js'),lines.join('\n'));
+  install(path.join(root,'fish-materials-'+version+'.js'),Buffer.from(lines.join('\n')));
   console.log(ids.length+' appearances, '+files.length+' lossless sheets');
 }
 build().catch(e=>{console.error(e);process.exitCode=1;});

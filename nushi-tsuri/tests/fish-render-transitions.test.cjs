@@ -133,6 +133,35 @@ test("a slow first mebaru frame clears the previous fish, while a slow next fram
   }
 });
 
+test("a complete shark atlas is painted once, only after the preload has decoded its pixels", async () => {
+  const app = setup("catch"), w = app.window;
+  try {
+    const src = w.eval("fishAssets.onagazame");
+    const original = w.Image;
+    let release, decodes = 0;
+    const decoded = new Promise(resolve => { release = resolve; });
+    w.Image = function () {
+      const image = new original();
+      image.decode = () => { decodes++; return decoded; };
+      return image;
+    };
+    w.eval('preloadFishAnimation("onagazame");preloadFishAnimation("onagazame")');
+    assert.equal(w.eval("fishAtlasImage(fishAssets.onagazame).complete"),true);
+    assert.equal(decodes,1);
+    app.render("onagazame",0);
+    app.render("onagazame",1);
+    assert.equal(app.pixels(),null);
+    const last = app.canvas.dataset.atlasKey;
+    release();
+    await decoded;
+    assert.equal(app.pixels(),src);
+    assert.equal(app.canvas.dataset.artPaintKey,last);
+    assert.equal(app.paintCount(),1);
+    assert.equal(decodes,1);
+    assert.deepEqual(app.errors,[]);
+  } finally { app.dispose(); }
+});
+
 test("late image loads cannot restore a previous species over the current fish", () => {
   for (const surface of ["battle", "catch"]) {
     const app = setup(surface);
