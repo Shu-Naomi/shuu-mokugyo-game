@@ -8,11 +8,18 @@ const {runInNewContext} = require('node:vm');
 const motion = current.load('fish-motion');
 const reference = {
   atob,
+  ShuFishAnatomy: current.load('fish-anatomy'),
   ShuFishAdditions: current.load('fish-additions'),
   ShuAquariumMutations: current.load('aquarium-mutations'),
   ShuFishCorrespondence: current.load('fish-correspondence'),
-  ShuFishMotion: {profile: id => ({...motion.profile(id), amplitude: 0, fin: 0})},
+  ShuFishMotion: {
+    profile: id => ({...motion.profile(id), amplitude: 0, fin: 0}),
+    articulate: (style, pose) => motion.articulate(style, {...pose, frame: 0, seconds: 0}),
+  },
 };
+// The single-skin fish have no baked views. Compare their neutral 3D
+// projection at the same angle and load, with time held at zero.
+runInNewContext(readFileSync(join(__dirname, '..', current.file('fish-body')), 'utf8'), reference);
 runInNewContext(readFileSync(join(__dirname, '..', current.file('fish-art')), 'utf8'), reference);
 
 function silhouette(ctx) {

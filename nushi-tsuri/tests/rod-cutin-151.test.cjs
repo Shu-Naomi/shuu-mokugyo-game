@@ -25,9 +25,9 @@ function until(b,goal){
   assert.fail(b.f.id+' stalled in '+b.rodDuel.phase);
 }
 
-test('all 107 signature names appear on the opening tell only, never during later arrows or terrain',()=>{
+test('all signature names appear on the opening tell only, never during later arrows or terrain',()=>{
   const ids=Object.keys(fishing.fishStrength);
-  assert.equal(ids.length,107);
+  assert.equal(ids.length,require("./fixtures/fish-roster-counts.cjs").total);
   for(const id of ids){
     const b=cast(id),d=b.rodDuel;
     let openings=0;

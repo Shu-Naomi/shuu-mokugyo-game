@@ -518,3 +518,26 @@ test('all thirty residents can reach food inside the glass and return to their i
     }
   }
 });
+
+test('zebra shark tail has a lit tapered tip and separate forehead spots on both colour forms',async()=>{
+  const ctx=canvas();
+  for(const key of ['torafuzame','torafuzamePearl']){
+    await source(sheets[key].file);
+    for(let frame=0;frame<8;frame+=.5){
+      const {data,label}=render(ctx,key,'landing',0,frame);
+      let left=W,max=0;
+      for(let i=3;i<data.length;i+=4)if(data[i])left=Math.min(left,(i-3)/4%W);
+      for(let y=0;y<H;y++)for(let x=left;x<left+4;x++)max=Math.max(max,data[4*(x+y*W)]);
+      assert.ok(max>120,label+' should not have a black spur at the tip');
+    }
+    const {data,lip}=render(ctx,key,'fight',3,4.1);
+    let speckled=0;
+    for(let y=Math.round(lip[1]*H)-32;y<=Math.round(lip[1]*H)-5;y++){
+      for(let x=Math.round(lip[0]*W)-12;x<=Math.round(lip[0]*W)+12;x++){
+        const i=4*(y*W+x);
+        if(data[i-12]>data[i]+50 && data[i+12]>data[i]+50){speckled++;break;}
+      }
+    }
+    assert.ok(speckled>=12,key+' horizontal bands in place of pigment cells');
+  }
+});

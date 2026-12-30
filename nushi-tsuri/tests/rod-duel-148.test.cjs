@@ -47,9 +47,9 @@ function reel(b,{attack=true,feed=true}={}) {
   }
 }
 
-test('all 107 fish can be landed using their advertised sequence without perfect timing', () => {
+test('all fish can be landed using their advertised sequence without perfect timing', () => {
   const ids = Object.keys(fishing.fishStrength);
-  assert.equal(ids.length,107);
+  assert.equal(ids.length,require("./fixtures/fish-roster-counts.cjs").total);
   const arrows = {up:'↑',down:'↓',left:'←',right:'→'};
   // Replay short and extended opening sequences for each species.
   for (const id of ids) for (const seed of [42,1500]) {

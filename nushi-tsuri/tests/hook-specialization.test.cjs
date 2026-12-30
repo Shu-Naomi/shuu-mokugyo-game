@@ -6,7 +6,11 @@ const hooks=['small','medium','large','micro','carp'];
 function specimens(w,id,hook){return read(w,`(()=>{const counts={};let sum=0;for(let i=0;i<5000;i++){let calls=0;const p=rollFishSpecimen(fish.find(f=>f.id===${JSON.stringify(id)}),()=>calls++?.5:(i+.5)/5000,${JSON.stringify(hook)});if(calls!==2)throw Error('RNG draw count');const t=fishSizeTierById(${JSON.stringify(id)},p.tierId);if(p.hundredths<t.minHundredths||p.hundredths>t.maxHundredths)throw Error('size bounds');counts[p.tierId]=(counts[p.tierId]||0)+1;sum+=p.hundredths;}return {counts,mean:sum/5000};})()`);}
 test('specialists are useful alternatives, never universal upgrades or hard bycatch bans',()=>{
  assert.deepEqual(Object.keys(Balance.hooks),hooks);
- for(const [id,p] of Object.entries(Balance.species))for(const hook of hooks){assert.ok(Balance.weight(id,'worm',hook)>0,`${id}/${hook}`);if(p.band==='large')assert.ok(Balance.weight(id,'worm','small')<Balance.weight(id,'worm','medium')*.1,id);}
+ for(const [id,p] of Object.entries(Balance.species)){
+  const bait=id==='hanagoromo'?'paste':'worm';
+  for(const hook of hooks)assert.ok(Balance.weight(id,bait,hook)>0,`${id}/${hook}`);
+  if(p.band==='large')assert.ok(Balance.weight(id,bait,'small')<Balance.weight(id,bait,'medium')*.1,id);
+ }
  assert.ok(Balance.weight('koi','corn','carp')>Balance.weight('koi','corn','large'));
  assert.ok(Balance.weight('raigyo','liveMinnow','carp')<Balance.weight('raigyo','liveMinnow','large'));
  assert.ok(Balance.weight('medaka','river','micro')>Balance.weight('medaka','river','small'));
@@ -85,7 +89,11 @@ test('real weighted species selection favors carp without excluding other lake f
 test('real inventory and casting menu handlers expose five icons and retain hook category on repeated choices',()=>{
  const app=boot({...seed(),hp:100,forageCycle:{version:1,dayIndex:0,period:'morning',expiresAt:620,active:{},harvested:[],dogFound:[]},mapRegion:'village',x:127,y:56,direction:'up',baits:{worm:20,nushiSecret:2}}),w=app.window,d=w.document;
  try{
-  const valid=read(w,`fish.every(f=>Object.keys(ShuTackle.hooks).every(h=>{const n=ShuTackle.weight(f.id,'worm',h);return Number.isFinite(n)&&n>0}))`);assert.equal(valid,true);
+  const valid=read(w,`fish.every(f=>Object.keys(ShuTackle.hooks).every(h=>{
+   const bait=fishEncyclopediaData[f.id].number>107 ? fishEncyclopediaData[f.id].baits[0] : 'worm';
+   const n=ShuTackle.weight(f.id,bait,h);
+   return Number.isFinite(n)&&n>0;
+  }))`);assert.equal(valid,true);
   const notes=read(w,'ShuLakeResearch.model(s,{fish,encyclopedia:fishEncyclopediaData,baits:baitData,rods:rodData,tackle:ShuTackle,legendary:ShuRegional.legendary,finalReady:ShuRegional.finalReady})');assert.match(notes.fish.find(f=>f.id==="koi").hook,/ハリ大.*コイ針/);assert.match(notes.fish.find(f=>f.id==="medaka").hook,/小魚針/);
   w.openInventory('tackle');
   for(const scope of ['#inventory','#tackle']){

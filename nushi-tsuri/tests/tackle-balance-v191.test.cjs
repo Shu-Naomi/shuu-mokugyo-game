@@ -17,12 +17,19 @@ function fixedCatches(window,spot='lake-mid',bait='corn',hook='small',casts=1000
 }
 
 test('species data and hook bands favor funa with corn + small hook, carp with large hook, and still allow bycatch',()=>{
-  assert.equal(Object.keys(Balance.species).length,41);
-  for(const id of ['streamNushi','coastNushi','caveNushi','starNushi','shiokakure','hoshikagami'])assert.equal(Balance.species[id].band,'large',id);
+  assert.equal(Object.keys(Balance.species).length,44);
+  for(const id of ['streamNushi','coastNushi','caveNushi','starNushi','shiokakure','hoshikagami','tsukibai','hanagoromo','inahomori'])assert.equal(Balance.species[id].band,'large',id);
   for(const [id,profile] of Object.entries(Balance.species)){
     assert.ok(['small','medium','large'].includes(profile.band),id);
-    assert.ok(Object.keys(profile.baits).length>=8,id);
-    assert.ok(Balance.weight(id,'worm','medium')>0,id);
+    const listed = {tsukibai:['liveMinnow','worm'],hanagoromo:['paste','river'],inahomori:['worm','river']}[id];
+    if (listed) {
+      assert.deepEqual(Object.keys(profile.baits),listed);
+      for (const k of ['worm','river','paste','corn','shrimp','liveMinnow','grasshopper','smallShrimp','shell','crab'])
+        assert.equal(Balance.weight(id,k,'medium')>0,listed.includes(k),id+' / '+k);
+    } else {
+      assert.ok(Object.keys(profile.baits).length>=8,id);
+      assert.ok(Balance.weight(id,'worm','medium')>0,id);
+    }
   }
   const smallFuna=Balance.weight('funa','corn','small'),smallKoi=Balance.weight('koi','corn','small');
   const largeFuna=Balance.weight('funa','corn','large'),largeKoi=Balance.weight('koi','corn','large');
