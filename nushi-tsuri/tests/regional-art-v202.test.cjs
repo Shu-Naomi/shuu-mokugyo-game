@@ -4,6 +4,17 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const {createCanvas,loadImage,Image}=require('@napi-rs/canvas');
 const {boot,seed,read}=require('./game-harness.cjs');
 const R=currentScripts.load('regional-nushi'),M=currentScripts.load('mountain-region');
+// A narrow eel can fill the card from snout to tail without covering the area of a carp.
+// Use the original silhouette at the configured length as the area reference.
+function eelProfile(body){
+  const {width,height}=body,ctx=createCanvas(width,height).getContext('2d');
+  ctx.drawImage(body,0,0);
+  const rgba=ctx.getImageData(0,0,width,height).data;
+  let area=0;
+  for(let i=3;i<rgba.length;i+=4)if(rgba[i]>100)area++;
+  const length=currentScripts.load('fish-anatomy').tsukibai.length;
+  return {length,area:area*(length/width)**2};
+}
 test('real production boss painters isolate all swim, turn and jaw frames and correctly animate catch cards',async()=>{
   const app=boot(),w=app.window,backing=new WeakMap(),old=w.HTMLCanvasElement.prototype.getContext;
   w.HTMLCanvasElement.prototype.getContext=function(...args){
@@ -17,13 +28,28 @@ test('real production boss painters isolate all swim, turn and jaw frames and co
       const asset=read(w,`fishAssets.${id}`);
       w.decodedFish=await loadImage(path.join(__dirname,'..',asset));
       w.eval(`fishAtlasImageCache.set('${asset}',window.decodedFish)`);
+      const eel=id==='tsukibai'?eelProfile(w.decodedFish):null;
       for(const [cells,count]of [[8,8],[7,7],[3,3]])for(let frame=0;frame<count;frame++){
         w.eval(`drawFishAtlasFrame($('#catchFish'),fishAssets.${id},${cells},${frame},'${id}')`);
         const canvas=w.document.querySelector('#catchFish canvas'),native=backing.get(canvas);
         assert.equal(canvas.width,448);assert.equal(canvas.height,224);
         const pixels=native.getContext('2d').getImageData(0,0,448,224).data;let opaque=0,border=0;
-        for(let i=3;i<pixels.length;i+=4)if(pixels[i]>100){opaque++;const n=(i-3)/4,x=n%448,y=Math.floor(n/448);if(x===0||x===447||y===0||y===223)border++;}
-        assert.ok(opaque>(cells===7?3500:10000),`${id}/${cells}/${frame} must paint a complete fish`);
+        const columns=new Set();
+        let left=448,right=-1;
+        for(let i=3;i<pixels.length;i+=4)if(pixels[i]>100){
+          opaque++;
+          const n=(i-3)/4,x=n%448,y=Math.floor(n/448);
+          if(x===0||x===447||y===0||y===223)border++;
+          if(eel){columns.add(x);left=Math.min(left,x);right=Math.max(right,x);}
+        }
+        if(eel&&cells!==7){
+          const label=`${id}/${cells}/${frame}`,span=right-left+1;
+          assert.ok(opaque>=eel.area*.85&&opaque<=eel.area*1.06,`${label} changed silhouette area (${opaque})`);
+          assert.ok(span>=eel.length*.89&&span<=eel.length*1.03,`${label} lost or stretched the tail (${span})`);
+          assert.equal(columns.size,span,`${label} has a break in the body or tail`);
+        }else{
+          assert.ok(opaque>(cells===7?3500:10000),`${id}/${cells}/${frame} must paint a complete fish`);
+        }
         assert.equal(border,0,`${id}/${cells}/${frame} clips fins or contains a neighbour`);
       }
       w.eval(`renderCatchFishLife(fish.find(f=>f.id==='${id}'),5)`);
