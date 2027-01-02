@@ -375,7 +375,7 @@ const CORE_ASSETS = [
   "./assets/cast-highPond-252-132.webp",
   "./assets/cast-highMarsh-252-132.webp",
   "./layered-scenery.js?v=252-55",
-  "./layered-scenery-252-143.js?v=252-143",
+  "./layered-scenery-252-173.js?v=252-173",
   "./scenery-worker.js?v=252-55",
   "./scenery-worker-252-143.js?v=252-143",
   "./assets/village-world-v252-55.png",

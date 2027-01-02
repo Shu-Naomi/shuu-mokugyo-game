@@ -72,3 +72,34 @@ test('shark echoes do not stack after a skipped beat, reduced motion or a pause'
   shark.end(scene,state);
   assert.equal(css.size,0);
 });
+
+test('the cast panorama and water use the same crop before and after the bitmap loads',async()=>{
+  const scenery=load('layered-scenery'),env={period:'day',season:'spring',weather:'sunny'};
+  const art=createCanvas(640,320),waterLayer=createCanvas(1,1);
+  art.style={};waterLayer.style={};
+  waterLayer.ownerDocument={createElement:()=>createCanvas(1,1)};
+  const controller=scenery.createController({
+    loadImage:name=>loadImage(file(name)),canvasFactory:createCanvas,isHidden:()=>true,
+    createMotionCanvas:()=>Object.assign(createCanvas(1,1),{dataset:{}}),
+    onError:error=>assert.fail(error.message),
+  });
+  try{
+    for(const id of ['mountain-highPond','mountain-highMarsh','offshore-east','offshore-west','offshore-cove']){
+      const ready=controller.paint(art,'surface-'+id,env);
+      assert.notEqual(art.style.backgroundImage,'none',id);
+      assert.ok(water.surface(waterLayer,art,id,env,null,true),id);
+      const waiting=waterLayer.style.objectPosition;
+      assert.equal(waiting,'center var(--cast-align, 100%)',id);
+      assert.equal(art.style.backgroundPosition,waiting,id);
+      assert.ok(await ready,id);
+      assert.equal(art.style.backgroundImage,'none',id);
+      assert.ok(water.surface(waterLayer,art,id,env,null),id);
+      assert.equal(waterLayer.style.objectPosition,waiting,id);
+    }
+    for(const [id,position] of [['harbor','center 20%'],['mountain-pond','100% 0%']]){
+      const ready=controller.paint(art,'surface-'+id,env);
+      assert.equal(art.style.backgroundPosition,position,id);
+      assert.ok(await ready,id);
+    }
+  }finally{controller.dispose();}
+});
