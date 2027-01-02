@@ -65,21 +65,53 @@ module.exports=async function motionAndCoast(url,mobile){
     // Check the full rendered body and hook at intermediate headings for all species.
     await page.evaluate(()=>stopBattleFishArt());
     await page.evaluate(prepareFightFrames);
-    const poses=await page.evaluate(()=>{
-      const results=[];
+    const {poses,approaches}=await page.evaluate(()=>{
+      const poses=[],approaches=[];
+      // The approach overrides the requested heading for 1.79 s. Sample
+      // it on a fixed clock before measuring the 25 free-swimming poses.
+      const element=document.querySelector('#battleFish');
       for(const id of Object.keys(ShuFishArt.species)){
         battle.f=fish.find(f=>f.id===id);battle.specimen=null;battle.specimenVisualScale=1;
         startFight();stopBattleFishArt();finishHookReveal();let previous=null;
+        if(battle.whiteShark){
+          const start=battle.whiteShark.start,prior=battle.pausedAt;
+          const canvas=element.querySelector('canvas'),art=battleFishArtId(id);
+          let last=null;
+          Object.assign(battle,{turning:{from:1,to:-1},turnSpriteFrame:0,x:50,y:56});
+          for(let ms=0;ms<=1792;ms+=16){
+            battle.pausedAt=start+ms;
+            renderBattleFish();drawBattle();
+            const heading=Number(element.dataset.spriteFrame);
+            const [u,v]=ShuFishArt.fightLip(art,ShuFishArt.bodyPose(art,7,heading,true));
+            const alpha=canvas.getContext('2d').getImageData(Math.floor(u*canvas.width),Math.floor(v*canvas.height),1,1).data[3];
+            const [x,y]=document.querySelector('#linePath').getAttribute('d').split(' ').slice(-2).map(Number);
+            approaches.push({id,ms,heading,alpha,delta:last?Math.hypot(x-last.x,y-last.y):0});
+            last={x,y};
+          }
+          battle.pausedAt=prior;
+        }
         for(let step=0;step<=24;step++){
           const frame=step/4;Object.assign(battle,{turning:{from:1,to:-1},turnSpriteFrame:frame,artTickAt:null,sandLifted:true,x:50,y:56});
           renderBattleFish();drawBattle();
+          if(Number(element.dataset.spriteFrame)!==frame)throw Error('Wrong rendered heading '+id+'/'+frame);
           const {visible,edge}=readFightFrame(id,frame);
           const hook=battleMouthAndHook(),point=[hook.rootX,hook.rootY];
-          results.push({id,frame,visible,edge,finite:[hook.rootX,hook.rootY,hook.lineX,hook.lineY].every(Number.isFinite),
+          poses.push({id,frame,visible,edge,finite:[hook.rootX,hook.rootY,hook.lineX,hook.lineY].every(Number.isFinite),
             delta:previous?Math.hypot(point[0]-previous[0],point[1]-previous[1]):0});previous=point;
         }
-      }return results;
+        // This sweep reuses one battle. Never pass a shark camera on
+        // to the next species in the catalogue.
+        if(battle.whiteShark)endWhiteSharkFight();
+      }
+      return {poses,approaches};
     });
+    for(const id of ['hoojirozame','kurouzu']){
+      const shots=approaches.filter(s=>s.id===id);
+      assert.equal(shots.length,113,id+' approach');
+      assert.equal(shots[0].heading,3);
+      assert.equal(shots.at(-1).heading,0);
+      for(const s of shots)assert.ok(s.alpha>=150&&s.delta<40,'approach hook '+JSON.stringify(s));
+    }
     const checkCoverage=await fightCoverage();
     for(const p of poses){checkCoverage(p.id,p.frame,p.visible);assert.equal(p.edge,0);assert.ok(p.finite);assert.ok(p.delta<40,p.id+' continuous hook '+p.delta);}
     // Restart the same real sea cast and use its normal DOM A events. Only
