@@ -1,7 +1,7 @@
 // Keep this release suffix, the HUD badge, and the index.html registration in sync.
-const CACHE_NAME = "nushi-tsuri-v252-fish-portraits-252-172";
+const CACHE_NAME = "nushi-tsuri-v252-aquarium-turns-252-173";
 
-importScripts("./village-precache-252-172.js");
+importScripts("./village-precache-252-173.js");
 const CORE_ASSETS = [
   ...self.SHU_VILLAGE_PRECACHE,
   "./assets/studio-shu.webp",
@@ -269,8 +269,8 @@ const CORE_ASSETS = [
   "./fish-correspondence-252-103.js?v=252-103",
   "./fish-anatomy-252-172.js?v=252-172",
   "./fish-materials-252-172.js?v=252-172",
-  "./fish-body-252-172.js?v=252-172",
-  "./fish-art-252-172.js?v=252-172",
+  "./fish-body-252-173.js?v=252-173",
+  "./fish-art-252-173.js?v=252-173",
   "./rod-species-252-172.js?v=252-172",
   "./rod-water-252-154.js?v=252-154",
   "./rod-duel-252-172.js?v=252-172",
@@ -280,7 +280,7 @@ const CORE_ASSETS = [
   "./white-shark-252-148.js?v=252-148",
   "./assets/kurouzu-strike-252-148.webp",
   "./river-motion-252-124.js?v=252-124",
-  "./river-fish-252-124.js?v=252-124",
+  "./river-fish-252-173.js?v=252-173",
   "./assets/fish-suzuki-v216.png",
   "./assets/fish-kurodai-v216.png",
   "./assets/fish-moroko-v215.png",
@@ -321,8 +321,8 @@ const CORE_ASSETS = [
   "./assets/ui-lantern-v252-28.svg",
   "./assets/ui-paw-v252-28.svg",
   "./assets/ui-heart-v252-28.svg",
-  "./aquarium-life-252-172.js?v=252-172",
-  "./fish-motion-252-172.js?v=252-172",
+  "./aquarium-life-252-173.js?v=252-173",
+  "./fish-motion-252-173.js?v=252-173",
   "./assets/audio/fish-feed-v183.wav",
   "./pet-life.css?v=252-84",
   "./rival-anglers-252-154.js?v=252-154",

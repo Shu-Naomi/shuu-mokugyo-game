@@ -4,7 +4,7 @@ const path=require('node:path'),assert=require('node:assert/strict');
 const {createRequire}=require('node:module');
 const base=path.resolve(__dirname,'..');
 const {createCanvas,loadImage}=createRequire(path.join(base,'tests/package.json'))('@napi-rs/canvas');
-const Art=require('../fish-art-252-172.js');
+const Art=require('./fixtures/current-fish-art.cjs');
 const sheets=require('../fish-materials-252-172.js');
 const plans=require('../fish-anatomy-252-172.js');
 const keys=['itachizame','nekozame','mitsukurizame','torafuzame','tsukibai','hanagoromo',
