@@ -7253,7 +7253,7 @@
     <section id="game" class="screen game">
       <header class="hud">
         <div id="lessonHeader"><b>サムの釣り教室</b><small>練習専用・セーブなし</small><button type="button" id="lessonExit">タイトルへ</button></div>
-        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-172</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
+        <b>星降る湖</b><span id="gameRelease" aria-label="ゲームのバージョン">v252-173</span><span id="activeSaveSlot">セーブ1</span><span id="saveStatus" role="status" title="セーブを保存できなかった。今の進行はこの画面にだけ残っているよ。" hidden><span class="ui-inline-art" data-ui-art="extra:warning" aria-hidden="true"></span> 未保存</span><span id="time" class="hud-clock">1日目 06:00 朝</span
         ><span id="weather" class="hud-weather" role="status" aria-label="今日の天気：晴れ">晴れ</span><span><span class="ui-inline-art" data-ui-art="ui:coin" aria-hidden="true"></span> <b id="money">300</b>円</span
         ><span><i id="hudBaitArt" aria-hidden="true"></i><b id="bait">5</b></span
         ><span id="boatHud" hidden></span><span class="grow"><span class="ui-inline-art" data-ui-art="extra:fishingRod" aria-hidden="true"></span> <b id="rod">竹の竿</b></span
@@ -8200,8 +8200,8 @@
     <script src="aquarium-mutations-252-172.js?v=252-172"></script>
     <script src="pet-notebook.js?v=252-27"></script>
     <script src="pet-life-252-172.js?v=252-172"></script>
-    <script src="fish-motion-252-172.js?v=252-172"></script>
-    <script src="aquarium-life-252-172.js?v=252-172"></script>
+    <script src="fish-motion-252-173.js?v=252-173"></script>
+    <script src="aquarium-life-252-173.js?v=252-173"></script>
     <script src="compact-ui-252-148.js?v=252-148"></script>
     <script src="pet-life-ui-252-171.js?v=252-171"></script>
     <script src="riao-league-252-172.js?v=252-172"></script>
@@ -8259,8 +8259,8 @@
     <script src="fish-correspondence-252-103.js?v=252-103"></script>
     <script src="fish-anatomy-252-172.js?v=252-172"></script>
     <script src="fish-materials-252-172.js?v=252-172"></script>
-    <script src="fish-body-252-172.js?v=252-172"></script>
-    <script src="fish-art-252-172.js?v=252-172"></script>
+    <script src="fish-body-252-173.js?v=252-173"></script>
+    <script src="fish-art-252-173.js?v=252-173"></script>
     <script src="rod-species-252-172.js?v=252-172"></script>
     <script src="rod-water-252-154.js?v=252-154"></script>
     <script src="rod-duel-252-172.js?v=252-172"></script>
@@ -8269,7 +8269,7 @@
     <script src="rod-sound-252-154.js?v=252-154"></script>
     <script src="white-shark-252-148.js?v=252-148"></script>
     <script src="river-motion-252-124.js?v=252-124"></script>
-    <script src="river-fish-252-124.js?v=252-124"></script>
+    <script src="river-fish-252-173.js?v=252-173"></script>
     <script src="tackle-art-252-156.js?v=252-156"></script>
     <script src="item-art.js?v=252-28"></script>
     <script src="item-object-art.js?v=252-28"></script>
@@ -8286,7 +8286,7 @@
     <script src="pixel-world.js?v=165-1"></script>
     <script src="pixel-cast.js?v=247-1"></script>
     <script src="scene-layers-252-132.js?v=252-132"></script>
-    <script src="layered-scenery-252-143.js?v=252-143"></script>
+    <script src="layered-scenery-252-173.js?v=252-173"></script>
     <script src="field-water-252-156.js?v=252-156"></script>
     <script src="stream-foam-252-130.js?v=252-130"></script>
     <script src="fishing-water-252-156.js?v=252-156"></script>
@@ -12938,6 +12938,9 @@
              drive: reduced || !landing ? 0 : clampBattle(pose.landingLoad * 5, 0, 1)};
         return {
           ...motion, heading, reverse, water, portrait,
+          arc:tank&&pose?.tank?ShuFishMotion.follow("salmon",heading,{
+            scene:"tank",course:pose.course,individual:pose.individual,pace:pose.pace,reduced
+          }):null,
           jaw: pose?.bite ? 2 : artwork.jaw,
           lip: anchored ? ShuFishArt.fightLip(artId, artwork) : artwork.target,
           depth: tank ? clampBattle((1 - (pose?.depth ?? 1)) / .16, 0, 1)
@@ -13083,7 +13086,7 @@
             ? (fishId==='onagazame'?turnCourse(battle.turning):battle.turning?.from || 0) : 0;
           const wildArt=element.id==='catchFish' ? element.dataset.wildArt : null;
           const artId=element.id==='battleFish' ? battleFishArtId(fishId) : wildArt||aquariumLook?.artId||fishId;
-          const waterPose=ShuFishArt.liveModel(artId)
+          const waterPose=ShuFishArt.waterModel(artId,artPose?.tank?"tank":"field")
             ? waterFishPose(element,spriteCells,spriteFrame,artPose,swimFrame,swimDrive,swimEffort,resistanceBend,flatLift)
             : null;
           // The same marks turn with the skin during a chase, fight, landing or swim.
@@ -13154,7 +13157,7 @@
               return;
             }
             if(closeUp){
-              const lip=ShuFishArt.fightLip(artId,ShuFishArt.pose(artId,7,spriteFrame));
+              const lip=ShuFishArt.fightLip(artId,ShuFishArt.bodyPose(artId,7,spriteFrame,true));
               context.save();
               context.clearRect(0,0,896,448);
               context.scale(2,2);
@@ -18982,7 +18985,7 @@
         const key = `${id}:${turning ? "turn" : "swim"}:${frame}:${swimFrame}${look?`:${look.key}:${pose?.yaw??''}`:''}`;
         // Procedural poses include food, depth and travel. Their own paint
         // key compares all of these even when the phase is unchanged.
-        if (element.dataset.aquariumFrame !== key || ShuRiverFish.supports(look?.artId || id) || ShuFishArt.liveModel(look?.artId || id)) {
+        if (element.dataset.aquariumFrame !== key || ShuRiverFish.supports(look?.artId || id) || ShuFishArt.waterModel(look?.artId || id,"tank")) {
           const artPose = {...pose, swimFrame, tank:true};
           if (specimen && ShuRiverFish.supports(look?.artId || id)) {
             if (element.classList.contains("pet-resident") || element.id === "petInspectFish")
@@ -29471,7 +29474,7 @@
       setInterval(() => fieldWater?.render(), 56);
       setInterval(advanceDogCareScene, 60);
       if (new URLSearchParams(location.search).get("villageReference") !== "1" && "serviceWorker" in navigator)
-        navigator.serviceWorker.register("./sw.js?v=252-172").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=252-173").catch(() => {});
 
       worldLife=ShuWorldLife.create({map:$('#map'),state:()=>s,environment:gameSceneryEnvironment,
         visible:()=>!villageSaveSuspended&&!document.hidden&&!playerHomeIsActive()&&!battle&&!document.querySelector('.modal.open')&&$('#game').classList.contains('active'),walkable:isWalkableWorld});

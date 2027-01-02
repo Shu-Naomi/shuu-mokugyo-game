@@ -25,7 +25,17 @@ test('both banks cast with distinct existing fish populations and retain their r
  for(const type of ['canalCurrent','canalBackwater']){
   const app=boot(fixture({mapRegion:R.id,...R.entry})),w=app.window;
   try{walk(w,type);w.document.querySelector('#action').click();assert.equal(read(w,'battle.phase'),'prep');w.eval('beginFishing();clearInterval(timer);resolveSurfaceCast(50);clearInterval(timer)');assert.equal(read(w,'battle.mountainType'),type);assert.equal(read(w,'battle.spot'),'mountain-'+type+'-mid');
-   assert.ok(['funa','dojo','namazu'].includes(read(w,'battle.f.id')));const spots=M.spots.filter(p=>p.id.startsWith('mountain-'+type+'-'));assert.equal(spots.length,3);for(const spot of spots)assert.deepEqual(Object.keys(spot.weights).sort(),['dojo','funa','namazu']);all.push(spots.map(p=>p.weights));assert.deepEqual(app.errors,[]);
+   // The region defines three base species. The catalogue adds kanehira
+   // to the still bank only. Check the entire live pool on every run.
+   const expected=type==='canalBackwater'?['dojo','funa','kanehira','namazu']:['dojo','funa','namazu'];
+   const available=read(w,`fishingCandidates(50,fishingSpotById(battle.spot),
+     gameClockAt(sceneGameMinutes()).period,battle.bait,battle.hook).map(entry=>entry.fish.id).sort()`);
+   assert.deepEqual(available,expected);
+   assert.ok(expected.includes(read(w,'battle.f.id')));
+   const spots=M.spots.filter(p=>p.id.startsWith('mountain-'+type+'-'));
+   assert.equal(spots.length,3);
+   for(const spot of spots)assert.deepEqual(Object.keys(spot.weights).sort(),['dojo','funa','namazu']);
+   all.push(spots.map(p=>p.weights));assert.deepEqual(app.errors,[]);
   }finally{app.dispose();}
  }
  assert.notDeepEqual(all[0],all[1]);
