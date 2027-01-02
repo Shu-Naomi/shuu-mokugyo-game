@@ -106,7 +106,7 @@ self.SHU_VILLAGE_PRECACHE = [
   "./pixel-world.js?v=165-1&sha256=77ac8f289e245b88bfcce6310b30e251d197b2be5f8466d14aca7f12fcaf6a55",
   "./pixel-cast.js?v=247-1&sha256=41d773c2c85e8a20c95f73e132738735ea6923b69c1d6da34ce604a0cfc88f4b",
   "./scene-layers-252-132.js?v=252-132&sha256=33f5999f5d6eb89cc48a96be2503047cbf27587f561fb13f320b6f6ea2b642b7",
-  "./layered-scenery-252-173.js?v=252-173&sha256=da7e20b5fe0521b733eacf75b52ca10047d6175deaf29e525399f90e2f676763",
+  "./layered-scenery-252-173.js?v=252-173&sha256=6fd7e764515d4d4f6daee5ebb0dd63cd3be98c50ec68d74f94eafefffb25dd3e",
   "./field-water-252-156.js?v=252-156&sha256=3959e21dbf4ee73ac5865a4555a188f151ce30846a7893cb563071f67f12148d",
   "./stream-foam-252-130.js?v=252-130&sha256=1956f979434841ae407abe6c9204c5a5bef81646af74cebbbb198527db32ca87",
   "./fishing-water-252-156.js?v=252-156&sha256=93bd9d2d679cfcb406e0e05266f02a7942b04696579c201854158619f0805775",
@@ -123,9 +123,9 @@ self.SHU_VILLAGE_PRECACHE = [
   "./assets/village-reference-254a6ea78adbef4f.png"
 ];
 self.SHU_VILLAGE_ENTRY = "./release-252-173.html";
-self.SHU_VILLAGE_BUILD = "0b17b6f5d1d41c85d07b68ec2ab995fe13b5f410f8b6f5186e6d91e0b5fd7747";
+self.SHU_VILLAGE_BUILD = "fee4d3c7e43416c947fa64bab847bcab38c59e1e1f2337cd54bd1314d0e9360b";
 self.SHU_VILLAGE_DIGESTS = {
-  "index.html": "a96c101235dfa010776391afc820dd143415dc8f8c6c38f93671411974481c61",
+  "index.html": "9b1bc154e009b762f92a045f068a53926cc2899c7873c5d05b48df14cf0ff8b6",
   "item-categories.css": "11df933b17adb72198f12fa6ff27f68b3cfaba9c2909e8c35584cb43f2f6b89c",
   "pixel-scenes.css": "9257fc29b5175bdd44965c3703c170a9c7e432093f502dff4c6ad7c1ed5587d6",
   "field-guide.css": "2d5b1ac4cfb4135b1d6c3e7af278df5efffabd54e3140e24fa16b07a3190664d",
@@ -231,7 +231,7 @@ self.SHU_VILLAGE_DIGESTS = {
   "pixel-world.js": "77ac8f289e245b88bfcce6310b30e251d197b2be5f8466d14aca7f12fcaf6a55",
   "pixel-cast.js": "41d773c2c85e8a20c95f73e132738735ea6923b69c1d6da34ce604a0cfc88f4b",
   "scene-layers-252-132.js": "33f5999f5d6eb89cc48a96be2503047cbf27587f561fb13f320b6f6ea2b642b7",
-  "layered-scenery-252-173.js": "da7e20b5fe0521b733eacf75b52ca10047d6175deaf29e525399f90e2f676763",
+  "layered-scenery-252-173.js": "6fd7e764515d4d4f6daee5ebb0dd63cd3be98c50ec68d74f94eafefffb25dd3e",
   "field-water-252-156.js": "3959e21dbf4ee73ac5865a4555a188f151ce30846a7893cb563071f67f12148d",
   "stream-foam-252-130.js": "1956f979434841ae407abe6c9204c5a5bef81646af74cebbbb198527db32ca87",
   "fishing-water-252-156.js": "93bd9d2d679cfcb406e0e05266f02a7942b04696579c201854158619f0805775",
@@ -512,7 +512,7 @@ self.SHU_VILLAGE_DIGESTS = {
   "assets/cast-highMarsh-252-132.webp": "19a1a11b94babf4bf4cf54c83cf2d5711ab6b986f615c9eae3856b041bb2d2f4",
   "layered-scenery.js": "4c4946dee4427cbe8d382b8a77df255a3f3be0f4601cb0a065542e098217cacc",
   "scenery-worker.js": "2720938a6a6aaec3353c1515f6921badf8456180c06ad6edabe5253decfeddc4",
-  "scenery-worker-252-143.js": "80ea4b6b9179662f8c5f8d3911c2ed315f5478e70607a92f77986f1d441b042a",
+  "scenery-worker-252-173.js": "508e594d50a959d50cdf0f7619115e18583c2d696ac90044c826da6e1fd266a5",
   "assets/village-world-v252-55.png": "ee1166bc1d0db8983e2496edb4e975806960615ba7ae9001206b4a868d6a2af1",
   "assets/village-world-v252-55-facilities.png": "4f50edb2ba9b64631aa45ce01f7ba3ac855bd701e3386031107100f3abdd5085",
   "assets/village-world-v252-55-riao.png": "d0f5ed69b04095c79220c4e4de02e50fad7d1c304481ca2e055e4f4f8210a84d",

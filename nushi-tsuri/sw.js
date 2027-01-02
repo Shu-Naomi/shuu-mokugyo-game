@@ -377,7 +377,7 @@ const CORE_ASSETS = [
   "./layered-scenery.js?v=252-55",
   "./layered-scenery-252-173.js?v=252-173",
   "./scenery-worker.js?v=252-55",
-  "./scenery-worker-252-143.js?v=252-143",
+  "./scenery-worker-252-173.js?v=252-173",
   "./assets/village-world-v252-55.png",
   "./assets/village-world-v252-55-facilities.png",
   "./assets/village-world-v252-55-riao.png",
